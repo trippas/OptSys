@@ -18,10 +18,10 @@ What it shares with `lens_cage_plate`: the lens mount from `lib/lens_seat.scad` 
 
 | Standard | Rods | Plate | Thickness | Clamp screw | Default lens | Ring thread |
 |---|---|---|---|---|---|---|
-| `30mm` | Ø6 at 30 | 46 × 46 | 10 | M3 set screw (≈ × 6 at 0°, longer at 45°) | Ø25.4 | M30 × 1.5 (`thread_margin` 2) |
-| `16mm` | Ø4 at 16 | 30 × 30 | 10 | M3 set screw (0° only) | Ø12.7 | M16 × 1 (`thread_margin` 1.5) |
+| `30mm` | Ø6 at 30 | 44 × 44 (46 at 45°) | 10 | M3 set screw (≈ × 6 at 0°, longer at 45°) | Ø25.4 | M30 × 1.5 (`thread_margin` 2) |
+| `16mm` | Ø4 at 16 | 28 × 28 | 10 | M3 set screw (0° only) | Ø12.7 | M16 × 1 (`thread_margin` 1.5) |
 
-Update `OPTSYS_CAGES` plate widths for `16mm` / `30mm` to 30 / 46 (nothing else uses them yet) and keep the Thorlabs sizes (25 / 41) in a comment.
+Update `OPTSYS_CAGES` plate widths for `16mm` / `30mm` to 28 / 44 (nothing else uses them yet) and keep the Thorlabs sizes (25 / 41) in a comment.
 
 Checked numerically (captive nut with 0.2 slot clearance, ≥ 0.8 mm walls to the faces, the rod hole and the lens thread):
 - 30 mm: an M3 nut does not fit at any angle in 41 mm; in 46 mm it fits at 0° (1.2 mm walls each side) and at 45° (~1 mm to the side face).
@@ -66,11 +66,23 @@ Output · Standard · Lens and retaining ring (from `lens_seat`) · Rod clamp (`
 The cage post mount (PR #13, `parts/cage_mounts/cage_post_mount.scad`) is merged. What it changes or teaches for this plate:
 
 - **`OPTSYS_CAGES` is now shared.** `cage_post_mount` reads `cage_plate_w()` (ghost plate in its assembly) and `cage_optic_d()`, which comes from the table's thread column (`SM05` / `SM1` for 16 / 30 mm) and keeps its concave top out of the optic.
-  - Changing the 16 / 30 mm plate widths to 30 / 46 only changes that ghost plate (it then shows the OptSys plate, which is what the owner uses): do it, and check the post mount assembly preview.
+  - Changing the 16 / 30 mm plate widths to 28 / 44 only changes that ghost plate (it then shows the OptSys plate, which is what the owner uses): do it, and check the post mount assembly preview.
   - **Do not remove `SM05` / `SM1` from the table** even though this plate is thread-agnostic: they define the series optic size (Ø13.6 / Ø26.3) that `cage_optic_d()` uses. This plate takes its thread from `lens_thread_d()` (`lib/lens_seat.scad`, `margin` argument: 2 at 30 mm, 1.5 at 16 mm), not from the table.
 - **Screw lengths:** `cage_post_mount` has `SCREW_LENGTHS` and `screw_len()` (stock ISO lengths, picks the longest that fits the hole). This plate needs the same for its rod screws: move them to `lib/hardware.scad` (expose as functions, lesson 8) and use them from both parts; check that the post mount's CSG is unchanged.
 - **Rod screws: M3 set screws (grub), decided by the owner (2026-11-29).** A counterbore for a cap screw head does not fit (the face-to-rod wall is 5 mm on 30 mm and the captive nut takes most of it), so the screw stays inside the plate, flush like Thorlabs, tightened with a hex key through the side face. Flat or cup point (ISO 4026 / 4029). The part echoes the length: from the face to the rod contact with the nut fully engaged, without standing out of the face (about M3 × 6 at 0° on 30 mm; compute 45° and 16 mm). The hole from the face to the nut is the screw clearance (round, lesson 7) so the key reaches the screw.
 - **Nut orientation:** the post mount stands its nuts on a corner (flats toward ±Y) to fit under the seats. Here the rod screws run along X (or at 45°): the nut slots open on the front face, nuts with the flats toward ±Z (the faces) as on the OPM32 (`captive_nut_slot_flat()`), unless a corner orientation gives more wall; compute both.
 - **Hardware in 16 mm:** the post mount uses M3 clamp screws there and M4 elsewhere, chosen by standard without an option. Do the same for the rod screws here (M3 on both standards for now), no `screw` option.
 - **Lesson 15:** after changing `lib/` (`OPTSYS_CAGES`, `hardware.scad`), tell the owner to *Flush Caches* in OpenSCAD.
-- **Post height:** the post mount's axis height is derived (28 at 30 mm, 19 at 16 mm) and does not match the plates; this plate keeps `post_h` (default half the plate: 23 / 15).
+- **Post height:** the post mount's axis height is derived (28 at 30 mm, 19 at 16 mm) and does not match the plates; this plate keeps `post_h` (default half the plate: 22 / 14).
+
+## Nut slot open toward the rod (owner, 2026-11-29)
+
+Overrides the plate sizes above (the earlier numbers assumed a 0.8 mm wall between the nut and the rod hole).
+
+- The set screw pushes the rod inward; the reaction pushes the nut **outward**, against the wall between the nut and the side face. Only that **outer wall** carries load: keep it at **1.2 mm** (`nut_wall`, not below 1). On the rod side the nut needs no wall: its slot face sits **0.2 mm outside the rod surface** (so the rod, even with its play, never touches the nut), and if the material left between the slot and the rod hole is thinner than ~0.6 mm, cut it away so the slot opens cleanly into the hole (no unprintable sliver).
+- **The nut cannot fall into the rod hole:** the opening between slot and hole is only a narrow slit (the chord of the hole at the slot face, a fraction of a millimetre to ~1 mm), much narrower than the nut (M3: 5.5 across flats). Assert it: opening < nut across flats − 1.
+- Resulting sizes (checked numerically, M3 nut + 0.2 slot clearance, 1.2 outer wall, ≥ 0.8 to the lens thread):
+  - **30 mm: 44 × 44** at 0°. At **45°** the oblique entry needs **46** (the nut corner reaches the side face first): with `rod_screw_angle = 45` the plate grows to 46 with a `Note:`.
+  - **16 mm: 28 × 28** with M3 (0° only). M2 would give 26; Thorlabs' 25 would need M2 with a ~0.8 mm outer wall, too weak in PLA: not offered.
+- **16 mm post nut:** with the 28 mm plate an M4 nut 3.5 mm from the base leaves only ~0.7 mm to the M16 ring thread. Put it **3.0 mm** from the base on 16 mm (1.2 mm to the thread, 1.3 under the nut) and assert ≥ 1 mm to the ring thread on both standards.
+- Assembly order for the README: drop the nut in, start the set screw a couple of turns, then slide the rods in.
