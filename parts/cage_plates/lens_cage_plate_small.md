@@ -31,6 +31,16 @@ Each rod sits in a closed **100° V seat**; an **M3 set screw** (grub, flat or c
 
 The console gives the set screw length: the longest stock length that goes through the nut and stays flush with the face (M3 × 5 at 0°, M3 × 8 at 45°).
 
+## On posts
+
+30 mm (left) and 16 mm (right) cages, three plates each, held on posts by two [cage post mounts](../cage_mounts/README.md) on the lower rods:
+
+![30 mm and 16 mm cages with three small lens plates each, on cage post mounts and Ø12.7 posts](../../docs/small_cages_on_posts.png)
+
+![The same cages seen from the front: the optical axis is higher above the post mount base than above the plate base](../../docs/small_cages_on_posts_front.png)
+
+![Close-up: a 30 mm cage post mount on the lower rods between two plates, clamp screw heads flush in the jaws](../../docs/small_cage_post_mount_closeup.png)
+
 ## Post mount
 
 Captive M4 nut at the bottom, 3.5 mm from the base face, for an M4 stud. `post_h` is the distance from the optical axis to the base face: 0 = half the plate (23 / 15). A smaller value cuts the bottom flat; asserts keep 1 mm under the lower rod holes and their nuts, and 0.8 mm between the post nut and the ring thread. With the default M30 thread, `post_h` can go down to 21.1 (so 20.32, the Thorlabs 30 mm height, does not fit with the post nut 3.5 mm from the base; accepted by the owner).
