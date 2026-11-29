@@ -2,7 +2,60 @@
 
 A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, organized like a catalog (in the spirit of Thorlabs, Edmund Optics or Standa). Parts share interface standards (rod spacing, rod diameter, threads, posts, fasteners), so they fit together and, where possible, with commercial components.
 
-![Lens cage plates](docs/lens_cage_plate.png)
+## Gallery
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/cage_plates/README.md"><img src="docs/cage_plate_standards.png" alt="Cage plates in four standards" width="100%"></a><br>
+      <b><a href="parts/cage_plates/README.md">Cage plates in four standards</a></b><br>
+      50, 60 (Thorlabs compatible), 70 and 100 mm, on Ø6 / Ø8 rods with V rod seats and compliant clamps.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/cage_plates/README.md"><img src="docs/cage_plate_mounts.png" alt="Three ways to hold the optic" width="100%"></a><br>
+      <b><a href="parts/cage_plates/README.md">Three ways to hold the optic</a></b><br>
+      Lens + printed retaining ring, QM42 quick mount (lock screw) or BQ42 bayonet (push and turn, TPU spring ring).
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/cage_plates/README.md"><img src="docs/lens_cage_plate_section.png" alt="Lens simulation and section view" width="100%"></a><br>
+      <b><a href="parts/cage_plates/README.md">Lens simulation and section view</a></b><br>
+      Set the lens diameter, edge and center thickness: the seat, thread and ring follow, and the section shows the fit before printing.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/opm32/README.md"><img src="docs/opm32_mount.png" alt="OPM32 single-rod mounts" width="100%"></a><br>
+      <b><a href="parts/opm32/README.md">OPM32 single-rod mounts</a></b><br>
+      Optics on one Ø6 rod: eyepiece and LED bores, RMS and L39 threads, QM42 receptor, or a lens with its retaining ring.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/opm32/README.md"><img src="docs/opm32_section_3d.png" alt="Centered lens seat" width="100%"></a><br>
+      <b><a href="parts/opm32/README.md">Centered lens seat</a></b><br>
+      The lens is centered by a close bore on a flat ledge; the ring only pushes it. Knob and post nuts are captive.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/quick_mount/README.md"><img src="docs/quick_mount.png" alt="Quick-mount lens adapters" width="100%"></a><br>
+      <b><a href="parts/quick_mount/README.md">Quick-mount lens adapters</a></b><br>
+      One adapter per lens (L39 enlarger lenses, RMS / M25 objectives, M42 / T2 bellows), swapped in seconds between plates.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/rails/README.md"><img src="docs/rail_carriage.png" alt="Rail carriages" width="100%"></a><br>
+      <b><a href="parts/rails/README.md">Rail carriages</a></b><br>
+      Rack-and-pinion carriages on 2020 V-slot, XY (stackable) and Z.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/test_coupons/README.md"><img src="docs/test_coupons.png" alt="Test coupons" width="100%"></a><br>
+      <b><a href="parts/test_coupons/README.md">Test coupons</a></b><br>
+      Quick prints to tune rod seats, lens threads and the bayonet to your printer before printing real parts.
+    </td>
+  </tr>
+</table>
+
+All images are rendered from the `.scad` files in this repository.
 
 ## Parts
 
