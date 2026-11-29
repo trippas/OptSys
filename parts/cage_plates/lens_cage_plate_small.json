@@ -1,0 +1,13 @@
+{
+    "parameterSets": {
+        "30 mm, 1 in lens": {
+            "standard": "30mm",
+            "lens_d_set": 25.4
+        },
+        "16 mm, 1/2 in lens": {
+            "standard": "16mm",
+            "lens_d_set": 12.7
+        }
+    },
+    "fileFormatVersion": "1"
+}

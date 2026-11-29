@@ -1,6 +1,6 @@
 # Design: small lens cage plate (`lens_cage_plate_small`)
 
-Status: **agreed with the owner (2026-11-29), not implemented yet.** Read "Notes after the cage post mount" at the end: they come from implementing `parts/cage_mounts/cage_post_mount.scad` (PR #13) and override this note where they differ.
+Status: **agreed with the owner (2026-11-29), implemented in `parts/cage_plates/lens_cage_plate_small.scad` (README `lens_cage_plate_small.md`), not printed yet.** Found while implementing: the flush set screw is M3 × 5 at 0° (M3 × 6 would stand 1 mm out of the face) and M3 × 8 at 45°; with 0.8 mm walls the largest lens is about Ø30 on 30 mm (not ~26); on 16 mm the ring thread entry chamfer leaves 0.5 mm to the rod holes at the front face; `post_h` 20.32 does not fit on 30 mm (the post nut reaches the M30 thread; minimum 21.1). Read "Notes after the cage post mount" at the end: they come from implementing `parts/cage_mounts/cage_post_mount.scad` (PR #13) and override this note where they differ.
 
 A new, simpler part for the small cage standards, **30 mm** (Ø6 rods at 30, Thorlabs / Newport 30 mm compatible) and **16 mm** (Ø4 rods at 16, Thorlabs 16 mm compatible). `lens_cage_plate` stays as it is for 50 / 60 / 70 / 100: the compliant clamp, bellows recess, magnets, QM42 and BQ42 don't fit at these sizes, and carrying them as dead options would only complicate the code.
 

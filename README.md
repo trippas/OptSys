@@ -59,7 +59,11 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
       <b><a href="parts/cage_mounts/README.md">Cage post mount</a></b><br>
       Snaps onto the two lower rods anywhere along an assembled cage; two pull screws close the seats, one screw goes into the post.
     </td>
-    <td width="50%" valign="top"></td>
+    <td width="50%" valign="top">
+      <a href="parts/cage_plates/lens_cage_plate_small.md"><img src="docs/lens_cage_plate_small.png" alt="Small lens cage plates" width="100%"></a><br>
+      <b><a href="parts/cage_plates/lens_cage_plate_small.md">Small lens plates (16 / 30 mm)</a></b><br>
+      Thorlabs-compatible rods, 1 in and 1/2 in lenses with a printed ring; flush M3 set screws push the rods into V seats.
+    </td>
   </tr>
 </table>
 
@@ -72,6 +76,7 @@ All images are rendered from the `.scad` files in this repository.
 | Lens cage plate | [`parts/cage_plates`](parts/cage_plates/README.md) | OptSys 50, 60 mm, OptSys 70, OptSys 100 | Lens mount with retaining-ring thread, QM quick-mount receptor or BQ bayonet receptor (experimental), magnetic bellows recess, compliant rod clamps with V rod seats, engraved label, optional post mount |
 | QM lens adapter | [`parts/quick_mount`](parts/quick_mount/README.md) | QM42, QM42-EPI, BQ42 | Quick-mount adapter for enlarger lenses (L39), objectives (RMS, M25, ...) or M42 / T2 bellows, locked in a QM receptor plate by one screw, or a bayonet version (push and turn) with its TPU spring ring |
 | OPM32 optic mount | [`parts/opm32`](parts/opm32/README.md) | OPM32 (Ø6 single rod), L39, M39x1, RMS, M42x1, QM42, BQ42 | Single-rod optic mount (Newport A-Line style): thread, plain bore, lens + retaining ring sized from the lens, or QM / BQ receptor; closed V rod seat pushed by an M4 knob, post mount, captive nuts |
+| Small lens cage plate | [`parts/cage_plates`](parts/cage_plates/lens_cage_plate_small.md) | 16 mm, 30 mm | Lens plate for the small standards: self-centering lens seat with printed retaining ring, V rod seats locked by flush M3 set screws in captive nuts (all four rods or two diagonal, 0° or 45°), post mount with optional flat base |
 | Cage post mount | [`parts/cage_mounts`](parts/cage_mounts/README.md) | 16 mm, 30 mm, OptSys 50, 60 mm, OptSys 70, OptSys 100 | Holds an assembled cage on a post by its two lower rods (CPMA style): round split seats that snap on, closed by M4 pull screws into captive nuts; one M4 screw into the post through an oval counterbored slot |
 | Rail carriage | [`parts/rails`](parts/rails/README.md) | 2020 V-slot | Rack-and-pinion carriage on PTFE tubes, XY (stackable) and Z versions, with pinion, knob and rack |
 | Test coupons | [`parts/test_coupons`](parts/test_coupons/README.md) | Ø6 / Ø8 rods, lens threads, QM42 | Rod seat test (V seats vs round seat vs tight holes), internal thread test rings (L39 enlarger, RMS, M25 objectives) and bayonet quick-mount test (receptors, adapter, TPU spring rings) |
