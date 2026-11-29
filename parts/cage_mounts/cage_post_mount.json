@@ -1,0 +1,23 @@
+{
+    "parameterSets": {
+        "16 mm (Ø4 rods, M3 clamp)": {
+            "standard": "16mm"
+        },
+        "30 mm (Thorlabs)": {
+            "standard": "30mm"
+        },
+        "OptSys 50": {
+            "standard": "50mm"
+        },
+        "60 mm (Thorlabs)": {
+            "standard": "60mm"
+        },
+        "OptSys 70": {
+            "standard": "70mm"
+        },
+        "OptSys 100": {
+            "standard": "100mm"
+        }
+    },
+    "fileFormatVersion": "1"
+}

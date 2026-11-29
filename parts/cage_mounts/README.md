@@ -1,0 +1,55 @@
+# Cage post mount
+
+*Part of [OptSys](../../README.md).*
+
+![Cage post mount on the two lower rods of a 30 mm cage, on a Ø12.7 post](../../docs/cage_post_mount.png)
+
+Holds an assembled cage on a post by its **two lower rods**, anywhere along the cage, without taking anything apart. Modelled on Thorlabs CPMA3 / CPMA4: the screws *close* the clamp, so a printed part does not lose its grip to creep. Design note: [`docs/design/cage_post_mount.md`](../../docs/design/cage_post_mount.md).
+
+Standards: 16 mm and 30 mm (Thorlabs), OptSys 50, 60 mm (Thorlabs), OptSys 70 and OptSys 100. Rod spacing and rod diameter come from [`lib/standards.scad`](../../lib/standards.scad).
+
+## How it works
+
+- **Snap on:** each rod goes into a round seat (Ø rod + 0.1) whose lips rise `lip_h` (1 mm) above the rod center. The mouth is a little narrower than the rod (0.24 mm on Ø6, 0.15 on Ø8, 0.42 on Ø4), so the mount snaps onto the rods from below and hangs there while you position it. A 45° lead-in chamfer (`lip_chamfer` 0.4) above the mouth guides the rod in, and the inner lip ends in a flat land (`lip_land` 1) before the concave top: no knife edges, so the print matches the model. The corners where the split meets the seat are rounded (r 0.5).
+- **Clamp:** a vertical split (`split_w` 1 mm, with a round end) runs through each rod center down to a hinge `hinge_t` (2 mm) above the base. An **M4 cap screw** enters from the outer face, its head sunk flush in a counterbore (Ø8 × 4; `clamp_cb_depth`), passes free through the jaw, crosses the split and threads into a **captive M4 nut** in the body: tightening pulls the jaw in and closes the seat around the rod. Loosening lets the jaw spring back open.
+- **Round seats, not V seats:** an exception to the OptSys rule, on purpose. The plates locate the optics; this part only holds the cage, and a precise V here could fight the plates.
+- **Post:** one **M4 cap screw** from above, through an oval counterbored slot in the middle, straight into the M4 tapped top of the post (no nut). The slot lets the mount slide ±2 mm across before tightening.
+- **Concave top** between the rods, kept out of the optical path: its lowest point is `arc_drop` (2 mm) below the rods' tops, and an assert checks it against the standard's series optic.
+
+The **height of the optical axis above the base** is derived from what the clamp and the post screw need, so it does not match the plates' own post mounts. The console prints it.
+
+| Standard | Rods | Axis above the base | Width | Clamp screws | Post screw |
+|---|---|---|---|---|---|
+| 16 mm | Ø4 at 16 | 19 | 26 (18.5 long) | 2× M3 × 8 | M4 × 10 |
+| 30 mm | Ø6 at 30 | 28 | 42 | 2× M4 × 8 | M4 × 10 |
+| OptSys 50 | Ø6 at 50 | 38 | 62 | 2× M4 × 8 | M4 × 10 |
+| 60 mm | Ø6 at 60 | 43 | 72 | 2× M4 × 8 | M4 × 10 |
+| OptSys 70 | Ø6 at 70 | 48 | 82 | 2× M4 × 8 | M4 × 10 |
+| OptSys 100 | Ø8 at 85 | 56.5 | 99 | 2× M4 × 10 | M4 × 10 |
+
+**16 mm** is tight: M3 clamp screws and nuts, and the post screw counterbore (Ø8) does not fit beside the clamp nuts between the rods. So the post screw sits near the back face (z = 5.2) and the clamp screws above it along the rods (z = 13.7, head counterbore Ø6.5 × 3); the mount grows from 12 to 18.5 mm and the post slot travel is limited to ±0.75 (the console says both with a `Note:`). The snap is 0.42 on Ø4 rods, stronger than on the others: try it first.
+
+## Hardware
+
+- 2× M4 cap screw (ISO 4762), M3 on 16 mm, length from the table (the console gives the range that fits), and 2× M4 (M3) nut.
+- 1× M4 cap screw for the post (`post_floor` 4 + about 6 mm into the post).
+
+## Printing
+
+Lying on its front face (the profile on the bed), single material (PLA / PETG). The seats, splits and hinges are printed in-plane, so the hinges are strong and the seats round. The nut slots open on the top face: drop the nuts in (standing on a corner) before inserting the clamp screws.
+
+## Parameters
+
+| Group | Parameters |
+|---|---|
+| Output | `part` (mount, assembly with ghost rods, plate and post), `show_dims` |
+| Standard | `standard` |
+| Clamp | `seat_clearance` 0.1, `lip_h` 1.0, `lip_chamfer` 0.4, `lip_land` 1, `split_w` 1.0, `hinge_t` 2, `jaw_w` 3, `clamp_hole_d` (0 = clearance of the screw), `clamp_cb_depth` (0 = head height, flush), `nut_clearance` 0.2 |
+| Post screw | `post_slot_travel` 2, `post_hole_d` 4.5, `post_cb_d` 8, `post_floor` 4 |
+| Shape | `length` 12, `arc_drop` 2, `jaw_chamfer` 1, `edge_chamfer` 0.5 |
+
+Presets in `cage_post_mount.json`: one per standard.
+
+## To test
+
+Not printed yet. Print the 30 mm version and check: snap force when pressing it onto the rods, clamping with the screws, the hinge after several cycles, and the post screw slot. Tested values become the defaults.

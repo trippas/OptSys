@@ -39,6 +39,7 @@ OPTSYS_THREADS = [
     ["M39x1",    39,           1],
     ["M42x1",    42,           1],
     ["T2",       42,           0.75],
+    ["M64x1.5",  64,           1.5],   // series thread of the 100 mm cage
     // Microscope objectives (RMS = 0.8"-36 Whitworth; M25 Leica/Nikon,
     // M27 Zeiss, M26 x 36 TPI Mitutoyo).
     ["RMS",      0.8 * 25.4,   25.4 / 36],
@@ -95,6 +96,12 @@ function _bq(name) = OPTSYS_BAYONETS[search([str(name)], OPTSYS_BAYONETS)[0]];
 function is_bayonet(name) = search([str(name)], OPTSYS_BAYONETS)[0] != [];
 function bq_flange_d(name) = _bq(name)[15];
 function bq_flange_t(name) = _bq(name)[16];
+
+// Diameter of the largest optic a cage standard carries: its series thread,
+// or the flange of its quick mount. Parts that reach between the rods keep
+// out of it.
+function cage_optic_d(name) = let(t = cage_thread(name))
+    search([t], OPTSYS_THREADS)[0] != [] ? thread_spec_d(t) : qm_flange_d(t);
 
 function _qm(name) = OPTSYS_QUICKMOUNTS[search([str(name)], OPTSYS_QUICKMOUNTS)[0]];
 function qm_d(name)            = _qm(name)[1];

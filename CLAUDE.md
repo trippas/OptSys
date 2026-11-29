@@ -14,7 +14,8 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 ## Owner preferences (apply to every part)
 
 - Keep the software simple: don't add options the owner doesn't use, and remove ones they dropped.
-- Rod seats: **V seat only** (`rod_v_angle` 100), never a round seat.
+- Rod seats: **V seat only** (`rod_v_angle` 100), never a round seat. Exception approved by the owner: the cage post mount (`docs/design/cage_post_mount.md`) uses round split seats, because it only holds the cage and the plates do the alignment.
+- Design notes agreed with the owner before implementation live in `docs/design/`: read the one for the part you are building.
 - **Captive nuts, not heat-set inserts** (nut 3.5 mm from the edge). No dowel-pin centering.
 - Post mount at the bottom by default. Magnets in blind holes by default.
 - Dimensions for the user go to the console (`echo`) and to **preview-only annotations called with `%`** (`show_dims`); never engraved or exported in the part.
@@ -50,6 +51,7 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 12. Non-fatal messages start with `Note:`; never print the word WARNING (`check.sh` treats it as a failure).
 13. Line endings are LF (`.gitattributes`); diffs that only change CRLF are noise, not edits.
 14. With OpenSCAD 2021, `-p file.json -P preset` ignores some `-D` overrides: for scripts, write a temporary `.json` with the preset plus the changes.
+15. An open OpenSCAD window keeps the old `lib/` in its cache: a change to a file that `lib/optsys.scad` includes is not seen ("Ignoring unknown function"). After changing `lib/`, tell the owner to use *Design → Flush Caches* (or reopen OpenSCAD).
 
 ## Checking
 
