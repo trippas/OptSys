@@ -46,9 +46,10 @@ module retaining_ring(d, P, h, id, clearance = 0.2, z_clearance = 0, chamfer = 0
 // pilot bore (45 deg lead-in at its top), thread up to z_top.
 // thread = false: no ring thread, the centering bore runs up to z_top.
 // z_floor: the face the aperture opens on (its back chamfer is there).
+// entry_chamfer: 45 deg chamfer where the thread exits at z_top (0 = none).
 module lens_pilot_cut(lens_d, aperture_d, z_ledge, z_thread, z_top, fit, thread_d, P,
                       clearance = 0.2, z_clearance = 0, back_chamfer = 0.5, lead_in = 0.4, fn = 180, zres = 16,
-                      thread = true, z_floor = 0) {
+                      thread = true, z_floor = 0, entry_chamfer = 0.6) {
     eps = 0.01;
     pd = lens_d + fit;
     assert(!thread || thread_minor_d(thread_d, P) + clearance > pd + 2 * lead_in, "lens_pilot_cut: the thread minor diameter must clear the pilot bore and its lead-in");
@@ -59,7 +60,8 @@ module lens_pilot_cut(lens_d, aperture_d, z_ledge, z_thread, z_top, fit, thread_
         if (lead_in > 0) translate([0, 0, z_thread - lead_in]) cylinder(d1 = pd, d2 = pd + 2 * lead_in + 2 * eps, h = lead_in + eps);
         translate([0, 0, z_thread]) internal_thread_cutter(thread_d, P, z_top - z_thread + 0.5, clearance, fn, zres, z_clearance);
         // entry chamfer where the thread exits
-        translate([0, 0, z_top - 0.6]) cylinder(d1 = thread_d + clearance, d2 = thread_d + clearance + 1.2 + 2 * eps, h = 0.6 + eps);
+        if (entry_chamfer > 0) translate([0, 0, z_top - entry_chamfer])
+            cylinder(d1 = thread_d + clearance, d2 = thread_d + clearance + 2 * entry_chamfer + 2 * eps, h = entry_chamfer + eps);
     } else {
         translate([0, 0, z_ledge]) cylinder(d = pd, h = z_top - z_ledge + 1);
         if (lead_in > 0) translate([0, 0, z_top - lead_in]) cylinder(d1 = pd, d2 = pd + 2 * lead_in + 2 * eps, h = lead_in + eps);

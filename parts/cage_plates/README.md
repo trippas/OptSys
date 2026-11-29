@@ -1,6 +1,6 @@
 # Lens cage plate
 
-*Part of [OptSys](../../README.md).*
+*Part of [OptSys](../../README.md). For the 16 / 30 mm standards see the [small lens cage plate](lens_cage_plate_small.md).*
 
 An OpenSCAD lens mount plate for a rod-based optical cage system. Each plate holds a lens with a threaded retaining ring (or works as a receptor for [QM quick-mount lens adapters](../quick_mount/README.md)), can carry a magnetic bellows on either face, and clamps onto four steel rods with compliant clamps. Printed in a single material (PLA / PETG).
 

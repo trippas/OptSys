@@ -172,13 +172,10 @@ axis_h    = -base_y;
 clamp_hole_end = max(nut_x0 - 2, side_by_side ? cb_hx + wall : wall / 2);
 
 // hardware
-SCREW_LENGTHS = [6, 8, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60];
-function screw_len(l) = [for (v = SCREW_LENGTHS) if (v >= l) v][0];
 clamp_min = x_head - nut_x1 + 0.8 * n_t;              // from the head seat, 80 % of the nut engaged
 clamp_max = x_head - clamp_hole_end;                   // end of the hole
 // the longest stock length that fits in the hole
-clamp_fit = [for (v = SCREW_LENGTHS) if (v >= clamp_min && v <= clamp_max) v];
-clamp_len = clamp_fit == [] ? undef : clamp_fit[len(clamp_fit) - 1];
+clamp_len = screw_len_fit(clamp_min, clamp_max);          // stock lengths: lib/hardware.scad
 post_len  = screw_len(post_floor + 5);                // ~6 mm into the post
 
 optic_r = cage_optic_d(standard) / 2;
@@ -203,7 +200,7 @@ assert(nut_zb >= 0.8, "The mount is too short for the clamp nuts: increase lengt
 assert(wall_cb_faces >= wall, "The mount is too short for the post screw counterbore: increase length");
 assert(wall_head_split >= wall, str("The clamp head counterbore comes too close to the split (wall ", fmt2(wall_head_split), " mm): reduce clamp_cb_depth or increase jaw_w"));
 assert(wall_ccb_faces >= wall, "The mount is too short for the clamp head counterbore: increase length");
-assert(clamp_fit != [], str("No stock ", screw, " length between ", fmt1(clamp_min), " (through the nut) and ", fmt1(clamp_max), " mm (end of the hole): reduce post_slot_travel or post_cb_d"));
+assert(clamp_len != undef, str("No stock ", screw, " length between ", fmt1(clamp_min), " (through the nut) and ", fmt1(clamp_max), " mm (end of the hole): reduce post_slot_travel or post_cb_d"));
 
 // ---------------------------------------------------------------------
 // Summary

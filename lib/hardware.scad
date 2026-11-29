@@ -57,3 +57,15 @@ module captive_nut_slot_flat(c, axis, af, t, top, clearance = 0) {
     assert(axis == "x" || axis == "y", "captive_nut_slot_flat: axis must be \"x\" or \"y\"");
     translate([c[0] - s[0] / 2, c[1] - s[1] / 2, z0]) cube([s[0], s[1], top - z0 + 1]);
 }
+
+// Stock screw lengths (mm): cap screws (ISO 4762) and set screws / grub
+// screws (ISO 4026 flat point, ISO 4029 cup point).
+OPTSYS_CAP_SCREW_LENGTHS = [6, 8, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60];
+OPTSYS_SET_SCREW_LENGTHS = [3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 30];
+function cap_screw_lengths() = OPTSYS_CAP_SCREW_LENGTHS;
+function set_screw_lengths() = OPTSYS_SET_SCREW_LENGTHS;
+// The shortest stock length >= l (undef if none).
+function screw_len(l, lengths = OPTSYS_CAP_SCREW_LENGTHS) = [for (v = lengths) if (v >= l) v][0];
+// The longest stock length between lmin and lmax (undef if none).
+function screw_len_fit(lmin, lmax, lengths = OPTSYS_CAP_SCREW_LENGTHS) =
+    let(fit = [for (v = lengths) if (v >= lmin && v <= lmax) v]) fit == [] ? undef : fit[len(fit) - 1];

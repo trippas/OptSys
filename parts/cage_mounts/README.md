@@ -29,6 +29,10 @@ The **height of the optical axis above the base** is derived from what the clamp
 
 **16 mm** is tight: M3 clamp screws and nuts, and the post screw counterbore (Ø8) does not fit beside the clamp nuts between the rods. So the post screw sits near the back face (z = 5.2) and the clamp screws above it along the rods (z = 13.7, head counterbore Ø6.5 × 3); the mount grows from 12 to 18.5 mm and the post slot travel is limited to ±0.75 (the console says both with a `Note:`). The snap is 0.42 on Ø4 rods, stronger than on the others: try it first.
 
+On 16 and 30 mm cages with the [small lens plates](../cage_plates/lens_cage_plate_small.md):
+
+![30 mm and 16 mm cages with small lens plates on cage post mounts](../../docs/small_cages_on_posts.png)
+
 ## Hardware
 
 - 2× M4 cap screw (ISO 4762), M3 on 16 mm, length from the table (the console gives the range that fits), and 2× M4 (M3) nut.
