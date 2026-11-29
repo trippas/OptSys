@@ -108,6 +108,20 @@ function qm_cone_bottom(name)  = _qm(name)[8];
 function qm_groove_depth(name) = _qm(name)[9];
 function qm_screw(name)        = _qm(name)[10];
 
+// Single-rod optic mounts (OPM, in the spirit of Newport A-Line): the
+// mount is threaded onto one rod from its end, a knob screw pushes the rod
+// into a V seat, and a post can be fixed to the flat base.
+//   OPM32  the user's mounts: Ø6 rod 32 mm below the optical axis, base
+//          face 44 mm below it.
+// [name, rod d, optical axis to rod axis, optical axis to base face]
+OPTSYS_ROD_MOUNTS = [
+    ["OPM32", 6, 32, 44],
+];
+function _opm(name) = OPTSYS_ROD_MOUNTS[search([str(name)], OPTSYS_ROD_MOUNTS)[0]];
+function opm_rod_d(name)  = _opm(name)[1];
+function opm_rod_y(name)  = _opm(name)[2];
+function opm_base_y(name) = _opm(name)[3];
+
 // Optical posts (metric): diameter, top thread, bottom thread.
 OPTSYS_POST_D = 12.7;
 OPTSYS_POST_TOP_THREAD = "M4";
