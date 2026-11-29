@@ -51,6 +51,7 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 12. Non-fatal messages start with `Note:`; never print the word WARNING (`check.sh` treats it as a failure).
 13. Line endings are LF (`.gitattributes`); diffs that only change CRLF are noise, not edits.
 14. With OpenSCAD 2021, `-p file.json -P preset` ignores some `-D` overrides: for scripts, write a temporary `.json` with the preset plus the changes.
+15. An open OpenSCAD window keeps the old `lib/` in its cache: a change to a file that `lib/optsys.scad` includes is not seen ("Ignoring unknown function"). After changing `lib/`, tell the owner to use *Design → Flush Caches* (or reopen OpenSCAD).
 
 ## Checking
 
