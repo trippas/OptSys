@@ -8,14 +8,15 @@
 // QM42-EPI quick mount as its series interface; "70mm" is the 60 mm layout
 // grown 5 mm in radius, with room for the BQ42 bayonet, its spring ring and
 // the bellows recess around lenses up to ~Ø55).
-// Plate widths of "16mm" / "30mm" are the OptSys sizes (30 / 46): a captive
-// M3 nut does not fit between the rod and the edge of a Thorlabs-size plate
-// (25 / 41, which uses 4-40 setscrews tapped in aluminium). Rods, spacing
+// Plate widths of "16mm" / "30mm" are the OptSys sizes (28 / 44, with the
+// nut slot open toward the rod and 1.2 mm outside it): a captive M3 nut does
+// not fit between the rod and the edge of a Thorlabs-size plate (25 / 41,
+// which uses 4-40 setscrews tapped in aluminium). Rods, spacing
 // and the SM series stay Thorlabs compatible; the series thread also sets
 // the optic size for cage_optic_d().
 OPTSYS_CAGES = [
-    ["16mm",  16, 4, "SM05", 30],
-    ["30mm",  30, 6, "SM1",  46],
+    ["16mm",  16, 4, "SM05", 28],
+    ["30mm",  30, 6, "SM1",  44],
     ["50mm",  50, 6, "QM42-EPI", 63],
     ["60mm",  60, 6, "SM2",  71.1],
     ["70mm",  70, 6, "QM42", 83],

@@ -8,10 +8,10 @@ A simpler lens plate for the small cage standards: rods and rod spacing are Thor
 
 | Standard | Rods | Plate | Default lens | Ring thread | Rod screws | Largest lens |
 |---|---|---|---|---|---|---|
-| `30mm` | Ø6 at 30 | 46 × 46 × 10 | Ø25.4 | M30 × 1.5 | 4× M3 × 5 set screw (M3 × 8 at 45°) | about Ø30 |
-| `16mm` | Ø4 at 16 | 30 × 30 × 10 | Ø12.7 | M16 × 1 | 4× M3 × 5 set screw | about Ø13 |
+| `30mm` | Ø6 at 30 | 44 × 44 × 10 (46 at 45°) | Ø25.4 | M30 × 1.5 | 4× M3 × 4 set screw (M3 × 8 at 45°) | about Ø30 |
+| `16mm` | Ø4 at 16 | 28 × 28 × 10 | Ø12.7 | M16 × 1 | 4× M3 × 4 set screw | about Ø13 |
 
-The plates are larger than Thorlabs' (41 / 25): a captive M3 nut does not fit between the rod and the edge of a Thorlabs-size plate, which uses 4-40 setscrews tapped in aluminium.
+The plates are larger than Thorlabs' (41 / 25): a captive M3 nut does not fit between the rod and the edge of a Thorlabs-size plate, which uses 4-40 setscrews tapped in aluminium. M2 would allow a 26 mm plate on 16 mm, but with a ~0.8 mm outer wall, too weak in PLA: not offered.
 
 ## Lens
 
@@ -23,13 +23,18 @@ Same system as the [OPM32 mounts](../opm32/README.md) ([`lib/lens_seat.scad`](..
 
 Each rod sits in a closed **100° V seat**; an **M3 set screw** (grub, flat or cup point, ISO 4026 / 4029) through a **captive M3 nut** pushes it into the V. The screw enters from the side face and stays flush with it: tighten it with a hex key through the face. The nut slots open on the front face, nuts with their flats toward the faces.
 
+The screw pushes the rod in and the nut out, so only the wall between the nut and the side face carries load: `nut_wall` 1.2 (not below 1). On the rod side the slot has no wall: its face sits 0.2 mm outside the rod surface, and the thin material left between the slot and the rod hole (under 0.6 mm) is cut away, so the slot opens into the hole through a slit about 3.4 mm wide (2.7 on 16 mm). The nut (5.5 across flats, 2.6 deep slot) cannot pass it; an assert checks the slit against the nut. The plate is sized from that: the standard width, grown to whole mm until every nut keeps `nut_wall` (46 at 45°, with a `Note:`).
+
+**Assembly:** drop the nuts in, start the set screws a couple of turns, then slide the rods in.
+
 | Parameter | Values |
 |---|---|
 | `rod_lock` | `all`: a screw on each rod (stiff). `diagonal`: screws on two opposite rods (+X+Y and −X−Y); the other two sit in their V with `rod_play` and only guide, so the plate never binds on rods that are not quite parallel |
 | `rod_screw_angle` | `0`: screw horizontal at the rod height. `45`: the screw enters the side face 7 mm from its middle and pushes the rod diagonally toward the top / bottom face (30 mm only; the nut would break the side face of the 16 mm plate) |
+| `nut_wall` | Wall between the nut and the side face (1.2) |
 | `rod_play` | Diametral play of the rod in its seat (0.2): how far the screw travels before it locks, and how loosely an unlocked rod guides |
 
-The console gives the set screw length: the longest stock length that goes through the nut and stays flush with the face (M3 × 5 at 0°, M3 × 8 at 45°).
+The console gives the set screw length: the longest stock length that goes through the nut and stays flush with the face (M3 × 4 at 0°, M3 × 8 at 45°).
 
 ## On posts
 
@@ -43,7 +48,7 @@ The console gives the set screw length: the longest stock length that goes throu
 
 ## Post mount
 
-Captive M4 nut at the bottom, 3.5 mm from the base face, for an M4 stud. `post_h` is the distance from the optical axis to the base face: 0 = half the plate (23 / 15). A smaller value cuts the bottom flat; asserts keep 1 mm under the lower rod holes and their nuts, and 0.8 mm between the post nut and the ring thread. With the default M30 thread, `post_h` can go down to 21.1 (so 20.32, the Thorlabs 30 mm height, does not fit with the post nut 3.5 mm from the base; accepted by the owner).
+Captive M4 nut at the bottom, 3.5 mm from the base face on 30 mm and 3.0 on 16 mm (`post_nut_depth_set`; at 3.5 the 28 mm plate would leave only ~0.7 mm to the M16 thread), for an M4 stud. `post_h` is the distance from the optical axis to the base face: 0 = half the standard plate (22 / 14; the 46 mm plate at 45° is cut flat to 22, so both sit at the same height on a post). A smaller value cuts the bottom flat; asserts keep 1 mm under the lower rod holes and their nuts, and 1 mm between the post nut and the ring thread. With the default M30 thread, `post_h` can go down to 21.3 (so 20.32, the Thorlabs 30 mm height, does not fit; accepted by the owner).
 
 The ring thread's entry chamfer at the front face is 0.6, reduced where the wall to the rod holes is thin (0.3 on 16 mm) so it keeps 0.8 mm.
 
