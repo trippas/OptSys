@@ -14,7 +14,8 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 ## Owner preferences (apply to every part)
 
 - Keep the software simple: don't add options the owner doesn't use, and remove ones they dropped.
-- Rod seats: **V seat only** (`rod_v_angle` 100), never a round seat.
+- Rod seats: **V seat only** (`rod_v_angle` 100), never a round seat. Exception approved by the owner: the cage post mount (`docs/design/cage_post_mount.md`) uses round split seats, because it only holds the cage and the plates do the alignment.
+- Design notes agreed with the owner before implementation live in `docs/design/`: read the one for the part you are building.
 - **Captive nuts, not heat-set inserts** (nut 3.5 mm from the edge). No dowel-pin centering.
 - Post mount at the bottom by default. Magnets in blind holes by default.
 - Dimensions for the user go to the console (`echo`) and to **preview-only annotations called with `%`** (`show_dims`); never engraved or exported in the part.
