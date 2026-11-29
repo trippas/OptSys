@@ -4,7 +4,9 @@
 
 An OpenSCAD lens mount plate for a rod-based optical cage system. Each plate holds a lens with a threaded retaining ring (or works as a receptor for [QM quick-mount lens adapters](../quick_mount/README.md)), can carry a magnetic bellows on either face, and clamps onto four steel rods with compliant clamps. Printed in a single material (PLA / PETG).
 
-![100 mm and 60 mm plates](../../docs/lens_cage_plate.png)
+![Cage plates in the four standards: 50, 60, 70 and 100 mm](../../docs/cage_plate_standards.png)
+
+![70 mm plates, exploded: lens + retaining ring, QM42 receptor with an L39 adapter, BQ42 bayonet receptor with its TPU spring ring and adapter](../../docs/cage_plate_mounts.png)
 
 *Top: 60 mm standard with a lens thread, and 60 mm QM42 receptor. Bottom: the preview-only dimensions of the threaded plate.*
 
