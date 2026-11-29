@@ -1,6 +1,6 @@
 # Design: small lens cage plate (`lens_cage_plate_small`)
 
-Status: **agreed with the owner (2026-11-29), not implemented yet.**
+Status: **agreed with the owner (2026-11-29), not implemented yet.** Read "Notes after the cage post mount" at the end: they come from implementing `parts/cage_mounts/cage_post_mount.scad` (PR #13) and override this note where they differ.
 
 A new, simpler part for the small cage standards, **30 mm** (Ø6 rods at 30, Thorlabs / Newport 30 mm compatible) and **16 mm** (Ø4 rods at 16, Thorlabs 16 mm compatible). `lens_cage_plate` stays as it is for 50 / 60 / 70 / 100: the compliant clamp, bellows recess, magnets, QM42 and BQ42 don't fit at these sizes, and carrying them as dead options would only complicate the code.
 
@@ -60,3 +60,17 @@ Output · Standard · Lens and retaining ring (from `lens_seat`) · Rod clamp (`
 
 - Face interface for tubes between plates (the owner's idea, to be discussed).
 - The cage post mount (`docs/design/cage_post_mount.md`) works with both standards.
+
+## Notes after the cage post mount (2026-11-29)
+
+The cage post mount (PR #13, `parts/cage_mounts/cage_post_mount.scad`) is merged. What it changes or teaches for this plate:
+
+- **`OPTSYS_CAGES` is now shared.** `cage_post_mount` reads `cage_plate_w()` (ghost plate in its assembly) and `cage_optic_d()`, which comes from the table's thread column (`SM05` / `SM1` for 16 / 30 mm) and keeps its concave top out of the optic.
+  - Changing the 16 / 30 mm plate widths to 30 / 46 only changes that ghost plate (it then shows the OptSys plate, which is what the owner uses): do it, and check the post mount assembly preview.
+  - **Do not remove `SM05` / `SM1` from the table** even though this plate is thread-agnostic: they define the series optic size (Ø13.6 / Ø26.3) that `cage_optic_d()` uses. This plate takes its thread from `lens_thread_d()` (`lib/lens_seat.scad`, `margin` argument: 2 at 30 mm, 1.5 at 16 mm), not from the table.
+- **Screw lengths:** `cage_post_mount` has `SCREW_LENGTHS` and `screw_len()` (stock ISO lengths, picks the longest that fits the hole). This plate needs the same for its rod screws: move them to `lib/hardware.scad` (expose as functions, lesson 8) and use them from both parts; check that the post mount's CSG is unchanged.
+- **Screw heads (ask the owner before implementing).** On the post mount the owner asked for cap screw heads flush in counterbores. On this plate a counterbore does not fit: the face-to-rod wall is 5 mm (30 mm) and the captive nut takes most of it. Options: **M3 set screws** (grub, flat or cup point; flush like Thorlabs, hex key), or M3 cap / thumb screws standing out of the side faces. Recommendation: set screws (M3 × 6 at 0° on 30 mm; check 16 mm and 45°).
+- **Nut orientation:** the post mount stands its nuts on a corner (flats toward ±Y) to fit under the seats. Here the rod screws run along X (or at 45°): the nut slots open on the front face, nuts with the flats toward ±Z (the faces) as on the OPM32 (`captive_nut_slot_flat()`), unless a corner orientation gives more wall; compute both.
+- **Hardware in 16 mm:** the post mount uses M3 clamp screws there and M4 elsewhere, chosen by standard without an option. Do the same for the rod screws here (M3 on both standards for now), no `screw` option.
+- **Lesson 15:** after changing `lib/` (`OPTSYS_CAGES`, `hardware.scad`), tell the owner to *Flush Caches* in OpenSCAD.
+- **Post height:** the post mount's axis height is derived (28 at 30 mm, 19 at 16 mm) and does not match the plates; this plate keeps `post_h` (default half the plate: 23 / 15).
