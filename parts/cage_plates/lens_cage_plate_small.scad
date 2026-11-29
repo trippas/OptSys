@@ -160,7 +160,11 @@ ring_z     = z_rim + lens_ring_rest(lens_d, lens_edge_t, ring_id, lens_sg[0]);
 t_needed   = ring_z + lens_play + ring_h;
 T          = max(T0, ceil(t_needed * 2) / 2);     // plate thickness (0.5 steps)
 cut_r      = (ring_d + ring_thread_clearance) / 2;
-cut_r_face = cut_r + 0.6;                         // entry chamfer of the thread at the front face
+// entry chamfer of the ring thread at the front face: 0.6, smaller where
+// the wall to the rod holes is thin (0.3 on 16 mm), so it keeps `wall`
+wall_thread_rod = rod_r - (rod_d / 2 + rod_play / 2) - cut_r;
+thread_chamfer  = max(0, min(0.6, floor((wall_thread_rod - wall) * 10) / 10));
+cut_r_face = cut_r + thread_chamfer;
 
 // rod screws: one per rod. u = screw axis from the rod center out to the
 // side face; the V apex points the other way (-u).
@@ -206,7 +210,6 @@ nut_z    = T / 2;
 // ---------------------------------------------------------------------
 locked_q  = [for (q = QUADS) if (locked(q)) q];
 all_corners = [for (q = locked_q) each slot_corners(q)];
-wall_thread_rod  = rod_r - hole_r - cut_r;
 wall_nut_side    = min([for (c = all_corners) W / 2 - max(abs(c[0]), abs(c[1]))]);
 wall_nut_thread  = min([for (q = locked_q) slot_axis_dist(q)]) - cut_r;
 wall_base_rod    = -sx - hole_r - base_y;
@@ -252,7 +255,7 @@ if (lens_shape != "disk") echo(lens_shape_txt(lens_d, lens_shape, lens_edge_t, l
 echo(str("Rods Ø", rod_d, " at ", s, " in ", rod_v_angle, " deg V seats, play ", rod_play, ". Rod screws: ", len(locked_q), "x ", rod_screw, " x ", grub_len, " set screw (grub, flat or cup point; ",
          fmt1(grub_min), " to ", fmt1(grub_max), " mm fits, flush with the face) + ", rod_screw, " nut, ", ang, " deg, ", rod_lock == "all" ? "all four rods" : "two diagonal rods (+X+Y and -X-Y)",
          post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the base (", ph, " mm below the axis), M4 stud up to ", fmt1(post_in_plate), " mm into the plate (M4 x ", floor((post_in_plate + 6) / 2) * 2, " with 6 in the post)") : ""));
-echo(str("Walls: ring thread to rod holes ", fmt2(wall_thread_rod), " (", fmt2(rod_r - hole_r - cut_r_face), " at the thread entry chamfer), rod nuts to thread ", fmt2(wall_nut_thread),
+echo(str("Walls: ring thread to rod holes ", fmt2(wall_thread_rod), " (", fmt2(rod_r - hole_r - cut_r_face), " at the ", thread_chamfer, " mm thread entry chamfer), rod nuts to thread ", fmt2(wall_nut_thread),
          ", rod nuts to side faces ", fmt2(wall_nut_side), post_mount ? str(", post nut to thread ", fmt2(wall_post_thread)) : "", "; largest lens about Ø", max_lens_d));
 
 // ---------------------------------------------------------------------
@@ -284,7 +287,7 @@ module hardware_cuts() {
 }
 
 module lens_cut() {
-    lens_pilot_cut(lens_d, aperture_d, z_ledge, z_thread, T, lens_fit, ring_d, ring_P, ring_thread_clearance, ring_thread_z_clearance / 2, fn = thread_fn, zres = thread_zres);
+    lens_pilot_cut(lens_d, aperture_d, z_ledge, z_thread, T, lens_fit, ring_d, ring_P, ring_thread_clearance, ring_thread_z_clearance / 2, fn = thread_fn, zres = thread_zres, entry_chamfer = thread_chamfer);
 }
 
 module small_plate() {

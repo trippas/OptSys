@@ -33,7 +33,9 @@ The console gives the set screw length: the longest stock length that goes throu
 
 ## Post mount
 
-Captive M4 nut at the bottom, 3.5 mm from the base face, for an M4 stud. `post_h` is the distance from the optical axis to the base face: 0 = half the plate (23 / 15). A smaller value cuts the bottom flat; asserts keep 1 mm under the lower rod holes and their nuts, and 0.8 mm between the post nut and the ring thread. With the default M30 thread, `post_h` can go down to 21.1 (so 20.32, the Thorlabs 30 mm height, does not fit with the post nut 3.5 mm from the base).
+Captive M4 nut at the bottom, 3.5 mm from the base face, for an M4 stud. `post_h` is the distance from the optical axis to the base face: 0 = half the plate (23 / 15). A smaller value cuts the bottom flat; asserts keep 1 mm under the lower rod holes and their nuts, and 0.8 mm between the post nut and the ring thread. With the default M30 thread, `post_h` can go down to 21.1 (so 20.32, the Thorlabs 30 mm height, does not fit with the post nut 3.5 mm from the base; accepted by the owner).
+
+The ring thread's entry chamfer at the front face is 0.6, reduced where the wall to the rod holes is thin (0.3 on 16 mm) so it keeps 0.8 mm.
 
 ## Hardware
 
