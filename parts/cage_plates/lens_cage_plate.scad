@@ -22,8 +22,10 @@ use <../../lib/optsys.scad>
 /* [Output] */
 // What to generate
 part = "plate"; // [assembly:Assembly (view), plate:Plate, ring:Retaining ring]
-// Show ghost rods in the assembly
+// Show ghost rods (and the QM / BQ adapter) in the assembly
 show_rods = true;
+// Assembly cut in half through the optical axis (plane x = 0): shows the lens on its seat, the retaining ring thread fit, the post and QM nuts
+section = false;
 // Show dimensions and key data (bore / thread, clearances, sizes) in the preview (F5) only: never rendered or exported
 show_dims = true;
 
@@ -53,14 +55,24 @@ qm_nut_depth = 3.5; // [3:0.1:20]
 qm_bore_clearance = 0.3; // [0:0.01:1]
 
 /* [Lens and thread] */
-// Lens diameter: aperture, thread and retaining ring are derived from it (0 = from standard)
+// Lens diameter, measured: aperture, centering bore, thread and retaining ring are derived from it (0 = from standard)
 lens_d_set = 0; // [0:0.05:200]
-// Radial width of the ledge the lens rests on (aperture = lens_d - 2x)
+// Lens edge thickness, measured at the rim: the centering bore ends 0.5 mm below the lens face and the ring thread starts there
+lens_edge_t = 3; // [1:0.05:20]
+// Lens shape: sets where the ring rests (on the curved face of a convex lens, inside the rim) and the lens drawn in the assembly / section. Bi- lenses: equal radii on both faces. Meniscus: use disk
+lens_shape = "disk"; // [disk:Disk (edge thickness only), biconvex:Biconvex, planoconvex:Plano-convex, biconcave:Biconcave, planoconcave:Plano-concave]
+// Lens center thickness, measured on the axis (curved shapes)
+lens_center_t = 5; // [0.3:0.05:30]
+// Plano lenses: flat face down on the seat (otherwise the flat face is up, under the ring)
+lens_flat_down = true;
+// Diametral clearance of the centering bore around the lens rim: this alone centers the lens (the ring thread only pushes along Z). Glass does not give: calibrate it to your printer
+lens_fit = 0.2; // [0:0.05:1]
+// Radial width of the flat ledge the lens rests on (aperture = lens_d - 2x)
 lens_ledge = 1.5; // [0.2:0.1:10]
 // Manual clear aperture (0 = automatic)
 aperture_d_set = 0; // [0:0.05:200]
-// Height of the cylindrical lip below the seat cone
-lip_h = 0.5; // [0:0.1:5]
+// Thickness of the floor under the ledge, from the back face or back recess floor
+seat_floor = 2; // [0.8:0.1:8]
 thread_enable = true;
 // Minimum radial margin between lens and nominal thread diameter (thread is rounded up to the next whole mm)
 thread_margin = 2; // [0.5:0.1:10]
@@ -232,8 +244,9 @@ magnet_offset = pick(magnet_offset_set, 26.5, 18.3, 14,   23.3);
 // ---------------------------------------------------------------------
 // Lens -> aperture, thread and ring
 aperture_d = aperture_d_set > 0 ? aperture_d_set : lens_d - 2 * lens_ledge;
-thread_d   = thread_d_set   > 0 ? thread_d_set   : ceil(lens_d + 2 * thread_margin);
+thread_d   = thread_d_set   > 0 ? thread_d_set   : lens_thread_d(lens_d, thread_margin);
 thread_D1  = thread_minor_d(thread_d, thread_pitch);   // minor diameter (crests of the internal thread)
+pilot_d    = lens_d + lens_fit;                        // centering bore
 ring_id    = ring_id_set    > 0 ? ring_id_set    : lens_d - 2 * ring_overlap;
 
 seat_r   = (rod_d + rod_clearance) / 2;
@@ -253,8 +266,12 @@ any_recess = recess_front || recess_back;
 magnets_on = magnet_enable && any_recess;
 z_fb     = recess_back  ? recess_depth : 0;                  // back recess floor (or back face)
 z_ft     = recess_front ? plate_t - recess_depth : plate_t;  // front recess floor (or front face)
-z_ct     = z_fb + lip_h + (lens_d - aperture_d) / 2;   // top of the seat cone
-thread_len = z_ft - z_ct;
+z_ledge  = z_fb + seat_floor;                          // flat ledge the lens rests on
+lens_sg  = lens_sags(lens_shape, lens_edge_t, lens_center_t, lens_flat_down);   // [top, bottom] face sags
+z_rim    = z_ledge + lens_rim_lift(lens_d, aperture_d, lens_sg[1]);   // a convex back face lifts the rim off the ledge
+z_thread = z_rim + lens_edge_t - 0.5;                  // centering bore top = ring thread start (0.5 below the lens face)
+ring_z   = z_rim + lens_ring_rest(lens_d, lens_edge_t, ring_id, lens_sg[0]);   // ring bottom, on the lens
+thread_len = z_ft - z_thread;
 // quick-mount receptor (QM: lock screw; BQ: bayonet)
 thread_on = lens_mount == "thread";
 bq_on    = lens_mount == "bayonet";
@@ -275,7 +292,8 @@ open_x0  = rod_c - rod_d / 2 * sin(rod_v_angle / 2) + rod_v_margin;   // left ed
 
 screw_len = (plate_w / 2 - head_depth) - (nut_x - nut_t / 2) + 1.5;
 echo(str("Recommended clamp screw: M3 x ", ceil(screw_len / 2) * 2, " (minimum length ", screw_len, " mm)"));
-if (thread_on) echo(str("Lens Ø", lens_d, " -> aperture Ø", aperture_d, ", thread M", thread_d, "x", thread_pitch, " (usable length ", thread_len, " mm), ring ID Ø", ring_id,
+if (thread_on) echo(str("Lens Ø", lens_d, " x ", lens_edge_t, " (edge) -> centering bore Ø", pilot_d, " on a flat ledge at z = ", z_ledge, ", aperture Ø", aperture_d,
+                     ", thread M", thread_d, "x", thread_pitch, " (z ", fmt2(z_thread), " to ", z_ft, "), ring ID Ø", ring_id,
                      ". Ring play: radial ", thread_clearance, " mm, axial ", round(100 * (thread_z_clearance + 2 * thread_clearance * tan(30))) / 100, " mm"));
 if (qm_on) echo(str("QM receptor ", qm, ": bore Ø", 2 * center_r, " (clearance ", qm_bc, "), seat face at z = ", qm_seat_z,
                     ", lock screw ", qm_screw(qm), " x ", ceil(qm_screw_len(qm, plate_w / 2) / 2) * 2, " setscrew on the ", qm_screw_side, " side (",
@@ -290,14 +308,18 @@ if (qm_on && abs(qm_zs - plate_t / 2) > 0.01)
 echo(str("V rod seats ", rod_v_angle, " deg: the rod snaps past the arm tip with ~", rod_d - (rod_c + seat_r * cos(tip_ang) - open_x0), " mm interference (loosen the clamp screw to fit it)"));
 magnet_clear = magnet_offset * sqrt(2) - magnet_d / 2 - center_r;
 assert(aperture_d < lens_d, "The aperture must be smaller than the lens");
-assert(!thread_on || thread_D1 > lens_d + 0.5, str("The lens does not fit through the thread: the minor diameter (", thread_D1, ") must exceed lens_d + 0.5. Increase thread_margin or thread_d_set"));
+assert(!thread_on || thread_D1 > pilot_d + 1, str("The lens does not fit through the thread: the minor diameter (", thread_D1, ") must exceed lens_d + lens_fit + 1. Increase thread_margin or thread_d_set"));
 assert(!magnets_on || bq_on || magnet_clear >= 1, str("Thread M", thread_d, " cuts into the magnet holes (wall ", magnet_clear, " mm). Max lens with these magnets ~", floor(2 * (magnet_offset * sqrt(2) - magnet_d / 2 - 1) - thread_clearance) - 2 * thread_margin, " mm: move magnet_offset or use a smaller lens"));
-assert(!thread_on || !thread_enable || ring_h <= thread_len, str("The ring (", ring_h, " mm) is taller than the thread (", thread_len, " mm)"));
+assert(!thread_on || !thread_enable || z_ft - ring_z >= thread_pitch, str("The lens is too thick for this plate: the ring engages ", z_ft - ring_z, " mm of thread (less than one turn). Increase plate_t, reduce seat_floor or disable recess_front"));
+if (thread_on && thread_enable && ring_z + ring_h > z_ft + 1e-6)
+    echo(str("Note: the retaining ring sticks out ", fmt2(ring_z + ring_h - z_ft), " mm above the ", recess_front ? "front recess floor" : "front face", " (lens edge ", lens_edge_t, " mm). Use a lower ring_h or a thinner seat_floor if that is in the way"));
 assert(!thread_on || ring_id < lens_d - 0.5, "The ring does not overlap the lens: increase ring_overlap");
 assert(!thread_on || thread_z_clearance <= thread_pitch / 2 + 1e-9, str("thread_z_clearance is larger than half the pitch (", thread_pitch / 2, ")"));
 assert(!thread_on || 2 * ring_chamfer < ring_h, "ring_chamfer is too large for ring_h");
 echo(str("Rod spacing: ", 2 * rod_c, " mm"));
-assert(!thread_on || thread_len > thread_pitch, "No height left for the thread: check plate_t / recess_depth / lip_h");
+assert(!thread_on || z_rim + lens_edge_t <= z_ft, "The lens does not fit in the plate thickness: check plate_t / recess_depth / seat_floor / lens_edge_t");
+if (thread_on) lens_shape_check(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg);
+if (thread_on && lens_shape != "disk") echo(lens_shape_txt(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg, ring_z - z_rim));
 // --- post mount ---
 post_on    = post_mount != "none";
 post_angle = post_mount == "right" ? 0 : post_mount == "top" ? 90 : post_mount == "left" ? 180 : 270;
@@ -512,18 +534,10 @@ module central_cuts() {
     }
 }
 
-// aperture + lip + seat cone + thread (lens_mount = "thread")
+// aperture + flat ledge + centering bore + ring thread (lens_mount = "thread"), lib/lens_seat.scad
 module lens_cuts() {
-    translate([0, 0, -1]) cylinder(d = aperture_d, h = z_fb + lip_h + 1 + eps);
-    translate([0, 0, z_fb + lip_h]) cylinder(d1 = aperture_d, d2 = lens_d, h = (lens_d - aperture_d) / 2 + eps);
-    // thread
-    if (thread_enable) {
-        translate([0, 0, z_ct]) internal_thread_cutter(thread_d, thread_pitch, thread_len + 0.5, thread_clearance, thread_fn, thread_zres, thread_z_clearance / 2);
-        // entry chamfer where the thread exits (front face or front recess floor)
-        translate([0, 0, z_ft - 0.6]) cylinder(d1 = thread_d + thread_clearance, d2 = thread_d + thread_clearance + 1.2 + 2 * eps, h = 0.6 + eps);
-    } else {
-        translate([0, 0, z_ct - eps]) cylinder(d = lens_d + 0.4, h = plate_t);
-    }
+    lens_pilot_cut(lens_d, aperture_d, z_ledge, z_thread, z_ft, lens_fit, thread_d, thread_pitch, thread_clearance, thread_z_clearance / 2,
+                   fn = thread_fn, zres = thread_zres, thread = thread_enable, z_floor = z_fb);
 }
 
 module plate() { difference() { render(convexity = 4) outline_body(); central_cuts(); } }
@@ -544,7 +558,7 @@ bq_notes    = [str(bq, " bayonet receptor: bore Ø", fmt2(2 * bay_rb(BQ)), ", gr
                str("Spring ring Ø", fmt1(bq_spring_od), ", flange ", fmt1(bay_gap(BQ)), " above the seat")];
 thread_notes = [str("Thread M", thread_d, "x", thread_pitch, ", length ", fmt1(thread_len), " mm"),
                 str("Clearance ", fmt2(thread_clearance), " radial + ", fmt2(thread_z_clearance), " axial"),
-                str("Lens Ø", lens_d, ", aperture Ø", fmt1(aperture_d)),
+                str("Lens Ø", lens_d, " x ", lens_edge_t, ", bore Ø", fmt2(pilot_d), ", aperture Ø", fmt1(aperture_d)),
                 str("Ring: height ", ring_h, ", ID Ø", fmt1(ring_id))];
 
 module dims() {
@@ -563,20 +577,8 @@ module dims() {
 // ---------------------------------------------------------------------
 // Retaining ring (external thread)
 // ---------------------------------------------------------------------
-module retaining_ring() {
-    difference() {
-        external_thread(thread_d, thread_pitch, ring_h, thread_clearance, thread_fn, thread_zres, thread_z_clearance / 2);
-        translate([0, 0, -1]) cylinder(d = ring_id, h = ring_h + 2);
-        // 45 deg chamfers on both ends of the thread
-        if (ring_chamfer > 0) for (top = [0, 1]) translate([0, 0, top * ring_h]) mirror([0, 0, top]) {
-            ro = (thread_d - thread_clearance) / 2;
-            difference() {
-                translate([0, 0, -1]) cylinder(r = ro + 1, h = ring_chamfer + 1);
-                translate([0, 0, -eps]) cylinder(r1 = ro - ring_chamfer, r2 = ro + eps, h = ring_chamfer + 2 * eps);
-            }
-        }
-        for (a = [0, 180]) rotate(a) translate([ring_id / 2 - 1, -ring_slot_w / 2, ring_h - ring_slot_d]) cube([(thread_d - ring_id) / 2, ring_slot_w, ring_slot_d + 1]);
-    }
+module plate_ring() {
+    retaining_ring(thread_d, thread_pitch, ring_h, ring_id, thread_clearance, thread_z_clearance / 2, ring_chamfer, ring_slot_w, ring_slot_d, thread_fn, thread_zres);
 }
 
 // ---------------------------------------------------------------------
@@ -584,13 +586,18 @@ module retaining_ring() {
 // ---------------------------------------------------------------------
 if (show_dims) %dims();
 
-if (part == "ring") retaining_ring();
+if (part == "ring") plate_ring();
 else if (part != "assembly") plate();   // "plate" (also "single" / "rigid" from older presets)
-else union() {
-    color("SteelBlue") plate();
-    if (show_rods) for (sx = [-1, 1], sy = [-1, 1]) %translate([sx * rod_c, sy * rod_c, -20]) cylinder(d = rod_d, h = plate_t + 40);
-    if (show_rods && qm_on) %translate([0, 0, qm_seat_z]) qm_spigot_flange(qm);
-    if (show_rods && bq_on) %translate([0, 0, bq_seat_z + bay_gap(BQ)]) {
+else {
+    // section = true keeps the x >= 0 half; the ring sits on the lens, turned to match the thread
+    half_section(section) color("SteelBlue") plate();
+    if (thread_on) {
+        if (thread_enable) half_section(section) color("Orange") ring_screwed(ring_z, z_thread, thread_pitch) plate_ring();
+        half_section(section) color("PaleTurquoise", 0.8) translate([0, 0, z_rim]) lens_solid(lens_d, lens_edge_t, lens_sg);
+    }
+    if (show_rods) for (sx = [-1, 1], sy = [-1, 1]) %half_section(section) translate([sx * rod_c, sy * rod_c, -20]) cylinder(d = rod_d, h = plate_t + 40);
+    if (show_rods && qm_on) %half_section(section) translate([0, 0, qm_seat_z]) qm_spigot_flange(qm);
+    if (show_rods && bq_on) %half_section(section) translate([0, 0, bq_seat_z + bay_gap(BQ)]) {
         translate([0, 0, -bay_spigot_l(BQ)]) cylinder(r = bay_R(BQ), h = bay_spigot_l(BQ));
         cylinder(d = bq_flange_d(bq), h = bq_flange_t(bq));
         bayonet_lugs(BQ);

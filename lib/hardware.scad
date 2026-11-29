@@ -42,3 +42,18 @@ module captive_nut_slot_y(c, af, t, top, clearance = 0, extra_below = 0.1) {
     z0 = c[2] - nut_ac(af) / 2 - extra_below;
     translate([c[0] - w / 2, c[1] - d / 2, z0]) cube([w, d, top - z0 + 1]);
 }
+
+// Slot for a hex nut with two flats facing +-Z (one flat on the slot
+// floor), open toward +Z up to `top`, so the nut drops in from the top
+// face. axis = "x" or "y" is the nut (screw) axis; the slot is centered on
+// the nut center `c` = [x, y, z]. Needs af / 2 below the center instead of
+// the corner-down slot's ac / 2, but is ac wide. The screw through the nut
+// keeps it from lifting, so the floor stops it from turning.
+// clearance is added to across-flats, across-corners and thickness.
+module captive_nut_slot_flat(c, axis, af, t, top, clearance = 0) {
+    w = nut_ac(af) + clearance; d = t + clearance;
+    s = axis == "x" ? [d, w] : [w, d];
+    z0 = c[2] - (af + clearance) / 2;
+    assert(axis == "x" || axis == "y", "captive_nut_slot_flat: axis must be \"x\" or \"y\"");
+    translate([c[0] - s[0] / 2, c[1] - s[1] / 2, z0]) cube([s[0], s[1], top - z0 + 1]);
+}

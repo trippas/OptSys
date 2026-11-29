@@ -7,6 +7,7 @@ include <hardware.scad>
 include <geometry.scad>
 include <chamfers.scad>
 include <threads.scad>
+include <lens_seat.scad>
 include <multimaterial.scad>
 include <gears.scad>
 include <extrusions.scad>

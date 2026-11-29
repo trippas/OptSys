@@ -1,0 +1,41 @@
+{
+    "parameterSets": {
+        "Eyepiece Ø23.15 (bore 23.3)": {
+            "bore_d": 23.3,
+            "mount": "bore"
+        },
+        "LED Ø25 (bore 25.2)": {
+            "bore_d": 25.2,
+            "mount": "bore"
+        },
+        "Enlarger lens M39x1 (0.7 clearance, as the original OPM32)": {
+            "mount": "thread",
+            "thread": "M39x1",
+            "thread_clearance": 0.7,
+            "thread_z_clearance": 0.2
+        },
+        "Enlarger lens L39 (39 mm x 26 TPI)": {
+            "mount": "thread",
+            "thread": "L39",
+            "thread_clearance": 0.15,
+            "thread_z_clearance": 0.2
+        },
+        "RMS objective": {
+            "mount": "thread",
+            "thread": "RMS",
+            "thread_clearance": 0.15,
+            "thread_z_clearance": 0.2
+        },
+        "QM42 receptor": {
+            "mount": "qm",
+            "qm_bore_clearance": 0.4
+        },
+        "Lens Ø25.4 (3 mm edge) + retaining ring": {
+            "lens_d": 25.4,
+            "lens_edge_t": 3,
+            "mount": "lens",
+            "ring_thread_pitch": 1.5
+        }
+    },
+    "fileFormatVersion": "1"
+}

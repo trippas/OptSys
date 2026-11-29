@@ -23,3 +23,15 @@ module rod_seat_v2d(rod_d, angle = 90, top = 0) {
     w = rod_seat_v_halfwidth(rod_d, angle);
     polygon([[0, -a], [w, 0], [w, top], [-w, top], [-w, 0]]);
 }
+
+// Closed V seat, for a part threaded onto the rod from its end: the V
+// above cut by a circle of radius rod_d / 2 + clearance around the rod
+// axis. The rod touches both flanks; the opposite side (+Y, where a screw
+// pushes it into the V) keeps `clearance` of radial play.
+module rod_seat_v_closed2d(rod_d, angle = 100, clearance = 0.4) {
+    assert(clearance > 0, "rod_seat_v_closed2d: clearance must be > 0 (the rod must slide in)");
+    intersection() {
+        circle(rod_d / 2 + clearance);
+        rod_seat_v2d(rod_d, angle, rod_d / 2 + clearance + 1);
+    }
+}

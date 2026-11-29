@@ -48,3 +48,10 @@ module yz_extrude(x0, x1) {
 module xz_extrude(w) {
     rotate([90, 0, 0]) linear_extrude(w, center = true) children();
 }
+
+// Section view: keeps only the x >= 0 half of the children (cut by the
+// plane x = 0, through the optical axis) when `on`.
+module half_section(on = true) {
+    if (on) intersection() { children(); translate([0, -500, -500]) cube(1000); }
+    else children();
+}
