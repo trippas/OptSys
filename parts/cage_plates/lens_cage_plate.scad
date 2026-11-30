@@ -567,10 +567,14 @@ module dims() {
         note_block([str("Ring M", thread_d, "x", thread_pitch, ", height ", ring_h, ", ID Ø", fmt1(ring_id)),
                     str("Clearance ", fmt2(thread_clearance), " radial + ", fmt2(thread_z_clearance), " axial")],
                    [thread_d / 2 + 5, thread_d / 2], dim_size, dim_z);
+        // ring height, standing beside the ring (left: the label falls outward)
+        dim_vertical([-thread_d / 2 - 2, 0], ring_h, fmt1(ring_h), dim_size);
     } else {
         dim_linear([-center_r, 0], [center_r, 0], qm_on || bq_on ? str("Ø", fmt2(2 * center_r)) : str("M", thread_d, "x", thread_pitch), dim_size, dim_z);
         dim_linear([-plate_w / 2, -plate_w / 2 - 2 * dim_size], [plate_w / 2, -plate_w / 2 - 2 * dim_size], fmt1(plate_w), dim_size, dim_z);
         note_block(concat(qm_on ? qm_notes : bq_on ? bq_notes : thread_notes, plate_notes), [plate_w / 2 + 5, plate_w / 2], dim_size, dim_z);
+        // plate thickness, standing beside the right end of the bottom edge
+        dim_vertical([plate_w / 2 + 2, -plate_w / 2 - 1], plate_t, fmt1(plate_t), dim_size);
     }
 }
 

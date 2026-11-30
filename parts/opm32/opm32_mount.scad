@@ -372,6 +372,8 @@ module dims() {
         note_block([str("Ring M", ring_d, "x", ring_thread_pitch, ", height ", ring_h, ", ID Ø", fmt1(ring_id)),
                     str("Clearance ", fmt2(ring_thread_clearance), " radial + ", fmt2(ring_thread_z_clearance), " axial")],
                    [ring_d / 2 + 5, ring_d / 2], dim_size, dim_z);
+        // ring height, standing beside the ring (left: the label falls outward)
+        dim_vertical([-ring_d / 2 - 2, 0], ring_h, fmt1(ring_h), dim_size);
     } else mount_dims();
 }
 module mount_dims() {
@@ -389,6 +391,8 @@ module mount_dims() {
                 post_mount ? str("Post M4 stud <= ", fmt1(post_in_mount), " in the mount") : "No post mount",
                 qm_on ? str("Lock screw ", qm_screw(qm), " x ", ceil(qm_lock_len / 2) * 2, " (+Y)") : ""],
                [max(ring_r, knob_ear_x) + 5, ring_r], dim_size, dim_z);
+    // mount thickness, standing beside the right end of the base
+    dim_vertical([max(ring_r, knob_ear_x) + 2, base_y - 1], T, fmt1(T), dim_size);
 }
 
 // ---------------------------------------------------------------------

@@ -22,6 +22,12 @@ module dim_linear(p1, p2, label, size = 3, z = 0, t = 0.2) {
     }
 }
 
+// Vertical dimension (along Z) from z = 0 to z = h, standing in the XZ plane
+// at p = [x, y]: for a thickness, beside the part. Readable from -Y.
+module dim_vertical(p, h, label, size = 3, t = 0.2) {
+    translate([p[0], p[1], 0]) rotate([90, 0, 0]) dim_linear([0, 0], [0, h], label, size, 0, t);
+}
+
 // Lines of text starting at pos (top left), at height z.
 module note_block(lines, pos, size = 3, z = 0, t = 0.2) {
     translate([pos[0], pos[1], z]) linear_extrude(t)
