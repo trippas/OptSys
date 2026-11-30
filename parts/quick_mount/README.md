@@ -17,15 +17,15 @@ Taken from the user's tested quick mount (epi-illuminator cage, Pentax bellows):
 
 All dimensions live in `OPTSYS_QUICKMOUNTS` (`lib/standards.scad`); the geometry in `lib/quickmount.scad` (`qm_spigot_flange`, `qm_receptor_cut`).
 
-Two interfaces with the same groove profile, **not interchangeable**:
+Three interfaces with the same groove profile, **not interchangeable**:
 
-| | `QM42` (OptSys) | `QM42-EPI` (tested EPI plates) |
-|---|---|---|
-| Receptor | 10 mm plate with 1.5 mm bellows recesses on both faces: flange on the front recess floor, spigot fills the 7 mm web | 10 mm plate without recesses |
-| Spigot | Ø42 × 7 mm | Ø42 × 10 mm |
-| Flange | Ø46 × 3 mm (fits on the 47 mm recess floor of the 60 mm plate, inside its magnets) | Ø50 × 3 mm |
-| Lock screw | M4, 3.5 mm below the seat face (plate center) | M4, 5 mm below the seat face (plate center) |
-| Groove | flat step 1.9 mm below the seat, bottom Ø38.6, conical flank from 3.7 to 4.9 mm | step 3.4, flank from 5.2 to 6.4 mm |
+| | `QM42` (OptSys) | `QM42-EPI` (tested EPI plates) | `QM30` (OptSys, 30 mm cage) |
+|---|---|---|---|
+| Receptor | 10 mm plate with 1.5 mm bellows recesses on both faces: flange on the front recess floor, spigot fills the 7 mm web | 10 mm plate without recesses | ports of the [right-angle mirror mount](../mirror_mounts/README.md) |
+| Spigot | Ø42 × 7 mm | Ø42 × 10 mm | Ø30 × 7 mm |
+| Flange | Ø46 × 3 mm (fits on the 47 mm recess floor of the 60 mm plate, inside its magnets) | Ø50 × 3 mm | Ø34 × 3 mm (clears Ø6 rods at 30 by 1.2 mm) |
+| Lock screw | M4, 3.5 mm below the seat face (plate center) | M4, 5 mm below the seat face (plate center) | M3 set screw, 3.5 mm below the seat face |
+| Groove | flat step 1.9 mm below the seat, bottom Ø38.6, conical flank from 3.7 to 4.9 mm | step 3.4, flank from 5.2 to 6.4 mm | as QM42, 1.5 deep (bottom Ø27) |
 
 ## Adapter (`qm_adapter.scad`)
 
@@ -36,6 +36,10 @@ Two interfaces with the same groove profile, **not interchangeable**:
 | `M25 x 0.75 objective (QM42)` | female | M25 × 0.75 | Leica / Nikon objectives |
 | `M42 x 1 male - Pentax bellows / helicoid (QM42)` | male | M42 × 1 | Screws into an M42 bellows, helicoid or extension tube |
 | `T2 male - M42 x 0.75 (QM42)` | male | M42 × 0.75 | T2 accessories |
+| `M30 x 1.5 OptSys tube (QM30)` | female | M30 × 1.5 | Printed tube between the mirror mount and other cage parts; the same thread as the 1 in retaining ring of the small lens plate. Clear bore Ø23.8 |
+| `Tube sleeve Ø25 (QM30)` | sleeve | – | A Ø25 tube pushed in 10 mm onto a 45° shoulder (`tube_d`, `tube_fit` 0.2, `sleeve_l`) |
+
+![QM30 adapters: M30 x 1.5 female for a printed tube (left) and a plain Ø25 tube sleeve (right)](../../docs/qm30_adapters.png)
 
 Parameters:
 
@@ -44,6 +48,7 @@ Parameters:
 - `hub_wall = 0`: no hub; the lens rests on the flange top (the thread is shortened to fit in the spigot + flange: 4.1 mm for L39).
 - `hub_h`: raises the lens register above the receptor seat face (e.g. to set an objective's parfocal distance). The console prints where the lens flange / objective shoulder sits.
 - `bore_d_set`: clear bore under the thread (automatic = as large as the spigot walls allow, Ø35.4 for QM42).
+- `mode = sleeve` (section *Tube sleeve*): a plain bore of `tube_d` + `tube_fit` instead of a thread, `sleeve_l` deep, for a tube (cardboard, PVC, aluminium) held by friction.
 - `orientation`: `spigot_down` (as the tested adapter) or `lens_down` (lens face on the bed: the flange underside, which is the seat reference, prints as a top surface).
 
 ## Receptor

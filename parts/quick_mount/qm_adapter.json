@@ -71,6 +71,22 @@
             "thread_l": 4,
             "thread_n": 180,
             "thread_zres": 16
+        },
+        "M30 x 1.5 OptSys tube (QM30)": {
+            "hub_h": 0,
+            "mode": "female",
+            "qm": "QM30",
+            "thread": "M30x1.5",
+            "thread_clearance": 0.2,
+            "thread_l": 6,
+            "thread_z_clearance": 0.25
+        },
+        "Tube sleeve Ø25 (QM30)": {
+            "mode": "sleeve",
+            "qm": "QM30",
+            "sleeve_l": 10,
+            "tube_d": 25,
+            "tube_fit": 0.2
         }
     },
     "fileFormatVersion": "1"

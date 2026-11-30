@@ -12,6 +12,7 @@ A 90° fold mirror for the **30 mm** cage (16 and 60 mm later). Modelled on Newp
 - **Kinematics:** three **steel balls** (3/16 in from a bicycle shop, or 5/32 in) glued into 90° cones in the body bottom. **P** (−24, +21) is the pivot: the plate rides on it with a second cone. **A** (+24, +21) and **B** (−24, −21): an adjuster screw through a captive nut in the plate pushes its flat tip on the ball. A tilts the mirror about Y (in the plane of incidence), B about X. Every contact is metal (balls, screw tips, pins).
 - **Springs:** two Ø4 extension springs at (−10, ±22), cut to length, pull the plate onto the balls and take the backlash out of the threads. No hooks: a pin (steel wire, nail or paper clip, Ø1.5) crosses the last coil; on the body it goes in from the end face, on the plate it lies in a groove across the back.
 - **Mirror:** a cut **first-surface** mirror, rectangle 30 × 42 by default (the 45° footprint of a Ø24 beam is 24 × 34), also square or round. It is referenced on its **reflecting face** by three small pads at the corners, outside the beam, so it sits on the 45° plane whatever its thickness. A foam or felt pad behind it (barely compressed, 0.3) and a back cover with two M3 screws hold it: the mirror comes out from the back without touching the kinematics.
+- **Ports:** each cage face is a **QM30 receptor** (the [quick mount](../quick_mount/README.md) interface scaled to the 30 mm cage): a plain Ø30 bore, which prints well at 45°, and an M3 lock set screw from the +Y end face through a captive nut centered between the bore and the end face. The precise part, a thread or a tube sleeve, is on a separate adapter printed flat with `qm_adapter.scad` (`qm = QM30`): M30 × 1.5 female for a printed OptSys tube (the same thread as the retaining ring of the [small lens plate](../cage_plates/lens_cage_plate_small.md) for a 1 in lens), or a plain sleeve for a tube. The adapter can be turned to any angle, and its Ø34 flange clears the rods by 1.2 mm. Without an adapter the port is just a Ø30 hole.
 - **Post:** captive M4 nut in the −Y end face: the beam is horizontal with the post vertical. The [cage post mount](../cage_mounts/README.md) also works on the rods.
 
 The face distance `d` (origin to each cage face) is computed, not fixed: the rod bores of the two faces must keep `rod_wall` (1.5) from each other near the apex **and** from the bottom face near the hypotenuse. The second condition sets it: **d = 32.2**, so the body is 85.5 long at its bottom face (91 at the mirror plane), 52 wide, with the apex 45.5 above the mirror.
@@ -39,6 +40,7 @@ The console prints the lengths for the current settings; for the defaults:
 - 2× **M4 × 18 hex head** screw (ISO 4017) + 2× M4 nut (adjusters); the heads are pressed and glued into the knobs.
 - 2× Ø4 extension spring, **cut to 20.9 mm** (pin-to-pin 28.9 minus 8 of preload), and 4 pins Ø1.5 (2 × 8 mm in the body, 2 × 11 mm on the plate).
 - 8× M3 × 8 set screw (flat or cup point) + 8× M3 nut (rods).
+- 2× M3 × 12 set screw + 2× M3 nut (port locks, from the +Y end face).
 - 2× M3 × 8 cap screw + 2× M3 nut (cover).
 - 1× M4 nut (post), M4 stud.
 - The mirror and a foam / felt pad cut to the mirror size, 1 mm thick.
@@ -61,6 +63,7 @@ When cutting first-surface glass, score from the glass side so the coating isn't
 |---|---|
 | Output | `part` (assembly with ghost rods, mirror, balls, screws, springs and the beam; body, plate, cover, knob), `section` (cuts through the rods, ball B, a spring or the optical plane), `show_dims` |
 | Standard | `standard` (30 mm) |
+| Ports (QM30) | `qm_bore_clearance` 0.4 (the value that fitted the owner's QM42 adapters; the port bore prints at 45°: check it) |
 | Optic | `optic_shape`, `optic_w_set`, `optic_l_set`, `optic_d_set`, `optic_t` 1, `optic_fit` 0.4, `pad_t` 1, `pad_compression` 0.3, `front_pad_h` 0.3 |
 | Adjusters | `adjuster` M4, `ball`, `kin_x` 24, `kin_y` 21, `tilt_range` 4, `adj_nut_clearance` 0.2, `bushing_d` / `bushing_l` (M6 kit, not measured), `knob_d` 14, `knob_h` 8, `knob_ridges` 18 |
 | Springs | `spring_x` −10, `spring_y` 22, `spring_channel_d` 5, `spring_pin_d` 1.5, `spring_pin_z` 22, `spring_preload` 8 |
@@ -68,7 +71,7 @@ When cutting first-surface glass, score from the glass side so the coating isn't
 | Post mount | `post_mount`, `post_z` 16, `post_nut_depth` 3.5, `post_hole_d` 4.5, `post_hole_extra` 1.5, `post_nut_clearance` 0.2 |
 | Body / Plate | `body_w` 52, `gap` 1.5, `lip_t` 1, `beam_d` 24, `adj_floor` 2, `plate_wall` 1.2, `corner_r` 3 (body edges and plate; above ~3.5 the bottom rounds reach the lower rod nut slots, an assert stops it), `cover_t` 2, `cover_fit` 0.2 |
 
-The asserts check every wall between the rod bores and set screws, the ball cones, the spring channels and pins, and the post nut (`min_wall` 1.2), and print the thinnest ones on the console.
+The asserts check every wall between the rod bores and set screws, the ball cones, the spring channels and pins, the post nut and the port lock screws (`min_wall` 1.2), and print the thinnest ones on the console.
 
 Presets in `mirror_mount_right_angle.json`: rectangular, square and round mirror, M4 adjusters.
 

@@ -46,6 +46,10 @@ OPTSYS_THREADS = [
     ["M42x1",    42,           1],
     ["T2",       42,           0.75],
     ["M64x1.5",  64,           1.5],   // series thread of the 100 mm cage
+    // OptSys tube thread of the 30 mm cage: the same as the retaining ring
+    // thread of lens_cage_plate_small for a 1 in lens, so a printed tube
+    // with a male M30 x 1.5 end fits both the plate and a QM30 adapter.
+    ["M30x1.5",  30,           1.5],
     // Microscope objectives (RMS = 0.8"-36 Whitworth; M25 Leica/Nikon,
     // M27 Zeiss, M26 x 36 TPI Mitutoyo).
     ["RMS",      0.8 * 25.4,   25.4 / 36],
@@ -70,6 +74,10 @@ function thread_spec_pitch(name) = _thread(name)[2];
 //             the web between both floors and the screw is centered.
 //             Ø46 flange: fits on the 47 mm recess floor of the 60 mm
 //             plate, inside its magnets (from r = 23.4).
+//   QM30      OptSys, for the 30 mm cage (the ports of the right-angle mirror
+//             mount, parts/mirror_mounts): the QM42 profile on a Ø30
+//             spigot, Ø34 flange (clears Ø6 rods at 30 by 1.2 mm), M3 lock
+//             screw (set screw), groove 1.5 deep.
 //   QM42-EPI  the user's tested EPI quick-mount plate and M39 adapter
 //             (10 mm plate without recesses, screw at mid thickness).
 //             Same groove, 1.5 mm deeper; not interchangeable with QM42.
@@ -81,6 +89,7 @@ function thread_spec_pitch(name) = _thread(name)[2];
 OPTSYS_QUICKMOUNTS = [
     ["QM42",     42,  7, 46, 3, 3.5, 1.9, 3.7, 4.9, 1.7, "M4"],
     ["QM42-EPI", 42, 10, 50, 3, 5,   3.4, 5.2, 6.4, 1.7, "M4"],
+    ["QM30",     30,  7, 34, 3, 3.5, 1.9, 3.7, 4.9, 1.5, "M3"],
 ];
 
 // Bayonet quick mounts (BQ, experimental, see lib/bayonet.scad): the same
