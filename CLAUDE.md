@@ -74,7 +74,7 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 Roughly by priority (the owner decides what comes next):
 
 - **Alignment and adjustment:** XY centering mount (a QM42 / BQ42 receptor in an inner ring moved by two screws against a spring or flexure); focus plate driven along the rods by a screw against a fixed plate; kinematic mirror mount (right-angle cage version agreed: `docs/design/mirror_mount_right_angle.md`); alignment discs (crosshair, pinhole) that fit the QM / BQ42 receptor or the lens thread.
-- **Beam path:** cage cube with a filter / dichroic slider (port of the owner's EPI design to the OptSys standards); filter holders (round and square); rigid light-tight tubes between plates and fixed baffles, for where a bellows isn't needed.
+- **Beam path:** 30 mm cage cube with top / bottom inserts (45° mirror, beamsplitter cube, post, cover; agreed: `docs/design/cage_cube.md`), later a filter / dichroic slider for it (port of the owner's EPI design); filter holders (round and square); rigid light-tight tubes between plates and fixed baffles, for where a bellows isn't needed.
 - **Ends of the optical train:** LED source plate with heatsink and diffuser; microscope slide holder (76 × 26); negative carrier for the enlarger; camera end plate (M42 / T2 / C-mount).
 - **Cage basics:** blind / end plates; adapter plates between the OptSys standards (50 / 60 / 70 / 100) and to Thorlabs 30 mm; rod couplers to extend rods; retaining rings and lens tubes; C-mount adapter.
 - **Mounting:** post holders and breadboard (M6) adapters; rail accessories (carriage-to-cage adapter, end stops, breadboard feet); better Z-on-XY carriage stacking (4 fixings with nuts instead of 2 self-tapping screws).
