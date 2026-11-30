@@ -280,6 +280,8 @@ module dims() {
                 str("Clamp 2x ", screw, " x ", clamp_len),
                 str("Post ", post_screw, " x ", post_len, ", slot +-", fmt2(travel))],
                [xr + 4 * dim_size, 0], dim_size, dim_z);
+    // length along the rods (the printed thickness), standing beside the left end of the base
+    dim_vertical([-x_out - 2, base_y - 1], L, fmt1(L), dim_size);
 }
 
 // ---------------------------------------------------------------------

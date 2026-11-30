@@ -337,6 +337,8 @@ module dims() {
         note_block([str("Ring M", ring_d, "x", ring_P, ", height ", ring_h, ", ID Ø", fmt1(ring_id)),
                     str("Clearance ", fmt2(ring_thread_clearance), " radial + ", fmt2(ring_thread_z_clearance), " axial")],
                    [ring_d / 2 + 5, ring_d / 2], dim_size, dim_z);
+        // ring height, standing beside the ring (left: the label falls outward)
+        dim_vertical([-ring_d / 2 - 2, 0], ring_h, fmt1(ring_h), dim_size);
     } else {
         xl = -W / 2 - 3;
         dim_linear([-W / 2, W / 2 + 2 * dim_size], [W / 2, W / 2 + 2 * dim_size], fmt1(W), dim_size, dim_z);
@@ -350,7 +352,7 @@ module dims() {
                     post_mount ? str("Post M4 nut, axis ", fmt2(ph), " above the base") : "No post mount"],
                    [W / 2 + 5, W / 2], dim_size, dim_z);
         // thickness, standing beside the right end of the base face
-        translate([W / 2 + 2, base_y - 1, 0]) rotate([90, 0, 0]) dim_linear([0, 0], [0, T], fmt1(T), dim_size, 0);
+        dim_vertical([W / 2 + 2, base_y - 1], T, fmt1(T), dim_size);
     }
 }
 
