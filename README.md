@@ -65,6 +65,18 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
       Thorlabs-compatible rods, 1 in and 1/2 in lenses with a printed ring; flush M3 set screws push the rods into V seats.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/mirror_mounts/README.md"><img src="docs/mirror_mount_cages.png" alt="Right-angle kinematic mirror mount in a 30 mm cage" width="100%"></a><br>
+      <b><a href="parts/mirror_mounts/README.md">Right-angle kinematic mirror mount</a></b><br>
+      90° fold for the 30 mm cage: cut first-surface mirror on a tip/tilt plate with steel balls, two adjusters against a pivot, springs on pins.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/quick_mount/README.md"><img src="docs/qm30_adapters.png" alt="QM30 tube adapters" width="100%"></a><br>
+      <b><a href="parts/quick_mount/README.md">QM30 ports and tube adapters</a></b><br>
+      The mirror mount's faces are plain QM30 receptors; printed adapters carry an M30 × 1.5 tube thread or a sleeve for a tube.
+    </td>
+  </tr>
 </table>
 
 All images are rendered from the `.scad` files in this repository.
@@ -74,11 +86,11 @@ All images are rendered from the `.scad` files in this repository.
 | Part | Folder | Standards | Description |
 |---|---|---|---|
 | Lens cage plate | [`parts/cage_plates`](parts/cage_plates/README.md) | OptSys 50, 60 mm, OptSys 70, OptSys 100 | Lens mount with retaining-ring thread, QM quick-mount receptor or BQ bayonet receptor (experimental), magnetic bellows recess, compliant rod clamps with V rod seats, engraved label, optional post mount |
-| QM lens adapter | [`parts/quick_mount`](parts/quick_mount/README.md) | QM42, QM42-EPI, BQ42 | Quick-mount adapter for enlarger lenses (L39), objectives (RMS, M25, ...) or M42 / T2 bellows, locked in a QM receptor plate by one screw, or a bayonet version (push and turn) with its TPU spring ring |
+| QM lens adapter | [`parts/quick_mount`](parts/quick_mount/README.md) | QM42, QM42-EPI, BQ42, QM30 | Quick-mount adapter for enlarger lenses (L39), objectives (RMS, M25, ...) or M42 / T2 bellows (QM30: a printed tube thread or a tube sleeve), locked in a QM receptor plate by one screw, or a bayonet version (push and turn) with its TPU spring ring |
 | OPM32 optic mount | [`parts/opm32`](parts/opm32/README.md) | OPM32 (Ø6 single rod), L39, M39x1, RMS, M42x1, QM42, BQ42 | Single-rod optic mount (Newport A-Line style): thread, plain bore, lens + retaining ring sized from the lens, or QM / BQ receptor; closed V rod seat pushed by an M4 knob, post mount, captive nuts |
 | Small lens cage plate | [`parts/cage_plates`](parts/cage_plates/lens_cage_plate_small.md) | 16 mm, 30 mm | Lens plate for the small standards: self-centering lens seat with printed retaining ring, V rod seats locked by flush M3 set screws in captive nuts (all four rods or two diagonal, 0° or 45°), post mount with optional flat base |
 | Cage post mount | [`parts/cage_mounts`](parts/cage_mounts/README.md) | 16 mm, 30 mm, OptSys 50, 60 mm, OptSys 70, OptSys 100 | Holds an assembled cage on a post by its two lower rods (CPMA style): round split seats that snap on, closed by M4 pull screws into captive nuts; one M4 screw into the post through an oval counterbored slot |
-| Right-angle kinematic mirror mount | [`parts/mirror_mounts`](parts/mirror_mounts/README.md) | 30 mm | 90° fold mirror for the cage (Newport OC1 style): triangular body with two cage faces, cut first-surface mirror on a tip/tilt plate, three steel balls, two M4 adjusters (M3, M4 × 0.5 or an M6 × 0.25 kit) against a pivot, extension springs on pins; V rod seats with M3 set screws, post mount |
+| Right-angle kinematic mirror mount | [`parts/mirror_mounts`](parts/mirror_mounts/README.md) | 30 mm | 90° fold mirror for the cage (Newport OC1 style): triangular body with two cage faces, cut first-surface mirror on a tip/tilt plate, three steel balls, two M4 adjusters (M3, M4 × 0.5 or an M6 × 0.25 kit) against a pivot, extension springs on pins; QM30 ports on both faces for printed tube adapters; V rod seats with M3 set screws, post mount |
 | Rail carriage | [`parts/rails`](parts/rails/README.md) | 2020 V-slot | Rack-and-pinion carriage on PTFE tubes, XY (stackable) and Z versions, with pinion, knob and rack |
 | Test coupons | [`parts/test_coupons`](parts/test_coupons/README.md) | Ø6 / Ø8 rods, lens threads, QM42 | Rod seat test (V seats vs round seat vs tight holes), internal thread test rings (L39 enlarger, RMS, M25 objectives) and bayonet quick-mount test (receptors, adapter, TPU spring rings) |
 
