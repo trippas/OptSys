@@ -349,6 +349,8 @@ module dims() {
                     str(len(locked_q), "x ", rod_screw, " x ", grub_len, " set screw + nut, ", ang, " deg"),
                     post_mount ? str("Post M4 nut, axis ", fmt2(ph), " above the base") : "No post mount"],
                    [W / 2 + 5, W / 2], dim_size, dim_z);
+        // thickness, standing beside the right end of the base face
+        translate([W / 2 + 2, base_y - 1, 0]) rotate([90, 0, 0]) dim_linear([0, 0], [0, T], fmt1(T), dim_size, 0);
     }
 }
 
