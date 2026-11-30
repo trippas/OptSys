@@ -8,7 +8,7 @@ A 90° fold mirror for the **30 mm** cage (16 and 60 mm later). Modelled on Newp
 
 ## How it works
 
-- **Body:** each cage face takes four Ø6 rods at 30, in blind bores 8 deep with 100° V seats. An **M3 set screw** (grub) through a captive nut pushes each rod into its V, entering from the triangular end faces, flush. Ø24 beam bores run from both faces to the mirror.
+- **Body:** each cage face takes four Ø6 rods at 30, in blind bores 8 deep with 100° V seats. An **M3 set screw** (grub) through a captive nut pushes each rod into its V, entering from the triangular end faces, flush. Ø24 beam bores run from both faces to the mirror. As on the plates, the three long edges of the prism are rounded (`corner_r` 3, shared with the plate outline) and every outline edge has a 0.5 chamfer; the rod and beam bores have 0.5 entry chamfers.
 - **Kinematics:** three **steel balls** (3/16 in from a bicycle shop, or 5/32 in) glued into 90° cones in the body bottom. **P** (−24, +21) is the pivot: the plate rides on it with a second cone. **A** (+24, +21) and **B** (−24, −21): an adjuster screw through a captive nut in the plate pushes its flat tip on the ball. A tilts the mirror about Y (in the plane of incidence), B about X. Every contact is metal (balls, screw tips, pins).
 - **Springs:** two Ø4 extension springs at (−10, ±22), cut to length, pull the plate onto the balls and take the backlash out of the threads. No hooks: a pin (steel wire, nail or paper clip, Ø1.5) crosses the last coil; on the body it goes in from the end face, on the plate it lies in a groove across the back.
 - **Mirror:** a cut **first-surface** mirror, rectangle 30 × 42 by default (the 45° footprint of a Ø24 beam is 24 × 34), also square or round. It is referenced on its **reflecting face** by three small pads at the corners, outside the beam, so it sits on the 45° plane whatever its thickness. A foam or felt pad behind it (barely compressed, 0.3) and a back cover with two M3 screws hold it: the mirror comes out from the back without touching the kinematics.
@@ -66,7 +66,7 @@ When cutting first-surface glass, score from the glass side so the coating isn't
 | Springs | `spring_x` −10, `spring_y` 22, `spring_channel_d` 5, `spring_pin_d` 1.5, `spring_pin_z` 22, `spring_preload` 8 |
 | Rods | `rod_depth` 8, `rod_play` 0.2, `rod_v_angle` 100, `rod_wall` 1.5, `rod_nut_clearance` 0.2 |
 | Post mount | `post_mount`, `post_z` 16, `post_nut_depth` 3.5, `post_hole_d` 4.5, `post_hole_extra` 1.5, `post_nut_clearance` 0.2 |
-| Body / Plate | `body_w` 52, `gap` 1.5, `lip_t` 1, `beam_d` 24, `adj_floor` 2, `plate_wall` 1.2, `corner_r` 3, `cover_t` 2, `cover_fit` 0.2 |
+| Body / Plate | `body_w` 52, `gap` 1.5, `lip_t` 1, `beam_d` 24, `adj_floor` 2, `plate_wall` 1.2, `corner_r` 3 (body edges and plate; above ~3.5 the bottom rounds reach the lower rod nut slots, an assert stops it), `cover_t` 2, `cover_fit` 0.2 |
 
 The asserts check every wall between the rod bores and set screws, the ball cones, the spring channels and pins, and the post nut (`min_wall` 1.2), and print the thinnest ones on the console.
 

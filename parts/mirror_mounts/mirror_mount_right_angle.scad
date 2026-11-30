@@ -138,7 +138,7 @@ beam_d = 24; // [10:0.5:30]
 adj_floor = 2; // [1:0.1:5]
 // Side walls of the plate around its pockets
 plate_wall = 1.2; // [1:0.1:4]
-// Corner radius of the plate
+// Corner radius of the body's long edges (apex and bottom corners) and of the plate outline
 corner_r = 3; // [0:0.5:8]
 // Thickness of the cover bar
 cover_t = 2; // [1:0.1:5]
@@ -306,6 +306,19 @@ w_feat = worst(WALLS_FEAT);
 // to the cage faces (all features) and to the end faces (balls, springs)
 wall_face = min([for (f = FEATURES) d - max([for (p = f[1][0]) (abs(p[0]) + p[1]) / r2])]);
 wall_end  = W / 2 - max(kin_y + cone_r, spring_y + spring_channel_d / 2);
+// rounded long edges of the body: arcs [center, start angle, end angle] in
+// the XZ profile (right half; the cuts are mirrored onto it with abs(x)).
+// Wall = distance from every cut outline (sampled) to the arcs.
+ARCS = [[[hyp_x - corner_r / tan(22.5), z_b + corner_r], -90, 45],
+        [[0, apex_z - corner_r * r2], 45, 90]];
+function arc_dist(p, a) = let(v = p - a[0], ang = atan2(v[1], v[0]))
+    ang >= a[1] && ang <= a[2] ? abs(norm(v) - corner_r)
+    : min(norm(p - (a[0] + corner_r * [cos(a[1]), sin(a[1])])), norm(p - (a[0] + corner_r * [cos(a[2]), sin(a[2])])));
+function outline_pts(P) = [for (i = [0:len(P) - 1], t = [0:0.1:0.95]) P[i] + t * (P[(i + 1) % len(P)] - P[i])];
+function round_wall(P) = min([for (p = outline_pts(P), a = ARCS) arc_dist([abs(p[0]), p[1]], a)]);
+WALLS_ROUND = concat([[min([for (c = ROD_CUTS) round_wall(c[0])]), "the rod bores and set screws"]],
+                     [for (f = FEATURES) [round_wall(f[1][0]), f[0]]]);
+w_round = corner_r > 0 ? worst(WALLS_ROUND) : [1e9, ""];
 
 // plate (XY): adjuster nuts (flats toward +-Y), cover nuts (flats toward +-X), springs, mirror pocket
 function hex_xy(c, ac, rot) = [for (i = [0:5]) c + ac / 2 * [cos(60 * i + rot), sin(60 * i + rot)]];
@@ -328,7 +341,8 @@ assert(str(standard) == "30mm", "Only the 30mm standard for now");
 assert(w_rod[0] >= min_wall, str("The rod bores / set screws come ", fmt2(w_rod[0]), " mm from ", w_rod[1], " (needs ", min_wall, "): move it (kin_x, kin_y, spring_x, spring_y, spring_pin_z, post_z)"));
 assert(w_feat[0] >= min_wall, str("Wall ", w_feat[1], " is ", fmt2(w_feat[0]), " mm (needs ", min_wall, "): move one of them"));
 assert(wall_face >= min_wall, str("A ball cone, spring channel or the post nut comes ", fmt2(wall_face), " mm from a cage face: lower spring_pin_z or post_z"));
-assert(wall_end >= min_wall, str("A ball cone or spring channel comes ", fmt2(wall_end), " mm from an end face: increase body_w or reduce kin_y / spring_y"));
+assert(w_round[0] >= min_wall, str("corner_r is too large: the rounded body edges come ", fmt2(w_round[0]), " mm from ", w_round[1], " (needs ", min_wall, ")"));
+assert(wall_end >= min_wall,str("A ball cone or spring channel comes ", fmt2(wall_end), " mm from an end face: increase body_w or reduce kin_y / spring_y"));
 assert(gap / 2 < br / r2 - 0.3, "gap is too large for the balls: the pivot ball would not touch both cones");
 assert(Du >= 5, str("The optic is too small for a useful beam (", fmt1(Du), " mm)"));
 assert(min([for (p = PADS) in_window(p, pad_d / 2)]) >= 1, "The front pads fall inside the beam window: use a larger optic");
@@ -358,19 +372,31 @@ echo(str("Springs: Ø4 extension, pin to pin ", fmt1(pin_to_pin), " mm: cut them
 echo(str("Rods Ø", rod_d, " at ", s, ", ", rod_depth, " deep in ", rod_v_angle, " deg V seats: 8x ", rod_screw, " x ", grub_len, " set screw + nut from the end faces. Cover: 2x ", cover_screw, " x ", cover_len, " + nuts",
          post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the -Y end face, stud ", fmt1(post_end + W / 2), " mm into the body") : ""));
 echo(str("Walls: rods to ", w_rod[1], " ", fmt2(w_rod[0]), ", ", w_feat[1], " ", fmt2(w_feat[0]), ", to the cage faces ", fmt2(wall_face), ", to the end faces ", fmt2(wall_end),
+         corner_r > 0 ? str(", rounded edges to ", w_round[1], " ", fmt2(w_round[0])) : "",
          "; plate: pockets to the mirror ", fmt2(wall_plate_in), ", between pockets ", fmt2(wall_plate_mix), ", to the edges ", fmt2(wall_plate_out)));
 
 // ---------------------------------------------------------------------
 // Body
 // ---------------------------------------------------------------------
+// XZ profile: the triangle with its three long edges rounded
+module body2d() {
+    offset(r = corner_r) offset(delta = -corner_r) polygon([[-hyp_x, z_b], [hyp_x, z_b], [0, apex_z]]);
+}
+
 module body() {
-    difference() {
-        xz_extrude(W) polygon([[-hyp_x, z_b], [hyp_x, z_b], [0, apex_z]]);
+    render(convexity = 6) difference() {
+        // along Y, with the outline edges of both end faces chamfered
+        rotate([90, 0, 0]) translate([0, 0, -W / 2]) chamfered_extrude(W, edge_chamfer, chamfer_steps, eps) body2d();
         for (sd = [1, -1]) face(sd) {
             translate([0, 0, -d - 2]) cylinder(d = beam_d, h = d + 3, $fn = 96);
-            for (qx = [-1, 1], qy = [-1, 1]) translate([qx * sx, qy * sx, 0]) mirror([0, qy < 0 ? 1 : 0, 0])
+            // entry chamfer of the beam bore
+            translate([0, 0, -edge_chamfer]) cylinder(d1 = beam_d, d2 = beam_d + 2 * (edge_chamfer + 1), h = edge_chamfer + 1, $fn = 96);
+            for (qx = [-1, 1], qy = [-1, 1]) translate([qx * sx, qy * sx, 0]) mirror([0, qy < 0 ? 1 : 0, 0]) {
                 rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, rod_nut_clearance,
                                   -rod_depth, 0, -rod_depth / 2, 0, W / 2 - sx + 1);
+                // entry chamfer of the rod seat (guides the rod in)
+                translate([0, 0, -edge_chamfer]) drafted_convex(edge_chamfer, edge_chamfer, eps) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_play / 2);
+            }
         }
         for (k = KIN) translate([k[0], k[1], z_c]) ball_cone_cut(bd, z_c - z_b + 1);
         for (sy = [1, -1]) {
@@ -399,7 +425,7 @@ module window2d() {
 module plate2d() { offset(r = corner_r) offset(delta = -corner_r) square([2 * Xp, W], center = true); }
 
 module plate() {
-    difference() {
+    render(convexity = 6) difference() {
         union() {
             difference() {
                 translate([0, 0, z_back]) chamfered_extrude(T_p, edge_chamfer, chamfer_steps, eps) plate2d();
@@ -435,7 +461,7 @@ module plate() {
 module cover() {
     difference() {
         union() {
-            translate([0, 0, z_back - cover_t]) linear_extrude(cover_t) hull() for (sxx = [-1, 1]) translate([sxx * cover_x, 0]) circle(d = c_ac + 3);
+            translate([0, 0, z_back - cover_t]) chamfered_extrude(cover_t, edge_chamfer, chamfer_steps, eps) hull() for (sxx = [-1, 1]) translate([sxx * cover_x, 0]) circle(d = c_ac + 3);
             translate([0, 0, z_back - eps]) linear_extrude(z_felt - z_back + eps) optic2d(optic_fit / 2 - cover_fit / 2);
         }
         for (sxx = [-1, 1]) translate([sxx * cover_x, 0, z_back - cover_t - 1]) cylinder(d = clearance_d(cover_screw), h = cover_t + 2, $fn = 24);

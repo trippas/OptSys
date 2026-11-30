@@ -93,3 +93,4 @@ Checked in CAD with sections (`section` in the part) and numerically:
 - **Round mirror:** clear aperture Ø14.7; pads at 90 / 230 / 310° (outside the beam window).
 - **M6 × 0.25:** the bushing bore is a placeholder (Ø8 × 6) and does not fit at y = 21 with the 52 plate; measure the kit.
 - **lib/:** `rod_grub_seat_cut()` (`rod_seats.scad`, the set screw seat of `lens_cage_plate_small`, not yet used by that part), `kinematics.scad` (ball cones, knurled knob, resolution), ball and adjuster tables and hex head heights (`hardware.scad`), `prism_dist()` for the wall asserts (`geometry.scad`).
+- **Finish (owner, 2026-11-30):** the body follows the plates' style: long edges rounded with `corner_r` 3 (same as the plate), 0.5 stepped chamfer on every outline edge (body, plate, cover bar), 0.5 entry chamfers on the rod and beam bores. `corner_r` is limited by the lower rod nut slots (2.7 mm of wall at 3, 0.3 at 4): asserted.
