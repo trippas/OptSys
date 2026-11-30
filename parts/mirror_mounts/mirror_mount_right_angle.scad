@@ -14,7 +14,8 @@
 //  balls; a pin through the last coil holds each end.
 //
 //  Optic: a cut first-surface mirror, referenced on its reflecting face by
-//  three printed pads, pushed by a foam / felt pad from a back cover.
+//  three printed pads, pushed by a felt pad and a loose backing block
+//  held by two screws with large washers.
 //
 //  Ports: a QM30 receptor on each cage face (lib/quickmount.scad), locked by
 //  an M3 set screw from the +Y end face: printed adapters (tube thread,
@@ -36,7 +37,7 @@ use <../../lib/optsys.scad>
 
 /* [Output] */
 // What to generate (printable parts are placed in their print orientation)
-part = "assembly"; // [assembly:Assembly (view), body:Body, plate:Mirror plate, cover:Mirror cover, knob:Knob]
+part = "assembly"; // [assembly:Assembly (view), body:Body, plate:Mirror plate, block:Mirror backing block, knob:Knob]
 // Assembly cut by a plane y = const (keeps the +Y side; look from -Y): checks the walls between the rod screws, the balls and the springs
 section = "none"; // [none:No section, rods:Through the -Y rods (y = -s/2), kinematics:Through ball B (y = -kin_y), springs:Through a spring (y = -spring_y), center:Through the optical plane (y = 0)]
 // Show dimensions and key data in the preview (F5) only: never rendered or exported
@@ -65,7 +66,7 @@ optic_t = 1; // [0.3:0.05:6]
 optic_fit = 0.4; // [0:0.05:1.5]
 // Foam or felt pad behind the mirror, uncompressed thickness
 pad_t = 1; // [0:0.1:5]
-// How much the cover compresses the pad
+// How much the backing block compresses the pad
 pad_compression = 0.3; // [0:0.05:2]
 // Height of the three front pads that touch the reflecting face at its corners
 front_pad_h = 0.3; // [0.1:0.05:1]
@@ -148,10 +149,12 @@ adj_floor = 2; // [1:0.1:5]
 plate_wall = 1.2; // [1:0.1:4]
 // Corner radius of the body's long edges (apex and bottom corners) and of the plate outline
 corner_r = 3; // [0:0.5:8]
-// Thickness of the cover bar
-cover_t = 2; // [1:0.1:5]
-// Clearance of the cover plug in the mirror pocket
-cover_fit = 0.2; // [0:0.05:1]
+// Clearance of the backing block in the mirror pocket
+block_fit = 0.2; // [0:0.05:1]
+// Washers under the two block screws: they reach over the ends of the block (12 = DIN 9021 M4 / fender washer)
+washer_d = 12; // [8:0.5:20]
+// Washer thickness
+washer_t = 1; // [0.5:0.1:3]
 
 /* [Quality] */
 $fn = 64;
@@ -166,7 +169,7 @@ cover_screw = "M3";
 post_nut = "M4";
 lip_rim = 1;            // lip kept around the window, inside the optic
 pad_d = 2;              // front pads
-pad_inset = 2;          // front pad centers from the optic edges
+pad_inset = 1.5;        // front pad centers from the optic edges
 min_wall = 1.2;
 edge_chamfer = 0.5;
 post_d = 12.7;          // metric post (OPTSYS_POST_D, lib/standards.scad)
@@ -242,7 +245,7 @@ z_nt  = z_tip - gap - 0.5;                         // nut (bushing) top: the bal
 z_nb  = z_nt - a_t;
 z_back = bushed ? z_nt - bushing_l : z_nb - adj_floor;
 T_p   = z_pf - z_back;                             // plate thickness
-z_felt = -(optic_t + pad_t - pad_compression);     // back of the pad = top of the cover plug
+z_felt = -(optic_t + pad_t - pad_compression);     // back of the pad = front of the backing block
 
 // optic
 o_w = optic_shape == "round" ? (optic_d_set > 0 ? optic_d_set : 25.4) : optic_w_set > 0 ? optic_w_set : 30;
@@ -253,18 +256,25 @@ ox = o_l / 2; oy = o_w / 2;
 Du = optic_shape == "round" ? min(beam_d, r2 * (ox - lip_rim - z_pf))
                             : min(beam_d, o_w - 2 * lip_rim, r2 * (ox - lip_rim - z_pf));
 win = [Du / r2 + 0.3, Du / 2 + 0.3];               // window ellipse semi-axes (+0.3 margin)
+// two pads at the corners of the -Y long side, one in the middle of the +Y
+// side (outside the window): the mirror center, where the backing block
+// pushes, is well inside their triangle
 PADS = optic_shape == "round" ? [for (a = [90, 230, 310]) (ox - pad_inset) * [cos(a), sin(a)]]
-     : [[-ox + pad_inset, -oy + pad_inset], [-ox + pad_inset, oy - pad_inset], [ox - pad_inset, oy - pad_inset]];
+     : [[-ox + pad_inset, -oy + pad_inset], [ox - pad_inset, -oy + pad_inset], [0, oy - pad_inset]];
 function in_window(p, grow) = min([for (c = [-z_pf, z_pf]) pow((p[0] - c) / (win[0] + grow), 2) + pow(p[1] / (win[1] + grow), 2)]);
 
-// cover screws (M3 into captive nuts open toward the front, flats toward X)
+// block screws (M3 into captive nuts open toward the front, flats toward X):
+// their washers reach over the ends of the backing block
 c_af = nut_af(cover_screw) + adj_nut_clearance;
 c_ac = nut_ac(nut_af(cover_screw)) + adj_nut_clearance;
 c_t  = nut_t(cover_screw) + adj_nut_clearance;
 cover_x = ox + optic_fit / 2 + plate_wall + c_af / 2;
-z_cnb = z_back + adj_floor;                        // cover nut bottom
-cover_len = screw_len(cover_t + adj_floor + c_t + 0.5);
-cover_tip = z_back - cover_t + cover_len;
+z_cnb = z_back + adj_floor;                        // block screw nut bottom
+cover_len = screw_len(washer_t + adj_floor + c_t + 0.5);
+cover_tip = z_back - washer_t + cover_len;
+block_x = ox + optic_fit / 2 - block_fit / 2;      // end of the block along X
+block_c = min(edge_chamfer, (z_felt - z_back) / 4);   // its edge chamfer
+washer_over = block_x - block_c - (cover_x - washer_d / 2);  // flat bearing of each washer on the block
 
 // springs
 pin_hole = spring_pin_d + 0.2;
@@ -384,11 +394,12 @@ assert(wall_end >= min_wall,str("A ball cone or spring channel comes ", fmt2(wal
 assert(gap / 2 < br / r2 - 0.3, "gap is too large for the balls: the pivot ball would not touch both cones");
 assert(Du >= 5, str("The optic is too small for a useful beam (", fmt1(Du), " mm)"));
 assert(min([for (p = PADS) in_window(p, pad_d / 2)]) >= 1, "The front pads fall inside the beam window: use a larger optic");
-assert(z_back <= z_felt - 1, str("The plate is too thin for the mirror and its pad (cover plug ", fmt2(z_felt - z_back), " mm): reduce optic_t or pad_t"));
+assert(z_back <= z_felt - 1, str("The plate is too thin for the mirror and its pad (backing block ", fmt2(z_felt - z_back), " mm): reduce optic_t or pad_t"));
+assert(washer_over >= 1, str("The block screw washers reach only ", fmt2(washer_over), " mm over the backing block (needs 1): use larger washers (washer_d ", fmt1(2 * (cover_x - block_x + block_c + 1)), ")"));
 assert(wall_plate_in >= min_wall, str("A plate nut or spring channel comes ", fmt2(wall_plate_in), " mm from the mirror pocket: move kin_x / kin_y / spring_y"));
 assert(wall_plate_mix >= min_wall, str("Two plate pockets are ", fmt2(wall_plate_mix), " mm apart: move kin_x / kin_y / spring_x"));
 assert(wall_plate_out >= plate_wall - eps, str("A plate pocket comes ", fmt2(wall_plate_out), " mm from the plate edge: increase body_w or reduce kin_y / spring_y"));
-assert(cover_tip <= z_b - 0.5, "The cover screws would reach the body: reduce adj_floor");
+assert(cover_tip <= z_b - 0.5, "The block screws would reach the body: reduce adj_floor");
 assert(res_AB > 2, "The spring resultant is outside the P-A-B triangle: move spring_x / spring_y");
 assert(spring_cut > 2, str("The pins are only ", fmt1(pin_to_pin), " mm apart: raise spring_pin_z or reduce spring_preload"));
 assert(min(wall_port_rod, wall_port_grub) >= min_wall, str("The QM30 port bore comes ", fmt2(min(wall_port_rod, wall_port_grub)), " mm from the rod holes / set screw nuts: reduce qm_bore_clearance"));
@@ -412,7 +423,7 @@ echo(str("Adjusters ", adjuster, " (pitch ", pitch, "): A ", fmt1(res_A), " mrad
          " x ", adj_len, " hex head (ISO 4017) in the knobs, ", bushed ? "bushings" : str(ap, " nuts"), ", travel +-", fmt1(travel), ". Balls: 3x ", ball, " (Ø", fmt2(bd), "), glued into the body"));
 echo(str("Springs: Ø4 extension, pin to pin ", fmt1(pin_to_pin), " mm: cut them to ", fmt1(spring_cut), " (preload ", spring_preload, "); the stretch changes up to +-", fmt1(stretch), " over +-", tilt_range,
          " deg. Pins Ø", spring_pin_d, ": body ", fmt1(W / 2 - sy0), " long from the end faces, plate ", groove_l, " in the back grooves"));
-echo(str("Rods Ø", rod_d, " at ", s, ", ", rod_depth, " deep in ", rod_v_angle, " deg V seats: 8x ", rod_screw, " x ", grub_len, " set screw + nut from the end faces (nut ", fmt2(rod_nut_wall), " from the rod hole and from the end face). Ports: QM30 receptors (bore Ø", fmt2(2 * port_rb), "), ", lock_screw, " x ", lock_len, " set screw + nut from the +Y end face. Cover: 2x ", cover_screw, " x ", cover_len, " + nuts",
+echo(str("Rods Ø", rod_d, " at ", s, ", ", rod_depth, " deep in ", rod_v_angle, " deg V seats: 8x ", rod_screw, " x ", grub_len, " set screw + nut from the end faces (nut ", fmt2(rod_nut_wall), " from the rod hole and from the end face). Ports: QM30 receptors (bore Ø", fmt2(2 * port_rb), "), ", lock_screw, " x ", lock_len, " set screw + nut from the +Y end face. Backing block: 2x ", cover_screw, " x ", cover_len, " + nut + Ø", washer_d, " washer (", fmt1(washer_over), " mm over the block)",
          post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the -Y end face, stud ", fmt1(post_end + W / 2), " mm into the body") : ""));
 echo(str("Walls: rods to ", w_rod[1], " ", fmt2(w_rod[0]), ", ", w_feat[1], " ", fmt2(w_feat[0]), ", to the cage faces ", fmt2(wall_face), ", to the end faces ", fmt2(wall_end),
          corner_r > 0 ? str(", rounded edges to ", w_round[1], " ", fmt2(w_round[0])) : "",
@@ -458,7 +469,7 @@ module body() {
 }
 
 // ---------------------------------------------------------------------
-// Plate, cover, knob
+// Plate, backing block, knob
 // ---------------------------------------------------------------------
 module optic2d(off = 0) {
     if (optic_shape == "round") circle(d = o_w + 2 * off, $fn = 128);
@@ -490,7 +501,7 @@ module plate() {
                 translate([0, 0, z_nt - eps]) cylinder(d = max(clearance_d(ap), bd + 1), h = z_pf - z_nt + 1, $fn = 32);
             } else translate([0, 0, z_nb]) cylinder(d = a_ac, h = z_pf - z_nb + 1, $fn = 6);
         }
-        // cover screws and their nuts, open toward the front
+        // block screws and their nuts, open toward the front
         for (sxx = [-1, 1]) translate([sxx * cover_x, 0, 0]) {
             translate([0, 0, z_back - 1]) cylinder(d = clearance_d(cover_screw), h = T_p + 2, $fn = 24);
             translate([0, 0, z_cnb]) rotate(30) cylinder(d = c_ac, h = z_pf - z_cnb + 1, $fn = 6);
@@ -503,14 +514,11 @@ module plate() {
     }
 }
 
-module cover() {
-    difference() {
-        union() {
-            translate([0, 0, z_back - cover_t]) chamfered_extrude(cover_t, edge_chamfer, chamfer_steps, eps) hull() for (sxx = [-1, 1]) translate([sxx * cover_x, 0]) circle(d = c_ac + 3);
-            translate([0, 0, z_back - eps]) linear_extrude(z_felt - z_back + eps) optic2d(optic_fit / 2 - cover_fit / 2);
-        }
-        for (sxx = [-1, 1]) translate([sxx * cover_x, 0, z_back - cover_t - 1]) cylinder(d = clearance_d(cover_screw), h = cover_t + 2, $fn = 24);
-    }
+// Loose block between the pad and the washers of the two screws: a flat
+// slab, printed on either face. Flush with the plate back when the
+// washers are tight, so the pad is compressed by pad_compression.
+module block() {
+    translate([0, 0, z_back]) chamfered_extrude(z_felt - z_back, block_c, chamfer_steps, eps) optic2d(optic_fit / 2 - block_fit / 2);
 }
 
 module knob() { knurled_knob(kd, knob_h, knob_ridges, ap); }
@@ -530,7 +538,7 @@ module ghosts() {
         translate([0, 0, -rod_depth]) cylinder(d = rod_d, h = rod_depth + 50, $fn = 24);
         mirror([0, qy < 0 ? 1 : 0, 0]) translate([0, rod_d / 2, -rod_depth / 2]) rotate([-90, 0, 0]) cylinder(d = 3, h = grub_len, $fn = 16);
     }
-    // mirror, balls, adjuster screws, springs and pins, cover screws
+    // mirror, balls, adjuster screws, springs and pins, block screws and washers
     translate([0, 0, -optic_t]) linear_extrude(optic_t) optic2d();
     for (k = KIN) translate([k[0], k[1], z_c]) sphere(d = bd, $fn = 24);
     for (k = [A, B]) translate([k[0], k[1], z_kb]) {
@@ -542,7 +550,11 @@ module ghosts() {
         translate([spring_x - groove_l / 2, sy * spring_y, z_pin_p]) rotate([0, 90, 0]) cylinder(d = spring_pin_d, h = groove_l, $fn = 12);
         translate([spring_x, sy * sy0, spring_pin_z]) rotate([sy > 0 ? -90 : 90, 0, 0]) cylinder(d = spring_pin_d, h = W / 2 - sy0, $fn = 12);
     }
-    for (sxx = [-1, 1]) translate([sxx * cover_x, 0, z_back - cover_t - 3]) { cylinder(d = 5.5, h = 3, $fn = 16); cylinder(d = 3, h = cover_len + 3, $fn = 12); }
+    for (sxx = [-1, 1]) translate([sxx * cover_x, 0, z_back - washer_t]) {
+        cylinder(d = washer_d, h = washer_t, $fn = 32);
+        translate([0, 0, -3]) cylinder(d = 5.5, h = 3, $fn = 16);
+        cylinder(d = 3, h = cover_len, $fn = 12);
+    }
     if (post_mount) translate([0, -W / 2, post_z]) rotate([90, 0, 0]) cylinder(d = post_d, h = 30);
     // QM30 adapters in the ports and their lock set screws
     for (sd = [1, -1]) face(sd) {
@@ -583,7 +595,7 @@ module plate_dims() {
     dim_linear([-kin_x - 6, -kin_y], [-kin_x - 6, kin_y], str("B ", lever_B), dim_size, zt);
     note_block([str("Plate ", 2 * Xp, " x ", W, " x ", fmt1(T_p), ", front down"),
                 str("Mirror ", optic_shape == "round" ? str("Ø", o_w) : str(o_l, " x ", o_w), " x ", optic_t, ", aperture Ø", fmt1(Du)),
-                str(adjuster, " nuts from the front; 2x ", cover_screw, " cover nuts")],
+                str(adjuster, " nuts from the front; 2x ", cover_screw, " block screw nuts")],
                [Xp + 5, W / 2], dim_size, zt);
     dim_vertical([Xp + 2, -W / 2 - 1], T_p, fmt1(T_p), dim_size);
 }
@@ -599,16 +611,16 @@ if (part == "body") {
 } else if (part == "plate") {
     mirror([0, 0, 1]) translate([0, 0, -z_pf]) plate();
     if (show_dims) %plate_dims();
-} else if (part == "cover") {
-    translate([0, 0, -(z_back - cover_t)]) cover();
-    if (show_dims) %note_block([str("Cover: plug ", fmt2(z_felt - z_back), " high on a ", cover_t, " bar, 2x ", cover_screw, " x ", cover_len)], [cover_x + 6, 6], dim_size, z_felt - z_back + cover_t + 0.5);
+} else if (part == "block") {
+    translate([0, 0, -z_back]) block();
+    if (show_dims) %note_block([str("Backing block ", fmt2(z_felt - z_back), " thick, held by 2x ", cover_screw, " x ", cover_len, " + Ø", washer_d, " washers")], [block_x + 6, oy], dim_size, z_felt - z_back + 0.5);
 } else if (part == "knob") {
     knob();
     if (show_dims) %note_block([str("Knob Ø", kd, " x ", knob_h, " for an ", ap, " x ", adj_len, " hex head screw"), "Head pocket on the bed face: press and glue the head"], [kd / 2 + 4, kd / 2], dim_size, knob_h + 0.5);
 } else if (part == "assembly") {
     cut() color("SteelBlue") body();
     cut() color("Goldenrod") plate();
-    cut() color("Orange") cover();
+    cut() color("Orange") block();
     cut() color("DimGray") for (k = [A, B]) translate([k[0], k[1], z_kb]) knob();
     %cut() ghosts();
     cut() color("Red", 0.3) beam();
