@@ -65,6 +65,18 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
       Thorlabs-compatible rods, 1 in and 1/2 in lenses with a printed ring; flush M3 set screws push the rods into V seats.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/mirror_mounts/README.md"><img src="docs/mirror_mount_cages.png" alt="Right-angle kinematic mirror mount in a 30 mm cage" width="100%"></a><br>
+      <b><a href="parts/mirror_mounts/README.md">Right-angle kinematic mirror mount</a></b><br>
+      90° fold for the 30 mm cage: cut first-surface mirror on a tip/tilt plate with steel balls, two adjusters against a pivot, springs on pins.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/quick_mount/README.md"><img src="docs/qm30_adapters.png" alt="QM30 tube adapters" width="100%"></a><br>
+      <b><a href="parts/quick_mount/README.md">QM30 ports and tube adapters</a></b><br>
+      The mirror mount's faces are plain QM30 receptors; printed adapters carry an M30 × 1.5 tube thread or a sleeve for a tube.
+    </td>
+  </tr>
 </table>
 
 All images are rendered from the `.scad` files in this repository.

@@ -32,6 +32,18 @@ Values for the mirror; the reflected beam turns twice as much. The console print
 | `square` | 30 × 30 | Ø18 |
 | `round` | Ø25.4 | Ø14.7 |
 
+## In a cage
+
+The mount folds a 30 mm cage by 90°. Here each arm has two [small lens plates](../cage_plates/lens_cage_plate_small.md) and a [cage post mount](../cage_mounts/README.md); the mount stands on its own post. One port holds a QM30 sleeve adapter with a Ø25 tube (a light-tight path up to the first plate), the other an M30 × 1.5 adapter for a printed tube:
+
+![Right-angle mirror mount between two 30 mm cages with small lens plates, cage post mounts and posts; a Ø25 tube in a sleeve adapter on one port, an M30 x 1.5 adapter on the other](../../docs/mirror_mount_cages.png)
+
+The ports up close: the adapters seat on the cage faces between the rods, and the lock set screws and rod set screws are all reached from the top end face (the post is at the bottom):
+
+![Close-up of the QM30 ports: sleeve adapter with a tube on one face, M30 x 1.5 adapter on the other](../../docs/mirror_mount_ports.png)
+
+The tube is a plain commercial tube (cardboard, PVC, aluminium). There is no printed OptSys tube part yet; the M30 × 1.5 adapter is ready for one.
+
 ## Hardware
 
 The console prints the lengths for the current settings; for the defaults:
