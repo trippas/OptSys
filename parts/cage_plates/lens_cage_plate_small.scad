@@ -92,6 +92,8 @@ rod_play = 0.2; // [0.05:0.05:1]
 rod_v_angle = 100; // [60:1:150]
 // Wall between the nut and the side face: the only wall that carries the screw load (the nut slot is open toward the rod). Not below 1
 nut_wall = 1.2; // [1:0.1:3]
+// Fit of the M3 set screw nuts in their slots: clearance added to across-flats, across-corners and thickness. Lower it if the nuts are loose (0.1, 0.05), raise it if they don't go in
+rod_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Post mount] */
 // Captive M4 nut at the bottom, for an M4 stud into a post
@@ -104,6 +106,8 @@ post_nut_depth_set = 0; // [0:0.1:10]
 post_hole_d = 4.5; // [3:0.05:6]
 // How far the stud hole continues past the nut (shortened to keep 0.8 mm from the ring thread)
 post_hole_extra = 1.5; // [0:0.1:5]
+// Fit of the M4 post nut in its slot: clearance added to across-flats, across-corners and thickness. Lower it if the nut is loose (0.1, 0.05), raise it if it doesn't go in
+post_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Plate] */
 // Plate width (0 = from standard: 44 / 28; grows to fit the nuts, 46 at 45 deg)
@@ -114,8 +118,6 @@ plate_t_set = 0; // [0:0.5:30]
 corner_r = 2; // [0:0.1:6]
 // Outline edge chamfer (0 = none)
 edge_chamfer = 0.5; // [0:0.1:2]
-// Clearance added to across-flats, across-corners and thickness of the nut slots
-nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Quality] */
 $fn = 96;
@@ -178,8 +180,8 @@ function locked(q) = rod_lock == "all" || q[0] == q[1];
 QUADS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 n_af = nut_af(rod_screw); n_t = nut_t(rod_screw);
 screw_hole_d = clearance_d(rod_screw);
-slot_w = nut_ac(n_af) + nut_clearance;            // across corners: width across the screw axis
-slot_d = n_t + nut_clearance;                     // thickness along the screw axis
+slot_w = nut_ac(n_af) + rod_nut_clearance;            // across corners: width across the screw axis
+slot_d = n_t + rod_nut_clearance;                     // thickness along the screw axis
 // Along the screw axis, from the rod center. The nut slot is open toward
 // the rod: its face sits rod_gap outside the rod surface (the screw pushes
 // the rod in and the nut out, so only the outer wall carries load).
@@ -204,7 +206,7 @@ function slot_axis_dist(q) = let(p = sx * q, u = rod_u(q), v = rod_perp(q),
 // set screw (grub): flush with the side face when the rod is seated; at
 // least through the nut
 grub_max = s_face - rod_d / 2;
-grub_min = s_out - nut_clearance / 2 - rod_d / 2;
+grub_min = s_out - rod_nut_clearance / 2 - rod_d / 2;
 grub_len = screw_len_fit(grub_min, grub_max, set_screw_lengths());
 
 // post mount
@@ -212,8 +214,8 @@ ph       = post_h > 0 ? post_h : min(W, W_std) / 2;
 post_nut_depth = post_nut_depth_set > 0 ? post_nut_depth_set : is16 ? 3 : 3.5;
 base_y   = -ph;
 p_af = nut_af(post_nut); p_t = nut_t(post_nut);
-post_w   = nut_ac(p_af) + nut_clearance;
-post_d   = p_t + nut_clearance;
+post_w   = nut_ac(p_af) + post_nut_clearance;
+post_d   = p_t + post_nut_clearance;
 post_ny  = base_y + post_nut_depth;
 post_top = post_ny + post_d / 2;                  // slot face toward the axis
 post_hole_end = max(post_top, min(post_top + post_hole_extra, -(cut_r + wall)));
@@ -232,8 +234,8 @@ lower_corners    = [for (q = locked_q) if (q[1] < 0) each slot_corners(q)];
 wall_base_nut    = lower_corners == [] ? 1e9 : min([for (c = lower_corners) c[1]]) - base_y;
 wall_post_thread = -post_top - cut_r;
 wall_post_base   = post_nut_depth - post_d / 2;
-wall_nut_floor   = nut_z - (n_af + nut_clearance) / 2;
-wall_post_floor  = nut_z - (p_af + nut_clearance) / 2;
+wall_nut_floor   = nut_z - (n_af + rod_nut_clearance) / 2;
+wall_post_floor  = nut_z - (p_af + post_nut_clearance) / 2;
 // largest lens that keeps the ring thread `wall` from the rod holes
 max_ring_d = floor(2 * (rod_r - hole_r - wall) - ring_thread_clearance);
 max_lens_d = max_ring_d - 2 * margin;
@@ -296,13 +298,13 @@ module hardware_cuts() {
         // round set screw hole along the screw axis, from the rod to the side face (the hex key reaches the screw)
         translate([0, 0, nut_z]) rotate([0, 90, 0]) cylinder(d = screw_hole_d, h = s_face + 2, $fn = 48);
         // captive nut, flats toward the faces, open on the front face
-        captive_nut_slot_flat([(s_in + s_out) / 2, 0, nut_z], "x", n_af, n_t, T, nut_clearance);
+        captive_nut_slot_flat([(s_in + s_out) / 2, 0, nut_z], "x", n_af, n_t, T, rod_nut_clearance);
         // open toward the rod hole: cut away the thin material between them
-        if (slit_hw > 0) translate([0, -slit_hw, nut_z - (n_af + nut_clearance) / 2]) cube([s_in + eps, 2 * slit_hw, T]);
+        if (slit_hw > 0) translate([0, -slit_hw, nut_z - (n_af + rod_nut_clearance) / 2]) cube([s_in + eps, 2 * slit_hw, T]);
     }
     if (post_mount) {
         translate([0, base_y - 1, nut_z]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_hole_end - base_y + 1, $fn = 48);
-        captive_nut_slot_flat([0, post_ny, nut_z], "y", p_af, p_t, T, nut_clearance);
+        captive_nut_slot_flat([0, post_ny, nut_z], "y", p_af, p_t, T, post_nut_clearance);
     }
 }
 
