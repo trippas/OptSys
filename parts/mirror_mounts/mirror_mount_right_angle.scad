@@ -182,7 +182,11 @@ cone_apex = ball_cone_apex(bd);
 cone_r    = z_c + cone_apex - z_b;                 // body cone radius at the bottom face
 
 // rod cuts in a face (local: x toward the hypotenuse, y = Y, z outward)
-g        = rod_grub_slot(rod_d, rod_play, rod_screw, rod_nut_clearance);
+// Set screw nuts centered between the rod hole and the end face: the rod
+// hole stays closed, and the outer wall (it carries the screw load: the
+// screw pushes the nut outward) is as thick as the inner one.
+rod_nut_wall = ((W / 2 - sx) - hole_r - (nut_t(rod_screw) + rod_nut_clearance)) / 2;
+g        = rod_grub_slot(rod_d, rod_play, rod_screw, rod_nut_clearance, hole_r + rod_nut_wall - rod_d / 2);
 dep_slot = rod_depth / 2 + g[3] / 2;
 rod_reach = max(rod_depth + hole_r, dep_slot + g[2] / 2);   // depth + in-plane extent, worst cut
 // d: the rod cuts of the two faces must not meet near the apex (note's
@@ -353,7 +357,9 @@ assert(wall_plate_out >= plate_wall - eps, str("A plate pocket comes ", fmt2(wal
 assert(cover_tip <= z_b - 0.5, "The cover screws would reach the body: reduce adj_floor");
 assert(res_AB > 2, "The spring resultant is outside the P-A-B triangle: move spring_x / spring_y");
 assert(spring_cut > 2, str("The pins are only ", fmt1(pin_to_pin), " mm apart: raise spring_pin_z or reduce spring_preload"));
-assert(grub_len != undef, str("No stock ", rod_screw, " set screw between ", fmt1(grub_min), " and ", fmt1(grub_max), " mm: increase body_w"));
+assert(rod_nut_wall >= min_wall, str("The rod set screw nuts leave ", fmt2(rod_nut_wall), " mm to the rod hole and to the end face (needs ", min_wall, "): increase body_w"));
+assert(g[4] == 0, "The rod set screw nut slots open into the rod holes: increase body_w");
+assert(grub_len != undef,str("No stock ", rod_screw, " set screw between ", fmt1(grub_min), " and ", fmt1(grub_max), " mm: increase body_w"));
 assert(adj_len != undef, str("No stock ", ap, " screw of ", fmt1(adj_len_min), " mm: reduce knob_h or tilt_range"));
 assert(post_nut_depth - p_t / 2 >= 1, "The post nut is too close to the end face: increase post_nut_depth");
 
@@ -369,7 +375,7 @@ echo(str("Adjusters ", adjuster, " (pitch ", pitch, "): A ", fmt1(res_A), " mrad
          " x ", adj_len, " hex head (ISO 4017) in the knobs, ", bushed ? "bushings" : str(ap, " nuts"), ", travel +-", fmt1(travel), ". Balls: 3x ", ball, " (Ø", fmt2(bd), "), glued into the body"));
 echo(str("Springs: Ø4 extension, pin to pin ", fmt1(pin_to_pin), " mm: cut them to ", fmt1(spring_cut), " (preload ", spring_preload, "); the stretch changes up to +-", fmt1(stretch), " over +-", tilt_range,
          " deg. Pins Ø", spring_pin_d, ": body ", fmt1(W / 2 - sy0), " long from the end faces, plate ", groove_l, " in the back grooves"));
-echo(str("Rods Ø", rod_d, " at ", s, ", ", rod_depth, " deep in ", rod_v_angle, " deg V seats: 8x ", rod_screw, " x ", grub_len, " set screw + nut from the end faces. Cover: 2x ", cover_screw, " x ", cover_len, " + nuts",
+echo(str("Rods Ø", rod_d, " at ", s, ", ", rod_depth, " deep in ", rod_v_angle, " deg V seats: 8x ", rod_screw, " x ", grub_len, " set screw + nut from the end faces (nut ", fmt2(rod_nut_wall), " from the rod hole and from the end face). Cover: 2x ", cover_screw, " x ", cover_len, " + nuts",
          post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the -Y end face, stud ", fmt1(post_end + W / 2), " mm into the body") : ""));
 echo(str("Walls: rods to ", w_rod[1], " ", fmt2(w_rod[0]), ", ", w_feat[1], " ", fmt2(w_feat[0]), ", to the cage faces ", fmt2(wall_face), ", to the end faces ", fmt2(wall_end),
          corner_r > 0 ? str(", rounded edges to ", w_round[1], " ", fmt2(w_round[0])) : "",
@@ -393,7 +399,7 @@ module body() {
             translate([0, 0, -edge_chamfer]) cylinder(d1 = beam_d, d2 = beam_d + 2 * (edge_chamfer + 1), h = edge_chamfer + 1, $fn = 96);
             for (qx = [-1, 1], qy = [-1, 1]) translate([qx * sx, qy * sx, 0]) mirror([0, qy < 0 ? 1 : 0, 0]) {
                 rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, rod_nut_clearance,
-                                  -rod_depth, 0, -rod_depth / 2, 0, W / 2 - sx + 1);
+                                  -rod_depth, 0, -rod_depth / 2, 0, W / 2 - sx + 1, g[0] - rod_d / 2);
                 // entry chamfer of the rod seat (guides the rod in)
                 translate([0, 0, -edge_chamfer]) drafted_convex(edge_chamfer, edge_chamfer, eps) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_play / 2);
             }
