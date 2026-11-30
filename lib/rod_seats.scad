@@ -35,3 +35,33 @@ module rod_seat_v_closed2d(rod_d, angle = 100, clearance = 0.4) {
         rod_seat_v2d(rod_d, angle, rod_d / 2 + clearance + 1);
     }
 }
+
+// Rod locked by a set screw (grub) through a captive nut, the nut slot open
+// toward the rod (as on lens_cage_plate_small): the screw pushes the rod
+// into the V and the nut outward, so only the wall between the nut and the
+// outer face carries load. Rod axis on Z through the origin, the screw along
+// +Y. Distances along +Y from the rod axis:
+//   [slot face toward the rod, slot face toward the outside, slot width
+//    (across corners + clearance, along X), slot height (across flats +
+//    clearance, along Z), half width of the slit that opens the slot into
+//    the rod hole]
+// rod_gap: slot face outside the rod surface; material thinner than
+// `sliver` between the slot and the rod hole is cut away (a slit narrower
+// than the nut, so the nut cannot fall into the hole).
+function rod_grub_slot(rod_d, play, screw, nut_clearance, rod_gap = 0.2, sliver = 0.6) =
+    let(s_in = rod_d / 2 + rod_gap, s_out = s_in + nut_t(screw) + nut_clearance,
+        hole_r = rod_d / 2 + play / 2)
+    [s_in, s_out, nut_ac(nut_af(screw)) + nut_clearance, nut_af(screw) + nut_clearance,
+     sqrt(max(0, hole_r * hole_r - (s_in - sliver) * (s_in - sliver)))];
+
+// Cutter: closed V seat (apex -Y, `play` diametral) from z0 to z1 (+1 above
+// for a clean cut), the round screw hole along +Y at z = zs up to y = reach,
+// and the nut slot (flats toward +-Z) open toward +Z up to `top`.
+module rod_grub_seat_cut(rod_d, angle, play, screw, nut_clearance, z0, z1, zs, top, reach,
+                         rod_gap = 0.2, sliver = 0.6, eps = 0.01) {
+    g = rod_grub_slot(rod_d, play, screw, nut_clearance, rod_gap, sliver);
+    translate([0, 0, z0]) linear_extrude(z1 - z0 + 1) rod_seat_v_closed2d(rod_d, angle, play / 2);
+    translate([0, 0, zs]) rotate([-90, 0, 0]) cylinder(d = clearance_d(screw), h = reach, $fn = 48);
+    captive_nut_slot_flat([0, (g[0] + g[1]) / 2, zs], "y", nut_af(screw), nut_t(screw), top, nut_clearance);
+    if (g[4] > 0) translate([-g[4], 0, zs - g[3] / 2]) cube([2 * g[4], g[0] + eps, top - zs + g[3] / 2 + 1]);
+}

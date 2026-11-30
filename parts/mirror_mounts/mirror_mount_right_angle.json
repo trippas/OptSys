@@ -1,0 +1,20 @@
+{
+    "parameterSets": {
+        "30 mm, rect mirror 30 x 42, M4": {
+            "standard": "30mm",
+            "optic_shape": "rect",
+            "adjuster": "M4"
+        },
+        "30 mm, square mirror 30, M4": {
+            "standard": "30mm",
+            "optic_shape": "square",
+            "adjuster": "M4"
+        },
+        "30 mm, round mirror 25.4, M4": {
+            "standard": "30mm",
+            "optic_shape": "round",
+            "adjuster": "M4"
+        }
+    },
+    "fileFormatVersion": "1"
+}

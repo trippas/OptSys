@@ -55,3 +55,22 @@ module half_section(on = true) {
     if (on) intersection() { children(); translate([0, -500, -500]) cube(1000); }
     else children();
 }
+
+// Distances for wall checks (asserts and echoes).
+// Distance from point p to segment a-b (2D).
+function seg_point_dist(p, a, b) =
+    let(ab = b - a, t = max(0, min(1, ((p - a) * ab) / (ab * ab)))) norm(p - (a + t * ab));
+// True if two convex 2D polygons (lists of points) overlap (separating axes).
+function convex_overlap(P, Q) =
+    let(axes = [for (S = [P, Q]) for (i = [0:len(S) - 1]) let(e = S[(i + 1) % len(S)] - S[i]) [-e[1], e[0]]])
+    len([for (n = axes) let(pp = [for (p = P) p * n], qq = [for (q = Q) q * n])
+        if (max(pp) < min(qq) || max(qq) < min(pp)) 1]) == 0;
+// Distance between two convex 2D polygons (0 if they overlap).
+function convex_dist(P, Q) = convex_overlap(P, Q) ? 0 : min(concat(
+    [for (p = P, i = [0:len(Q) - 1]) seg_point_dist(p, Q[i], Q[(i + 1) % len(Q)])],
+    [for (q = Q, i = [0:len(P) - 1]) seg_point_dist(q, P[i], P[(i + 1) % len(P)])]));
+// Prism = [convex polygon in the XZ plane, [y0, y1]]. Distance between two
+// prisms (exact for these shapes; 0 if they overlap).
+function prism_dist(A, B) =
+    let(dxz = convex_dist(A[0], B[0]), dy = max(0, max(A[1][0], B[1][0]) - min(A[1][1], B[1][1])))
+    sqrt(dxz * dxz + dy * dy);
