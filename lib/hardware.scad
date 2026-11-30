@@ -1,20 +1,23 @@
 // OptSys - fasteners: metric nut and clearance hole data, captive nut slots.
 
-// [size, nut across flats, nut thickness, clearance hole (medium fit)]
-// Nuts: ISO 4032 nominal. Clearance holes: ISO 273 medium series.
+// [size, nut across flats, nut thickness, clearance hole (medium fit),
+//  hex head height]
+// Nuts: ISO 4032 nominal. Clearance holes: ISO 273 medium series. Hex head
+// screws (ISO 4017): head across flats = nut across flats, height k.
 OPTSYS_METRIC = [
-    ["M2",   4.0, 1.6, 2.4],
-    ["M2.5", 5.0, 2.0, 2.9],
-    ["M3",   5.5, 2.4, 3.4],
-    ["M4",   7.0, 3.2, 4.5],
-    ["M5",   8.0, 4.7, 5.5],
-    ["M6",  10.0, 5.2, 6.6],
+    ["M2",   4.0, 1.6, 2.4, 1.4],
+    ["M2.5", 5.0, 2.0, 2.9, 1.7],
+    ["M3",   5.5, 2.4, 3.4, 2.0],
+    ["M4",   7.0, 3.2, 4.5, 2.8],
+    ["M5",   8.0, 4.7, 5.5, 3.5],
+    ["M6",  10.0, 5.2, 6.6, 4.0],
 ];
 
 function _metric(size) = OPTSYS_METRIC[search([size], OPTSYS_METRIC)[0]];
 function nut_af(size)       = _metric(size)[1];   // across flats
 function nut_t(size)        = _metric(size)[2];   // thickness
 function clearance_d(size)  = _metric(size)[3];   // clearance hole
+function hex_head_k(size)   = _metric(size)[4];   // hex head height (ISO 4017)
 function nut_ac(af)         = af / cos(30);       // across corners
 
 // Ball bearings: [name, bore, outer diameter, width] (ISO 15 / miniature series)
@@ -69,3 +72,24 @@ function screw_len(l, lengths = OPTSYS_CAP_SCREW_LENGTHS) = [for (v = lengths) i
 // The longest stock length between lmin and lmax (undef if none).
 function screw_len_fit(lmin, lmax, lengths = OPTSYS_CAP_SCREW_LENGTHS) =
     let(fit = [for (v = lengths) if (v >= lmin && v <= lmax) v]) fit == [] ? undef : fit[len(fit) - 1];
+
+// Steel balls (bicycle bearing balls): [name, diameter]
+OPTSYS_BALLS = [
+    ["3/16in", 3 / 16 * 25.4],
+    ["5/32in", 5 / 32 * 25.4],
+];
+function ball_d(name) = OPTSYS_BALLS[search([str(name)], OPTSYS_BALLS)[0]][1];
+
+// Adjuster screws for kinematic mounts: [name, size (nut, head, clearance),
+// pitch, held by] - "nut": a captive nut of that size; "bushing": the
+// threaded brass bushing of a fine-adjust kit, pressed into the part.
+OPTSYS_ADJUSTERS = [
+    ["M4",      "M4", 0.7,  "nut"],
+    ["M4x0.5",  "M4", 0.5,  "nut"],
+    ["M3",      "M3", 0.5,  "nut"],
+    ["M6x0.25", "M6", 0.25, "bushing"],
+];
+function _adjuster(name) = OPTSYS_ADJUSTERS[search([str(name)], OPTSYS_ADJUSTERS)[0]];
+function adjuster_size(name)  = _adjuster(name)[1];
+function adjuster_pitch(name) = _adjuster(name)[2];
+function adjuster_held(name)  = _adjuster(name)[3];

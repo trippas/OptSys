@@ -1,6 +1,6 @@
 # Design: right-angle kinematic mirror mount (`mirror_mount_right_angle`)
 
-Status: **agreed with the owner (2026-11-29), not implemented yet.** Dimensions are a starting layout for the 30 mm standard: check the interferences listed under *To check* in CAD before fixing them.
+Status: **agreed with the owner (2026-11-29), implemented in `parts/mirror_mounts/mirror_mount_right_angle.scad` (README `parts/mirror_mounts/README.md`), not printed yet.** Read "Found while implementing" at the end: the CAD check moved `d` to 32.2 and P / A / B to x = ±24 (owner, 2026-11-29); it overrides the numbers below where they differ.
 
 A 90° fold mirror for the cage: two cage faces at right angles, the mirror on the 45° face, tip/tilt with two screws against a fixed pivot. Modelled on Newport **OC1-MM** (the owner's STEP: triangular prism body, the mirror plate outside the hypotenuse, knobs at the back; 77 × 53 × 62 mm with the knobs, three knobs on the corners of a 38 mm square) and Thorlabs **KCB1C/M** (drawing: two 3/16-100 actuators, ±4°, 7.6 / 10 mrad per turn, 1" optic held by a nylon-tip set screw, Ø6 × 6.4 rod bores, 16 mm nominal clear aperture; its ±3 mm Z translation is not copied).
 
@@ -78,3 +78,18 @@ Output (`part`: `assembly`, `body`, `plate`, `cover`, `knob`), Standard (`30mm`;
 - Knob A overhangs the plate edge (Ø14 at x 23–37): fine, but check it clears the cage rods.
 - Measure the M6 × 0.25 bushing if the owner buys the kit.
 - Later: 16 mm (½") and 60 mm (2") standards.
+
+## Found while implementing (owner, 2026-11-29)
+
+Checked in CAD with sections (`section` in the part) and numerically:
+
+- **`d`: the hypotenuse side sets it, not the apex.** By the 90° symmetry, the rod bores near the hypotenuse come as close to the mirror plane as the apex bores come to each other: with the apex formula (`d` 27.6) their far corner is at z 1.06, while the body bottom is at z_b = 2.8 (front pads 0.3 + lip 1.0 + gap 1.5). The rods would cross the bottom face and reach the plate. The part computes both conditions and keeps the larger: `d = rod_depth + s/2 + r + √2·(z_b + rod_wall)` = **32.2** (body 85.5 at its bottom face, 91 at the mirror plane, apex at 45.5, faces 64.4). The owner chose this over shallower rod bores (6 deep: `d` 30.2).
+- **P / A / B moved in to x = ±24** (levers A 48, B 42; M4: 14.6 / 16.7 mrad per turn). At ±30 the set screws of the lower rods run along Y right over the balls: their nut slots cut the ball cones and the rod bores came 0.4 mm from the balls in Y. At ±24 the thinnest wall is 1.57 (rods to ball P). The owner kept all eight set screws rather than locking only the upper rods.
+- **Body bottom stack:** three front pads 0.3 high on a 1.0 lip, then the 1.5 gap; balls at mid-gap in 90° cones, the A / B screw tips on the balls. The adjuster nut tops stay 0.5 below the deepest ball position (plate against the body), so the plate is 9 thick.
+- **Tilt toward the body is limited by the gap:** with 1.5 the plate touches the body after ~1.6° (A) / 1.8° (B) toward it; away from it the ±4° range is free. The part prints a `Note:`. To be decided after the first print (larger gap, or relief on the plate front outside the lip).
+- **Springs:** with the plate 9 thick and the body pin at z 22, pin-to-pin is 28.9 (not ~40): cut the springs to 20.9 for 8 of preload. The stretch still changes up to ±3 over ±4°.
+- **Knob A** clears the cage rods: the rods are above z ≈ 12, the knobs behind the plate.
+- **Knobs:** hex head screws (ISO 4017) pressed into a hex pocket, which carries the torque; the head is glued.
+- **Round mirror:** clear aperture Ø14.7; pads at 90 / 230 / 310° (outside the beam window).
+- **M6 × 0.25:** the bushing bore is a placeholder (Ø8 × 6) and does not fit at y = 21 with the 52 plate; measure the kit.
+- **lib/:** `rod_grub_seat_cut()` (`rod_seats.scad`, the set screw seat of `lens_cage_plate_small`, not yet used by that part), `kinematics.scad` (ball cones, knurled knob, resolution), ball and adjuster tables and hex head heights (`hardware.scad`), `prism_dist()` for the wall asserts (`geometry.scad`).
