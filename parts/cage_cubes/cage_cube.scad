@@ -7,7 +7,7 @@
 //  the optic can be changed without taking the cage apart. Design note:
 //  docs/design/cage_cube.md.
 //
-//  Body: a square through cavity between the four cage faces. Each cage
+//  Body: a round through cavity between the four cage faces. Each cage
 //  face takes four Ø6 rods in blind V seats, locked by M3 set screws in
 //  captive nuts (upper rods from the top face, lower rods from the bottom
 //  face), and a QM30 receptor locked by an M3 set screw from the top face
@@ -16,8 +16,8 @@
 //  Inserts: a plug that fills the cavity and a flange with two ears on a
 //  diagonal, held by two M3 screws in nuts that slide into the body along
 //  the diagonals from the cavity. Every insert fits either opening, in any
-//  of its four positions: 45 deg mirror or plate, beamsplitter cube, post
-//  (captive M4 nut), blank cover.
+//  of its four positions: 45 deg mirror or plate, post (captive M4 nut),
+//  blank cover.
 //
 //  Printed in a single material: body on its bottom face, inserts with the
 //  flange on the bed, the mirror clamp bars flat.
@@ -31,7 +31,7 @@ use <../../lib/optsys.scad>
 
 /* [Output] */
 // What to generate (printable parts are placed in their print orientation)
-part = "assembly"; // [assembly:Assembly (view), body:Body, mirror:Mirror insert, mirror_cover:Mirror clamp bars, cube:Cube insert, post:Post insert, cover:Blank cover]
+part = "assembly"; // [assembly:Assembly (view), body:Body, mirror:Mirror insert, mirror_cover:Mirror clamp bars, post:Post insert, cover:Blank cover]
 // Assembly cut by a plane: checks the walls between the rod screws, the port locks and the insert nuts
 section = "none"; // [none:No section, ports:Through the +-X ports (y = 0), rods:Through the +-X face rods (y = s/2), diagonal:Through the insert screws and the mirror (x = y), nuts:Through the top insert nuts (horizontal)]
 // Show dimensions and key data in the preview (F5) only: never rendered or exported
@@ -43,7 +43,7 @@ standard = "30mm"; // [30mm:30 mm - Ø6 rods at 30]
 
 /* [Inserts] */
 // Insert in the top opening of the assembly view (the post insert is in the bottom one)
-top_insert = "mirror"; // [mirror:45 deg mirror or plate, cube:Beamsplitter cube, cover:Blank cover, post:Post]
+top_insert = "mirror"; // [mirror:45 deg mirror or plate, cover:Blank cover, post:Post]
 // Clearance of the plugs in the cavity and of the flanges in their recesses (difference in width)
 insert_fit = 0.4; // [0:0.05:1]
 // Flange thickness
@@ -66,24 +66,20 @@ qm_bore_clearance = 0.4; // [0:0.05:1]
 optic_shape = "rect"; // [rect:Rectangle (full Ø24 beam), square:Square, round:Round]
 // Height (vertical side) of a rect or square mirror (0 = 30)
 optic_w_set = 0; // [0:0.1:40]
-// Length along the diagonal of a rect mirror (0 = 42)
-optic_l_set = 0; // [0:0.1:50]
+// Length along the diagonal of a rect mirror (35 is the longest that fits the cavity; 0 = 42, too long here)
+optic_l_set = 35; // [0:0.1:50]
 // Diameter of a round mirror (0 = 25.4)
 optic_d_set = 0; // [0:0.1:34]
 // Mirror thickness (the reflecting face stays on the pads, on the vertical axis, whatever the thickness)
 optic_t = 1; // [0.3:0.05:6]
 // Clearance of the mirror in its pocket (added to each side length / the diameter)
 optic_fit = 0.4; // [0:0.05:1.5]
-// Foam or felt strips behind the mirror (and under the cube), uncompressed thickness
+// Felt strips behind the mirror, uncompressed thickness
 pad_t = 1; // [0:0.1:5]
-// How much the clamp bars (or the cube) compress the strips
+// How much the clamp bars compress the strips
 pad_compression = 0.3; // [0:0.05:2]
-// Height of the three pads that touch the reflecting face (and the top of the cube)
+// Height of the three pads that touch the reflecting face
 front_pad_h = 0.3; // [0.1:0.05:1]
-// Cube insert: beamsplitter cube (or 1 in right-angle prism) side
-cube_size = 25.4; // [10:0.1:30]
-// Clearance of the cube in its basket
-cube_fit = 0.4; // [0:0.05:1]
 
 /* [Rods] */
 // Rod bore depth
@@ -92,7 +88,7 @@ rod_depth = 8; // [4:0.5:15]
 rod_play = 0.2; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it, toward z = 0)
 rod_v_angle = 100; // [60:1:150]
-// Wall between the rod bores of two faces near each vertical edge, and from the rod bores to the cavity and to the insert nuts: sets the width L
+// Wall between the rod bores of two faces near each vertical edge, and from the rod bores to the cavity and to the insert nuts: sets the width L and the cavity
 rod_wall = 1.5; // [1:0.1:4]
 // Fit of the M3 set screw nuts (rods and port locks) in their slots
 rod_nut_clearance = 0.2; // [0:0.05:0.5]
@@ -104,8 +100,6 @@ body_h = 52; // [44:0.5:70]
 beam_d = 24; // [10:0.5:30]
 // Corner radius of the four vertical edges of the body
 corner_r = 3; // [0:0.5:6]
-// Corner radius of the square cavity
-cavity_r = 3; // [0.5:0.5:6]
 
 /* [Quality] */
 $fn = 64;
@@ -130,9 +124,6 @@ lip_t = 1;              // mirror insert: front lip over the pads
 lip_rim = 1;            // lip kept around the window, inside the optic
 pad_d = 2;              // front pads
 pad_inset = 1.5;        // front pad centers from the optic edges
-cube_rim = 0.5;         // cube insert: rim around the top of the cube (locates it)
-floor_t = 2;            // cube insert: floor bars
-floor_overlap = 4;      // cube insert: floor bars under the cube
 
 // ---------------------------------------------------------------------
 // Derived values
@@ -148,8 +139,6 @@ cl3    = clearance_d("M3");
 // rod_wall (the bore end of one face to the side of the other face's bore)
 L2 = ceil((rod_depth + sx + hole_r + rod_wall) * 10 - 1e-6) / 10;
 L  = 2 * L2;
-// square through cavity: it stops rod_wall short of the rod bores
-ch = L2 - rod_depth - rod_wall;
 
 // rods: set screw nuts centered between the rod hole and the top / bottom
 // face (the rod hole stays closed; the outer wall carries the screw load)
@@ -177,10 +166,19 @@ wall_port_rod  = sx * r2 - hole_r - port_rb;
 wall_port_grub = norm([sx - g[2] / 2, sx + g[0]]) - port_rb;
 gap_flange_rod = sx * r2 - rod_d / 2 - qm_flange_d(qm) / 2;
 
+// round through cavity, as large as the walls allow: rod_wall to the rod
+// bores, min_wall to the rod set screws and their nuts and to the port lock
+// nuts (these set it: they reach 6.9 into the face center line). ch is its
+// radius; the diameter is rounded down to 0.1.
+cav_lim = min(norm([L2 - rod_depth, sx - hole_r]) - rod_wall,
+              norm([L2 - dep_slot, sx - g[2] / 2]) - min_wall,
+              norm([L2 - rod_depth / 2, sx]) - cl3 / 2 - min_wall,
+              L2 - qsd - nut_ac(nut_af(lock_screw)) / 2 - 0.1 - min_wall);
+ch = floor(2 * cav_lim * 10 - 1e-6) / 20;
+
 // inserts (drawn in the top opening): flange in its recess, plug in the cavity
 fit2 = insert_fit / 2;
-ph   = ch - fit2;                    // plug half width
-pr   = max(0, cavity_r - fit2);      // plug corner radius
+ph   = ch - fit2;                    // plug radius
 z_rf = H / 2 - flange_recess;        // recess floor = flange underside
 z_ft = z_rf + flange_t;              // outer face of an insert
 z_pb = z_rf - plug_h;                // plug bottom
@@ -201,7 +199,7 @@ z_nt  = sx - hole_r - rod_wall;      // channel roof
 z_nb  = z_nt - in_t;
 insert_len = screw_len(z_ft - z_nt + nut_t(insert_screw) - 0.01);   // tip flush with the nut
 z_ihb = z_ft - insert_len - 1;       // screw hole bottom
-d0 = (ch - cavity_r) * r2;           // channel start, inside the cavity corner
+d0 = ch - 2;                         // channel start, inside the cavity
 dn = c * r2;
 CHAN_D = [[d0, -in_af / 2], [dn + in_R / 2, -in_af / 2], [dn + in_R, 0], [dn + in_R / 2, in_af / 2], [d0, in_af / 2]];
 CHAN = [for (p = CHAN_D) [(p[0] + p[1]) / r2, (p[0] - p[1]) / r2]];   // along the (+1, +1) diagonal
@@ -235,19 +233,6 @@ clamp_len = screw_len(z_pf - z_back + min_wall + nut_t(clamp_screw));
 M_INS = [[1 / r2, 0, 1 / r2, 0], [1 / r2, 0, -1 / r2, 0], [0, 1, 0, 0], [0, 0, 0, 1]];
 function to_world(x, z) = [(x + z) / r2, (x - z) / r2];
 
-// cube insert: the cube centered on the beams, its top face on three pads
-// in a shallow pocket under the plug (printed face up: precise), pushed up
-// by foam strips on two floor bars (printed as bridges)
-cs2   = (cube_size + cube_fit) / 2;  // basket half width
-z_ct  = cube_size / 2;               // cube top
-z_cc  = z_ct + front_pad_h;          // pocket ceiling, pad bases
-z_rim = z_ct - cube_rim;             // rim bottom
-cb    = cs2 + min_wall;              // boss half width
-z_flt = -z_ct - (pad_t - pad_compression);   // floor bar tops
-z_flb = z_flt - floor_t;
-y_bar = cs2 - floor_overlap;
-CPADS = optic_pads("square", [cube_size, cube_size], pad_inset);
-
 // post insert
 p_ac = nut_ac(nut_af(post_nut)) + insert_nut_clearance;
 p_t  = nut_t(post_nut) + insert_nut_clearance;
@@ -267,8 +252,8 @@ function rsq_dist(p, h, r) = let(q = [abs(p[0]) - (h - r), abs(p[1]) - (h - r)])
     norm([max(q[0], 0), max(q[1], 0)]) + min(max(q[0], q[1]), 0) - r;
 function worst(Lst) = [for (w = Lst) if (w[0] == min([for (v = Lst) v[0]])) w][0];
 
-ROD_X = [  // the upper rod of the +X face at y = +s/2: bore (teardrop roof), set screw, nut slot
-    ["rod bore",       [box_xy(L2 - rod_depth, L2, sx - hole_r, sx + hole_r), [sx - hole_r, sx + hole_r * r2]]],
+ROD_X = [  // the upper rod of the +X face at y = +s/2: bore, set screw, nut slot
+    ["rod bore",       [box_xy(L2 - rod_depth, L2, sx - hole_r, sx + hole_r), [sx - hole_r, sx + hole_r]]],
     ["rod set screw",  [circ_xy([L2 - rod_depth / 2, sx], cl3 / 2), [sx, H / 2]]],
     ["rod nut",        [box_xy(L2 - dep_slot, L2, sx - g[2] / 2, sx + g[2] / 2), [sx + g[0], sx + g[1]]]]];
 PORT_X = let(naf = nut_af(lock_screw) + rod_nut_clearance, nt = nut_t(lock_screw) + rod_nut_clearance) [
@@ -291,7 +276,7 @@ WALLS_FEAT = [for (i = [0:len(FEATURES) - 1], j = [0:len(FEATURES) - 1]) if (i <
     [prism_dist(FEATURES[i][2], FEATURES[j][2]), str(FEATURES[i][1], " - ", FEATURES[j][1])]];
 // to the cavity (all but the nut channel and the recess, which open into it)
 WALLS_CAV = [for (f = FEATURES) if (f[1] != "insert nut" && f[1] != "flange recess")
-    [min([for (p = outline_pts(f[2][0])) rsq_dist(p, ch, cavity_r)]), f[1]]];
+    [min([for (p = outline_pts(f[2][0])) norm(p) - ch]), f[1]]];
 // to the side faces and the rounded vertical edges (the cuts that do not open on them)
 WALLS_OUT = [for (f = FEATURES) if (f[1] == "insert screw" || f[1] == "insert nut" || f[1] == "flange recess"
                                     || f[1] == "rod set screw +X" || f[1] == "rod set screw +Y" || f[1] == "port lock screw +X")
@@ -307,10 +292,10 @@ w_out  = worst(WALLS_OUT);
 w_port = worst(WALLS_PORT);
 ear_join = norm([c, c] - (fh - flange_cr + flange_cr / r2) * [1, 1]);   // ear center to the flange square corner
 
-// mirror holder in the cavity: the frame corners inside the plug outline,
+// mirror holder in the cavity: the frame corners inside the plug,
 // above the bottom insert and below the plug
 DIAG_PTS = [for (x = [-hx, hx], z = [z_back, z_pf]) to_world(x, z)];
-wall_diag = -max([for (p = DIAG_PTS) rsq_dist(p, ph, pr)]);
+wall_diag = ph - max([for (p = DIAG_PTS) norm(p)]);
 gap_bottom = y_bot + z_pb;           // frame bottom to the plug of a bottom insert
 gap_bars   = z_pb - y_co;            // clamp bars to the plug bottom
 
@@ -325,7 +310,7 @@ assert(lock_len != undef, str("No stock ", lock_screw, " set screw between ", fm
 assert(min(wall_port_rod, wall_port_grub) >= min_wall, str("The QM30 port bore comes ", fmt2(min(wall_port_rod, wall_port_grub)), " mm from the rod holes / set screw nuts: reduce qm_bore_clearance"));
 assert(gap_flange_rod >= 0.5, str("The QM30 adapter flange comes ", fmt2(gap_flange_rod), " mm from the rods"));
 assert(w_feat[0] >= min_wall, str("Wall ", w_feat[1], " is ", fmt2(w_feat[0]), " mm (needs ", min_wall, "): change insert_screw_c, flange_recess or body_h"));
-assert(w_cav[0] >= min_wall, str("The ", w_cav[1], " comes ", fmt2(w_cav[0]), " mm from the cavity (needs ", min_wall, "): increase rod_wall or reduce cavity_r"));
+assert(w_cav[0] >= min_wall, str("The ", w_cav[1], " comes ", fmt2(w_cav[0]), " mm from the cavity (needs ", min_wall, ")"));
 assert(w_out[0] >= min_wall, str("The ", w_out[1], " comes ", fmt2(w_out[0]), " mm from a side face or a rounded edge (needs ", min_wall, "): reduce insert_screw_c or corner_r"));
 assert(w_port[0] >= min_wall, str("The ", w_port[1], " comes ", fmt2(w_port[0]), " mm from a port bore (needs ", min_wall, ")"));
 assert(fh > ch + 0.5, "The flange is smaller than the cavity: the set screws leave no room for it");
@@ -335,39 +320,34 @@ assert(plug_h + flange_recess > 0.5, "The plug and the recess are too shallow to
 // mirror insert
 assert(Du >= 5, str("The optic is too small for a useful beam (", fmt1(Du), " mm)"));
 assert(min([for (p = PADS) optic_in_window(p, win, z_pf, pad_d / 2)]) >= 1, "The front pads fall inside the beam window: use a larger optic");
-assert(wall_diag >= 0, str("The optic does not fit the cavity diagonal (the frame ends stick out ", fmt2(-wall_diag), " mm): reduce optic_l_set"));
+assert(wall_diag >= 0, str("The optic does not fit the cavity (the frame ends stick out ", fmt2(-wall_diag), " mm): reduce optic_l_set"));
 assert(gap_bottom >= 0.5, str("The mirror holder comes ", fmt2(gap_bottom), " mm from the plug of the bottom insert: reduce optic_w_set or plug_h"));
 assert(gap_bars >= 0.5, str("The mirror clamp bars come ", fmt2(gap_bars), " mm from the plug: reduce optic_w_set or plug_h"));
 assert(y_cs + 5.5 / 2 <= z_pb, "The top clamp screw head does not fit under the plug: reduce optic_w_set or plug_h");
 assert(py - y_ci >= 1.5, "The felt strips behind the mirror are too narrow: use a taller optic");
-// cube insert
-assert(cs2 >= beam_d / 2, str("The cube basket is narrower than the beam (", fmt1(2 * cs2), " < ", beam_d, "): the posts would cut it"));
-assert(z_rim >= beam_d / 2 && z_flt <= -beam_d / 2, str("The cube (", cube_size, ") is too small for beam_d ", beam_d, ": the boss or the floor would cut the beam"));
-assert(cb <= ph - 1, "The cube is too large for the cavity");
-assert(z_flb >= -z_pb + 0.5, "The cube floor reaches the bottom insert: reduce cube_size");
 // post insert
 assert(z_pn - p_t / 2 >= z_pb, "The post nut sticks out of the insert: increase plug_h");
 
 // ---------------------------------------------------------------------
 // Summary
 // ---------------------------------------------------------------------
-echo(str(standard, " cage cube: L = ", L, " (body ", L, " x ", L, " x ", H, "), cavity ", fmt1(2 * ch), " x ", fmt1(2 * ch), " (r ", cavity_r, "), QM30 ports Ø", fmt2(2 * port_rb),
-         " on the four faces, beam bores Ø", beam_d, ". Inserts: flange ", fmt1(2 * fh), " square + ears at (", c, ", ", c, "), ", flange_t, " thick in a ", flange_recess, " mm recess, plug ", fmt1(2 * ph), " x ", plug_h));
+echo(str(standard, " cage cube: L = ", L, " (body ", L, " x ", L, " x ", H, "), round cavity Ø", fmt1(2 * ch), ", QM30 ports Ø", fmt2(2 * port_rb),
+         " on the four faces, beam bores Ø", beam_d, ". Inserts: flange ", fmt1(2 * fh), " square + ears at (", c, ", ", c, "), ", flange_t, " thick in a ", flange_recess, " mm recess, plug Ø", fmt1(2 * ph), " x ", plug_h));
 echo(str("Mirror insert: ", optic_shape == "round" ? str("Ø", o_w) : str(o_l, " (diagonal) x ", o_w, " (vertical)"), " x ", optic_t, ", clear aperture Ø", fmt1(Du), " (footprint ", fmt1(Du), " x ", fmt1(Du * r2),
-         "); felt strips ", fmt1(2 * px), " x ", fmt1(py - y_ci), " x ", pad_t, " above and below the beam. Cube insert: ", cube_size, " cube, clear aperture Ø", fmt1(min(beam_d, 2 * cs2)), ", foam strips on the floor bars"));
+         "); felt strips ", fmt1(2 * px), " x ", fmt1(py - y_ci), " x ", pad_t, " above and below the beam"));
 echo(str("Hardware: 16x ", rod_screw, " x ", grub_len, " set screw + nut (rods, upper from the top face, lower from the bottom face); 4x ", lock_screw, " x ", lock_len,
          " set screw + nut (port locks, from the top face); per insert 2x ", insert_screw, " x ", insert_len, " cap screw + nut (8 nut channels in the body); mirror insert 2x ",
          clamp_screw, " x ", clamp_len, " cap screw + nut (clamp bars); post insert 1x ", post_nut, " nut + stud"));
 echo(str("Walls: rod nuts to the rod hole and to the face ", fmt2(rod_nut_wall), ", ", w_feat[1], " ", fmt2(w_feat[0]), ", ", w_cav[1], " to the cavity ", fmt2(w_cav[0]),
          ", ", w_out[1], " to the outside ", fmt2(w_out[0]), ", ", w_port[1], " to a port ", fmt2(w_port[0]), ", port bore to the rods ", fmt2(min(wall_port_rod, wall_port_grub)),
-         ", adapter flange to the rods ", fmt2(gap_flange_rod), "; mirror frame in the diagonal ", fmt2(wall_diag), ", to the bottom insert ", fmt2(gap_bottom)));
+         ", adapter flange to the rods ", fmt2(gap_flange_rod), "; mirror frame in the cavity ", fmt2(wall_diag), ", to the bottom insert ", fmt2(gap_bottom)));
 
 // ---------------------------------------------------------------------
 // Body
 // ---------------------------------------------------------------------
 module body2d()   { offset(r = corner_r) square(2 * (L2 - corner_r), center = true); }
-module cavity2d() { offset(r = cavity_r) square(2 * (ch - cavity_r), center = true); }
-module plug2d()   { offset(r = pr) square(2 * (ph - pr), center = true); }
+module cavity2d() { circle(r = ch, $fn = 180); }
+module plug2d()   { circle(r = ph, $fn = 180); }
 // one insert flange: rounded square + two ears on the (+1, +1) diagonal
 module flange2d() {
     closing2d(1) union() {
@@ -395,21 +375,16 @@ module body() {
         }
         for (k = [0:3]) rotate(90 * k) face() {
             // beam bore into the cavity and the QM30 receptor (bore, entry
-            // chamfer, lock set screw from the top face, captive nut), both
-            // with a flat top for printing
+            // chamfer, lock set screw from the top face, captive nut)
             translate([0, 0, -(L2 - ch) - 1]) cylinder(d = beam_d, h = L2 - ch - port_depth + 1.5, $fn = 96);
-            translate([0, 0, -(L2 - ch) - 1]) linear_extrude(L2 - ch - port_depth + 1.5) teardrop_cap2d(beam_d / 2, beam_d / 2);
             qm_receptor_cut(qm, 0, H / 2, 90, qm_bore_clearance, port_nut_depth, undef, rod_nut_clearance,
                             z_bottom = -port_depth, $fn = 96);
-            translate([0, 0, -port_depth]) linear_extrude(port_depth + 1) teardrop_cap2d(port_rb, port_rb);
             // rods: V seat toward z = 0, set screw from the top (upper rods) or the bottom face
             for (qx = [-1, 1], qy = [-1, 1]) translate([qx * sx, qy * sx, 0]) mirror([0, qy < 0 ? 1 : 0, 0]) {
                 rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, rod_nut_clearance,
                                   -rod_depth, 0, -rod_depth / 2, 0, H / 2 - sx + 1, g[0] - rod_d / 2);
                 // entry chamfer of the rod seat (guides the rod in)
                 translate([0, 0, -edge_chamfer]) drafted_convex(edge_chamfer, edge_chamfer, eps) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_play / 2);
-                // upper rods: teardrop roof (the V is the floor); lower rods: the V is the roof
-                if (qy > 0) translate([0, 0, -rod_depth]) linear_extrude(rod_depth + 1) teardrop_cap2d(hole_r, hole_r * r2);
             }
         }
     }
@@ -468,28 +443,6 @@ module clamp_bar(sy) {
     }
 }
 
-// beamsplitter cube: four corner posts outside the beams, the cube top in a
-// rim (open toward -X, where the cube slides in) on three pads, two floor
-// bars along X for the foam strips
-module cube_insert() {
-    insert_base();
-    render(convexity = 6) difference() {
-        union() {
-            translate([0, 0, z_rim]) linear_extrude(z_pb - z_rim + 0.02) offset(r = 1) square(2 * (cb - 1), center = true);
-            intersection() {
-                union() {
-                    for (qx = [-1, 1], qy = [-1, 1])
-                        translate([qx > 0 ? cs2 : -ph - 1, qy > 0 ? cs2 : -ph - 1, z_flb]) cube([ph + 1 - cs2, ph + 1 - cs2, z_pb - z_flb + 0.02]);
-                    for (sy = [1, -1]) translate([-ph - 1, sy > 0 ? y_bar : -ph - 1, z_flb]) cube([2 * ph + 2, ph + 1 - y_bar, floor_t]);
-                }
-                translate([0, 0, z_flb - 1]) linear_extrude(z_pb - z_flb + 2) plug2d();
-            }
-        }
-        translate([-ph - 2, -cs2, z_rim - 1]) cube([ph + 2 + cs2, 2 * cs2, z_cc - z_rim + 1]);
-    }
-    translate([0, 0, z_ct]) optic_front_pads(CPADS, pad_d, front_pad_h);
-}
-
 // post: captive M4 nut at the center, post_nut_depth from the outer face,
 // dropped in from the inner face
 module post_insert() {
@@ -504,7 +457,6 @@ module cover_insert() { render(convexity = 4) insert_base(); }
 
 module insert(type) {
     if (type == "mirror") mirror_insert();
-    else if (type == "cube") cube_insert();
     else if (type == "post") post_insert();
     else cover_insert();
 }
@@ -552,10 +504,6 @@ module ghosts() {
             translate([0, 0, z_pf - clamp_len]) cylinder(d = 3, h = clamp_len, $fn = 16);
         }
     }
-    if (top_insert == "cube") {
-        cube(cube_size, center = true);
-        for (sy = [1, -1]) translate([-cs2, sy > 0 ? y_bar : -cs2, z_flt]) cube([2 * cs2, cs2 - y_bar, -z_ct - z_flt]);
-    }
     // post under the bottom insert
     translate([0, 0, -z_ft - 30]) cylinder(d = post_d, h = 30);
 }
@@ -563,7 +511,7 @@ module ghosts() {
 module beam() {
     bd = top_insert == "mirror" ? Du : beam_d;
     rotate([0, 90, 0]) cylinder(d = bd, h = L + 60, center = true, $fn = 48);
-    if (top_insert == "mirror" || top_insert == "cube") rotate([90, 0, 0]) cylinder(d = bd, h = L2 + 30, $fn = 48);
+    if (top_insert == "mirror") rotate([90, 0, 0]) cylinder(d = bd, h = L2 + 30, $fn = 48);
 }
 
 // ---------------------------------------------------------------------
@@ -572,10 +520,10 @@ module beam() {
 dim_size = 2.5;
 module body_dims(zt) {
     dim_linear([-L2, -L2 - 4], [L2, -L2 - 4], str("L ", L), dim_size, zt);
-    dim_linear([-ch, -ch + 3], [ch, -ch + 3], str("cavity ", fmt1(2 * ch)), dim_size, zt);
+    dim_linear([-ch, 0], [ch, 0], str("cavity Ø", fmt1(2 * ch)), dim_size, zt);
     dim_vertical([L2 + 4, -L2], H, str("H ", H), dim_size);
     note_block([str(standard, " cage cube ", L, " x ", L, " x ", H),
-                str("Cavity ", fmt1(2 * ch), " x ", fmt1(2 * ch), ", QM30 ports, beam Ø", beam_d),
+                str("Cavity Ø", fmt1(2 * ch), ", QM30 ports, beam Ø", beam_d),
                 str("Rod nuts ", fmt2(rod_nut_wall), " from the hole and the face"),
                 str("Thinnest: ", w_feat[1], " ", fmt2(w_feat[0]))],
                [L2 + 10, L2], dim_size, zt);
@@ -595,9 +543,6 @@ if (part == "body") {
 } else if (part == "mirror_cover") {
     translate([0, 0, z_back]) rotate([180, 0, 0]) for (sy = [1, -1]) clamp_bar(sy);
     if (show_dims) %note_block([str("Two clamp bars ", fmt1(clamp_t), " thick, front face on the bed"), str("Nut slots open at the back and the outer edge")], [hx + 4, y_co], dim_size, clamp_t + 0.5);
-} else if (part == "cube") {
-    on_flange() cube_insert();
-    if (show_dims) %insert_note([str("Cube insert: ", cube_size, " cube, top on three pads"), "Flange on the bed; the floor bars print as bridges", "The cube slides in from the open side of the rim"]);
 } else if (part == "post") {
     on_flange() post_insert();
     if (show_dims) %insert_note([str("Post insert: ", post_nut, " nut ", post_nut_depth, " from the outer face"), "Drop the nut in from the inner face"]);
