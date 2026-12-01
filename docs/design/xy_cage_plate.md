@@ -1,6 +1,6 @@
 # Design: XY centering plate, 30 mm (`xy_cage_plate`)
 
-Status: **agreed with the owner (2026-12-01), not implemented.** Numbers marked "≈" are first estimates to confirm in CAD.
+Status: **agreed with the owner (2026-12-01), not implemented.** Revised the same day after the owner's Standa centering mount: a half V (cone) against a flat lip in the plate replaces the full V groove and the threaded back ring, so the plate and the carrier are the only two printed parts besides the pushers. Numbers marked "≈" are first estimates to confirm in CAD.
 
 A 30 mm cage plate whose center moves **±1 mm in X and Y** to center something on the optical axis: an LED first, other optics later. It belongs to the 30 mm series ([small lens plates](lens_cage_plate_small.md), [right-angle mirror mount](mirror_mount_right_angle.md), [cage cube](cage_cube.md), [cage post mount](cage_post_mount.md)) and shares their rod grip and post mount.
 
@@ -12,6 +12,7 @@ The mechanism is the one used to center microscope condensers: a round **carrier
 - **Thorlabs HPT1:** ±1 mm in a 30 mm cage, Ø1 in optics.
 - **Thorlabs CXY2A:** ±2 mm, but on the 60 mm cage.
 - Microscope condenser centering: two thumbscrews at the front, a spring plunger at the back.
+- **Standa centering mount (the owner's, photographed 2026-12-01):** round body with two knurled adjusters and one spring plunger at ~120°, ball / pointed tips. The carrier ring has a **conical (chamfered) outer edge on one side**: the tips press on the cone, which centers the ring and pushes it axially against a flat seat in the body. That "half V" is the model for this plate.
 
 So ±1 mm is already at the top of what 30 mm commercial parts offer.
 
@@ -29,11 +30,11 @@ Analyzed first and paused by the owner in favor of the carrier; kept here becaus
 - **Condenser layout:** one compression spring plunger and two M4 adjusters. Plunger **at the top** (90°), adjusters at **200° and 340°** (knobs left and right, slightly below center), **post at the bottom**. The owner first wanted the plunger at the bottom (it is the part touched least), but there it takes the place of the post.
 - **Adjusters at ±110° from the plunger, not ±120°:** at 120° the captive nut of each adjuster runs into a rod. At 110° the screw axis passes ~9 mm from the rod center and the nut keeps ~2.3 mm of wall. The angles are 110 / 140 / 110.
 - **The plunger does not point at a rod:** there is only ~2.5 mm between the pocket and a rod on the diagonal, and a spring seated on a rod would load the rod and fall apart when the rods come out. It sits in the middle of the top edge, between two rods.
-- **Contacts: printed pusher + steel ball + V groove** (below). The same pusher is used three times.
-- **Removable carrier** located by the three balls in a V groove: no lips, no print-in-place. Interchangeable carriers are how the center mount gets defined.
-- **Light skirts** on both faces: a front skirt on the carrier, a back skirt on a ring screwed onto a short external thread at the back of the carrier.
+- **Contacts: printed pusher + steel ball on a half V** (below). The same pusher is used three times.
+- **Two printed parts:** the plate, with a **back lip** that is both the flat seat of the carrier and the back light seal, and the **carrier**, with the front skirt and a conical rim. The balls press the cone, which pushes the carrier back against the lip (Standa). Removable carrier, no print-in-place, no back ring. Interchangeable carriers are how the center mount gets defined.
+- **Light:** front skirt on the carrier; at the back the carrier slides in contact with the plate lip.
 - **Travel is a parameter** (`travel`, ±1 by default); pocket, carrier and skirts follow from it, with asserts.
-- **Back thread is a parameter** for now (≈ M28 × 1.5, 3 long). It may become an OptSys interface later, together with the owner's pending idea for tube faces.
+- No back thread any more (it was only there to close the back). An interface for accessories on the carrier can come later, together with the owner's pending idea for tube faces.
 - Captive nuts, no inserts; single material (black, for the skirts); V seat for the rods.
 
 ## Geometry (30 mm, front view, optical axis +Z)
@@ -41,9 +42,10 @@ Analyzed first and paused by the owner in favor of the carrier; kept here becaus
 | Feature | Rule | 30 mm default |
 |---|---|---|
 | Plate | 44 wide, 10 thick; bottom edge at `post_h` | 44 × 45.5 (22 top, 23.5 bottom) |
-| Pocket | through, round, radius `pocket_r`; assert the skirt overlap (below) and the wall to the rod bores on the diagonal | r **15** (rod surface on the diagonal at r 18.21) |
+| Pocket | round, radius `pocket_r`, open to the front; assert the skirt overlap (below) and the wall to the rod bores on the diagonal | r **15** (rod surface on the diagonal at r 18.21) |
+| Back lip | flat ring at the back face, `lip_t` thick, inner radius `lip_r` ≤ carrier radius − travel − `lip_overlap` (0.5); the carrier slides on it | `lip_t` ≈ 1.5–2, `lip_r` ≤ 12.3 |
 | Carrier | round, radius `pocket_r − travel − carrier_clear` | Ø**27.6** (`carrier_clear` 0.2) |
-| V groove | 90°, around the carrier rim, centered in the plate thickness; depth so the Ø4 ball sits with its center just outside the rim | depth ≈ 2 |
+| Cone (half V) | on the carrier rim, radius decreasing toward the front, so the ball pushes the carrier back onto the lip; contact normal at `cone_angle` from the plate plane | `cone_angle` **22°** (see Friction) |
 | Center | plain bore in the first carrier (`center_d`); other carriers later | up to ≈ Ø18 |
 | Adjusters | M4 (`adjuster`), radial at 90° ± 110°, captive nut open to the front face; flat screw tip on the pusher | exit the side faces at y ≈ −8 |
 | Plunger | radial at 90°, in a boss on the top edge (only 7 mm between pocket and edge) | boss ≈ 8.5 high, ≈ 10 wide |
@@ -55,26 +57,32 @@ Analyzed first and paused by the owner in favor of the carrier; kept here becaus
 
 Section through the plunger axis, from the outside in:
 
-- **Plunger:** M4 cap screw (sets the preload; captive nut in the boss, slot open to the front face) → **compression spring** Ø`spring_d` (owner has Ø3 or Ø4, to be measured: OD, free length, wire), guided inside a **blind hole in the back of the pusher** → **pusher** → ball → carrier groove. The pusher bore (Ø6.2) runs ≈ 1.5 mm into the boss to leave stroke, then narrows to the spring bore.
-- **Pusher:** printed cylinder Ø6 (≈ 6 long, `pusher_d`, `pusher_l`) sliding in a Ø6.2 bore, with a **Ø3.97 (5/32 in) ball from a 608 bearing** pressed into a socket in its tip (or glued with cyanoacrylate). The pusher makes the stroke; the ball only rolls / slides in the groove. It must stay guided ≥ 3.5 mm over the whole stroke: set the nut positions for that.
+- **Plunger:** M4 cap screw (sets the preload; captive nut in the boss, slot open to the front face) → **compression spring** Ø`spring_d` (owner has Ø3 or Ø4, to be measured: OD, free length, wire), guided inside a **blind hole in the back of the pusher** → **pusher** → ball → carrier cone. The pusher bore (Ø6.2) runs ≈ 1.5 mm into the boss to leave stroke, then narrows to the spring bore.
+- **Pusher:** printed cylinder Ø6 (≈ 6 long, `pusher_d`, `pusher_l`) sliding in a Ø6.2 bore, with a **Ø3.97 (5/32 in) ball from a 608 bearing** pressed into a socket in its tip (or glued with cyanoacrylate). The pusher makes the stroke; the ball only rolls / slides on the cone. It must stay guided ≥ 3.5 mm over the whole stroke: set the nut positions for that.
 - **Adjusters:** the same pusher without spring. The flat tip of the M4 pushes its back face, so the screw rotation does not reach the ball.
-- **V groove:** the three balls locate the carrier in X / Y, **in Z and in tilt**. A sideways movement of the carrier relative to a ball runs along the groove, so nothing binds. To remove the carrier, back off the plunger screw.
+- **Half V + lip:** the three balls locate the carrier in X / Y and preload it against the lip; **the lip sets Z and tilt** (a printed flat, so the carrier is as square to the axis as the lip is flat). A sideways movement of the carrier relative to a ball runs around the cone, so nothing binds. To remove the carrier, back off the plunger screw and lift it out to the front.
+- First design (superseded the same day): a full 90° V groove around the carrier, located by the balls in X / Y / Z / tilt; it needed a back skirt on a threaded ring to close the back, so three printed parts.
 
-Rejected: a loose ball without a pusher (needs Ø5–6 to stay in its bore over a 2.2 mm stroke, no guidance, could slip out of the groove); a MR84 roller on a fork (plunger only, bulky, no Z location); a commercial ball plunger (small ones usually have too little stroke).
+Rejected: a loose ball without a pusher (needs Ø5–6 to stay in its bore over a 2.2 mm stroke, no guidance); a MR84 roller on a fork (plunger only, bulky, no Z location); a commercial ball plunger (small ones usually have too little stroke).
+
+### Friction: why the cone is steep
+
+Each contact pushes the carrier back by its radial force × tan(`cone_angle`). With each adjuster carrying ≈ 1.5 × the spring force S, the total push onto the lip is ≈ 4·S·tan θ, and the lip friction μ·4·S·tan θ must stay well below S, or the carrier stays put when an adjuster is backed off (the spring cannot drag it). With printed PLA on PLA, μ ≈ 0.3: at 45° the friction is ≈ 1.2 S (sticks); at **22°** ≈ 0.5 S. Standa's metal parts can use a flatter cone; ours cannot. `cone_angle` is the first thing to test (range ≈ 15–30°); a lower angle also lowers the axial hold, which only needs to keep the carrier on the lip.
 
 Forces: with the adjusters at ±110° from the plunger, each adjuster carries ≈ 1.5 × the spring force (1 × at 120°). Each adjuster moves the carrier perpendicular to the other adjuster's axis, ≈ 1.1 mm per turn with M4 × 0.7; the axes are not orthogonal, as on a microscope. Keep the spring soft (a few N): with no flexure it only has to overcome friction, and the ball on PLA is a near point contact that could dent under a high sustained load.
 
-## Skirts and back ring
+## Front skirt and back lip
 
-- The annular gap between carrier and pocket (0.2–2.2 mm) lets light through. A skirt on each face covers it, `skirt_gap` (0.25) clear of the plate face: the groove sets Z, the skirts never touch.
+- The annular gap between carrier and pocket (0.2–2.2 mm) lets light through. At the back the carrier slides in contact with the lip, which closes it. At the front, a skirt on the carrier covers it, `skirt_gap` (0.25) clear of the plate face (the lip sets Z; the skirt never touches).
 - **The rods set the skirt size:** nothing stops the carrier turning about Z, so the skirts must be round. On the diagonal a rod is at r 18.21, so `skirt_r ≤ 18.21 − travel − skirt_clear` (0.3) = **16.9 (Ø33.8)**.
 - Overlap of the skirt on the plate face, worst case (carrier at full travel toward a diagonal): `skirt_r − travel − pocket_r` = 0.9 with the defaults (1.9 centered). Assert ≥ `skirt_overlap_min` (0.5).
-- **Front skirt** is part of the carrier, which prints skirt down on the bed (the V groove is then a 45° overhang, no supports). **Back skirt** is a ring with an internal thread that screws onto a short external thread at the back of the carrier (`back_thread`, `z_clearance` from `lib/threads.scad`). Assembly: carrier in from the front, ring on from the back, then the pushers and the plunger.
-- Each skirt stands ≈ 1.8 proud of its plate face. Neither touches the captive nuts (r ≥ 18.5) or the post nut.
+- **Printing:** the plate prints **back face down**, so the lip is the first layers and the pocket walls rise straight (no overhang). The carrier prints **skirt down**: the cone then widens upward at 22° from vertical, no supports; its back face (the sliding face) is a top surface: ironing recommended.
+- Assembly: pushers and balls in, carrier in from the front onto the lip, plunger spring and cap screw.
+- The skirt stands ≈ 1.8 proud of the front face and does not touch the captive nuts (r ≥ 18.5) or the post nut. The lip does not reduce the center aperture (≈ Ø18 < 2 × `lip_r`).
 
 ### What the travel costs
 
-Every mm of travel grows the pocket by 1 and shrinks the skirt by 1, so the worst-case skirt overlap drops by 2 per mm. Keeping ≥ 0.5 overlap:
+Every mm of travel grows the pocket by 1 and shrinks the front skirt by 1, so the worst-case skirt overlap drops by 2 per mm. Keeping ≥ 0.5 overlap:
 
 | `travel` | `pocket_r` | Carrier | Center | Skirt |
 |---|---|---|---|---|
@@ -86,7 +94,7 @@ More travel also needs a longer plunger stroke (2 × `travel`: longer spring, ta
 
 ## Customizer (groups by use)
 
-Output (`part`: assembly with ghost rods, balls and springs; plate, carrier, back_ring, pusher; `section`; `show_dims`), Standard (30mm), Travel (`travel`, `carrier_clear`), Carrier (`center_d`, skirts, `back_thread`), Adjusters (`adjuster` M4, `adjuster_angle` 110, `pusher_d`, `pusher_l`, `ball_d` 3.97), Plunger (`spring_d`, `spring_free_l`, boss), Post mount (`post_h` 23.5), Rods (as the small plates), Quality.
+Output (`part`: assembly with ghost rods, balls and springs; plate, carrier, pusher; `section`; `show_dims`), Standard (30mm), Travel (`travel`, `carrier_clear`), Carrier (`center_d`, `cone_angle`, skirt, `lip_t`, `lip_r`), Adjusters (`adjuster` M4, `adjuster_angle` 110, `pusher_d`, `pusher_l`, `ball_d` 3.97), Plunger (`spring_d`, `spring_free_l`, boss), Post mount (`post_h` 23.5), Rods (as the small plates), Quality.
 
 `echo`: carrier and pocket sizes, skirt overlap (centered / worst), travel per turn, spring compression range and the recommended screw lengths.
 
@@ -100,11 +108,11 @@ Output (`part`: assembly with ghost rods, balls and springs; plate, carrier, bac
 
 - The adjuster nut slots against the rod set screw nut slots on the side faces (≈ 1 mm apart at first estimate: adjusters exit at y ≈ −8, the lower rod set screw at y = −15).
 - Pusher guidance ≥ 3.5 mm at both ends of the stroke, at the adjusters and at the plunger.
-- V groove depth and ball position: ball center inside the pusher bore direction, contacts on both flanks over the whole travel.
+- Cone and ball: contact on the cone over the whole travel, the pusher axis height in the plate set so the contact sits mid-cone; lip flatness (top surface of the first layers).
 - Wall from the pocket to the rod bores on the diagonal (≈ 3.2 with `pocket_r` 15).
 - Skirt overlap and clearances to the rods at full travel in every direction.
 
 ## Later
 
-- Carriers with other center mounts: LED holder, `lens_seat` lens, pinhole; accessories on the back thread.
+- Carriers with other center mounts: LED holder, `lens_seat` lens, pinhole; an accessory interface on the carrier.
 - 16 mm and 60 / 70 mm versions (more travel, Ø1 in optics).
