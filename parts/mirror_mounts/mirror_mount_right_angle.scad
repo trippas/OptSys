@@ -248,20 +248,17 @@ T_p   = z_pf - z_back;                             // plate thickness
 z_felt = -(optic_t + pad_t - pad_compression);     // back of the pad = front of the backing block
 
 // optic
-o_w = optic_shape == "round" ? (optic_d_set > 0 ? optic_d_set : 25.4) : optic_w_set > 0 ? optic_w_set : 30;
-o_l = optic_shape == "round" ? o_w : optic_shape == "square" ? o_w : optic_l_set > 0 ? optic_l_set : 42;
-ox = o_l / 2; oy = o_w / 2;
-// useful beam: its 45 deg footprint (Du x Du sqrt 2), shifted by the lip
-// thickness, stays lip_rim inside the optic
-Du = optic_shape == "round" ? min(beam_d, r2 * (ox - lip_rim - z_pf))
-                            : min(beam_d, o_w - 2 * lip_rim, r2 * (ox - lip_rim - z_pf));
-win = [Du / r2 + 0.3, Du / 2 + 0.3];               // window ellipse semi-axes (+0.3 margin)
+// optic size, useful beam, window and front pads (lib/optic_holder.scad):
 // two pads at the corners of the -Y long side, one in the middle of the +Y
-// side (outside the window): the mirror center, where the backing block
+// side, outside the window; the mirror center, where the backing block
 // pushes, is well inside their triangle
-PADS = optic_shape == "round" ? [for (a = [90, 230, 310]) (ox - pad_inset) * [cos(a), sin(a)]]
-     : [[-ox + pad_inset, -oy + pad_inset], [ox - pad_inset, -oy + pad_inset], [0, oy - pad_inset]];
-function in_window(p, grow) = min([for (c = [-z_pf, z_pf]) pow((p[0] - c) / (win[0] + grow), 2) + pow(p[1] / (win[1] + grow), 2)]);
+osz = optic_size(optic_shape, optic_w_set, optic_l_set, optic_d_set);
+o_l = osz[0]; o_w = osz[1];
+ox = o_l / 2; oy = o_w / 2;
+Du  = optic_aperture(optic_shape, osz, beam_d, lip_rim, z_pf);
+win = optic_window(Du);
+PADS = optic_pads(optic_shape, osz, pad_inset);
+function in_window(p, grow) = optic_in_window(p, win, z_pf, grow);
 
 // block screws (M3 into captive nuts open toward the front, flats toward X):
 // their washers reach over the ends of the backing block
@@ -471,13 +468,7 @@ module body() {
 // ---------------------------------------------------------------------
 // Plate, backing block, knob
 // ---------------------------------------------------------------------
-module optic2d(off = 0) {
-    if (optic_shape == "round") circle(d = o_w + 2 * off, $fn = 128);
-    else offset(delta = off) square([o_l, o_w], center = true);
-}
-module window2d() {
-    hull() for (c = [-z_pf, z_pf]) translate([c, 0]) scale(win) circle(1, $fn = 96);
-}
+module optic2d(off = 0) { optic_outline2d(optic_shape, osz, off); }
 module plate2d() { offset(r = corner_r) offset(delta = -corner_r) square([2 * Xp, W], center = true); }
 
 module plate() {
@@ -485,11 +476,10 @@ module plate() {
         union() {
             difference() {
                 translate([0, 0, z_back]) chamfered_extrude(T_p, edge_chamfer, chamfer_steps, eps) plate2d();
-                translate([0, 0, z_back - 1]) linear_extrude(front_pad_h - z_back + 1) optic2d(optic_fit / 2);
-                translate([0, 0, -1]) linear_extrude(z_pf + 2) window2d();
+                optic_seat_cut(optic_shape, osz, optic_fit, z_back, front_pad_h, z_pf, win);
             }
             // three pads on the reflecting face, under the lip
-            for (p = PADS) translate([p[0], p[1], 0]) cylinder(d = pad_d, h = front_pad_h + 0.02, $fn = 24);
+            optic_front_pads(PADS, pad_d, front_pad_h);
         }
         // pivot cone (the ball is glued in the body)
         translate([P[0], P[1], z_c]) mirror([0, 0, 1]) ball_cone_cut(bd, z_pf - z_c + 1);
