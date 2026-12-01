@@ -1,0 +1,14 @@
+{
+    "parameterSets": {
+        "30 mm, ±1 mm": {
+            "standard": "30mm",
+            "travel": 1
+        },
+        "30 mm, ±1 mm, RMS objective": {
+            "center": "RMS",
+            "standard": "30mm",
+            "travel": 1
+        }
+    },
+    "fileFormatVersion": "1"
+}

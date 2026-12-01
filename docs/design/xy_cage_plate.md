@@ -1,6 +1,6 @@
 # Design: XY centering plate, 30 mm (`xy_cage_plate`)
 
-Status: **agreed with the owner (2026-12-01), not implemented.** Revised the same day after the owner's Standa centering mount: a half V (cone) against a flat lip in the plate replaces the full V groove and the threaded back ring, so the plate and the carrier are the only two printed parts besides the pushers. Numbers marked "≈" are first estimates to confirm in CAD.
+Status: **agreed with the owner (2026-12-01); implemented in `parts/cage_plates/xy_cage_plate.scad` (README `parts/cage_plates/xy_cage_plate.md`), not printed yet.** Read "Found while implementing" at the end: it overrides the geometry below where they differ (bosses on the side faces for the adjusters, lower rods locked from the base face, pusher 5 long, plunger boss sized from the spring). Revised the same day after the owner's Standa centering mount: a half V (cone) against a flat lip in the plate replaces the full V groove and the threaded back ring, so the plate and the carrier are the only two printed parts besides the pushers. Numbers marked "≈" are first estimates to confirm in CAD.
 
 A 30 mm cage plate whose center moves **±1 mm in X and Y** to center something on the optical axis: an LED first, other optics later. It belongs to the 30 mm series ([small lens plates](lens_cage_plate_small.md), [right-angle mirror mount](mirror_mount_right_angle.md), [cage cube](cage_cube.md), [cage post mount](cage_post_mount.md)) and shares their rod grip and post mount.
 
@@ -114,5 +114,26 @@ Output (`part`: assembly with ghost rods, balls and springs; plate, carrier, pus
 
 ## Later
 
-- Carriers with other center mounts: LED holder, `lens_seat` lens, pinhole; an accessory interface on the carrier.
+- Carriers with other center mounts: LED holder, `lens_seat` lens, pinhole; an accessory interface on the carrier (an RMS thread is done).
 - 16 mm and 60 / 70 mm versions (more travel, Ø1 in optics).
+
+## Found while implementing (2026-12-01)
+
+Checked in CAD with sections (`section`: plunger, adjuster), numerically (the wall asserts work on XY polygons of every cut), with Manifold intersections at full travel in 12 directions (plate ∩ carrier, plate ∩ pushers, carrier ∩ pushers all empty; the balls touch the cone: they intersect it 0.03 mm larger and not 0.02 mm smaller) and on Manifold renders (each part watertight, one body).
+
+### Changes agreed with the owner during implementation
+
+- **Adjuster bosses (the channel did not fit):** along the 340° axis there are only 8.4 mm from the pocket (r 15) to the side face (r 23.4). The adjuster needs 3.5 of guidance + 2 of stroke + 3.4 of nut + 1.2–1.5 of wall ≈ 10.1–10.4: without bosses the guidance would be 0.4 mm. Each adjuster now sits in a boss along its axis, 11 wide, ending 26.1 from the center (52.9 over both bosses), like the plunger boss.
+- **Lower rods locked from the base face:** with the bosses, the adjuster nut moves out and came ~0.4 mm from the nut slot of the lower rod set screw (at y = −15; without bosses the wall was ~1.3, close to the estimated ~1). The lower rods are now pushed up into a V with its apex toward the center by M3 set screws from the base face (M3 × 5; nut 2.7 from the base). All four rods stay locked; the side faces are free for the adjusters. Thinnest wall now: lower rod bore to the adjuster nut, 2.13.
+- **`post_h`:** the note's 1.8 mm at 23.5 measured the post nut as starting 3.5 from the base; centered there (as on the small plates), 23.5 leaves 3.3 to the pocket and 22 leaves 1.8. Default kept at 23.5; the assert is computed from the walls (post nut ≥ 1.2 from the pocket, lower rod set screw nuts ≥ 1 from the base): smallest `post_h` **21.8**. The Thorlabs 20.32 does not fit (0.12 to the pocket).
+
+### Geometry as built (defaults)
+
+- **Pocket, carrier, skirt, lip:** as the table above: pocket Ø30, carrier Ø27.6, skirt Ø33.8 (overlap 1.9 centered, 0.9 worst; 0.31 from the rods at full travel), lip Ø24.6 × 1.5. `pocket_r = min(15, skirt_r − travel − 0.5)`, so ±1.5 and ±2 give the table's sizes.
+- **Pusher axes** at mid-thickness (z 5). The ball touches the cone at z 4.26 whatever the offset (the carrier is on the lip, the cone is round), so "contact over the whole travel" holds by construction. The cone runs from the back face (z 1.5) to z 5.78; there a 45° shoulder that keeps `ball_clear` (0.3) from the balls takes the carrier back to its full Ø27.6 at z 7.5, up to the skirt (owner, after the first version: the first carrier went on as a Ø23.1 neck up to the skirt, the cone symmetric about the contact). The narrowest point is where the cone ends, Ø24.1: the carrier wall around Ø18 is 3.07 (center bore up to Ø21.7). In print orientation (skirt down) the shoulder narrows upward, no overhang.
+- **Pusher Ø6 × 5** (not 6): guided 3.93 at the innermost position, 5 at the outermost (the minimum is 4.6 for 3.5 of guidance; 5 keeps a margin and shortens the bosses). Ball socket 2.39 deep (ball center 0.4 inside the tip face). The tip face clears the cone by 1.33.
+- **One pusher for all three bores,** with the spring hole (Ø4.4 × 1.8) in its back: at the adjusters the M4 tip enters that hole and pushes its floor (it pushes the back face instead when the screw is wider than the hole, e.g. a Ø3 spring). `part = pusher` is one pusher: print 3.
+- **Adjusters:** M4 nut right behind the pusher bore (bore to r 21.2, nut 21.2–24.6, end wall 1.5). M4 × 12 thumbscrew or cap screw (head 3–5 mm off the boss over the travel). 1.09 mm per turn, 1.46 × the spring force each.
+- **Plunger boss sized from the spring:** the nut is placed so that, with an M4 × 6 cap screw seated, the spring is `spring_free_l − spring_preload` long with the carrier centered (Ø4 × 8, preload 2: 5 to 7 long, compression 1 to 3; the screw can back out 1.1 with the nut fully engaged). Boss 8.1 above the plate (the note estimated 8.5). The spring is not measured yet.
+- **RMS thread in the carrier (owner, after the first version):** `center = RMS` cuts an RMS thread (Ø20.32 × 0.706, clearance 0.15 + 0.2 axial as the OPM32 RMS preset, 0.5 chamfers) through the whole carrier; the objective shoulder seats on the skirt face. 1.84 mm of wall at the narrowest point (Ø24.1, where the cone ends), 3.56 in front of the balls; it fits up to `travel` 1.3; M25 / M27 / C-mount do not fit the 30 mm carrier. Risk: a heavy objective in a horizontal cage may lift the carrier off the lip (axial hold ≈ 1.6 × the spring force).
+- **Library:** `lib/hardware.scad` gained the nominal screw diameter (`screw_d`), a new column in the metric table; the CSG of every other part is unchanged.
