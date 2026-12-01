@@ -81,12 +81,12 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
     <td width="50%" valign="top">
       <a href="parts/cage_cubes/README.md"><img src="docs/cage_cube.png" alt="30 mm cage cube" width="100%"></a><br>
       <b><a href="parts/cage_cubes/README.md">30 mm cage cube</a></b><br>
-      Four cage faces with QM30 ports and a round opening on top and bottom: the optic drops in without taking the cage apart.
+      Four cage faces with QM30 ports and a round bore through the top and bottom, for inserts that drop in (coming).
     </td>
     <td width="50%" valign="top">
-      <a href="parts/cage_cubes/README.md"><img src="docs/cage_cube_inserts.png" alt="Cage cube inserts" width="100%"></a><br>
-      <b><a href="parts/cage_cubes/README.md">Cage cube inserts</a></b><br>
-      45° mirror or dichroic, post and blank cover; each fits either opening in four positions.
+      <a href="parts/cage_cubes/README.md"><img src="docs/cage_cube_body.png" alt="Cage cube body" width="100%"></a><br>
+      <b><a href="parts/cage_cubes/README.md">Cage cube body</a></b><br>
+      Ports bored through, rods locked by M3 set screws from the top and bottom faces, prints on its bottom face.
     </td>
   </tr>
 </table>
@@ -103,7 +103,7 @@ All images are rendered from the `.scad` files in this repository.
 | Small lens cage plate | [`parts/cage_plates`](parts/cage_plates/lens_cage_plate_small.md) | 16 mm, 30 mm | Lens plate for the small standards: self-centering lens seat with printed retaining ring, V rod seats locked by flush M3 set screws in captive nuts (all four rods or two diagonal, 0° or 45°), post mount with optional flat base |
 | Cage post mount | [`parts/cage_mounts`](parts/cage_mounts/README.md) | 16 mm, 30 mm, OptSys 50, 60 mm, OptSys 70, OptSys 100 | Holds an assembled cage on a post by its two lower rods (CPMA style): round split seats that snap on, closed by M4 pull screws into captive nuts; one M4 screw into the post through an oval counterbored slot |
 | Right-angle kinematic mirror mount | [`parts/mirror_mounts`](parts/mirror_mounts/README.md) | 30 mm | 90° fold mirror for the cage (Newport OC1 style): triangular body with two cage faces, cut first-surface mirror on a tip/tilt plate, three steel balls, two M4 adjusters (M3, M4 × 0.5 or an M6 × 0.25 kit) against a pivot, extension springs on pins; QM30 ports on both faces for printed tube adapters; V rod seats with M3 set screws, post mount |
-| Cage cube | [`parts/cage_cubes`](parts/cage_cubes/README.md) | 30 mm, QM30 | Six-face cube for the cage (Newport OC1-CM style): QM30 ports on the four cage faces, V rod seats with M3 set screws, and a round Ø39 opening on top and bottom for inserts held by two M3 screws in nuts slid into the body: 45° cut mirror or plate (open back for a dichroic), post (captive M4 nut), blank cover |
+| Cage cube | [`parts/cage_cubes`](parts/cage_cubes/README.md) | 30 mm, QM30 | Six-face cube for the cage (Newport OC1-CM style): QM30 ports on the four cage faces, V rod seats with M3 set screws, and a round Ø39 bore through the top and bottom for inserts (to be designed) |
 | Rail carriage | [`parts/rails`](parts/rails/README.md) | 2020 V-slot | Rack-and-pinion carriage on PTFE tubes, XY (stackable) and Z versions, with pinion, knob and rack |
 | Test coupons | [`parts/test_coupons`](parts/test_coupons/README.md) | Ø6 / Ø8 rods, lens threads, QM42 | Rod seat test (V seats vs round seat vs tight holes), internal thread test rings (L39 enlarger, RMS, M25 objectives) and bayonet quick-mount test (receptors, adapter, TPU spring rings) |
 
@@ -146,7 +146,7 @@ lib/                     shared code, no output of its own
   kinematics.scad        kinematic mounts: ball cones, adjuster resolution, knurled knob
   quickmount.scad        QM quick mount: adapter spigot/flange, receptor cutter
   optic_holder.scad      cut flat optic at 45 deg on three front pads: size, clear aperture,
-                         beam window, pads, seat cutter (mirror mount, cage cube)
+                         beam window, pads, seat cutter (mirror mount)
 parts/<family>/          one folder per part family
   <part>.scad            the part, with Customizer parameters
   <part>.json            Customizer presets (same base name)

@@ -1,10 +1,8 @@
 {
     "parameterSets": {
-        "30 mm, rect mirror 35 x 30": {
+        "30 mm": {
             "standard": "30mm",
-            "top_insert": "mirror",
-            "optic_shape": "rect",
-            "optic_l_set": 35
+            "qm_bore_clearance": 0.4
         }
     },
     "fileFormatVersion": "1"
