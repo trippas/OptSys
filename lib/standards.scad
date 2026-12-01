@@ -118,6 +118,18 @@ function bq_flange_t(name) = _bq(name)[16];
 function cage_optic_d(name) = let(t = cage_thread(name))
     search([t], OPTSYS_THREADS)[0] != [] ? thread_spec_d(t) : qm_flange_d(t);
 
+// Quick mount of the ports of the parts that carry one on each cage face
+// (cage cube, right-angle mirror mount): QM30 on the 30 mm cage, the
+// receptor of the plates of each larger standard (QM42-EPI on the 50 mm
+// plates, QM42 on the 60 / 70 mm plates). undef for a standard without one.
+OPTSYS_CAGE_PORTS = [
+    ["30mm", "QM30"],
+    ["50mm", "QM42-EPI"],
+    ["60mm", "QM42"],
+    ["70mm", "QM42"],
+];
+function cage_port_qm(name) = let(i = search([str(name)], OPTSYS_CAGE_PORTS)[0]) i == [] ? undef : OPTSYS_CAGE_PORTS[i][1];
+
 function _qm(name) = OPTSYS_QUICKMOUNTS[search([str(name)], OPTSYS_QUICKMOUNTS)[0]];
 function qm_d(name)            = _qm(name)[1];
 function qm_l(name)            = _qm(name)[2];

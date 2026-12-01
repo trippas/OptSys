@@ -1,8 +1,8 @@
 // =====================================================================
-//  OptSys - XY centering cage plate (30 mm)
+//  OptSys - XY centering cage plate (30, 50 and 60 mm)
 //
-//  A 30 mm cage plate whose center moves +-travel (1 mm) in X and Y, to
-//  center an LED or another optic on the axis. Design note:
+//  A cage plate whose center moves +-travel (1 mm) in X and Y, to center
+//  an LED or another optic on the axis. Design note:
 //  docs/design/xy_cage_plate.md (read "Found while implementing").
 //
 //  Mechanism (microscope condenser, Standa centering mount): a round
@@ -15,14 +15,18 @@
 //  a skirt on the carrier covers the gap at the front.
 //
 //  The adjusters and the plunger sit in bosses on the plate edge: the
-//  pusher stroke, its guidance and the captive nut do not fit in the 7 mm
-//  between the pocket and the edge. The lower rods are locked from the
+//  pusher stroke, its guidance and the captive nut do not fit between the
+//  pocket and the edge (7 mm on the 30 mm plate). The lower rods are locked from the
 //  base face (vertical set screws), so the side faces stay free for the
 //  adjuster nuts.
 //
 //  Center of the carrier: a plain bore, or an internal thread for an optic
-//  (RMS: microscope objectives), through the whole carrier, the shoulder
-//  of the optic on the skirt face.
+//  (RMS: microscope objectives; L39 / M42 x 1 lenses on the larger
+//  plates), through the whole carrier, the shoulder of the optic on the
+//  skirt face.
+//
+//  Standard: the pocket size, the post height and the center bore follow
+//  it (XY_STD below); post_h_set and center_d_set override them.
 //
 //  Printing, single material (black): plate back face down, carrier skirt
 //  down (the cone overhangs at cone_angle from vertical), pushers on their
@@ -46,8 +50,8 @@ section = "none"; // [none:No section, plunger:Through the plunger axis (x = 0),
 show_dims = true;
 
 /* [Standard] */
-// Cage standard (lib/standards.scad). 16 mm and 60 / 70 mm later
-standard = "30mm"; // [30mm:30 mm - Ø6 rods at 30, 44 mm plate]
+// Cage standard (lib/standards.scad): plate width, pocket, post height and center bore follow it. 16 mm and 70 mm later
+standard = "30mm"; // [30mm:30 mm - Ø6 rods at 30, 44 mm plate, 50mm:50 mm - Ø6 rods at 50, 64 mm plate, 60mm:60 mm - Ø6 rods at 60, 74 mm plate]
 
 /* [Travel] */
 // Travel of the carrier center in every direction: pocket, carrier, skirt and lip follow from it
@@ -56,10 +60,10 @@ travel = 1; // [0.5:0.1:2]
 carrier_clear = 0.2; // [0.1:0.05:1]
 
 /* [Carrier] */
-// Center of the carrier: plain bore (center_d) or an internal thread for an optic, its shoulder on the skirt face (threads that fit the carrier neck with 1.2 mm of wall)
-center = "bore"; // [bore:Plain bore (center_d), RMS:RMS thread - 0.8 in x 36 TPI (microscope objectives)]
-// Plain bore through the carrier (center = bore; 0 = none)
-center_d = 18; // [0:0.5:24]
+// Center of the carrier: plain bore (center_d_set) or an internal thread for an optic, its shoulder on the skirt face (threads that fit the carrier neck with 1.2 mm of wall: RMS on every plate, L39 on 50 / 60, M42 x 1 on 60)
+center = "bore"; // [bore:Plain bore (center_d_set), RMS:RMS thread - 0.8 in x 36 TPI (microscope objectives), L39:L39 thread - 39 x 26 TPI (enlarger lenses; 50 / 60 mm), M42x1:M42 x 1 thread (60 mm)]
+// Plain bore through the carrier (center = bore; 0 = from standard: 18 on 30, 32 on 50, 40 on 60)
+center_d_set = 0; // [0:0.5:60]
 // Center thread: diametral clearance (radial play). 0.15 as the OPM32 RMS preset; test it with thread_ring_test first
 thread_clearance = 0.15; // [0:0.01:1]
 // Center thread: axial clearance between the flanks. Raise this one, not thread_clearance, if the optic is hard to screw in. Max = pitch / 2
@@ -102,8 +106,8 @@ spring_free_l = 8; // [3:0.5:30]
 spring_preload = 2; // [0.5:0.1:10]
 
 /* [Post mount] */
-// Distance from the optical axis to the base face. Min 21.8 (lower rod set screw nuts 1 from the base; post nut 1.2 from the pocket): the Thorlabs 20.32 does not fit
-post_h = 23.5; // [15:0.01:40]
+// Distance from the optical axis to the base face (0 = from standard: 23.5 on 30, 33.5 on 50, 38.5 on 60, 1.5 below the square plate). Min 21.8 / 31.8 / 36.8 (lower rod set screw nuts 1 from the base; post nut 1.2 from the pocket): half the plate width (the lens plates, Thorlabs) does not fit
+post_h_set = 0; // [0:0.01:60]
 // Distance from the base face to the post nut center
 post_nut_depth = 3.5; // [2:0.1:10]
 // Stud hole (M4: 4.5 = clearance)
@@ -142,7 +146,13 @@ T = 10;                     // plate thickness
 min_wall = 1.2;             // between cuts, around the nuts
 wall = 0.8;                 // stud hole to the pocket, slot floors
 nut_end_wall = 1.5;         // boss end wall in front of the adjuster / plunger nuts (carries the screw)
-pocket_r_max = 15;          // walls to the rod bores (diagonal) and the post nut
+// per standard: [name, plate width, pocket_r_max (walls to the rod bores
+// on the diagonal and to the post nut), post_h, center_d]. Plate width:
+// the upper rod set screw nuts (from the side faces) keep 1.2 mm to the
+// side face, s/2 + 5.8 + 1.2 from the axis: the 44 of the 30 mm plates, 64
+// and 74 instead of the 63 / 71.1 lens plates (5.55 mm from a rod to the
+// edge of a 71.1 plate)
+XY_STD = [["30mm", 44, 15, 23.5, 18], ["50mm", 64, 25, 33.5, 32], ["60mm", 74, 30, 38.5, 40]];
 skirt_clear = 0.3;          // skirt to the rods at full travel
 skirt_overlap_min = 0.5;    // skirt over the plate face, worst case
 ball_clear = 0.3;           // carrier shoulder above the balls to the balls
@@ -165,17 +175,24 @@ QUADS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 // ---------------------------------------------------------------------
 // Derived values
 // ---------------------------------------------------------------------
+xs     = XY_STD[search([str(standard)], XY_STD)[0]];
+pocket_r_max = xs[2];
+post_h   = post_h_set > 0 ? post_h_set : xs[3];
+center_d = center_d_set > 0 ? center_d_set : xs[4];
 s      = cage_rod_spacing(standard);
 sx     = s / 2;
 rod_d  = cage_rod_d(standard);
-W      = cage_plate_w(standard);                  // 44
+W      = xs[1];                                   // 44 / 64 / 74
 hole_r = rod_d / 2 + rod_play / 2;
 rod_r  = sx * sqrt(2);                            // axis to rod axis (diagonal)
 rod_surf = rod_r - rod_d / 2;                     // axis to the rod surface on the diagonal
 
 // pocket, carrier, skirt, lip (note: "What the travel costs")
-skirt_r  = floor((rod_surf - travel - skirt_clear) * 10) / 10;
-pocket_r = min(pocket_r_max, floor((skirt_r - travel - skirt_overlap_min) * 10) / 10);
+// the skirt as large as the rods allow, but not more than 1 mm over the
+// pocket at full travel (on the larger plates it would cover the nuts)
+skirt_max = floor((rod_surf - travel - skirt_clear) * 10) / 10;
+pocket_r = min(pocket_r_max, floor((skirt_max - travel - skirt_overlap_min) * 10) / 10);
+skirt_r  = min(skirt_max, pocket_r + travel + 1);
 carrier_r = pocket_r - travel - carrier_clear;
 lip_r    = carrier_r - travel - lip_overlap;
 overlap_c = skirt_r - pocket_r;                   // skirt over the face, centered
@@ -317,24 +334,24 @@ wall_center   = r_neck - center_r;
 // ---------------------------------------------------------------------
 // Checks
 // ---------------------------------------------------------------------
-assert(str(standard) == "30mm", "Only the 30mm standard for now");
+assert(xs != undef, "Only the 30mm, 50mm and 60mm standards for now");
 assert(overlap_w >= skirt_overlap_min - eps, str("The skirt overlaps the plate face only ", fmt2(overlap_w), " mm with the carrier at full travel toward a diagonal (needs ", skirt_overlap_min, "): reduce travel"));
 assert(lip_r > 0 && carrier_r - travel - lip_r >= lip_overlap - eps, "The carrier does not stay on the lip: reduce travel");
-assert(post_h >= post_h_min - eps, str("post_h ", post_h, " is too small: the post nut comes ", fmt2(wall_post_pocket), " mm from the pocket (needs ", min_wall, "), the lower rod nuts ",
-                                       fmt2(wall_rod_nut_base), " from the base (needs 1). Smallest post_h ", fmt2(post_h_min), " (the Thorlabs 20.32 does not fit this plate)"));
-assert(w_pocket[0] >= min_wall, str("The pocket comes ", fmt2(w_pocket[0]), " mm from ", w_pocket[1], " (needs ", min_wall, "): reduce travel or increase post_h"));
-assert(post_hole_end >= post_top, "The post stud hole does not go through the nut: increase post_h");
+assert(post_h >= post_h_min - eps, str("post_h_set ", post_h, " is too small: the post nut comes ", fmt2(wall_post_pocket), " mm from the pocket (needs ", min_wall, "), the lower rod nuts ",
+                                       fmt2(wall_rod_nut_base), " from the base (needs 1). Smallest post_h ", fmt2(post_h_min)));
+assert(w_pocket[0] >= min_wall, str("The pocket comes ", fmt2(w_pocket[0]), " mm from ", w_pocket[1], " (needs ", min_wall, "): reduce travel or increase post_h_set"));
+assert(post_hole_end >= post_top, "The post stud hole does not go through the nut: increase post_h_set");
 assert(post_nut_depth - pp_d / 2 >= wall, "The post nut is too close to the base face: increase post_nut_depth");
 assert(w_cut[0] >= min_wall, str("Wall ", w_cut[1], " is ", fmt2(w_cut[0]), " mm (needs ", min_wall, "): change adjuster_angle or pusher_l"));
 assert(wall_rod_nut_side >= 1, "The rod set screw nuts come too close to the side faces");
-assert(grub_side != undef && grub_base != undef, str("No stock ", rod_screw, " set screw fits the rods (", fmt1(grub_min), " to ", fmt1(rod_face([1, 1]) - rod_d / 2), " / ", fmt1(rod_face([1, -1]) - rod_d / 2), " mm): change post_h"));
+assert(grub_side != undef && grub_base != undef, str("No stock ", rod_screw, " set screw fits the rods (", fmt1(grub_min), " to ", fmt1(rod_face([1, 1]) - rod_d / 2), " / ", fmt1(rod_face([1, -1]) - rod_d / 2), " mm): change post_h_set"));
 assert(guide >= guide_min - eps, str("The pushers stay only ", fmt2(guide), " mm in their bores at the innermost position (needs ", guide_min, "): increase pusher_l to ", fmt1(pusher_l + guide_min - guide)));
 assert(z_ct < z_sk && r_neck < r_sh + eps, "The carrier shoulder over the balls does not fit: reduce cone_angle or lip_t");
 assert(z_contact >= lip_t + 0.5 && z_ct - z_contact >= 0.5, str("The balls touch the cone too close to its end (contact at z ", fmt2(z_contact), ", cone ", fmt2(lip_t), " to ", fmt2(z_ct), "): reduce lip_t or cone_angle"));
 assert(face_cone_clear >= 0.3, str("The pusher tip comes ", fmt2(face_cone_clear), " mm from the cone: reduce cone_angle or use a larger ball"));
 assert(z_b - bore_d / 2 >= lip_t && T - (z_b + bore_d / 2) >= 1, "The pusher bores do not fit between the lip and the front face: reduce pusher_d or lip_t");
 assert(spring_hole_h >= 1, str("The pusher is too short for the ball socket and the spring hole (", fmt2(spring_hole_h), " mm deep): increase pusher_l"));
-assert(threaded || wall_center >= min_wall, str("The center bore leaves ", fmt2(wall_center), " mm of carrier wall at the front (needs ", min_wall, "): reduce center_d (max ", fmt1(2 * (r_neck - min_wall)), ")"));
+assert(threaded || wall_center >= min_wall, str("The center bore leaves ", fmt2(wall_center), " mm of carrier wall at the front (needs ", min_wall, "): reduce center_d_set (max ", fmt1(2 * (r_neck - min_wall)), ")"));
 assert(!threaded || wall_center >= min_wall, str("The ", center, " thread leaves ", fmt2(wall_center), " mm of carrier wall at the neck (needs ", min_wall, "): reduce travel or thread_clearance"));
 assert(!threaded || thread_z_clearance <= thr_P / 2 + 1e-9, str("thread_z_clearance is larger than half the pitch (", fmt2(thr_P / 2), ")"));
 assert(tip_c >= r_be, str("The plunger spring is too short: the cap screw would reach the pusher. spring_free_l - spring_preload must be at least ", fmt1(r_be - seat_c)));

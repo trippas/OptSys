@@ -102,3 +102,14 @@ Checked in CAD with sections (`section` in the part) and numerically:
   - `qm_bore_clearance` 0.4 (the value that fitted the owner's QM42); the bore prints at 45°: check it on the first print.
 - **Backing block instead of the back cover (owner, 2026-11-30).** The cover (a plug on a narrow bar) needed supports: the 42 × 30 plug overhung the ~10 mm bar. Two screws alone cannot reach the mirror: the plate is 9 thick (for the A / B nuts), so the pad back is 6 mm inside the pocket, and the screws sit 4 mm outside it. Chosen: a **loose flat block** (prints flat, no overhangs) on the felt, pressed flush with the plate back by the two M3 screws through **Ø12 washers** (DIN 9021 M4) that reach 1.3 mm over its ends (after its 0.5 chamfer; asserted ≥ 1). The rigid block spreads the load over the whole mirror. `part = block`; `cover_t` dropped, `block_fit`, `washer_d`, `washer_t` added.
 - **Front pads moved (owner, 2026-11-30).** With pads at three corners, the mirror center (where the backing pushes) lay on the diagonal between two pads, so the third one carried nothing and the mirror could rock. Now two pads sit at the corners of the −Y long side and one in the middle of the +Y side, 1.5 from the edges and outside the beam window (rect and square; the round layout already enclosed the center).
+
+## 50 and 60 mm (2026-12-01, to review with the owner)
+
+Made while the owner was away; the 30 mm mount is unchanged (CSG of every part and preset compared identical).
+
+- **Parameters:** the sizes tuned for 30 mm became `*_set` parameters with "0 = from standard" (the `lens_cage_plate` convention), values in the `MM_STD` table of the part: `body_w_set`, `beam_d_set`, `optic_w_set` / `optic_l_set` / `optic_d_set`, `kin_x_set`, `kin_y_set`, `spring_x_set`, `spring_y_set`, `spring_pin_z_set`, `post_z_set`. `d` was already computed.
+- **Ports:** as the cage cube, `cage_port_qm()`: QM42-EPI on 50, QM42 on 60, M4 lock. **Body length `W`** as the cube height, for a flush stock lock screw: **72** (M4 × 16) and **80** (M4 × 20).
+- **Beam and mirror:** Ø36 beam (the QM42 adapters clear Ø35.4) and the 30 mm mirror scaled by 1.5: rect **45 × 63** (full Ø36), square 45 (Ø28.6), round **Ø50.8** (2 in, Ø32.7).
+- **Kinematics and springs:** 50: balls at ±34 / ±30 (levers 68 / 60: 10.3 / 11.7 mrad per turn with M4), springs at (−14, ±31), pin at z 30. 60: the plate is 80 wide, so the balls go to ±34 / ±34 (equal levers, 10.3 mrad per turn) and the springs to (−14, ±35). Springs cut to 28.9 on both. Post nut 22 above the mirror plane.
+- `d` = 42.2 / 47.2 (the hypotenuse rule); bodies 113.8 × 72 × 56.9 and 127.9 × 80 × 64. With `gap` 1.5 the larger plates touch the body after 1.2° toward it (the `Note:` says so).
+- Checked: asserts for the three mirror shapes and the M4, M4 × 0.5 and M3 adjusters; each part one watertight body; body ∩ plate, body ∩ block and plate ∩ block empty in the assembly.

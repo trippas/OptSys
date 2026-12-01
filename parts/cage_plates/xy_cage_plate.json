@@ -8,6 +8,19 @@
             "center": "RMS",
             "standard": "30mm",
             "travel": 1
+        },
+        "50 mm, ±1 mm": {
+            "standard": "50mm",
+            "travel": 1
+        },
+        "60 mm, ±1 mm": {
+            "standard": "60mm",
+            "travel": 1
+        },
+        "60 mm, ±1 mm, L39 enlarger lens": {
+            "center": "L39",
+            "standard": "60mm",
+            "travel": 1
         }
     },
     "fileFormatVersion": "1"

@@ -107,3 +107,13 @@ For when the inserts are designed:
 - **Mirror insert:** the mirror mount's optic holder (`lib/optic_holder.scad`) vertical on the diagonal. A back cover with a window does not work: the transmitted beam's footprint covers nearly the whole mirror length. Two clamp bars above and below the beam, each with an M3 from the front of the frame into a nut slot in the bar, pressing felt strips over the pads, worked. In the Ø39.2 bore the longest rect mirror is 35 × 30 (clear aperture Ø21.5); a 42 mirror needs a square cavity or Ø42+.
 - **Cube insert:** a 25.4 cube does not fit Ø39.2 (its corners are at r 18.2). With the flange on the bed a basket floor prints as a bridge, so reference the cube on its top face (pads under the plug) and push it up with foam.
 - **lib/:** `optic_holder.scad` (optic size, clear aperture, beam window, front pads, seat cutter) was extracted from the mirror mount without changing its CSG (all parts and presets compared); it stays for the future mirror insert.
+
+## 50 and 60 mm (2026-12-01, to review with the owner)
+
+Made while the owner was away; the 30 mm cube is unchanged (its CSG and the owner's presets compared identical).
+
+- **Ports:** the receptor of the plates of each standard, so one set of adapters fits the plates, the cube and the mirror mount: **QM42-EPI on 50** (the series interface of the 50 mm standard, as on the 50 mm plates), **QM42 on 60** (as the 60 / 70 mm plates). Shared with the mirror mount through `cage_port_qm()` in `lib/standards.scad`. Both lock with M4.
+- **Height `body_h`** (0 = from standard): as on 30 mm, the height at which a stock set screw for the port lock is flush when it bottoms in the groove, above the minimum for the rod nut walls: **72** on 50 (M4 × 16; rods M3 × 8) and **80** on 60 (M4 × 20; rods M3 × 6, nut walls 2.15).
+- **Width and bore:** the 30 mm formulas unchanged: L **75.2** / **85.2**, bore **Ø54.5** / **Ø67.5** (set by the port lock nuts, 1.21 from the bore).
+- On 60 the QM42 lock screw hole (3.5 below the seat, Ø4.5) passes 1.23 under the cage face, as on the QM42 plates.
+- Checked: asserts, one watertight body each (Manifold), `check.sh` with the new presets "50 mm" and "60 mm".
