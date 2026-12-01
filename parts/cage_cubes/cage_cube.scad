@@ -199,10 +199,10 @@ module body() {
         for (sz = [0, 1]) mirror([0, 0, sz]) translate([0, 0, H / 2 - edge_chamfer])
             cylinder(r1 = ch, r2 = ch + edge_chamfer + eps, h = edge_chamfer + eps, $fn = 180);
         for (k = [0:3]) rotate(90 * k) face() {
-            // QM30 receptor bored through into the cavity (entry chamfer,
+            // QM30 receptor bored to the axis, through the cavity (entry chamfer,
             // lock set screw from the top face, captive nut)
             qm_receptor_cut(qm, 0, H / 2, 90, qm_bore_clearance, port_nut_depth, undef, rod_nut_clearance,
-                            z_bottom = -(L2 - ch) - 1, $fn = 96);
+                            z_bottom = -L2, $fn = 96);   // to the axis: the four ports meet in the center
             // rods: V seat toward z = 0, set screw from the top (upper rods) or the bottom face
             for (qx = [-1, 1], qy = [-1, 1]) translate([qx * sx, qy * sx, 0]) mirror([0, qy < 0 ? 1 : 0, 0]) {
                 rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, rod_nut_clearance,
