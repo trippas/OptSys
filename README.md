@@ -86,7 +86,7 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
     <td width="50%" valign="top">
       <a href="parts/cage_cubes/README.md"><img src="docs/cage_cube_body.png" alt="Cage cube body" width="100%"></a><br>
       <b><a href="parts/cage_cubes/README.md">Cage cube body</a></b><br>
-      Ports bored through, rods locked by M3 set screws from the top and bottom faces, prints on its bottom face.
+      The four ports meet in the center, rods locked by M3 set screws from the top and bottom faces, prints on its bottom face.
     </td>
   </tr>
 </table>
