@@ -20,18 +20,6 @@ module chamfered_square2d(s, c) {
              [-h + c, -h], [h - c, -h], [h, -h + c], [h, h - c]]);
 }
 
-// Roof over a horizontal round hole of radius r (axis on the origin, up =
-// +Y), so it prints without supports: the region between the circle and
-// its two 45 deg tangents, up to y = top. top = r: flat top (a bridge
-// 2 r (sqrt(2) - 1) wide); top = r sqrt(2): pointed (teardrop). Only the
-// cap: union it with the hole.
-module teardrop_cap2d(r, top) {
-    c = r / sqrt(2);
-    t = min(top, r * sqrt(2));
-    w = 2 * c - t;                  // half width at y = t
-    polygon(w > 0.001 ? [[c, c], [w, t], [-w, t], [-c, c]] : [[c, c], [0, t], [-c, c]]);
-}
-
 // Repeats the children mirrored into the four XY quadrants (D2 symmetry).
 module mirror4() {
     for (mx = [0, 1], my = [0, 1])

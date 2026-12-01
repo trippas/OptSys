@@ -1,14 +1,8 @@
 {
     "parameterSets": {
-        "30 mm, rect mirror 42 x 30": {
+        "30 mm": {
             "standard": "30mm",
-            "top_insert": "mirror",
-            "optic_shape": "rect"
-        },
-        "30 mm, beamsplitter cube 25.4": {
-            "standard": "30mm",
-            "top_insert": "cube",
-            "cube_size": 25.4
+            "qm_bore_clearance": 0.4
         }
     },
     "fileFormatVersion": "1"
