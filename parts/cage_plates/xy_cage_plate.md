@@ -1,0 +1,69 @@
+# XY centering cage plate (30 mm)
+
+*Part of [OptSys](../../README.md). Same series as the [small lens plates](lens_cage_plate_small.md), the [right-angle mirror mount](../mirror_mounts/README.md) and the [cage cube](../cage_cubes/README.md).*
+
+![30 mm XY plate on ghost rods, carrier moved toward a corner, the two M4 adjusters and the plunger screw](../../docs/xy_cage_plate.png)
+
+A 30 mm cage plate whose center moves **±1 mm in every direction** to center an LED or another optic on the axis (Thorlabs CP1XY: ±0.25; HPT1: ±1). The mechanism is the one used to center microscope condensers, with the carrier seat of the owner's Standa centering mount. Design note: [`docs/design/xy_cage_plate.md`](../../docs/design/xy_cage_plate.md) (read "Found while implementing" for what changed from the first estimates).
+
+![Section through the right adjuster: carrier with its skirt and cone on the back lip, ball, pusher, M4 nut and screw](../../docs/xy_cage_plate_section.png)
+
+## How it works
+
+- **Carrier:** a round part (Ø27.6) in a round pocket (Ø30) open to the front. One **spring plunger** at the top pushes it against **two M4 adjusters** at 200° and 340° (110° from the plunger, knobs left and right). The three forces are radial, so they pass through the center and do not turn the carrier.
+- **Half V + lip:** each push goes through a printed **pusher** (Ø6 × 5) with a **Ø3.97 steel ball** (from a 608 bearing) pressed into its tip. The balls press a **cone** on the carrier rim (22° from the plate plane, smaller toward the front), which pushes the carrier back onto a flat **lip** at the back of the pocket. The lip sets Z and tilt and closes the back. A ball always touches the cone at the same height, whatever the offset.
+- **Skirt:** a front skirt on the carrier (Ø33.8, 0.25 clear of the face) covers the gap to the pocket: 1.9 mm of overlap centered, 0.9 with the carrier at full travel toward a diagonal; at full travel it stays 0.3 from the rods.
+- **Adjusting:** each adjuster moves the carrier across the other adjuster's axis, **1.09 mm per turn** with M4 × 0.7 (0.78 with M4 × 0.5 or M3); the axes are not orthogonal, as on a microscope. Each adjuster carries 1.46 × the spring force: keep the spring soft.
+- **Bosses:** the adjusters and the plunger sit in bosses on the plate edge (52.9 wide over the adjuster bosses, 30.1 from the axis to the top of the plunger boss, 53.6 high in all): the pusher stroke, its guidance (≥ 3.5) and the captive nut do not fit in the 7 mm between the pocket and the edge.
+- **Rods:** V seats with M3 set screws through captive nuts, as on the small plates; the **lower rods are locked from the base face**, so the side faces stay free for the adjuster nuts.
+- **Post:** captive M4 nut 3.5 from the base, the axis 23.5 above the base (the Thorlabs 20.32 does not fit: smallest `post_h` 21.8).
+
+The console gives every size and the screw lengths. `part = assembly` shows the plate, the carrier moved by `show_offset`, the pushers, balls, screws and the spring; `section` cuts it through the plunger or the right adjuster axis.
+
+## Hardware
+
+For the defaults:
+
+- 2× **M4 × 12** thumbscrew (or cap screw) + 2× M4 nut (adjusters).
+- 1× **M4 × 6** cap screw + M4 nut (plunger), 1× compression spring Ø4 (8 free by default: measure yours and set `spring_free_l`; the plunger boss follows it).
+- 3× **Ø3.97 steel ball** (5/32 in, from a 608 bearing).
+- 2× **M3 × 4** set screw (upper rods, from the side faces), 2× **M3 × 5** set screw (lower rods, from the base face), 4× M3 nut.
+- 1× M4 nut and an M4 stud for the post.
+
+## Printing and assembly
+
+Single material, black (the skirt and the lip are the light seals).
+
+- **Plate** (`part = plate`): back face on the bed. The lip is the first layers; the pocket walls rise straight. The pusher bores and screw holes are horizontal and round; the nut slots open on the front face.
+- **Carrier** (`part = carrier`): skirt on the bed. The cone overhangs 22° from vertical, no supports. Its back face, the sliding face, is the top surface: ironing recommended.
+- **Pushers** (`part = pusher`): print 3, back face on the bed. Press a ball into each tip (or glue it with cyanoacrylate). The same pusher goes in all three bores: at the plunger the spring sits in the hole in its back; at the adjusters the screw tip pushes the floor of that hole.
+
+Assembly: drop the nuts into their slots from the front (rods, adjusters, plunger, post); start the rod set screws. Put the three pushers in, ball first; put the carrier in from the front onto the lip; then the adjuster screws, the spring and the plunger cap screw. To take the carrier out, back off the plunger screw and lift it out to the front.
+
+## Parameters
+
+| Group | Parameters |
+|---|---|
+| Output | `part` (assembly, plate, carrier, pusher), `show_offset` (carrier offset in the assembly), `section` (none, plunger, adjuster), `show_dims` |
+| Standard | `standard` (30 mm) |
+| Travel | `travel` 1 (pocket, carrier, skirt and lip follow from it), `carrier_clear` 0.2 |
+| Carrier | `center_d` 18, `cone_angle` 22, `lip_t` 1.5, `skirt_t` 1.5, `skirt_gap` 0.25 |
+| Adjusters | `adjuster` (M4, M4 × 0.5, M3), `adjuster_angle` 110, `ball`, `pusher_d` 6, `pusher_l` 5, `pusher_fit` 0.2, `ball_fit` 0, `adj_nut_clearance` 0.2 |
+| Plunger | `spring_d` 4, `spring_free_l` 8, `spring_preload` 2 (compression with the carrier centered; it varies ±`travel`) |
+| Post mount | `post_h` 23.5, `post_nut_depth` 3.5, `post_hole_d`, `post_hole_extra`, `post_nut_clearance` |
+| Rods | `rod_play` 0.2, `rod_v_angle` 100, `rod_nut_clearance` 0.2 |
+| Plate | `corner_r`, `edge_chamfer` |
+
+The asserts check the skirt overlap at full travel (≥ 0.5), the walls between every cut (rod bores, set screws and nuts, pusher bores, adjuster and plunger nuts, post nut: ≥ 1.2), the pocket to the rods and the post nut, the pusher guidance, where the ball touches the cone, the carrier wall around the center bore, the spring length and the stock screw lengths. For the defaults the thinnest wall is 2.13, between the lower rod bore and the adjuster nut.
+
+More travel costs center aperture and pusher length: ±1.5 works with `pusher_l` 5.6 (pocket Ø28.8, carrier Ø25.4); ±2 needs `pusher_l` 6.6 and `center_d` ≤ 15.5.
+
+Presets in `xy_cage_plate.json`: 30 mm, ±1 mm.
+
+## Limits and to test
+
+- **`cone_angle`** is the first thing to test (15–30°): too steep and the lip friction keeps the carrier from following an adjuster that is backed off; too flat and the carrier is held less firmly on the lip.
+- **Spring:** not measured yet. The default is Ø4 × 8; the boss grows or shrinks with `spring_free_l - spring_preload`. Check that it does not go solid at the top of its compression (`spring_preload` + `travel`).
+- **Ball press fit:** `ball_fit` 0 relies on printed holes coming out small; glue the balls if they are loose.
+- Only the 30 mm standard; a plain center bore. Carriers for an LED, a lens or a pinhole come later.
+- Not printed yet.

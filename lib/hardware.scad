@@ -1,16 +1,16 @@
 // OptSys - fasteners: metric nut and clearance hole data, captive nut slots.
 
 // [size, nut across flats, nut thickness, clearance hole (medium fit),
-//  hex head height]
+//  hex head height, nominal diameter]
 // Nuts: ISO 4032 nominal. Clearance holes: ISO 273 medium series. Hex head
 // screws (ISO 4017): head across flats = nut across flats, height k.
 OPTSYS_METRIC = [
-    ["M2",   4.0, 1.6, 2.4, 1.4],
-    ["M2.5", 5.0, 2.0, 2.9, 1.7],
-    ["M3",   5.5, 2.4, 3.4, 2.0],
-    ["M4",   7.0, 3.2, 4.5, 2.8],
-    ["M5",   8.0, 4.7, 5.5, 3.5],
-    ["M6",  10.0, 5.2, 6.6, 4.0],
+    ["M2",   4.0, 1.6, 2.4, 1.4, 2],
+    ["M2.5", 5.0, 2.0, 2.9, 1.7, 2.5],
+    ["M3",   5.5, 2.4, 3.4, 2.0, 3],
+    ["M4",   7.0, 3.2, 4.5, 2.8, 4],
+    ["M5",   8.0, 4.7, 5.5, 3.5, 5],
+    ["M6",  10.0, 5.2, 6.6, 4.0, 6],
 ];
 
 function _metric(size) = OPTSYS_METRIC[search([size], OPTSYS_METRIC)[0]];
@@ -18,6 +18,7 @@ function nut_af(size)       = _metric(size)[1];   // across flats
 function nut_t(size)        = _metric(size)[2];   // thickness
 function clearance_d(size)  = _metric(size)[3];   // clearance hole
 function hex_head_k(size)   = _metric(size)[4];   // hex head height (ISO 4017)
+function screw_d(size)      = _metric(size)[5];   // nominal (thread) diameter
 function nut_ac(af)         = af / cos(30);       // across corners
 
 // Ball bearings: [name, bore, outer diameter, width] (ISO 15 / miniature series)
