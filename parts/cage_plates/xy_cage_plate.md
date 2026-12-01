@@ -16,6 +16,7 @@ A 30 mm cage plate whose center moves **±1 mm in every direction** to center an
 - **Adjusting:** each adjuster moves the carrier across the other adjuster's axis, **1.09 mm per turn** with M4 × 0.7 (0.78 with M4 × 0.5 or M3); the axes are not orthogonal, as on a microscope. Each adjuster carries 1.46 × the spring force: keep the spring soft.
 - **Bosses:** the adjusters and the plunger sit in bosses on the plate edge (52.9 wide over the adjuster bosses, 30.1 from the axis to the top of the plunger boss, 53.6 high in all): the pusher stroke, its guidance (≥ 3.5) and the captive nut do not fit in the 7 mm between the pocket and the edge.
 - **Rods:** V seats with M3 set screws through captive nuts, as on the small plates; the **lower rods are locked from the base face**, so the side faces stay free for the adjuster nuts.
+- **Center (`center`):** a plain Ø18 bore (`center_d`), or an **RMS thread** (0.8 in × 36 TPI) for a microscope objective, through the whole carrier (10.25 long), the objective shoulder on the skirt face. The thread leaves 1.34 mm of carrier wall at the neck (Ø23.1); `thread_clearance` 0.15 radial and `thread_z_clearance` 0.2 axial as the OPM32 RMS preset, 0.5 entry chamfers. RMS is the only standard thread that fits the neck (M25, M27 and C-mount do not); with `travel` above 1.1 it does not fit either.
 - **Post:** captive M4 nut 3.5 from the base, the axis 23.5 above the base (the Thorlabs 20.32 does not fit: smallest `post_h` 21.8).
 
 The console gives every size and the screw lengths. `part = assembly` shows the plate, the carrier moved by `show_offset`, the pushers, balls, screws and the spring; `section` cuts it through the plunger or the right adjuster axis.
@@ -47,7 +48,7 @@ Assembly: drop the nuts into their slots from the front (rods, adjusters, plunge
 | Output | `part` (assembly, plate, carrier, pusher), `show_offset` (carrier offset in the assembly), `section` (none, plunger, adjuster), `show_dims` |
 | Standard | `standard` (30 mm) |
 | Travel | `travel` 1 (pocket, carrier, skirt and lip follow from it), `carrier_clear` 0.2 |
-| Carrier | `center_d` 18, `cone_angle` 22, `lip_t` 1.5, `skirt_t` 1.5, `skirt_gap` 0.25 |
+| Carrier | `center` (bore, RMS), `center_d` 18, `thread_clearance` 0.15, `thread_z_clearance` 0.2, `thread_chamfer` 0.5, `cone_angle` 22, `lip_t` 1.5, `skirt_t` 1.5, `skirt_gap` 0.25 |
 | Adjusters | `adjuster` (M4, M4 × 0.5, M3), `adjuster_angle` 110, `ball`, `pusher_d` 6, `pusher_l` 5, `pusher_fit` 0.2, `ball_fit` 0, `adj_nut_clearance` 0.2 |
 | Plunger | `spring_d` 4, `spring_free_l` 8, `spring_preload` 2 (compression with the carrier centered; it varies ±`travel`) |
 | Post mount | `post_h` 23.5, `post_nut_depth` 3.5, `post_hole_d`, `post_hole_extra`, `post_nut_clearance` |
@@ -58,12 +59,14 @@ The asserts check the skirt overlap at full travel (≥ 0.5), the walls between 
 
 More travel costs center aperture and pusher length: ±1.5 works with `pusher_l` 5.6 (pocket Ø28.8, carrier Ø25.4); ±2 needs `pusher_l` 6.6 and `center_d` ≤ 15.5.
 
-Presets in `xy_cage_plate.json`: 30 mm, ±1 mm.
+Presets in `xy_cage_plate.json`: 30 mm, ±1 mm; 30 mm, ±1 mm, RMS objective.
 
 ## Limits and to test
 
 - **`cone_angle`** is the first thing to test (15–30°): too steep and the lip friction keeps the carrier from following an adjuster that is backed off; too flat and the carrier is held less firmly on the lip.
 - **Spring:** not measured yet. The default is Ø4 × 8; the boss grows or shrinks with `spring_free_l - spring_preload`. Check that it does not go solid at the top of its compression (`spring_preload` + `travel`).
 - **Ball press fit:** `ball_fit` 0 relies on printed holes coming out small; glue the balls if they are loose.
-- Only the 30 mm standard; a plain center bore. Carriers for an LED, a lens or a pinhole come later.
+- **RMS thread:** pitch 0.706, fine for FDM and not printed yet: print [`thread_ring_test`](../test_coupons/README.md) with its RMS preset first and carry the clearance that works over. The carrier prints skirt down, so the thread axis is vertical and its entry is on the bed (the chamfer absorbs the elephant's foot).
+- **Heavy optics:** the carrier is held on the lip only by the cone preload (≈ 1.6 × the spring force). A long objective cantilevered in a horizontal cage may lift it off the lip; vertical, or with small objectives, no problem.
+- Only the 30 mm standard. Carriers for an LED, a lens or a pinhole come later.
 - Not printed yet.

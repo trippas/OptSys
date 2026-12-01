@@ -20,6 +20,10 @@
 //  base face (vertical set screws), so the side faces stay free for the
 //  adjuster nuts.
 //
+//  Center of the carrier: a plain bore, or an internal thread for an optic
+//  (RMS: microscope objectives), through the whole carrier, the shoulder
+//  of the optic on the skirt face.
+//
 //  Printing, single material (black): plate back face down, carrier skirt
 //  down (the cone overhangs at cone_angle from vertical), pushers on their
 //  back face.
@@ -52,8 +56,16 @@ travel = 1; // [0.5:0.1:2]
 carrier_clear = 0.2; // [0.1:0.05:1]
 
 /* [Carrier] */
-// Plain bore through the carrier (0 = none). Other center mounts later
+// Center of the carrier: plain bore (center_d) or an internal thread for an optic, its shoulder on the skirt face (threads that fit the Ø23 carrier neck with 1.2 mm of wall)
+center = "bore"; // [bore:Plain bore (center_d), RMS:RMS thread - 0.8 in x 36 TPI (microscope objectives)]
+// Plain bore through the carrier (center = bore; 0 = none)
 center_d = 18; // [0:0.5:24]
+// Center thread: diametral clearance (radial play). 0.15 as the OPM32 RMS preset; test it with thread_ring_test first
+thread_clearance = 0.15; // [0:0.01:1]
+// Center thread: axial clearance between the flanks. Raise this one, not thread_clearance, if the optic is hard to screw in. Max = pitch / 2
+thread_z_clearance = 0.2; // [0:0.01:0.5]
+// Center thread: 45 deg entry chamfer at both ends (the front end prints on the bed)
+thread_chamfer = 0.5; // [0:0.1:1.5]
 // Cone on the carrier rim: angle of the ball contact normal from the plate plane. Lower = less lip friction (the spring must drag the carrier back), less axial hold. First thing to test: 15 to 30
 cone_angle = 22; // [10:1:45]
 // Back lip of the pocket: the carrier slides on it (sets Z and tilt; closes the back)
@@ -119,6 +131,10 @@ edge_chamfer = 0.5; // [0:0.1:2]
 $fn = 96;
 // Steps of the outline chamfer (5 -> 0.1 mm)
 chamfer_steps = 5;
+// Center thread segments per turn
+thread_fn = 180;
+// Center thread samples per pitch along Z
+thread_zres = 16;
 
 /* [Hidden] */
 eps = 0.01;
@@ -176,7 +192,10 @@ z_ct     = min(lip_t + 2 * (z_contact - lip_t), z_sk);   // cone top: contact mi
 function cone_r(z) = carrier_r - (max(lip_t, min(z, z_ct)) - lip_t) * tc;
 r_neck   = cone_r(z_ct);
 r_ct     = cone_r(z_contact);
-center_r = center_d / 2;
+threaded = center != "bore";
+thr_d    = threaded ? thread_spec_d(center) : 0;
+thr_P    = threaded ? thread_spec_pitch(center) : 0;
+center_r = threaded ? (thr_d + thread_clearance) / 2 : center_d / 2;   // the cut, at its largest
 
 // pushers, radial positions along their own axis (carrier coordinates:
 // add the carrier offset projected on the axis)
@@ -306,7 +325,9 @@ assert(z_contact >= lip_t + 0.5 && z_ct - z_contact >= 0.5, str("The balls touch
 assert(face_cone_clear >= 0.3, str("The pusher tip comes ", fmt2(face_cone_clear), " mm from the cone: reduce cone_angle or use a larger ball"));
 assert(z_b - bore_d / 2 >= lip_t && T - (z_b + bore_d / 2) >= 1, "The pusher bores do not fit between the lip and the front face: reduce pusher_d or lip_t");
 assert(spring_hole_h >= 1, str("The pusher is too short for the ball socket and the spring hole (", fmt2(spring_hole_h), " mm deep): increase pusher_l"));
-assert(wall_center >= min_wall, str("The center bore leaves ", fmt2(wall_center), " mm of carrier wall at the front (needs ", min_wall, "): reduce center_d (max ", fmt1(2 * (r_neck - min_wall)), ")"));
+assert(threaded || wall_center >= min_wall, str("The center bore leaves ", fmt2(wall_center), " mm of carrier wall at the front (needs ", min_wall, "): reduce center_d (max ", fmt1(2 * (r_neck - min_wall)), ")"));
+assert(!threaded || wall_center >= min_wall, str("The ", center, " thread leaves ", fmt2(wall_center), " mm of carrier wall at the neck (needs ", min_wall, "): reduce travel or thread_clearance"));
+assert(!threaded || thread_z_clearance <= thr_P / 2 + 1e-9, str("thread_z_clearance is larger than half the pitch (", fmt2(thr_P / 2), ")"));
 assert(tip_c >= r_be, str("The plunger spring is too short: the cap screw would reach the pusher. spring_free_l - spring_preload must be at least ", fmt1(r_be - seat_c)));
 assert(spring_preload > travel, str("spring_preload must exceed travel (", travel, "): the spring must push the carrier at both ends of the travel"));
 assert(pl_end >= W / 2 + 1, str("The plunger spring is too short for the plate: use a longer spring (spring_free_l - spring_preload at least ", fmt1(W / 2 + 1 - pl_len - seat_c), ")"));
@@ -321,7 +342,9 @@ if (part == "assembly" && norm(show_offset) > travel + eps) echo(str("Note: show
 if (2 * lip_r < center_d) echo(str("Note: the lip (Ø", fmt1(2 * lip_r), ") is smaller than the center bore: it reduces the aperture at the back"));
 echo(str(standard, " XY plate ", W, " x ", fmt1(post_h + pl_end), " x ", T, " (", fmt1(W_boss), " over the adjuster bosses), travel +-", travel, ": pocket Ø", fmt1(2 * pocket_r),
          ", carrier Ø", fmt1(2 * carrier_r), ", skirt Ø", fmt1(2 * skirt_r), " (overlap ", fmt2(overlap_c), " centered, ", fmt2(overlap_w), " worst), lip Ø", fmt1(2 * lip_r), " x ", lip_t,
-         ", cone ", cone_angle, " deg (neck Ø", fmt1(2 * r_neck), "), center Ø", center_d));
+         ", cone ", cone_angle, " deg (neck Ø", fmt1(2 * r_neck), "), center ",
+         threaded ? str(center, " thread (Ø", fmt2(thr_d), " x ", fmt2(thr_P), ", clearance ", thread_clearance, " radial + ", thread_z_clearance, " axial, ", fmt2(z_ft - lip_t), " long; the shoulder of the optic on the skirt face)")
+                  : str("Ø", center_d)));
 echo(str("Adjusters ", adjuster, " at ", A_ANG[0], " / ", A_ANG[1], " deg: ", fmt2(per_turn), " mm per turn (each moves the carrier across the other's axis), each carries ", fmt2(force_adj),
          " x the spring force. Screws: 2x ", ap, " x ", a_len, " (thumbscrew or cap screw; head ", fmt1(a_gap0), " to ", fmt1(a_gap0 + 2 * travel), " mm off the boss) + ", ap, " nut"));
 echo(str("Pushers: 3x Ø", pusher_d, " x ", pusher_l, " in Ø", fmt2(bore_d), " bores, guided ", fmt2(guide), " to ", pusher_l, " mm; ball ", ball, " (Ø", fmt2(bd), ") pressed in the tip; spring hole Ø", fmt1(spring_hole_d), " x ", fmt2(spring_hole_h),
@@ -381,14 +404,24 @@ module plate() {
 // ---------------------------------------------------------------------
 // Carrier and pusher
 // ---------------------------------------------------------------------
-// (r, z) profile: back face on the lip, cone, neck, skirt, center bore
+// (r, z) profile: back face on the lip, cone, neck, skirt, center bore;
+// or solid, and the center thread cut through it with its entry chamfers
 module carrier() {
     c = carrier_chamfer;
-    ci = center_d > 0 ? center_r : 0;
-    cc = center_d > 0 ? c : 0;
-    render(convexity = 4) rotate_extrude($fn = 180) polygon([
-        [ci, lip_t], [carrier_r, lip_t], [r_neck, z_ct], [r_neck, z_sk], [skirt_r, z_sk],
-        [skirt_r, z_ft - c], [skirt_r - c, z_ft], [ci + cc, z_ft], [ci, z_ft - cc]]);
+    ci = !threaded && center_d > 0 ? center_r : 0;
+    cc = ci > 0 ? c : 0;
+    module body() {
+        rotate_extrude($fn = 180) polygon([
+            [ci, lip_t], [carrier_r, lip_t], [r_neck, z_ct], [r_neck, z_sk], [skirt_r, z_sk],
+            [skirt_r, z_ft - c], [skirt_r - c, z_ft], [ci + cc, z_ft], [ci, z_ft - cc]]);
+    }
+    if (!threaded) render(convexity = 4) body();
+    else render(convexity = 6) difference() {
+        body();
+        translate([0, 0, lip_t - 0.5]) internal_thread_cutter(thr_d, thr_P, z_ft - lip_t + 1, thread_clearance, thread_fn, thread_zres, thread_z_clearance);
+        if (thread_chamfer > 0) for (z = [lip_t, z_ft]) translate([0, 0, z]) mirror([0, 0, z > lip_t ? 1 : 0])
+            translate([0, 0, -eps]) cylinder(r1 = center_r + thread_chamfer + eps, r2 = center_r - eps, h = thread_chamfer + eps, $fn = 96);
+    }
 }
 
 // along +Z: back face (spring hole) at z = 0, tip (ball socket) at z = pusher_l
@@ -472,7 +505,7 @@ module plate_dims(z) {
 module carrier_dims(z) {
     dim_linear([-carrier_r, 0], [carrier_r, 0], str("Ø", fmt1(2 * carrier_r)), dim_size, z);
     dim_linear([-skirt_r, -skirt_r - 3], [skirt_r, -skirt_r - 3], str("skirt Ø", fmt1(2 * skirt_r)), dim_size, z);
-    note_block([str("Carrier Ø", fmt1(2 * carrier_r), ", cone ", cone_angle, " deg, center Ø", center_d), "Skirt down on the bed: no supports", "Back face on top: ironing"],
+    note_block([str("Carrier Ø", fmt1(2 * carrier_r), ", cone ", cone_angle, " deg, center ", threaded ? str(center, " thread") : str("Ø", center_d)), "Skirt down on the bed: no supports", "Back face on top: ironing"],
                [skirt_r + 4, skirt_r], dim_size, z);
 }
 

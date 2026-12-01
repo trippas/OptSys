@@ -114,7 +114,7 @@ Output (`part`: assembly with ghost rods, balls and springs; plate, carrier, pus
 
 ## Later
 
-- Carriers with other center mounts: LED holder, `lens_seat` lens, pinhole; an accessory interface on the carrier.
+- Carriers with other center mounts: LED holder, `lens_seat` lens, pinhole; an accessory interface on the carrier (an RMS thread is done).
 - 16 mm and 60 / 70 mm versions (more travel, Ø1 in optics).
 
 ## Found while implementing (2026-12-01)
@@ -135,4 +135,5 @@ Checked in CAD with sections (`section`: plunger, adjuster), numerically (the wa
 - **One pusher for all three bores,** with the spring hole (Ø4.4 × 1.8) in its back: at the adjusters the M4 tip enters that hole and pushes its floor (it pushes the back face instead when the screw is wider than the hole, e.g. a Ø3 spring). `part = pusher` is one pusher: print 3.
 - **Adjusters:** M4 nut right behind the pusher bore (bore to r 21.2, nut 21.2–24.6, end wall 1.5). M4 × 12 thumbscrew or cap screw (head 3–5 mm off the boss over the travel). 1.09 mm per turn, 1.46 × the spring force each.
 - **Plunger boss sized from the spring:** the nut is placed so that, with an M4 × 6 cap screw seated, the spring is `spring_free_l − spring_preload` long with the carrier centered (Ø4 × 8, preload 2: 5 to 7 long, compression 1 to 3; the screw can back out 1.1 with the nut fully engaged). Boss 8.1 above the plate (the note estimated 8.5). The spring is not measured yet.
+- **RMS thread in the carrier (owner, after the first version):** `center = RMS` cuts an RMS thread (Ø20.32 × 0.706, clearance 0.15 + 0.2 axial as the OPM32 RMS preset, 0.5 chamfers) through the whole carrier; the objective shoulder seats on the skirt face. 1.34 mm of wall at the neck (Ø23.1, the narrowest part), so it fits only up to `travel` 1.1; M25 / M27 / C-mount do not fit the 30 mm carrier. Risk: a heavy objective in a horizontal cage may lift the carrier off the lip (axial hold ≈ 1.6 × the spring force).
 - **Library:** `lib/hardware.scad` gained the nominal screw diameter (`screw_d`), a new column in the metric table; the CSG of every other part is unchanged.
