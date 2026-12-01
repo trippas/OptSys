@@ -56,7 +56,7 @@ travel = 1; // [0.5:0.1:2]
 carrier_clear = 0.2; // [0.1:0.05:1]
 
 /* [Carrier] */
-// Center of the carrier: plain bore (center_d) or an internal thread for an optic, its shoulder on the skirt face (threads that fit the Ø23 carrier neck with 1.2 mm of wall)
+// Center of the carrier: plain bore (center_d) or an internal thread for an optic, its shoulder on the skirt face (threads that fit the carrier neck with 1.2 mm of wall)
 center = "bore"; // [bore:Plain bore (center_d), RMS:RMS thread - 0.8 in x 36 TPI (microscope objectives)]
 // Plain bore through the carrier (center = bore; 0 = none)
 center_d = 18; // [0:0.5:24]
@@ -145,6 +145,7 @@ nut_end_wall = 1.5;         // boss end wall in front of the adjuster / plunger 
 pocket_r_max = 15;          // walls to the rod bores (diagonal) and the post nut
 skirt_clear = 0.3;          // skirt to the rods at full travel
 skirt_overlap_min = 0.5;    // skirt over the plate face, worst case
+ball_clear = 0.3;           // carrier shoulder above the balls to the balls
 lip_overlap = 0.5;          // carrier on the lip, worst case
 guide_min = 3.5;            // pusher length kept in its bore
 stroke_margin = 0.3;        // pusher bore past the pusher at full stroke
@@ -188,9 +189,7 @@ tc       = tan(cone_angle);
 z_contact = z_b - br * sin(cone_angle);           // ball on the cone: fixed height, whatever the offset
 z_sk     = T + skirt_gap;                         // skirt back face
 z_ft     = z_sk + skirt_t;                        // carrier front
-z_ct     = min(lip_t + 2 * (z_contact - lip_t), z_sk);   // cone top: contact mid-cone
-function cone_r(z) = carrier_r - (max(lip_t, min(z, z_ct)) - lip_t) * tc;
-r_neck   = cone_r(z_ct);
+function cone_r(z) = carrier_r - (max(lip_t, z) - lip_t) * tc;   // below the cone top
 r_ct     = cone_r(z_contact);
 threaded = center != "bore";
 thr_d    = threaded ? thread_spec_d(center) : 0;
@@ -213,6 +212,15 @@ back_c   = Rf + pusher_l;
 guide    = back_min - pocket_r;                   // shortest length in the bore
 r_be     = back_max + stroke_margin;              // pusher bore end
 face_cone_clear = Rf - cone_r(z_b - pusher_d / 2);
+// above the balls the carrier widens back to carrier_r along a 45 deg
+// shoulder (r = z + k) that keeps ball_clear from the ball (whose center
+// sits at Rb, z_b in carrier coordinates whatever the offset): the cone
+// ends where it meets the shoulder, the narrowest point of the carrier
+k_sh     = Rb - z_b - (br + ball_clear) * sqrt(2);
+z_ct     = (carrier_r + lip_t * tc - k_sh) / (1 + tc);   // cone top
+r_neck   = z_ct + k_sh;
+z_sh     = min(carrier_r - k_sh, z_sk);                  // shoulder top
+r_sh     = z_sh + k_sh;
 
 // adjusters: nut right behind the pusher bore, boss end wall in front of it
 ap      = adjuster_size(adjuster);
@@ -321,6 +329,7 @@ assert(w_cut[0] >= min_wall, str("Wall ", w_cut[1], " is ", fmt2(w_cut[0]), " mm
 assert(wall_rod_nut_side >= 1, "The rod set screw nuts come too close to the side faces");
 assert(grub_side != undef && grub_base != undef, str("No stock ", rod_screw, " set screw fits the rods (", fmt1(grub_min), " to ", fmt1(rod_face([1, 1]) - rod_d / 2), " / ", fmt1(rod_face([1, -1]) - rod_d / 2), " mm): change post_h"));
 assert(guide >= guide_min - eps, str("The pushers stay only ", fmt2(guide), " mm in their bores at the innermost position (needs ", guide_min, "): increase pusher_l to ", fmt1(pusher_l + guide_min - guide)));
+assert(z_ct < z_sk && r_neck < r_sh + eps, "The carrier shoulder over the balls does not fit: reduce cone_angle or lip_t");
 assert(z_contact >= lip_t + 0.5 && z_ct - z_contact >= 0.5, str("The balls touch the cone too close to its end (contact at z ", fmt2(z_contact), ", cone ", fmt2(lip_t), " to ", fmt2(z_ct), "): reduce lip_t or cone_angle"));
 assert(face_cone_clear >= 0.3, str("The pusher tip comes ", fmt2(face_cone_clear), " mm from the cone: reduce cone_angle or use a larger ball"));
 assert(z_b - bore_d / 2 >= lip_t && T - (z_b + bore_d / 2) >= 1, "The pusher bores do not fit between the lip and the front face: reduce pusher_d or lip_t");
@@ -404,7 +413,7 @@ module plate() {
 // ---------------------------------------------------------------------
 // Carrier and pusher
 // ---------------------------------------------------------------------
-// (r, z) profile: back face on the lip, cone, neck, skirt, center bore;
+// (r, z) profile: back face on the lip, cone, 45 deg shoulder over the balls, skirt, center bore;
 // or solid, and the center thread cut through it with its entry chamfers
 module carrier() {
     c = carrier_chamfer;
@@ -412,7 +421,7 @@ module carrier() {
     cc = ci > 0 ? c : 0;
     module body() {
         rotate_extrude($fn = 180) polygon([
-            [ci, lip_t], [carrier_r, lip_t], [r_neck, z_ct], [r_neck, z_sk], [skirt_r, z_sk],
+            [ci, lip_t], [carrier_r, lip_t], [r_neck, z_ct], each (z_sh < z_sk - eps ? [[r_sh, z_sh], [r_sh, z_sk]] : [[r_sh, z_sk]]), [skirt_r, z_sk],
             [skirt_r, z_ft - c], [skirt_r - c, z_ft], [ci + cc, z_ft], [ci, z_ft - cc]]);
     }
     if (!threaded) render(convexity = 4) body();
