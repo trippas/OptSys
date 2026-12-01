@@ -69,7 +69,7 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
     <td width="50%" valign="top">
       <a href="parts/mirror_mounts/README.md"><img src="docs/mirror_mount_cages.png" alt="Right-angle kinematic mirror mount in a 30 mm cage" width="100%"></a><br>
       <b><a href="parts/mirror_mounts/README.md">Right-angle kinematic mirror mount</a></b><br>
-      90° fold for the 30 mm cage: cut first-surface mirror on a tip/tilt plate with steel balls, two adjusters against a pivot, springs on pins.
+      90° fold for the 30, 50 and 60 mm cages: cut first-surface mirror on a tip/tilt plate with steel balls, two adjusters against a pivot, springs on pins.
     </td>
     <td width="50%" valign="top">
       <a href="parts/quick_mount/README.md"><img src="docs/qm30_adapters.png" alt="QM30 tube adapters" width="100%"></a><br>
@@ -80,7 +80,7 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
   <tr>
     <td width="50%" valign="top">
       <a href="parts/cage_cubes/README.md"><img src="docs/cage_cube.png" alt="30 mm cage cube" width="100%"></a><br>
-      <b><a href="parts/cage_cubes/README.md">30 mm cage cube</a></b><br>
+      <b><a href="parts/cage_cubes/README.md">Cage cube</a></b><br>
       Four cage faces with QM30 ports and a round bore through the top and bottom, for inserts that drop in (coming).
     </td>
     <td width="50%" valign="top">
@@ -92,13 +92,25 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
   <tr>
     <td width="50%" valign="top">
       <a href="parts/cage_plates/xy_cage_plate.md"><img src="docs/xy_cage_plate.png" alt="30 mm XY centering plate" width="100%"></a><br>
-      <b><a href="parts/cage_plates/xy_cage_plate.md">XY centering plate (30 mm)</a></b><br>
+      <b><a href="parts/cage_plates/xy_cage_plate.md">XY centering plate (30, 50, 60 mm)</a></b><br>
       The center moves ±1 mm: a round carrier pushed by a spring plunger against two M4 adjusters, as a microscope condenser.
     </td>
     <td width="50%" valign="top">
       <a href="parts/cage_plates/xy_cage_plate.md"><img src="docs/xy_cage_plate_section.png" alt="XY plate section through an adjuster" width="100%"></a><br>
       <b><a href="parts/cage_plates/xy_cage_plate.md">Half V on a lip</a></b><br>
       Steel balls in printed pushers press a cone on the carrier rim, which holds it on a flat lip: two printed parts and three pushers.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/mirror_mounts/README.md#50-and-60-mm"><img src="docs/mirror_mount_standards.png" alt="Right-angle mirror mounts for the 30, 50 and 60 mm cages" width="100%"></a><br>
+      <b><a href="parts/mirror_mounts/README.md#50-and-60-mm">Mirror mounts for 30, 50 and 60 mm</a></b><br>
+      One part, three cages: the body, the mirror and the kinematics grow with the standard; QM30, QM42-EPI or QM42 ports.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/cage_cubes/README.md#50-and-60-mm"><img src="docs/cage_cube_standards.png" alt="Cage cubes for the 30, 50 and 60 mm cages" width="100%"></a><br>
+      <b><a href="parts/cage_cubes/README.md#50-and-60-mm">Cage cubes for 30, 50 and 60 mm</a></b><br>
+      The ports are the receptor of each standard's plates, so one set of lens adapters fits the plates, the cube and the mirror mount.
     </td>
   </tr>
 </table>
@@ -114,9 +126,9 @@ All images are rendered from the `.scad` files in this repository.
 | OPM32 optic mount | [`parts/opm32`](parts/opm32/README.md) | OPM32 (Ø6 single rod), L39, M39x1, RMS, M42x1, QM42, BQ42 | Single-rod optic mount (Newport A-Line style): thread, plain bore, lens + retaining ring sized from the lens, or QM / BQ receptor; closed V rod seat pushed by an M4 knob, post mount, captive nuts |
 | Small lens cage plate | [`parts/cage_plates`](parts/cage_plates/lens_cage_plate_small.md) | 16 mm, 30 mm | Lens plate for the small standards: self-centering lens seat with printed retaining ring, V rod seats locked by flush M3 set screws in captive nuts (all four rods or two diagonal, 0° or 45°), post mount with optional flat base |
 | Cage post mount | [`parts/cage_mounts`](parts/cage_mounts/README.md) | 16 mm, 30 mm, OptSys 50, 60 mm, OptSys 70, OptSys 100 | Holds an assembled cage on a post by its two lower rods (CPMA style): round split seats that snap on, closed by M4 pull screws into captive nuts; one M4 screw into the post through an oval counterbored slot |
-| Right-angle kinematic mirror mount | [`parts/mirror_mounts`](parts/mirror_mounts/README.md) | 30 mm | 90° fold mirror for the cage (Newport OC1 style): triangular body with two cage faces, cut first-surface mirror on a tip/tilt plate, three steel balls, two M4 adjusters (M3, M4 × 0.5 or an M6 × 0.25 kit) against a pivot, extension springs on pins; QM30 ports on both faces for printed tube adapters; V rod seats with M3 set screws, post mount |
-| Cage cube | [`parts/cage_cubes`](parts/cage_cubes/README.md) | 30 mm, QM30 | Six-face cube for the cage (Newport OC1-CM style): QM30 ports on the four cage faces, V rod seats with M3 set screws, and a round Ø39 bore through the top and bottom for inserts (to be designed) |
-| XY centering cage plate | [`parts/cage_plates`](parts/cage_plates/xy_cage_plate.md) | 30 mm | Center moving ±1 mm (`travel`) to center an optic on the axis (microscope condenser / Standa style): round carrier in a pocket, one spring plunger and two M4 adjusters through printed pushers with steel balls on a cone on the carrier, which sits on a back lip; plain bore or RMS thread (objectives) in the carrier; front skirt as light seal; V rod seats with M3 set screws (lower rods from the base face), post mount |
+| Right-angle kinematic mirror mount | [`parts/mirror_mounts`](parts/mirror_mounts/README.md) | 30 mm, OptSys 50, 60 mm | 90° fold mirror for the cage (Newport OC1 style): triangular body with two cage faces, cut first-surface mirror on a tip/tilt plate, three steel balls, two M4 adjusters (M3, M4 × 0.5 or an M6 × 0.25 kit) against a pivot, extension springs on pins; QM ports on both faces for printed adapters (QM30 on 30, QM42-EPI on 50, QM42 on 60); V rod seats with M3 set screws, post mount |
+| Cage cube | [`parts/cage_cubes`](parts/cage_cubes/README.md) | 30 mm, OptSys 50, 60 mm; QM30, QM42-EPI, QM42 | Six-face cube for the cage (Newport OC1-CM style): QM ports on the four cage faces (the receptor of the plates of each standard), V rod seats with M3 set screws, and a round bore through the top and bottom for inserts (to be designed; Ø39 / 54 / 67) |
+| XY centering cage plate | [`parts/cage_plates`](parts/cage_plates/xy_cage_plate.md) | 30 mm, OptSys 50, 60 mm | Center moving ±1 mm (`travel`) to center an optic on the axis (microscope condenser / Standa style): round carrier in a pocket, one spring plunger and two M4 adjusters through printed pushers with steel balls on a cone on the carrier, which sits on a back lip; plain bore, RMS thread (objectives) or, on 50 / 60, L39 / M42 × 1 (lenses) in the carrier; front skirt as light seal; V rod seats with M3 set screws (lower rods from the base face), post mount |
 | Rail carriage | [`parts/rails`](parts/rails/README.md) | 2020 V-slot | Rack-and-pinion carriage on PTFE tubes, XY (stackable) and Z versions, with pinion, knob and rack |
 | Test coupons | [`parts/test_coupons`](parts/test_coupons/README.md) | Ø6 / Ø8 rods, lens threads, QM42 | Rod seat test (V seats vs round seat vs tight holes), internal thread test rings (L39 enlarger, RMS, M25 objectives) and bayonet quick-mount test (receptors, adapter, TPU spring rings) |
 

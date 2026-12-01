@@ -14,6 +14,21 @@
             "standard": "30mm",
             "optic_shape": "round",
             "adjuster": "M4"
+        },
+        "50 mm, rect mirror 45 x 63, M4": {
+            "standard": "50mm",
+            "optic_shape": "rect",
+            "adjuster": "M4"
+        },
+        "60 mm, rect mirror 45 x 63, M4": {
+            "standard": "60mm",
+            "optic_shape": "rect",
+            "adjuster": "M4"
+        },
+        "60 mm, round mirror 50.8, M4": {
+            "standard": "60mm",
+            "optic_shape": "round",
+            "adjuster": "M4"
         }
     },
     "fileFormatVersion": "1"

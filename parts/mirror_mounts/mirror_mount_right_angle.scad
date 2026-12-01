@@ -1,5 +1,5 @@
 // =====================================================================
-//  OptSys - right-angle kinematic mirror mount (30 mm cage)
+//  OptSys - right-angle kinematic mirror mount (30, 50 and 60 mm cages)
 //
 //  A 90 deg fold mirror for the cage: a triangular prism with two cage
 //  faces at right angles, the mirror on a plate outside the hypotenuse,
@@ -17,9 +17,15 @@
 //  three printed pads, pushed by a felt pad and a loose backing block
 //  held by two screws with large washers.
 //
-//  Ports: a QM30 receptor on each cage face (lib/quickmount.scad), locked by
-//  an M3 set screw from the +Y end face: printed adapters (tube thread,
-//  tube sleeve, ...) from parts/quick_mount/qm_adapter.scad.
+//  Ports: a quick-mount receptor on each cage face (lib/quickmount.scad),
+//  locked by a set screw from the +Y end face: QM30 on the 30 mm cage,
+//  the receptor of the plates of the larger standards (QM42-EPI on 50,
+//  QM42 on 60; lib/standards.scad cage_port_qm()). Printed adapters (tube
+//  thread, tube sleeve, lens, ...) from parts/quick_mount/qm_adapter.scad.
+//
+//  Standard: the sizes that follow it (body length, beam, mirror, balls,
+//  springs, post) are parameters ending in _set: 0 takes the value of the
+//  standard (MM_STD below), any number overrides it.
 //
 //  Rods: blind bores in V seats, each locked by an M3 set screw through a
 //  captive nut, from the triangular end faces. Post: captive M4 nut in the
@@ -44,22 +50,22 @@ section = "none"; // [none:No section, rods:Through the -Y rods (y = -s/2), kine
 show_dims = true;
 
 /* [Standard] */
-// Cage standard (lib/standards.scad). 16 mm and 60 mm later
-standard = "30mm"; // [30mm:30 mm - Ø6 rods at 30]
+// Cage standard (lib/standards.scad); it also sets the ports (QM30 on 30, QM42-EPI on 50, QM42 on 60) and every parameter marked "0 = from standard". 16 mm later
+standard = "30mm"; // [30mm:30 mm - Ø6 rods at 30 (QM30 ports), 50mm:50 mm - Ø6 rods at 50 (QM42-EPI ports), 60mm:60 mm - Ø6 rods at 60 (QM42 ports)]
 
-/* [Ports (QM30)] */
-// Diametral clearance of the Ø30 QM30 receptor bores on both cage faces (0.4 fitted the owner's QM42 adapters). Adapters: parts/quick_mount/qm_adapter.scad with qm = QM30
+/* [Ports] */
+// Diametral clearance of the receptor bores on both cage faces (0.4 fitted the owner's QM42 adapters). Adapters: parts/quick_mount/qm_adapter.scad with the qm of the standard
 qm_bore_clearance = 0.4; // [0:0.05:1]
 
 /* [Optic] */
 // Mirror outline. rect: long side along X, where the 45 deg footprint of the beam is sqrt(2) longer
-optic_shape = "rect"; // [rect:Rectangle (full Ø24 beam), square:Square, round:Round]
-// Side along Y of a rect or square mirror (0 = 30)
-optic_w_set = 0; // [0:0.1:60]
-// Side along X of a rect mirror (0 = 42)
-optic_l_set = 0; // [0:0.1:80]
-// Diameter of a round mirror (0 = 25.4)
-optic_d_set = 0; // [0:0.1:50]
+optic_shape = "rect"; // [rect:Rectangle (full beam), square:Square, round:Round]
+// Side along Y of a rect or square mirror (0 = from standard: 30 on 30, 45 on 50 / 60)
+optic_w_set = 0; // [0:0.1:80]
+// Side along X of a rect mirror (0 = from standard: 42 on 30, 63 on 50 / 60)
+optic_l_set = 0; // [0:0.1:110]
+// Diameter of a round mirror (0 = from standard: 25.4 on 30, 50.8 on 50 / 60)
+optic_d_set = 0; // [0:0.1:80]
 // Mirror thickness (the reflecting face stays on the pads whatever the thickness)
 optic_t = 1; // [0.3:0.05:6]
 // Clearance of the mirror in its pocket (added to each side length / the diameter)
@@ -76,10 +82,10 @@ front_pad_h = 0.3; // [0.1:0.05:1]
 adjuster = "M4"; // [M4:M4 x 0.7, M4x0.5:M4 x 0.5 (fine), M3:M3 x 0.5, M6x0.25:M6 x 0.25 (fine-adjust kit\, bushing)]
 // Steel balls (bicycle shop)
 ball = "3/16in"; // [3/16in:3/16 in (Ø4.76), 5/32in:5/32 in (Ø3.97)]
-// Balls P (-x, +y), A (+x, +y) and B (-x, -y): x. Levers: A 2x, B 2y
-kin_x = 24; // [15:0.5:35]
-// Balls P, A, B: y
-kin_y = 21; // [15:0.5:30]
+// Balls P (-x, +y), A (+x, +y) and B (-x, -y): x. Levers: A 2x, B 2y (0 = from standard)
+kin_x_set = 0; // [0:0.5:60]
+// Balls P, A, B: y (0 = from standard)
+kin_y_set = 0; // [0:0.5:50]
 // Tilt range each way (sets the screw length and the knob gap)
 tilt_range = 4; // [1:0.5:8]
 // Fit of the adjuster nuts in their pockets (added to across-flats, across-corners and thickness)
@@ -96,15 +102,16 @@ knob_h = 8; // [4:0.5:20]
 knob_ridges = 18; // [6:1:40]
 
 /* [Springs] */
-// Spring axes at (spring_x, +-spring_y): their resultant must stay inside the P-A-B triangle
-spring_x = -10; // [-30:0.5:10]
-spring_y = 22; // [15:0.5:30]
+// Spring axes at (spring_x, +-spring_y): their resultant must stay inside the P-A-B triangle (0 = from standard)
+spring_x_set = 0; // [-40:0.5:10]
+// (0 = from standard)
+spring_y_set = 0; // [0:0.5:50]
 // Spring channel (Ø4 outside springs)
 spring_channel_d = 5; // [3:0.1:8]
 // Pin through the last coil (steel wire, nail or paper clip)
 spring_pin_d = 1.5; // [1:0.05:3]
-// Height of the body pin (the channel goes 2 mm higher, for the last coil)
-spring_pin_z = 22; // [8:0.5:40]
+// Height of the body pin (the channel goes 2 mm higher, for the last coil) (0 = from standard)
+spring_pin_z_set = 0; // [0:0.5:60]
 // Spring preload: cut the spring to the pin-to-pin distance minus this
 spring_preload = 8; // [0:0.5:20]
 
@@ -123,8 +130,8 @@ rod_nut_clearance = 0.2; // [0:0.05:0.5]
 /* [Post mount] */
 // Captive M4 nut in the -Y end face, for an M4 stud into a post
 post_mount = true;
-// Height of the post axis above the mirror plane
-post_z = 16; // [5:0.5:40]
+// Height of the post axis above the mirror plane (0 = from standard)
+post_z_set = 0; // [0:0.5:60]
 // Distance from the end face to the nut center
 post_nut_depth = 3.5; // [2:0.1:10]
 // Stud hole (M4: 4.5 = clearance)
@@ -135,14 +142,14 @@ post_hole_extra = 1.5; // [0:0.1:5]
 post_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Body / Plate] */
-// Body length along Y (the plate is as wide)
-body_w = 52; // [40:0.5:80]
+// Body length along Y (the plate is as wide). 0 = from standard: 52 on 30, 72 on 50, 80 on 60 (the port lock set screws are flush, as on the cage cube)
+body_w_set = 0; // [0:0.5:120]
 // Gap between the plate front and the body bottom (it limits the tilt toward the body)
 gap = 1.5; // [0.5:0.1:5]
 // Front lip of the plate, over the pads
 lip_t = 1; // [0.6:0.1:3]
-// Beam bores from each cage face to the mirror
-beam_d = 24; // [10:0.5:30]
+// Beam bores from each cage face to the mirror (0 = from standard: 24 on 30, 36 on 50 / 60)
+beam_d_set = 0; // [0:0.5:45]
 // Plate under the adjuster and cover nuts
 adj_floor = 2; // [1:0.1:5]
 // Side walls of the plate around its pockets
@@ -174,9 +181,27 @@ min_wall = 1.2;
 edge_chamfer = 0.5;
 post_d = 12.7;          // metric post (OPTSYS_POST_D, lib/standards.scad)
 
+// Values of the "0 = from standard" parameters:
+// [name, body_w, beam_d, optic w, optic l, optic d, kin_x, kin_y, spring_x, spring_y, spring_pin_z, post_z]
+MM_STD = [
+    ["30mm", 52, 24, 30, 42, 25.4, 24, 21, -10, 22, 22, 16],
+    ["50mm", 72, 36, 45, 63, 50.8, 34, 30, -14, 31, 30, 22],
+    ["60mm", 80, 36, 45, 63, 50.8, 34, 34, -14, 35, 30, 22],
+];
+
 // ---------------------------------------------------------------------
 // Derived values
 // ---------------------------------------------------------------------
+ms    = MM_STD[search([str(standard)], MM_STD)[0]];
+function from_std(v, i) = v != 0 ? v : ms[i];
+body_w       = from_std(body_w_set, 1);
+beam_d       = from_std(beam_d_set, 2);
+kin_x        = from_std(kin_x_set, 6);
+kin_y        = from_std(kin_y_set, 7);
+spring_x     = from_std(spring_x_set, 8);
+spring_y     = from_std(spring_y_set, 9);
+spring_pin_z = from_std(spring_pin_z_set, 10);
+post_z       = from_std(post_z_set, 11);
 s     = cage_rod_spacing(standard);
 sx    = s / 2;
 rod_d = cage_rod_d(standard);
@@ -201,10 +226,10 @@ g        = rod_grub_slot(rod_d, rod_play, rod_screw, rod_nut_clearance, hole_r +
 dep_slot = rod_depth / 2 + g[3] / 2;
 rod_reach = max(rod_depth + hole_r, dep_slot + g[2] / 2);   // depth + in-plane extent, worst cut
 
-// ports: a QM30 receptor on each cage face; its M3 lock set screw comes
-// from the +Y end face, through a captive nut centered between the bore
-// and the end face (slot open on the cage face)
-qm      = "QM30";
+// ports: a QM receptor on each cage face; its lock set screw comes from
+// the +Y end face, through a captive nut centered between the bore and the
+// end face (slot open on the cage face)
+qm      = cage_port_qm(standard);
 port_R  = qm_d(qm) / 2;
 port_rb = port_R + qm_bore_clearance / 2;
 port_depth = qm_l(qm) + 0.5;
@@ -252,7 +277,7 @@ z_felt = -(optic_t + pad_t - pad_compression);     // back of the pad = front of
 // two pads at the corners of the -Y long side, one in the middle of the +Y
 // side, outside the window; the mirror center, where the backing block
 // pushes, is well inside their triangle
-osz = optic_size(optic_shape, optic_w_set, optic_l_set, optic_d_set);
+osz = optic_size(optic_shape, from_std(optic_w_set, 3), from_std(optic_l_set, 4), from_std(optic_d_set, 5));
 o_l = osz[0]; o_w = osz[1];
 ox = o_l / 2; oy = o_w / 2;
 Du  = optic_aperture(optic_shape, osz, beam_d, lip_rim, z_pf);
@@ -318,6 +343,7 @@ function box_xz(x0, x1, z0, z1) = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 function rect_xz(sd, l0, l1, z0, z1) = [for (p = [[l0, z0], [l1, z0], [l1, z1], [l0, z1]]) let(w = f1(p[0], p[1])) [sd * w[0], w[1]]];
 v_depth = rod_seat_v_depth(rod_d, rod_v_angle);
 cl3 = clearance_d(rod_screw);
+cl_lock = clearance_d(lock_screw);
 ROD_CUTS = [for (sd = [1, -1], qx = [-1, 1], qy = [-1, 1]) let(cx = qx * sx) each [
     [rect_xz(sd, cx - hole_r, cx + hole_r, -rod_depth, 0), yr(qy * (sx - v_depth), qy * (sx + hole_r))],
     [rect_xz(sd, cx - g[2] / 2, cx + g[2] / 2, -dep_slot, 0), yr(qy * (sx + g[0]), qy * (sx + g[1]))],
@@ -335,7 +361,7 @@ BASE_FEATURES = concat(
 PORT_FEATURES =
     [for (sd = [1, -1]) let(n = str("port ", sd > 0 ? "+X" : "-X"), ny = W / 2 - port_nut_depth,
                              naf = nut_af(lock_screw) + rod_nut_clearance, nt = nut_t(lock_screw) + rod_nut_clearance) each [
-        [n, [rect_xz(sd, -cl3 / 2, cl3 / 2, port_zs - cl3 / 2, port_zs + cl3 / 2), [port_R - 1, W / 2]]],
+        [n, [rect_xz(sd, -cl_lock / 2, cl_lock / 2, port_zs - cl_lock / 2, port_zs + cl_lock / 2), [port_R - 1, W / 2]]],
         [n, [rect_xz(sd, -naf / 2, naf / 2, port_zs - nut_ac(nut_af(lock_screw)) / 2 - 0.1, 0), [ny - nt / 2, ny + nt / 2]]]]];
 FEATURES = concat(BASE_FEATURES, PORT_FEATURES);
 // port bore to the rod holes and to the rod set screw nut slots; adapter flange to the rods
@@ -382,29 +408,29 @@ res_AB = let(a = A, b = B, n = [b[1] - a[1], a[0] - b[0]] / norm(b - a)) ([sprin
 // ---------------------------------------------------------------------
 // Checks
 // ---------------------------------------------------------------------
-assert(str(standard) == "30mm", "Only the 30mm standard for now");
-assert(w_rod[0] >= min_wall, str("The rod bores / set screws come ", fmt2(w_rod[0]), " mm from ", w_rod[1], " (needs ", min_wall, "): move it (kin_x, kin_y, spring_x, spring_y, spring_pin_z, post_z)"));
+assert(ms != undef && qm != undef, "Only the 30mm, 50mm and 60mm standards for now");
+assert(w_rod[0] >= min_wall, str("The rod bores / set screws come ", fmt2(w_rod[0]), " mm from ", w_rod[1], " (needs ", min_wall, "): move it (kin_x_set, kin_y_set, spring_x_set, spring_y_set, spring_pin_z_set, post_z_set)"));
 assert(w_feat[0] >= min_wall, str("Wall ", w_feat[1], " is ", fmt2(w_feat[0]), " mm (needs ", min_wall, "): move one of them"));
-assert(wall_face >= min_wall, str("A ball cone, spring channel or the post nut comes ", fmt2(wall_face), " mm from a cage face: lower spring_pin_z or post_z"));
+assert(wall_face >= min_wall, str("A ball cone, spring channel or the post nut comes ", fmt2(wall_face), " mm from a cage face: lower spring_pin_z_set or post_z_set"));
 assert(w_round[0] >= min_wall, str("corner_r is too large: the rounded body edges come ", fmt2(w_round[0]), " mm from ", w_round[1], " (needs ", min_wall, ")"));
-assert(wall_end >= min_wall,str("A ball cone or spring channel comes ", fmt2(wall_end), " mm from an end face: increase body_w or reduce kin_y / spring_y"));
+assert(wall_end >= min_wall,str("A ball cone or spring channel comes ", fmt2(wall_end), " mm from an end face: increase body_w_set or reduce kin_y_set / spring_y_set"));
 assert(gap / 2 < br / r2 - 0.3, "gap is too large for the balls: the pivot ball would not touch both cones");
 assert(Du >= 5, str("The optic is too small for a useful beam (", fmt1(Du), " mm)"));
 assert(min([for (p = PADS) in_window(p, pad_d / 2)]) >= 1, "The front pads fall inside the beam window: use a larger optic");
 assert(z_back <= z_felt - 1, str("The plate is too thin for the mirror and its pad (backing block ", fmt2(z_felt - z_back), " mm): reduce optic_t or pad_t"));
 assert(washer_over >= 1, str("The block screw washers reach only ", fmt2(washer_over), " mm over the backing block (needs 1): use larger washers (washer_d ", fmt1(2 * (cover_x - block_x + block_c + 1)), ")"));
-assert(wall_plate_in >= min_wall, str("A plate nut or spring channel comes ", fmt2(wall_plate_in), " mm from the mirror pocket: move kin_x / kin_y / spring_y"));
-assert(wall_plate_mix >= min_wall, str("Two plate pockets are ", fmt2(wall_plate_mix), " mm apart: move kin_x / kin_y / spring_x"));
-assert(wall_plate_out >= plate_wall - eps, str("A plate pocket comes ", fmt2(wall_plate_out), " mm from the plate edge: increase body_w or reduce kin_y / spring_y"));
+assert(wall_plate_in >= min_wall, str("A plate nut or spring channel comes ", fmt2(wall_plate_in), " mm from the mirror pocket: move kin_x_set / kin_y_set / spring_y_set"));
+assert(wall_plate_mix >= min_wall, str("Two plate pockets are ", fmt2(wall_plate_mix), " mm apart: move kin_x_set / kin_y_set / spring_x_set"));
+assert(wall_plate_out >= plate_wall - eps, str("A plate pocket comes ", fmt2(wall_plate_out), " mm from the plate edge: increase body_w_set or reduce kin_y_set / spring_y_set"));
 assert(cover_tip <= z_b - 0.5, "The block screws would reach the body: reduce adj_floor");
-assert(res_AB > 2, "The spring resultant is outside the P-A-B triangle: move spring_x / spring_y");
-assert(spring_cut > 2, str("The pins are only ", fmt1(pin_to_pin), " mm apart: raise spring_pin_z or reduce spring_preload"));
-assert(min(wall_port_rod, wall_port_grub) >= min_wall, str("The QM30 port bore comes ", fmt2(min(wall_port_rod, wall_port_grub)), " mm from the rod holes / set screw nuts: reduce qm_bore_clearance"));
-assert(gap_flange_rod >= 0.5, str("The QM30 adapter flange comes ", fmt2(gap_flange_rod), " mm from the rods"));
-assert(lock_len != undef, str("No stock ", lock_screw, " set screw between ", fmt1(lock_min), " and ", fmt1(lock_max), " mm for the port lock: change body_w"));
-assert(rod_nut_wall >= min_wall,str("The rod set screw nuts leave ", fmt2(rod_nut_wall), " mm to the rod hole and to the end face (needs ", min_wall, "): increase body_w"));
-assert(g[4] == 0, "The rod set screw nut slots open into the rod holes: increase body_w");
-assert(grub_len != undef,str("No stock ", rod_screw, " set screw between ", fmt1(grub_min), " and ", fmt1(grub_max), " mm: increase body_w"));
+assert(res_AB > 2, "The spring resultant is outside the P-A-B triangle: move spring_x_set / spring_y_set");
+assert(spring_cut > 2, str("The pins are only ", fmt1(pin_to_pin), " mm apart: raise spring_pin_z_set or reduce spring_preload"));
+assert(min(wall_port_rod, wall_port_grub) >= min_wall, str("The ", qm, " port bore comes ", fmt2(min(wall_port_rod, wall_port_grub)), " mm from the rod holes / set screw nuts: reduce qm_bore_clearance"));
+assert(gap_flange_rod >= 0.5, str("The ", qm, " adapter flange comes ", fmt2(gap_flange_rod), " mm from the rods"));
+assert(lock_len != undef, str("No stock ", lock_screw, " set screw between ", fmt1(lock_min), " and ", fmt1(lock_max), " mm for the port lock: change body_w_set"));
+assert(rod_nut_wall >= min_wall,str("The rod set screw nuts leave ", fmt2(rod_nut_wall), " mm to the rod hole and to the end face (needs ", min_wall, "): increase body_w_set"));
+assert(g[4] == 0, "The rod set screw nut slots open into the rod holes: increase body_w_set");
+assert(grub_len != undef,str("No stock ", rod_screw, " set screw between ", fmt1(grub_min), " and ", fmt1(grub_max), " mm: increase body_w_set"));
 assert(adj_len != undef, str("No stock ", ap, " screw of ", fmt1(adj_len_min), " mm: reduce knob_h or tilt_range"));
 assert(post_nut_depth - p_t / 2 >= 1, "The post nut is too close to the end face: increase post_nut_depth");
 
@@ -420,7 +446,7 @@ echo(str("Adjusters ", adjuster, " (pitch ", pitch, "): A ", fmt1(res_A), " mrad
          " x ", adj_len, " hex head (ISO 4017) in the knobs, ", bushed ? "bushings" : str(ap, " nuts"), ", travel +-", fmt1(travel), ". Balls: 3x ", ball, " (Ø", fmt2(bd), "), glued into the body"));
 echo(str("Springs: Ø4 extension, pin to pin ", fmt1(pin_to_pin), " mm: cut them to ", fmt1(spring_cut), " (preload ", spring_preload, "); the stretch changes up to +-", fmt1(stretch), " over +-", tilt_range,
          " deg. Pins Ø", spring_pin_d, ": body ", fmt1(W / 2 - sy0), " long from the end faces, plate ", groove_l, " in the back grooves"));
-echo(str("Rods Ø", rod_d, " at ", s, ", ", rod_depth, " deep in ", rod_v_angle, " deg V seats: 8x ", rod_screw, " x ", grub_len, " set screw + nut from the end faces (nut ", fmt2(rod_nut_wall), " from the rod hole and from the end face). Ports: QM30 receptors (bore Ø", fmt2(2 * port_rb), "), ", lock_screw, " x ", lock_len, " set screw + nut from the +Y end face. Backing block: 2x ", cover_screw, " x ", cover_len, " + nut + Ø", washer_d, " washer (", fmt1(washer_over), " mm over the block)",
+echo(str("Rods Ø", rod_d, " at ", s, ", ", rod_depth, " deep in ", rod_v_angle, " deg V seats: 8x ", rod_screw, " x ", grub_len, " set screw + nut from the end faces (nut ", fmt2(rod_nut_wall), " from the rod hole and from the end face). Ports: ", qm, " receptors (bore Ø", fmt2(2 * port_rb), "), ", lock_screw, " x ", lock_len, " set screw + nut from the +Y end face. Backing block: 2x ", cover_screw, " x ", cover_len, " + nut + Ø", washer_d, " washer (", fmt1(washer_over), " mm over the block)",
          post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the -Y end face, stud ", fmt1(post_end + W / 2), " mm into the body") : ""));
 echo(str("Walls: rods to ", w_rod[1], " ", fmt2(w_rod[0]), ", ", w_feat[1], " ", fmt2(w_feat[0]), ", to the cage faces ", fmt2(wall_face), ", to the end faces ", fmt2(wall_end),
          corner_r > 0 ? str(", rounded edges to ", w_round[1], " ", fmt2(w_round[0])) : "",
@@ -441,7 +467,7 @@ module body() {
         rotate([90, 0, 0]) translate([0, 0, -W / 2]) chamfered_extrude(W, edge_chamfer, chamfer_steps, eps) body2d();
         for (sd = [1, -1]) face(sd) {
             translate([0, 0, -d - 2]) cylinder(d = beam_d, h = d + 3, $fn = 96);
-            // QM30 receptor: bore with its entry chamfer, lock set screw from the +Y end face, captive nut
+            // QM receptor: bore with its entry chamfer, lock set screw from the +Y end face, captive nut
             qm_receptor_cut(qm, 0, W / 2, 90, qm_bore_clearance, port_nut_depth, undef, rod_nut_clearance,
                             z_bottom = -port_depth, $fn = 96);
             for (qx = [-1, 1], qy = [-1, 1]) translate([qx * sx, qy * sx, 0]) mirror([0, qy < 0 ? 1 : 0, 0]) {
@@ -546,10 +572,10 @@ module ghosts() {
         cylinder(d = 3, h = cover_len, $fn = 12);
     }
     if (post_mount) translate([0, -W / 2, post_z]) rotate([90, 0, 0]) cylinder(d = post_d, h = 30);
-    // QM30 adapters in the ports and their lock set screws
+    // QM adapters in the ports and their lock set screws
     for (sd = [1, -1]) face(sd) {
         difference() { qm_spigot_flange(qm); translate([0, 0, -10]) cylinder(d = qm_max_bore(qm), h = 20); }
-        translate([0, W / 2 - lock_len, port_zs]) rotate([-90, 0, 0]) cylinder(d = 3, h = lock_len, $fn = 16);
+        translate([0, W / 2 - lock_len, port_zs]) rotate([-90, 0, 0]) cylinder(d = screw_d(lock_screw), h = lock_len, $fn = 16);
     }
 }
 

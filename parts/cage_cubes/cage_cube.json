@@ -3,6 +3,14 @@
         "30 mm": {
             "standard": "30mm",
             "qm_bore_clearance": 0.4
+        },
+        "50 mm": {
+            "standard": "50mm",
+            "qm_bore_clearance": 0.4
+        },
+        "60 mm": {
+            "standard": "60mm",
+            "qm_bore_clearance": 0.4
         }
     },
     "fileFormatVersion": "1"

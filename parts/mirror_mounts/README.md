@@ -4,7 +4,9 @@
 
 ![Right-angle mirror mount in a 30 mm cage: body, mirror plate, backing block and knobs, with ghost rods and the beam](../../docs/mirror_mount_right_angle.png)
 
-A 90° fold mirror for the **30 mm** cage (16 and 60 mm later). Modelled on Newport OC1-MM: a triangular prism with the two cage faces at right angles, the mirror on a plate outside the hypotenuse and the knobs at the back. Design note: [`docs/design/mirror_mount_right_angle.md`](../../docs/design/mirror_mount_right_angle.md).
+A 90° fold mirror for the **30, 50 and 60 mm** cages (16 mm later). Modelled on Newport OC1-MM: a triangular prism with the two cage faces at right angles, the mirror on a plate outside the hypotenuse and the knobs at the back. Design note: [`docs/design/mirror_mount_right_angle.md`](../../docs/design/mirror_mount_right_angle.md).
+
+The text below describes the 30 mm mount; the [50 and 60 mm mounts](#50-and-60-mm) follow the same rules.
 
 ## How it works
 
@@ -32,6 +34,27 @@ Values for the mirror; the reflected beam turns twice as much. The console print
 | `square` | 30 × 30 | Ø18 |
 | `round` | Ø25.4 | Ø14.7 |
 
+## 50 and 60 mm
+
+![Right-angle mirror mounts for the 30, 50 and 60 mm cages, with ghost rods](../../docs/mirror_mount_standards.png)
+
+`standard` sets the rods and the ports; `d` and the screw lengths follow from the same rules as on 30 mm. The sizes that were tuned on 30 mm (body length, beam, mirror, balls, springs, post) are parameters ending in `_set`: 0 takes the value of the standard, any number overrides it. The ports are the receptor of the plates of each standard, so the lens and tube adapters fit the mount and the [lens plates](../cage_plates/README.md): **QM42-EPI** on 50, **QM42** on 60, both locked by an **M4** set screw from the +Y end face. The mirror is the 30 mm one scaled by 1.5 for a Ø36 beam (the QM42 adapters clear Ø35.4).
+
+| | 30 mm | 50 mm | 60 mm |
+|---|---|---|---|
+| `d`; body (bottom × length × height) | 32.2; 85.5 × 52 × 42.7 | 42.2; 113.8 × 72 × 56.9 | 47.2; 127.9 × 80 × 64.0 |
+| Plate | 59 × 52 × 9 | 80 × 72 × 9 | 80 × 80 × 9 |
+| Beam bores | Ø24 | Ø36 | Ø36 |
+| Mirror `rect` / `square` / `round` (clear aperture) | 30 × 42 (Ø24) / 30 (Ø18) / Ø25.4 (Ø14.7) | 45 × 63 (Ø36) / 45 (Ø28.6) / Ø50.8 (Ø32.7) | as 50 |
+| Balls P / A / B at | ±24, ±21 | ±34, ±30 | ±34, ±34 |
+| M4 adjusters: A / B per turn | 14.6 / 16.7 mrad (M4 × 18) | 10.3 / 11.7 mrad (M4 × 20) | 10.3 / 10.3 mrad (M4 × 20) |
+| Springs at; cut to | (−10, ±22); 20.9 | (−14, ±31); 28.9 | (−14, ±35); 28.9 |
+| Ports, locks | QM30, 2× M3 × 12 | QM42-EPI, 2× M4 × 16 | QM42, 2× M4 × 20 |
+| Rods (8× set screw + nut) | M3 × 8 | M3 × 8 | M3 × 6 |
+| Post nut above the mirror plane | 16 | 22 | 22 |
+
+The larger plate tilts less toward the body before it touches it (1.2° with `gap` 1.5, against 1.6 on 30 mm); away from it the range is the same ±4°.
+
 ## In a cage
 
 The mount folds a 30 mm cage by 90°. Here each arm has two [small lens plates](../cage_plates/lens_cage_plate_small.md) and a [cage post mount](../cage_mounts/README.md); the mount stands on its own post. One port holds a QM30 sleeve adapter with a Ø25 tube (a light-tight path up to the first plate), the other an M30 × 1.5 adapter for a printed tube:
@@ -46,7 +69,7 @@ The tube is a plain commercial tube (cardboard, PVC, aluminium). There is no pri
 
 ## Hardware
 
-The console prints the lengths for the current settings; for the defaults:
+The console prints the lengths for the current settings; for the defaults (30 mm; 50 / 60 in the table above):
 
 - 3× steel ball 3/16 in (Ø4.76), glued into the body cones.
 - 2× **M4 × 18 hex head** screw (ISO 4017) + 2× M4 nut (adjusters); the heads are pressed and glued into the knobs.
@@ -74,21 +97,22 @@ When cutting first-surface glass, score from the glass side so the coating isn't
 | Group | Parameters |
 |---|---|
 | Output | `part` (assembly with ghost rods, mirror, balls, screws, springs and the beam; body, plate, backing block, knob), `section` (cuts through the rods, ball B, a spring or the optical plane), `show_dims` |
-| Standard | `standard` (30 mm) |
-| Ports (QM30) | `qm_bore_clearance` 0.4 (the value that fitted the owner's QM42 adapters; the port bore prints at 45°: check it) |
-| Optic | `optic_shape`, `optic_w_set`, `optic_l_set`, `optic_d_set`, `optic_t` 1, `optic_fit` 0.4, `pad_t` 1, `pad_compression` 0.3, `front_pad_h` 0.3 |
-| Adjusters | `adjuster` M4, `ball`, `kin_x` 24, `kin_y` 21, `tilt_range` 4, `adj_nut_clearance` 0.2, `bushing_d` / `bushing_l` (M6 kit, not measured), `knob_d` 14, `knob_h` 8, `knob_ridges` 18 |
-| Springs | `spring_x` −10, `spring_y` 22, `spring_channel_d` 5, `spring_pin_d` 1.5, `spring_pin_z` 22, `spring_preload` 8 |
+| Standard | `standard` (30, 50, 60 mm; it also picks the ports: QM30, QM42-EPI, QM42) |
+| Ports | `qm_bore_clearance` 0.4 (the value that fitted the owner's QM42 adapters; the port bore prints at 45°: check it) |
+| Optic | `optic_shape`, `optic_w_set`, `optic_l_set`, `optic_d_set` (0 = from standard), `optic_t` 1, `optic_fit` 0.4, `pad_t` 1, `pad_compression` 0.3, `front_pad_h` 0.3 |
+| Adjusters | `adjuster` M4, `ball`, `kin_x_set`, `kin_y_set` (0 = from standard: 24 / 21 on 30), `tilt_range` 4, `adj_nut_clearance` 0.2, `bushing_d` / `bushing_l` (M6 kit, not measured), `knob_d` 14, `knob_h` 8, `knob_ridges` 18 |
+| Springs | `spring_x_set`, `spring_y_set` (0 = from standard: −10 / 22 on 30), `spring_channel_d` 5, `spring_pin_d` 1.5, `spring_pin_z_set` (0 = from standard: 22 on 30), `spring_preload` 8 |
 | Rods | `rod_depth` 8, `rod_play` 0.2, `rod_v_angle` 100, `rod_wall` 1.5, `rod_nut_clearance` 0.2 |
-| Post mount | `post_mount`, `post_z` 16, `post_nut_depth` 3.5, `post_hole_d` 4.5, `post_hole_extra` 1.5, `post_nut_clearance` 0.2 |
-| Body / Plate | `body_w` 52, `gap` 1.5, `lip_t` 1, `beam_d` 24, `adj_floor` 2, `plate_wall` 1.2, `corner_r` 3 (body edges and plate; above ~3.5 the bottom rounds reach the lower rod nut slots, an assert stops it), `block_fit` 0.2, `washer_d` 12, `washer_t` 1 |
+| Post mount | `post_mount`, `post_z_set` (0 = from standard: 16 on 30), `post_nut_depth` 3.5, `post_hole_d` 4.5, `post_hole_extra` 1.5, `post_nut_clearance` 0.2 |
+| Body / Plate | `body_w_set` (0 = from standard: 52, 72, 80), `gap` 1.5, `lip_t` 1, `beam_d_set` (0 = from standard: 24, 36, 36), `adj_floor` 2, `plate_wall` 1.2, `corner_r` 3 (body edges and plate; above ~3.5 the bottom rounds reach the lower rod nut slots, an assert stops it), `block_fit` 0.2, `washer_d` 12, `washer_t` 1 |
 
 The asserts check every wall between the rod bores and set screws, the ball cones, the spring channels and pins, the post nut and the port lock screws (`min_wall` 1.2), and print the thinnest ones on the console.
 
-Presets in `mirror_mount_right_angle.json`: rectangular, square and round mirror, M4 adjusters.
+Presets in `mirror_mount_right_angle.json`: 30 mm with a rectangular, square and round mirror; 50 mm and 60 mm with a rectangular mirror; 60 mm with a round 2 in mirror (M4 adjusters).
 
 ## Limits and to test
 
 - **Tilt toward the body:** with `gap` 1.5 the plate touches the body after about 1.6° (A) / 1.8° (B) toward it; away from it the range is free (±4° of screw travel). Set the mirror near the middle of that range, or raise `gap` (the body grows: `d` follows).
 - **M6 × 0.25 kit:** the bushing is not measured yet; with the placeholder Ø8 it does not fit at y = 21 (the assert says so). Measure it and set `bushing_d` / `bushing_l`.
+- **50 / 60 mm:** checked in CAD only (walls, each part one watertight body, body ∩ plate and plate ∩ block empty).
 - Not printed yet: check the rod grip, the ball cones, the spring preload and the stability of the plate rotation (held by friction; if it drifts, the upgrade is a two-pin V for A with a ball-tip screw).

@@ -1,5 +1,5 @@
 // =====================================================================
-//  OptSys - cage cube (30 mm cage)
+//  OptSys - cage cube (30, 50 and 60 mm cages)
 //
 //  A six-face cube for the cage (in the spirit of Newport OC1-CM): four
 //  cage faces around a vertical axis and a round bore through the top and
@@ -8,9 +8,11 @@
 //
 //  Each cage face takes four Ø6 rods in blind V seats, locked by M3 set
 //  screws in captive nuts (upper rods from the top face, lower rods from
-//  the bottom face), and a QM30 receptor bored through into the cavity,
-//  locked by an M3 set screw from the top face (adapters:
-//  parts/quick_mount/qm_adapter.scad with qm = QM30).
+//  the bottom face), and a quick-mount receptor bored through into the
+//  cavity, locked by a set screw from the top face: QM30 (M3) on the 30 mm
+//  cage, the receptor of the plates of the larger standards (QM42-EPI on
+//  50, QM42 on 60, M4) (lib/standards.scad cage_port_qm(); adapters:
+//  parts/quick_mount/qm_adapter.scad).
 //
 //  Printed in a single material, on its bottom face, with supports in the
 //  port bores.
@@ -31,11 +33,11 @@ section = "none"; // [none:No section, ports:Through the +-X ports (y = 0), rods
 show_dims = true;
 
 /* [Standard] */
-// Cage standard (lib/standards.scad). 16 mm and 60 mm later
-standard = "30mm"; // [30mm:30 mm - Ø6 rods at 30]
+// Cage standard (lib/standards.scad); it also sets the ports: QM30 on 30, QM42-EPI on 50, QM42 on 60. 16 mm later
+standard = "30mm"; // [30mm:30 mm - Ø6 rods at 30 (QM30 ports), 50mm:50 mm - Ø6 rods at 50 (QM42-EPI ports), 60mm:60 mm - Ø6 rods at 60 (QM42 ports)]
 
-/* [Ports (QM30)] */
-// Diametral clearance of the Ø30 QM30 receptor bores on the four cage faces (0.4 fitted the owner's QM42 adapters). Adapters: parts/quick_mount/qm_adapter.scad with qm = QM30
+/* [Ports] */
+// Diametral clearance of the receptor bores on the four cage faces (0.4 fitted the owner's QM42 adapters). Adapters: parts/quick_mount/qm_adapter.scad with the qm of the standard
 qm_bore_clearance = 0.4; // [0:0.05:1]
 
 /* [Rods] */
@@ -51,8 +53,8 @@ rod_wall = 1.5; // [1:0.1:4]
 rod_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Body] */
-// Height between the top and bottom faces. 52: the port lock set screws (M3 x 12) are flush, as on the mirror mount
-body_h = 52; // [44:0.5:70]
+// Height between the top and bottom faces (0 = from standard: 52 on 30, 72 on 50, 80 on 60: the port lock set screws are flush, as on the mirror mount)
+body_h = 0; // [0:0.5:100]
 // Corner radius of the four vertical edges of the body
 corner_r = 3; // [0:0.5:6]
 
@@ -67,17 +69,20 @@ r2 = sqrt(2);
 rod_screw = "M3";
 min_wall = 1.2;
 edge_chamfer = 0.5;
-beam_d = 24;            // ghost beam in the assembly
+// per standard: [name, body_h, ghost beam in the assembly]
+CUBE_STD = [["30mm", 52, 24], ["50mm", 72, 36], ["60mm", 80, 36]];
 
 // ---------------------------------------------------------------------
 // Derived values
 // ---------------------------------------------------------------------
+cs     = CUBE_STD[search([str(standard)], CUBE_STD)[0]];
+beam_d = cs[2];
 s      = cage_rod_spacing(standard);
 sx     = s / 2;
 rod_d  = cage_rod_d(standard);
 hole_r = rod_d / 2 + rod_play / 2;
-H      = body_h;
-cl3    = clearance_d("M3");
+H      = body_h > 0 ? body_h : cs[1];
+cl3    = clearance_d(rod_screw);
 
 // width: near each vertical edge the rod bores of the two faces keep
 // rod_wall (the bore end of one face to the side of the other face's bore)
@@ -93,14 +98,15 @@ grub_max = H / 2 - sx - rod_d / 2;                      // flush with the face
 grub_min = g[1] - rod_nut_clearance / 2 - rod_d / 2;    // through the nut
 grub_len = screw_len_fit(grub_min, grub_max, set_screw_lengths());
 
-// ports: a QM30 receptor on each cage face, bored through into the
-// cavity; its M3 lock set screw comes from the top face, through a captive
-// nut centered between the bore and the top face (slot open on the cage face)
-qm       = "QM30";
+// ports: a QM receptor on each cage face, bored through into the cavity;
+// its lock set screw comes from the top face, through a captive nut
+// centered between the bore and the top face (slot open on the cage face)
+qm       = cage_port_qm(standard);
 port_R   = qm_d(qm) / 2;
 port_rb  = port_R + qm_bore_clearance / 2;
 qsd      = qm_screw_depth(qm);
 lock_screw = qm_screw(qm);
+cl_lock  = clearance_d(lock_screw);
 port_nut_depth = (H / 2 - port_rb) / 2;
 lock_min = H / 2 - (port_R - qm_groove_depth(qm) / 2);  // reaches into the groove
 lock_max = H / 2 - (port_R - qm_groove_depth(qm));      // flush when it bottoms
@@ -111,8 +117,8 @@ gap_flange_rod = sx * r2 - rod_d / 2 - qm_flange_d(qm) / 2;
 
 // round bore through the top and bottom faces, as large as the walls allow:
 // rod_wall to the rod bores, min_wall to the rod set screws and their nuts
-// and to the port lock nuts (these set it: they reach 6.9 into the face
-// center line). ch is its radius; the diameter is rounded down to 0.1.
+// and to the port lock nuts (these set it on 30 mm: they reach 6.9 into the
+// face center line). ch is its radius; the diameter is rounded down to 0.1.
 cav_lim = min(norm([L2 - rod_depth, sx - hole_r]) - rod_wall,
               norm([L2 - dep_slot, sx - g[2] / 2]) - min_wall,
               norm([L2 - rod_depth / 2, sx]) - cl3 / 2 - min_wall,
@@ -138,7 +144,7 @@ ROD_X = [  // the upper rod of the +X face at y = +s/2: bore, set screw, nut slo
     ["rod set screw",  [circ_xy([L2 - rod_depth / 2, sx], cl3 / 2), [sx, H / 2]]],
     ["rod nut",        [box_xy(L2 - dep_slot, L2, sx - g[2] / 2, sx + g[2] / 2), [sx + g[0], sx + g[1]]]]];
 PORT_X = let(naf = nut_af(lock_screw) + rod_nut_clearance, nt = nut_t(lock_screw) + rod_nut_clearance) [
-    ["port lock screw", [circ_xy([L2 - qsd, 0], cl3 / 2), [port_R - 1, H / 2]]],
+    ["port lock screw", [circ_xy([L2 - qsd, 0], cl_lock / 2), [port_R - 1, H / 2]]],
     ["port lock nut",   [box_xy(L2 - qsd - nut_ac(nut_af(lock_screw)) / 2 - 0.1, L2, -naf / 2, naf / 2),
                          [H / 2 - port_nut_depth - nt / 2, H / 2 - port_nut_depth + nt / 2]]]];
 // [group, label, prism]
@@ -161,13 +167,13 @@ w_out  = worst(WALLS_OUT);
 // ---------------------------------------------------------------------
 // Checks
 // ---------------------------------------------------------------------
-assert(str(standard) == "30mm", "Only the 30mm standard for now");
+assert(cs != undef && qm != undef, "Only the 30mm, 50mm and 60mm standards for now");
 assert(rod_nut_wall >= min_wall, str("The rod set screw nuts leave ", fmt2(rod_nut_wall), " mm to the rod hole and to the face (needs ", min_wall, "): increase body_h"));
 assert(g[4] == 0, "The rod set screw nut slots open into the rod holes: increase body_h");
 assert(grub_len != undef, str("No stock ", rod_screw, " set screw between ", fmt1(grub_min), " and ", fmt1(grub_max), " mm for the rods: change body_h"));
-assert(lock_len != undef, str("No stock ", lock_screw, " set screw between ", fmt2(lock_min), " and ", fmt2(lock_max), " mm for the port locks: use body_h 52 to 52.5 (M3 x 12) or 59 to 60.5 (M3 x 16)"));
-assert(min(wall_port_rod, wall_port_grub) >= min_wall, str("The QM30 port bore comes ", fmt2(min(wall_port_rod, wall_port_grub)), " mm from the rod holes / set screw nuts: reduce qm_bore_clearance"));
-assert(gap_flange_rod >= 0.5, str("The QM30 adapter flange comes ", fmt2(gap_flange_rod), " mm from the rods"));
+assert(lock_len != undef, str("No stock ", lock_screw, " set screw between ", fmt2(lock_min), " and ", fmt2(lock_max), " mm for the port locks: change body_h"));
+assert(min(wall_port_rod, wall_port_grub) >= min_wall, str("The ", qm, " port bore comes ", fmt2(min(wall_port_rod, wall_port_grub)), " mm from the rod holes / set screw nuts: reduce qm_bore_clearance"));
+assert(gap_flange_rod >= 0.5, str("The ", qm, " adapter flange comes ", fmt2(gap_flange_rod), " mm from the rods"));
 assert(w_feat[0] >= min_wall, str("Wall ", w_feat[1], " is ", fmt2(w_feat[0]), " mm (needs ", min_wall, "): increase rod_wall or body_h"));
 assert(w_cav[0] >= min_wall, str("The ", w_cav[1], " comes ", fmt2(w_cav[0]), " mm from the bore (needs ", min_wall, ")"));
 assert(w_out[0] >= min_wall, str("The ", w_out[1], " comes ", fmt2(w_out[0]), " mm from a side face or a rounded edge (needs ", min_wall, "): reduce corner_r"));
@@ -175,7 +181,7 @@ assert(w_out[0] >= min_wall, str("The ", w_out[1], " comes ", fmt2(w_out[0]), " 
 // ---------------------------------------------------------------------
 // Summary
 // ---------------------------------------------------------------------
-echo(str(standard, " cage cube: L = ", L, " (body ", L, " x ", L, " x ", H, "), bore Ø", fmt1(2 * ch), " through the top and bottom faces, QM30 ports Ø", fmt2(2 * port_rb),
+echo(str(standard, " cage cube: L = ", L, " (body ", L, " x ", L, " x ", H, "), bore Ø", fmt1(2 * ch), " through the top and bottom faces, ", qm, " ports Ø", fmt2(2 * port_rb),
          " through the four cage faces"));
 echo(str("Hardware: 16x ", rod_screw, " x ", grub_len, " set screw + nut (rods, upper from the top face, lower from the bottom face); 4x ", lock_screw, " x ", lock_len,
          " set screw + nut (port locks, from the top face)"));
@@ -199,7 +205,7 @@ module body() {
         for (sz = [0, 1]) mirror([0, 0, sz]) translate([0, 0, H / 2 - edge_chamfer])
             cylinder(r1 = ch, r2 = ch + edge_chamfer + eps, h = edge_chamfer + eps, $fn = 180);
         for (k = [0:3]) rotate(90 * k) face() {
-            // QM30 receptor bored to the axis, through the cavity (entry chamfer,
+            // QM receptor bored to the axis, through the cavity (entry chamfer,
             // lock set screw from the top face, captive nut)
             qm_receptor_cut(qm, 0, H / 2, 90, qm_bore_clearance, port_nut_depth, undef, rod_nut_clearance,
                             z_bottom = -L2, $fn = 96);   // to the axis: the four ports meet in the center
@@ -231,10 +237,10 @@ module ghosts() {
         translate([0, 0, -rod_depth]) cylinder(d = rod_d, h = rod_depth + 40, $fn = 24);
         mirror([0, qy < 0 ? 1 : 0, 0]) translate([0, rod_d / 2, -rod_depth / 2]) rotate([-90, 0, 0]) cylinder(d = 3, h = grub_len, $fn = 16);
     }
-    // QM30 adapters in the ports and their lock set screws
+    // QM adapters in the ports and their lock set screws
     for (k = [0:3]) rotate(90 * k) face() {
         difference() { qm_spigot_flange(qm); translate([0, 0, -10]) cylinder(d = qm_max_bore(qm), h = 20); }
-        translate([0, H / 2 - lock_len, -qsd]) rotate([-90, 0, 0]) cylinder(d = 3, h = lock_len, $fn = 16);
+        translate([0, H / 2 - lock_len, -qsd]) rotate([-90, 0, 0]) cylinder(d = screw_d(lock_screw), h = lock_len, $fn = 16);
     }
 }
 
@@ -251,7 +257,7 @@ module body_dims(zt) {
     dim_linear([-ch, 0], [ch, 0], str("bore Ø", fmt1(2 * ch)), dim_size, zt);
     dim_vertical([L2 + 4, -L2], H, str("H ", H), dim_size);
     note_block([str(standard, " cage cube ", L, " x ", L, " x ", H),
-                str("Bore Ø", fmt1(2 * ch), ", QM30 ports through"),
+                str("Bore Ø", fmt1(2 * ch), ", ", qm, " ports through"),
                 str("Rod nuts ", fmt2(rod_nut_wall), " from the hole and the face"),
                 str("Thinnest: ", w_feat[1], " ", fmt2(w_feat[0]))],
                [L2 + 10, L2], dim_size, zt);
