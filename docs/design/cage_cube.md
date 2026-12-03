@@ -81,6 +81,7 @@ Output (`part`: assembly with ghost rods, optics, adapters and the beam; body, m
 
 ## Later
 
+- **Inserts: agreed in [`cage_cube_rotary_insert.md`](cage_cube_rotary_insert.md) (2026-12-02):** the top and bottom bores become QM39 receptors (same Ø39.2, lock screw at 17.5° from a face normal), and the first insert is a rotary one with a coverslip beamsplitter carrier.
 - Adjustable optic insert, like OC1-CM-A: tilt with screws from the top, reusing `lib/kinematics.scad`.
 - QM30 port insert, for a vertical beam (periscope).
 - Filter / dichroic slider through the cube, from the owner's EPI design.

@@ -1,0 +1,95 @@
+# Design: rotary insert for the cage cube, coverslip beamsplitter (`cage_cube_insert_rotary`)
+
+Status: **agreed with the owner (2026-12-02), not implemented.** Concept sections were checked against the real cube body (`parts/cage_cubes/cage_cube.scad`, L 55.2, H 52, Ø39.2 bore); numbers marked "≈" are to confirm in CAD.
+
+The first insert for the [cage cube](cage_cube.md): it drops into the top bore, turns about the vertical axis to set the angle of the optic and locks. The optic hangs from it on an interchangeable **carrier** (the "third part"); the first carrier holds a **round microscope coverslip as a plate beamsplitter**. Later carriers (a cube, a mirror, a filter) use the same interface without changing the other two parts.
+
+## Agreed decisions
+
+- **Three printed parts** (the owner's sketches, 2026-12-02):
+  - **Ring** (fixed): a QM spigot in the cube bore, locked like a QM adapter, with a **PTFE tube ring pressed into its bore** (as the owner's rail carriages hold their tubes: the seat wraps more than half the tube, it snaps in and stays).
+  - **Rotor** (one piece): knurled knob on top, a body that runs inside the PTFE ring, and a stem down into the cube with **two captive M3 nuts** for the carrier.
+  - **Carrier:** screwed under the rotor from below; holds the optic.
+- **Everything locks "like the QM":** the ring in the cube with a set screw on a QM groove; the rotor in the ring with a set screw that **presses the PTFE tube** against the rotor (the tube is the pad: the rotor is not marked, no flexure needed).
+- **Low:** the rotor lock is at the same height as the tube (the owner's idea), so the ring stands only 8 above the cube face.
+- **Two rotor seats, to test both on the printer** (`rotor_seat`):
+  - `v` (the owner's preference): a V groove in the rotor takes the tube above and below, so the **tube fixes the rotor in Z and tilt**; the knob clears the ring by 0.5.
+  - `groove`: a groove with axial play whose bottom rides on the tube (radial centering only) and a lower lip that snaps past the tube (retention); the **knob seats flat on the ring's top face**, which sets Z and tilt like a QM flange on its seat.
+- Chamfers on all edges; straight knurl on the knob; knob top closed (blind).
+- Captive nuts, single material, set screws as elsewhere.
+
+## Cube change: QM39 receptor in the top and bottom bores
+
+- **`QM39` in `OPTSYS_QUICKMOUNTS`:** the QM30 profile on a **Ø38.8 spigot**: spigot length 7, screw 3.5 below the seat, groove top 1.9, cone top 3.7, cone bottom 4.9, groove depth 1.5, M3 set screw. Flange Ø43 (the insert body above the face). With `qm_bore_clearance` 0.4 (the tested value) the receptor bore is **Ø39.2: the cube's bore does not change.**
+- **Lock screw position:** horizontal, at **z = ±(H/2 − 3.5) = ±22.5**, at **17.5° from a face normal** (between that face's port lock nut and its upper rod set screw nut). The face center line is taken by the port lock nut, the diagonals by the rod nuts; the 17.5° line is the one free path. Captive nut on edge (`captive_nut_slot_y`, as `qm_receptor_cut` does) **24.2 from the axis**, slot open to the top (bottom) face.
+  - Walls checked numerically (plan view, cuts that overlap in z): screw hole / nut slot to the port lock nut 1.84 / 1.32, to the rod set screw nut 1.40 / 1.34, to the upper rod bore 1.58 / 1.51 (`min_wall` 1.2). Add the lock to the body's wall checks (`FEATURES`) so the asserts cover it.
+  - The screw comes out of the cage face 8.7 from its center line, 3.5 below the top face: above the cage plates (41 square, up to z 20.5) and outside the QM30 adapter flange (r 17). The hex key enters at 17.5° to the face normal.
+  - `edge_d` = 27.6 / cos 17.5° = 28.94 → set screw `qm_screw_len` ≈ 12: **M3 × 12**, like the port locks.
+  - One lock per opening, same azimuth top and bottom (mirrored).
+- Implementation: replace the plain bore and its chamfers with `qm_receptor_cut("QM39", ±H/2, 28.94, screw_a = 17.5, ...)` on both faces (`z_bottom` through, as the ports).
+- Later inserts (post, cover, other carriers) use the same QM39 spigot.
+
+## Ring (fixed)
+
+Section geometry (cube top face at z = 26; r from the axis):
+
+| Feature | Value |
+|---|---|
+| Spigot | QM39, Ø38.8 × 7 (z 19–26), groove for the cube lock |
+| Bore | r 16.5 (Ø33); spigot wall at the QM groove 1.4 |
+| Body above the face | r ≤ **21.5** (keeps the port lock set screws, r 24.1, reachable), 8 tall (z 26–34), 0.5 chamfers |
+| PTFE seat | round, **Ø4.1** (`seat_d`, as the rail carriage), center r **17.3** (bore + 0.8), z ≈ 30.3; opening 3.8 → the Ø4 tube snaps in and protrudes **1.2** into the bore |
+| Rotor lock | **boss** to r ≈ 25, tangential width ≈ 9.2, full body height; **M3 set screw radial at the tube height**, its tip on the tube; nut flat (flats ±Z) at r ≈ 20.6–23.2, slot open to the top face, ≈ 1.2 of floor above the cube face |
+
+- **Clock the ring so the boss sits on a cube diagonal** (the QM groove lets it turn freely): there it clears the rod set screws (≈ 1 mm to their holes, 1.9 to the hex key) and the cube's own lock nut (at 17.5°), and the lock screw is reached from the corner. On a face center line it would cover a port lock screw.
+- **PTFE tube:** Ø4 × 2 (Bowden tube), centerline Ø34.6 → **≈ 109 mm**, ends butted. Bend it into a ring and press it into the seat from inside the bore. A 1.75 filament inside the tube keeps it from kinking at R 17.
+- Print with the top face on the bed (the nut slot then opens on the bed side; insert the nut before the rotor). The seat is a horizontal torus in the bore wall: check its overhang on the first print.
+
+## Rotor (one piece)
+
+- **Knob:** Ø43 (r 21.5, same limit as the ring), ≈ 5.5 tall, **48 straight ribs** ≈ 0.7 deep (a diamond knurl does not print well on a vertical side), 1.0 chamfer on top, 0.5 below. **Top closed**; hollow from below (Ø12, to ≈ 2 under the top) to save material; the hollow is also the carrier's register. Knob top ≈ 14 above the cube face.
+- **Body in the ring bore:** r 16.3 above the tube (bore 16.5).
+- **Seat on the tube, `rotor_seat`:**
+  - **`v` (default):** V groove, `v_angle` **90°** by default, contacts on both flanks; `tube_preload` 0.05 (the V pinches the tube against its seat, no play). The knob clears the ring by 0.5, so the tube alone sets Z and tilt. To get past the tube on assembly, the **lower flank must reach beyond the contact point**: interference with the tube's inner edge ≈ **0.7** at 90°. **A wider V needs less**: the contacts move toward the tube's inner edge (≈ 0.4 at 120°), with less axial hold. A narrower V needs *more*. Lead-in chamfer 45° under the lower flank.
+  - **`groove`:** groove bottom r ≈ 15.25 (rides on the tube's inner edge at 15.3, centers the rotor), axial play ≈ ±0.9; lower lip r ≈ 15.75 (**0.45** interference, snaps past the tube once, holds the rotor in), lead-in chamfer. The knob **seats flat on the ring's top face** (axial and tilt, like the QM flange). Turns with PLA-on-PLA drag at the face.
+- **Rotor lock:** the ring's set screw pushes the tube sideways into the V (or against the groove bottom). With the V the force is symmetric above and below: it does not lift the rotor. (A seat on one sloped flank was rejected: pushing the tube there lifts that side and tilts the optic.)
+- **Stem:** r 15, down to **z 15** (3 above the Ø24 beam). **Carrier interface:** the stem's bottom face + the Ø12 hollow as register + **2 captive M3 nuts at r 11**, 180° apart, 3.5 above the bottom face, slots open on the stem side (nut corners at r 14.2).
+- Print with the knob on the bed (flat top, the V's lower flank is the only 45° overhang).
+
+## Carrier: coverslip beamsplitter
+
+- **Coverslip:** round, diameter **`cs_d` variable** (default 25, assert against the frame and the rotor: the top edge sits in the plate slot, the frame stays inside the bore), thickness **0.17** fixed (`cs_t`).
+- **Plate** under the rotor (r ≤ 16), 2.5 thick, Ø11.6 × 1.5 register boss into the rotor hollow, 2 M3 screws from below at r 11, **on the line perpendicular to the coverslip**, so their heads sit beside the frame, off the beams.
+- **Frame** in the vertical plane through the axis; **the reflecting face on the rotation axis** (the reflection point does not move when turning). Pocket `cs_d` + 0.4; clear aperture `cs_d` − 2.4.
+  - Reference: **3 pads** on the front (reflecting) face at 30°, 150°, 270°, outside the clear aperture.
+  - Behind: **3 printed leaf springs** opposite the pads (tongues cut in the back wall, a bump toward the glass), small preload (parameter).
+  - The coverslip **slides in from the top through a slot in the plate**; screwing the carrier to the rotor closes the slot.
+- Print with the plate on the bed, the frame vertical.
+- Aperture: at 45° a Ø25 coverslip passes a beam of ≈ Ø16–17.
+
+## Test coupon
+
+A short ring and rotor at full diameter, only the seat zone (≈ 8 tall) with the boss, in both `rotor_seat` variants (`part = coupon`). Measures: the force to snap the rotor in, the play left (radial and tilt), the drag when turning, and the grip of the lock on the PTFE (PTFE is slippery and creeps: check that the lock holds after a few days).
+
+## Customizer (groups by use)
+
+Output (`part`: assembly with the cube body, ghost beams and coverslip; ring; rotor; carrier; coupon; `section`; `show_dims`), Standard (30mm), Rotor seat (`rotor_seat`, `v_angle`, `tube_preload`, lip interference), PTFE (`tube_d` 4, `seat_d` 4.1), Coverslip (`cs_d`, `cs_t`, pads, spring preload), Ring and lock (`qm_bore_clearance` 0.4, boss), Knob (ribs, height), Quality.
+
+## Hardware
+
+- Cube: 2× **M3 × 12** set screw + nut (top and bottom QM39 locks).
+- Ring: 1× **M3 set screw** (≈ 6) + nut (rotor lock); ≈ 109 mm of **Ø4 × 2 PTFE tube**.
+- Carrier: 2× **M3** cap screw (≈ 6–8) into the rotor nuts.
+
+## To check in CAD / on the printer
+
+- The cube lock walls with the real cuts (the asserts), and that the 17.5° screw clears the QM30 adapter.
+- The ring's boss against the rod set screws on the diagonal, the nut floor above the face.
+- Coupon: snap-in force (0.7 at 90° may be too much; then a wider V), play, drag, lock grip.
+- The coverslip springs: enough to hold a 0.17 glass without bending it.
+
+## Later
+
+- Other carriers on the same interface: Ø1 in / 25 mm beamsplitter cube needs a larger bore (a 25.4 cube does not fit Ø39.2: corners at r 18.2), a mirror (the mirror mount's optic holder), a dichroic.
+- Post insert and cover with the QM39 spigot.
+- Fine angle adjustment (tangent arm) if turning the knob by hand is too coarse.
