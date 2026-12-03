@@ -1,6 +1,6 @@
 # Design: rotary insert for the cage cube, coverslip beamsplitter (`cage_cube_insert_rotary`)
 
-Status: **agreed with the owner (2026-12-02), not implemented.** Concept sections were checked against the real cube body (`parts/cage_cubes/cage_cube.scad`, L 55.2, H 52, Ø39.2 bore); numbers marked "≈" are to confirm in CAD.
+Status: **agreed with the owner (2026-12-02), implemented in `parts/cage_cubes/cage_cube_insert_rotary.scad` (README `parts/cage_cubes/cage_cube_insert_rotary.md`) and in the cube body; not printed yet.** Read "Found while implementing" at the end: it overrides the numbers below where they differ (lock at 17.3°, no register boss on the carrier, a few "≈" values).
 
 The first insert for the [cage cube](cage_cube.md): it drops into the top bore, turns about the vertical axis to set the angle of the optic and locks. The optic hangs from it on an interchangeable **carrier** (the "third part"); the first carrier holds a **round microscope coverslip as a plate beamsplitter**. Later carriers (a cube, a mirror, a filter) use the same interface without changing the other two parts.
 
@@ -93,3 +93,42 @@ Output (`part`: assembly with the cube body, ghost beams and coverslip; ring; ro
 - Other carriers on the same interface: Ø1 in / 25 mm beamsplitter cube needs a larger bore (a 25.4 cube does not fit Ø39.2: corners at r 18.2), a mirror (the mirror mount's optic holder), a dichroic.
 - Post insert and cover with the QM39 spigot.
 - Fine angle adjustment (tangent arm) if turning the knob by hand is too coarse.
+
+## Found while implementing (2026-12-02)
+
+Checked with the asserts (wall prisms of every cut, as on the cube body), with 2D sections through the rotor lock and through the cube lock, and on a Manifold render: every part is one closed body (the coupon four), and the only volumes shared between parts in the assembly are the intended ones (below).
+
+### Cube
+
+- **Lock at 17.3°, not 17.5° (owner):** the rod set screw nut is a flat nut whose slot is 6.55 wide, not 5.7, so at 17.5° the screw hole comes **1.18** from it (on the cage face, where both open), under `min_wall` 1.2. The two walls move in opposite directions with the angle; at 17.3°: screw / nut to the port lock nut 1.77 / 1.25, to the rod set screw nut 1.29 / 1.40, to the upper rod bore 3.07 / 1.94. The screw comes out of the +X face 8.6 from its center line, 5.4 outside the QM30 adapter flange.
+- `edge_d` 28.91; the nut is centered between the bore and the face (r 24.25), slot open on the top (bottom) face. The lock prisms are in the body's wall checks (`FEATURES`); they are left out of the bore check, since they open into it.
+- **Lock screw M3 × 12 (owner):** the port lock rule (reach half the groove when flush, flush when it bottoms) asks for 10.27–11.02: no stock length. An M3 × 12 sticks out ≈ 1 mm of the face when it bottoms in the groove (more if it stops on the cone), 3.5 below the top face: above the cage plates, which reach z 20.5 (the hole starts at 20.8). The console prints it.
+- The QM39 receptor replaces the plain bore with the same Ø39.2 (`qm_bore_clearance` 0.4, now for both receptors); an assert checks that the walls still leave room for it. `section = lock` cuts the body through the locks.
+- For the insert's assembly the cube exports `cage_cube_body()` and `cage_cube_info(key)` (`use <cage_cube.scad>`); the assembly shows the cube with its defaults.
+
+### Ring
+
+- PTFE seat center 4.3 above the cube face (z 30.3) as in the table; the rotor lock nut, centered between the seat and the boss face, is at r 20.88–23.48 (walls 1.53 / 1.52, 1.32 each side in the boss), its slot floor **1.45** above the cube face (≈ 1.2 in the note).
+- **Rotor lock set screw M3 × 5** (≈ 6 in the note): through the nut onto the tube and flush with the boss face needs 4.1–5.6; an M3 × 6 would stick out 0.35.
+- On the diagonal: the boss comes **1.03** from the rod set screw holes and 1.86 from the hex key; the ring body 0.90 from the port lock screw holes, 1.63 from the cube's QM39 lock nut (asserts, ≥ 0.5).
+- `qm_bore_clearance` is not in the insert's Customizer: the spigot is the nominal Ø38.8; the clearance belongs to the receptor (the cube).
+
+### Rotor
+
+- The rotor presses the tube onto the outside of its seat, so the tube centerline is at r 17.35 (seat 17.3), its inner edge at 15.35. Tube length on the seat centerline: **108.7**.
+- **V:** apex r 14.59, contacts at r 15.97, 1.38 above and below the tube center; lower flank to r 16.07: **0.72** of snap-in interference at 90° (100°: 0.61, 110°: 0.50, 120°: 0.41; printed by the console). The upper flank meets the body (r 16.3) 1.7 above the tube center, well under the knob.
+- **Groove:** bottom r **15.40**, not ≈ 15.25: the tube's inner edge plus `tube_preload`, the same no-play rule as the V. Lip r 15.80 (0.45), ±0.9 of axial play, 45° upper lip face (the print overhang).
+- Knob top 14.0 above the cube face (V), 13.5 (groove). Carrier nuts: slot inner corner r 7.71 (1.71 to the Ø12 hollow).
+
+### Carrier
+
+- **No register boss (owner):** a boss on the plate's top face cannot print with the plate on the bed (the frame hangs from the other face). The two M3 screws locate the carrier, in Ø3.2 holes (±0.1). The plate is r 15, the stem's radius: the carrier passes the PTFE tube (0.35), so the rotor comes out of the ring with its carrier on.
+- **Screws M3 × 8** (2.5 plate + 3.5 + the nut). Their heads (ISO 4762, Ø5.5 × 3) hang **1.25 into the Ø24 beam outline** at the diagonal, outside the Ø16 beam the coverslip passes.
+- Frame: pocket Ø25.4 centered 0.2 above the axis (the coverslip rests on its bottom, centered on the beam), 1.2 walls around it, front wall 1.2 behind 0.4 pads, back wall 1.0 behind a 0.4 gap. Pads Ø1 at r 11.9 (on the coverslip rim between the aperture and the edge).
+- **Springs:** tongues in the back wall between the aperture (r 11.3) and the coverslip rim (12.5), 1.2 wide, 1.0 thick, 34° long (free 6° before the pad); a Ø1 rounded bump reaches 0.2 (`spring_preload`) past the coverslip's back face. The 150° spring mirrors the 30° one, so none sits at the sides.
+- **Aperture at 45°:** a 1.6 front wall cuts a beam at 45° from Ø16.0 to 14.9; the front aperture is flared at 45° all around and the back one at the sides only (±15°, between the springs, where the plane of incidence crosses it): Ø16.0 reflected and transmitted.
+- Max `cs_d` 27.2 (the frame must stay under the stem); the asserts say so.
+
+### Interferences in the assembly (Manifold, both seats)
+
+Empty or zero volume: cube with ring, rotor, carrier and tube; ring with rotor (`groove`: the knob on the ring, zero volume) and carrier; rotor with carrier (contact). Intended: rotor and tube 4.3 mm³ (`v`, 0.05 on two flanks) / 2.4 mm³ (`groove`), spring bumps and coverslip 0.15 mm³ (three 0.2 caps), ring and tube 0.04 mm³ (faceting of the tangent tube).

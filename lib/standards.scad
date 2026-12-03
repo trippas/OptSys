@@ -78,6 +78,10 @@ function thread_spec_pitch(name) = _thread(name)[2];
 //             mount, parts/mirror_mounts): the QM42 profile on a Ø30
 //             spigot, Ø34 flange (clears Ø6 rods at 30 by 1.2 mm), M3 lock
 //             screw (set screw), groove 1.5 deep.
+//   QM39      OptSys, the top and bottom openings of the 30 mm cage cube
+//             (parts/cage_cubes, inserts): the QM30 profile on a Ø38.8
+//             spigot, Ø43 flange; with a 0.4 bore clearance the receptor
+//             is Ø39.2.
 //   QM42-EPI  the user's tested EPI quick-mount plate and M39 adapter
 //             (10 mm plate without recesses, screw at mid thickness).
 //             Same groove, 1.5 mm deeper; not interchangeable with QM42.
@@ -90,6 +94,7 @@ OPTSYS_QUICKMOUNTS = [
     ["QM42",     42,  7, 46, 3, 3.5, 1.9, 3.7, 4.9, 1.7, "M4"],
     ["QM42-EPI", 42, 10, 50, 3, 5,   3.4, 5.2, 6.4, 1.7, "M4"],
     ["QM30",     30,  7, 34, 3, 3.5, 1.9, 3.7, 4.9, 1.5, "M3"],
+    ["QM39",   38.8,  7, 43, 3, 3.5, 1.9, 3.7, 4.9, 1.5, "M3"],
 ];
 
 // Bayonet quick mounts (BQ, experimental, see lib/bayonet.scad): the same
