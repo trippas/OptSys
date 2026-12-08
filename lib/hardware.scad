@@ -23,6 +23,21 @@ function hex_head_k(size)   = _metric(size)[4];   // hex head height (ISO 4017)
 function screw_d(size)      = _metric(size)[5];   // nominal (thread) diameter
 function nut_ac(af)         = af / cos(30);       // across corners
 
+// Socket head cap screws (ISO 4762): [size, head diameter dk, head height k,
+// hex key]
+OPTSYS_CAP_HEADS = [
+    ["M2",    3.8, 2.0, 1.5],
+    ["M2.5",  4.5, 2.5, 2],
+    ["M3",    5.5, 3.0, 2.5],
+    ["M4",    7.0, 4.0, 3],
+    ["M5",    8.5, 5.0, 4],
+    ["M6",   10.0, 6.0, 5],
+];
+function _cap_head(size) = OPTSYS_CAP_HEADS[search([size], OPTSYS_CAP_HEADS)[0]];
+function cap_head_d(size)   = _cap_head(size)[1];
+function cap_head_k(size)   = _cap_head(size)[2];
+function cap_head_key(size) = _cap_head(size)[3];
+
 // Ball bearings: [name, bore, outer diameter, width] (ISO 15 / miniature series)
 OPTSYS_BEARINGS = [
     ["MR84ZZ", 4,  8, 3],

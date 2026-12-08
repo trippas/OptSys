@@ -113,6 +113,18 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
       A Bowden tube bent into a ring is the bearing and the brake pad: the rotor's V rides on it, a set screw presses it to lock.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/thumbscrews/README.md"><img src="docs/thumbscrew.png" alt="Thumbscrew knurls" width="100%"></a><br>
+      <b><a href="parts/thumbscrews/README.md">Thumbscrews</a></b><br>
+      Knurled knob on a stock M2 to M6 screw, or a thumb nut: straight, diamond, grooves, lobes or smooth.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/thumbscrews/README.md"><img src="docs/thumbscrew_section.png" alt="Thumbscrew section" width="100%"></a><br>
+      <b><a href="parts/thumbscrews/README.md">Cap screw held by a nut</a></b><br>
+      The round head sits flush in the outer face; a nut in the shank face clamps the web, holds the screw and turns it.
+    </td>
+  </tr>
 </table>
 
 All images are rendered from the `.scad` files in this repository.
@@ -130,6 +142,7 @@ All images are rendered from the `.scad` files in this repository.
 | Cage cube | [`parts/cage_cubes`](parts/cage_cubes/README.md) | 30 mm, QM30 | Six-face cube for the cage (Newport OC1-CM style): QM30 ports on the four cage faces, V rod seats with M3 set screws, and a QM39 receptor (Ø39.2, M3 lock screw) through the top and bottom for inserts |
 | Cage cube rotary insert | [`parts/cage_cubes`](parts/cage_cubes/cage_cube_insert_rotary.md) | 30 mm, QM39 | Insert that turns in the cube's top opening and locks (OC1-CM-A style, without tilt): fixed ring with a QM39 spigot and a PTFE tube ring in its bore, rotor with a knurled knob on a V groove (or a groove + knob on the ring) locked by a set screw on the tube, carrier for a round coverslip as a plate beamsplitter (reflecting face on the axis, three pads, printed leaf springs); test coupon for the seat |
 | XY centering cage plate | [`parts/cage_plates`](parts/cage_plates/xy_cage_plate.md) | 30 mm | Center moving ±1 mm (`travel`) to center an optic on the axis (microscope condenser / Standa style): round carrier in a pocket, one spring plunger and two M4 adjusters through printed pushers with steel balls on a cone on the carrier, which sits on a back lip; plain bore or RMS thread (objectives) in the carrier; front skirt as light seal; V rod seats with M3 set screws (lower rods from the base face), post mount |
+| Thumbscrew | [`parts/thumbscrews`](parts/thumbscrews/README.md) | M2 … M6 | Knurled knob on a stock screw or a thumb nut: socket head cap screw (head flush in the outer face, held and turned by a nut that clamps the web), hex head screw or nut only; straight, diamond, round groove, lobed or plain knurl; bridging layers over the head pocket printed on the bed |
 | Rail carriage | [`parts/rails`](parts/rails/README.md) | 2020 V-slot | Rack-and-pinion carriage on PTFE tubes, XY (stackable) and Z versions, with pinion, knob and rack |
 | Test coupons | [`parts/test_coupons`](parts/test_coupons/README.md) | Ø6 / Ø8 rods, lens threads, QM42 | Rod seat test (V seats vs round seat vs tight holes), internal thread test rings (L39 enlarger, RMS, M25 objectives) and bayonet quick-mount test (receptors, adapter, TPU spring rings) |
 
@@ -156,7 +169,7 @@ Note: the SM thread series are 40 TPI (0.635 mm pitch), at the limit of FDM prin
 lib/                     shared code, no output of its own
   optsys.scad            entry point: use <../../lib/optsys.scad>
   standards.scad         cage, single-rod mount, thread, post and extrusion standards
-  hardware.scad          metric nuts / clearance holes, captive nut slots, bearings,
+  hardware.scad          metric nuts / clearance holes, cap screw heads, captive nut slots, bearings,
                          steel balls, adjuster screws, stock screw lengths
   geometry.scad          2D/3D helpers (sectors, closing, mirror4, chamfered boxes, wall
                          distances between prisms, ...)
@@ -170,6 +183,8 @@ lib/                     shared code, no output of its own
   rod_seats.scad         V rod seats (no-play plate-to-rod contact), open and closed,
                          and a seat locked by a set screw in a captive nut
   kinematics.scad        kinematic mounts: ball cones, adjuster resolution, knurled knob
+  knobs.scad             knurled knob rims (straight, diamond, grooves, lobes), bridging
+                         layers over a pocket printed on the bed
   quickmount.scad        QM quick mount: adapter spigot/flange, receptor cutter
   optic_holder.scad      cut flat optic at 45 deg on three front pads: size, clear aperture,
                          beam window, pads, seat cutter (mirror mount)
