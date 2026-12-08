@@ -1,0 +1,9 @@
+{
+    "fileFormatVersion": "1",
+    "parameterSets": {
+        "30 mm, 23 mm filter": {
+            "standard": "30mm",
+            "filter_w": 23
+        }
+    }
+}

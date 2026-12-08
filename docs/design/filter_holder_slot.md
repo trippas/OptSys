@@ -1,6 +1,16 @@
 # Design: slot filter holder (`filter_holder_slot`)
 
-Status: **agreed with the owner (2026-12-08), not implemented.** Numbers marked "≈" are estimates to confirm in CAD.
+Status: **agreed with the owner (2026-12-08), implemented in `parts/filter_holders/filter_holder_slot.scad`, not printed yet.** The clamp moved to `lib/rod_clamps.scad`; the cage post mount's CSG is identical before and after for every preset. Differences from this note, and the "≈" numbers as built (30 mm, `filter_w` 23):
+
+- **Loading the L from below, not from the side** (decided with the owner): under the floor there is no narrow column with free sides. The channel sits at rod height (y −17.5…−12.5 against rods at −15), so a tunnel along X would cut the inner lip, the seat and the jaw on one side; opening it on the back face would remove the wall behind the M3 nut. The channel opens downward through the base instead; the L goes in tongue first from below, before mounting, and the screw tip sits in a Ø3.4 × 3 recess in the back of the foot, which holds the L up (back the knob off at most 3 mm from where it presses).
+- **Length 26, not ≈22:** the M3 nut center 3.5 from the back face, its slot (2.5) and 1.2 of wall put the back of the channel at z = 5.95; the foot (7) retracted behind the tongue puts the slot's back face at 11.65 (back wall ≈ 11.7, not 8). Slot 3.7 (as planned), reference wall 10.65 (≈ 10.5: counterbore Ø8 + 2 × 1.2, the length rounded up to 0.5), post screw at z = 20.7, centered in it.
+- **Pusher:** foot 8 × 5 × 7, tongue 8 wide, its top 0.2 below the walls; floor 1 over the channel; thumbscrew axis at floor − 3.5 (confirmed), knob top at floor + 2.5 (confirmed). The stop is 0.2 past the thinnest filter, so a 0.5 filter rests on a 0.3 strip in front of the slit (not 0.5), and on the full floor beside it. Tongue travel 1.9.
+- **Thumbscrew M3 × 16:** the shank out of the knob must reach ≥ 10.9 (back face to the recess bottom with the thinnest filter). The `M3 cap, Ø12` thumbscrew preset has `screw_l` 12: set 16 when printing the knob (the preset is unchanged).
+- **Clamp on 30 mm:** nuts at x 9.95–13.30, y ≈ −21.5 (as estimated), at mid-length (z = 13), beside the post counterbore (3.95 of wall); no relocation along Z was needed. Their slots open on the back face, the top of the print. Walls: thumbscrew nut to channel 1.2, channel to post counterbore 1.63, clamp nut to channel 5.75. Axis height 28, as the cage post mount.
+- **Snapping on:** above the floor the walls are `filter_w` + 4.6 wide (27.6 with a 23 filter) and the lower rods leave 24, so a large filter's holder does not pass between them: it slides on from a rod end. A `Note:` says so and gives the largest filter that snaps on from below (18 on 30 mm); decided with the owner to warn, not to limit `filter_w`.
+- **16 mm:** with `mount = cage` the Ø12 knob touches the rods (an assert says to use `mount = post`).
+- `mount = post`: axis 21.5 on 30 mm with a 23 filter (base `post_floor` below the channel).
+- `part` defaults to `assembly`; a `section` option cuts it through the axis.
 
 A holder for **square dichroic filters**, 0.5 to 1.8 mm thick, cut by the owner to several sizes. It grips the filter by its **lower edge** in a slot, like a single-slot plate holder, and holds it centered on the optical axis, perpendicular to it. It mounts on the **two lower rods** of any OptSys cage with the clamp of the [cage post mount](cage_post_mount.md), and has the same M4 post screw from above, so it also goes straight onto a post, with or without a cage.
 
