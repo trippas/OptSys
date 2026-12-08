@@ -99,9 +99,9 @@ ring_chamfer = 0.5; // [0:0.1:1.5]
 /* [Post mount] */
 // Captive M4 nut in the middle of one side, to attach the plate to a post with an M4 setscrew stud. Removes the recess notch on that side
 post_mount = "bottom"; // [none:No mount, bottom:-Y side (bottom), top:+Y side (top), left:-X side (left), right:+X side (right)]
-// Nut (M4: 7 across flats, 3.2 thick)
-post_nut_af = 7; // [3:0.05:15]
-post_nut_t = 3.2; // [1:0.05:8]
+// Nut (M4: 6.9 across flats, 3.15 thick)
+post_nut_af = 6.9; // [3:0.05:15]
+post_nut_t = 3.15; // [1:0.05:8]
 // Extra clearance of the nut slot
 post_nut_clearance = 0.2; // [0:0.05:1]
 // Distance from the edge to the nut center
@@ -195,9 +195,9 @@ screw_end = 7.5; // [0:0.1:30]
 // Counterbore for the screw head
 head_d = 6; // [2:0.1:15]
 head_depth = 3; // [0:0.1:10]
-// Captive nut (M3: 5.5 across flats, 2.4 thick)
-nut_af = 5.5; // [2:0.05:15]
-nut_t = 2.4; // [1:0.05:8]
+// Captive nut (M3: 5.4 across flats, 2.3 thick)
+nut_af = 5.4; // [2:0.05:15]
+nut_t = 2.3; // [1:0.05:8]
 // Extra clearance of the nut slot
 nut_clearance = 0; // [0:0.05:1]
 // X distance from rod axis to nut center, inward (0 = from standard)

@@ -189,7 +189,7 @@ s_in   = rod_d / 2 + rod_gap;                     // nut slot, rod side
 s_out  = s_in + slot_d;                           // nut slot, face side
 // material thinner than `sliver` between the slot and the rod hole is cut
 // away: the slot opens into the hole through a slit this wide (the nut,
-// 5.5 across flats, cannot pass it)
+// M3: 5.4 across flats, cannot pass it)
 slit_hw = sqrt(max(0, hole_r * hole_r - (s_in - sliver) * (s_in - sliver)));
 // corners of a rod's nut slot (world XY)
 function slot_corners(q) = let(p = sx * q, u = rod_u(q), v = rod_perp(q))

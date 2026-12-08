@@ -2,13 +2,15 @@
 
 // [size, nut across flats, nut thickness, clearance hole (medium fit),
 //  hex head height, nominal diameter]
-// Nuts: ISO 4032 nominal. Clearance holes: ISO 273 medium series. Hex head
-// screws (ISO 4017): head across flats = nut across flats, height k.
+// Nuts: ISO 4032 nominal, except M3 and M4: the owner's nuts as measured
+// (M3 5.4 x 2.3, M4 6.9 x 3.15; nominal 5.5 x 2.4, 7 x 3.2). Clearance holes:
+// ISO 273 medium series. Hex head screws (ISO 4017): head across flats = nut
+// across flats, height k.
 OPTSYS_METRIC = [
     ["M2",   4.0, 1.6, 2.4, 1.4, 2],
     ["M2.5", 5.0, 2.0, 2.9, 1.7, 2.5],
-    ["M3",   5.5, 2.4, 3.4, 2.0, 3],
-    ["M4",   7.0, 3.2, 4.5, 2.8, 4],
+    ["M3",   5.4, 2.3, 3.4, 2.0, 3],
+    ["M4",   6.9, 3.15, 4.5, 2.8, 4],
     ["M5",   8.0, 4.7, 5.5, 3.5, 5],
     ["M6",  10.0, 5.2, 6.6, 4.0, 6],
 ];
