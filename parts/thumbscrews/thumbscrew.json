@@ -1,0 +1,26 @@
+{
+    "fileFormatVersion": "1",
+    "parameterSets": {
+        "M3 cap, Ø12": {
+            "screw_type": "cap",
+            "screw": "M3",
+            "screw_l": 12,
+            "d": 12,
+            "h": 7
+        },
+        "M4 cap, Ø16": {
+            "screw_type": "cap",
+            "screw": "M4",
+            "screw_l": 16,
+            "d": 16,
+            "h": 9
+        },
+        "M4 thumb nut, Ø16 lobes": {
+            "screw_type": "nut",
+            "screw": "M4",
+            "d": 16,
+            "h": 6,
+            "knurl": "lobes"
+        }
+    }
+}

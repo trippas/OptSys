@@ -13,6 +13,7 @@ include <gears.scad>
 include <extrusions.scad>
 include <rod_seats.scad>
 include <kinematics.scad>
+include <knobs.scad>
 include <quickmount.scad>
 include <optic_holder.scad>
 include <bayonet.scad>
