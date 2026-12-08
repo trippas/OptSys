@@ -23,7 +23,7 @@ Same system as the [OPM32 mounts](../opm32/README.md) ([`lib/lens_seat.scad`](..
 
 Each rod sits in a closed **100° V seat**; an **M3 set screw** (grub, flat or cup point, ISO 4026 / 4029) through a **captive M3 nut** pushes it into the V. The screw enters from the side face and stays flush with it: tighten it with a hex key through the face. The nut slots open on the front face, nuts with their flats toward the faces.
 
-The screw pushes the rod in and the nut out, so only the wall between the nut and the side face carries load: `nut_wall` 1.2 (not below 1). On the rod side the slot has no wall: its face sits 0.2 mm outside the rod surface, and the thin material left between the slot and the rod hole (under 0.6 mm) is cut away, so the slot opens into the hole through a slit about 3.4 mm wide (2.7 on 16 mm). The nut (5.5 across flats, 2.6 deep slot) cannot pass it; an assert checks the slit against the nut. The plate is sized from that: the standard width, grown to whole mm until every nut keeps `nut_wall` (46 at 45°, with a `Note:`).
+The screw pushes the rod in and the nut out, so only the wall between the nut and the side face carries load: `nut_wall` 1.2 (not below 1). On the rod side the slot has no wall: its face sits 0.2 mm outside the rod surface, and the thin material left between the slot and the rod hole (under 0.6 mm) is cut away, so the slot opens into the hole through a slit about 3.4 mm wide (2.7 on 16 mm). The nut (5.4 across flats, 2.5 deep slot) cannot pass it; an assert checks the slit against the nut. The plate is sized from that: the standard width, grown to whole mm until every nut keeps `nut_wall` (46 at 45°, with a `Note:`).
 
 **Assembly:** drop the nuts in, start the set screws a couple of turns, then slide the rods in.
 

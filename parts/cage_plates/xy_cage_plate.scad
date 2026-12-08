@@ -20,9 +20,11 @@
 //  base face (vertical set screws), so the side faces stay free for the
 //  adjuster nuts.
 //
-//  Center of the carrier: a plain bore, or an internal thread for an optic
-//  (RMS: microscope objectives), through the whole carrier, the shoulder
-//  of the optic on the skirt face.
+//  Center of the carrier: a plain bore; an internal thread for an optic
+//  (RMS: microscope objectives, or a custom diameter x pitch) through the
+//  whole carrier, the shoulder of the optic on the skirt face; or a lens on
+//  a ledge at the front, held by a retaining ring screwed in from the back
+//  face (lib/lens_seat.scad).
 //
 //  Printing, single material (black): plate back face down, carrier skirt
 //  down (the cone overhangs at cone_angle from vertical), pushers on their
@@ -37,7 +39,7 @@ use <../../lib/optsys.scad>
 
 /* [Output] */
 // What to generate (printable parts in their print orientation)
-part = "assembly"; // [assembly:Assembly (view), plate:Plate, carrier:Carrier, pusher:Pusher (print 3)]
+part = "assembly"; // [assembly:Assembly (view), plate:Plate, carrier:Carrier, pusher:Pusher (print 3), ring:Retaining ring (from Lens and retaining ring)]
 // Assembly: carrier offset (x, y) from the center, to see the travel (clamped to travel)
 show_offset = [0, 0]; // [-3:0.1:3]
 // Assembly cut through the axis of the plunger or of the right adjuster (340 deg): pusher, ball, cone, lip, spring, nuts
@@ -56,10 +58,14 @@ travel = 1; // [0.5:0.1:2]
 carrier_clear = 0.2; // [0.1:0.05:1]
 
 /* [Carrier] */
-// Center of the carrier: plain bore (center_d) or an internal thread for an optic, its shoulder on the skirt face (threads that fit the carrier neck with 1.2 mm of wall)
-center = "bore"; // [bore:Plain bore (center_d), RMS:RMS thread - 0.8 in x 36 TPI (microscope objectives)]
+// Center of the carrier: plain bore (center_d), an internal thread for an optic (its shoulder on the skirt face; threads that fit the carrier neck with 1.2 mm of wall), or a lens held by a retaining ring (Lens and retaining ring)
+center = "bore"; // [bore:Plain bore (center_d), RMS:RMS thread - 0.8 in x 36 TPI (microscope objectives), custom:Custom thread (custom_thread_d x custom_thread_pitch), lens:Lens + retaining ring]
 // Plain bore through the carrier (center = bore; 0 = none)
-center_d = 18; // [0:0.5:24]
+center_d = 18; // [0:0.1:24]
+// Custom thread: nominal (major) diameter of the internal thread (center = custom; max about 21.5 with travel 1)
+custom_thread_d = 20; // [5:0.05:22]
+// Custom thread: pitch (center = custom). 60 deg profile
+custom_thread_pitch = 0.75; // [0.3:0.01:2]
 // Center thread: diametral clearance (radial play). 0.15 as the OPM32 RMS preset; test it with thread_ring_test first
 thread_clearance = 0.15; // [0:0.01:1]
 // Center thread: axial clearance between the flanks. Raise this one, not thread_clearance, if the optic is hard to screw in. Max = pitch / 2
@@ -74,6 +80,48 @@ lip_t = 1.5; // [1:0.1:3]
 skirt_t = 1.5; // [0.8:0.1:3]
 // Gap between the skirt and the plate front face (the lip sets Z: the skirt never touches)
 skirt_gap = 0.25; // [0.1:0.05:1]
+
+/* [Lens and retaining ring] */
+// (center = lens) The lens sits on a ledge at the front of the carrier (the floor prints on the bed) and the ring screws in from the back face
+// Lens diameter, measured: aperture, centering bore, ring thread and ring are derived from it
+lens_d = 12.7; // [3:0.05:19]
+// Lens edge thickness, measured at the rim
+lens_edge_t = 3; // [0.5:0.05:8]
+// Lens shape: sets where the ring rests (on the curved face of a convex lens, inside the rim) and the lens drawn in the assembly. Bi- lenses: equal radii on both faces. Meniscus: use disk
+lens_shape = "disk"; // [disk:Disk (edge thickness only), biconvex:Biconvex, planoconvex:Plano-convex, biconcave:Biconcave, planoconcave:Plano-concave]
+// Lens center thickness, measured on the axis (curved shapes)
+lens_center_t = 5; // [0.3:0.05:10]
+// Plano lenses: flat face on the seat (front); otherwise the flat face is toward the back, under the ring
+lens_flat_down = true;
+// Diametral clearance of the centering bore around the lens rim: this alone centers the lens (the ring thread only pushes along Z). Glass does not give: calibrate it to your printer
+lens_fit = 0.2; // [0:0.05:1]
+// Radial width of the flat ledge the lens rests on (aperture = lens_d - 2x)
+lens_ledge = 1.5; // [0.2:0.1:5]
+// Thickness of the floor under the ledge (front face of the carrier to the ledge)
+seat_floor = 2; // [0.8:0.1:6]
+// Axial room left between the lens and the ring before tightening
+lens_play = 0.5; // [0:0.1:3]
+// Minimum radial margin between lens and nominal ring thread diameter, rounded up to the next whole mm
+thread_margin = 1.5; // [0.5:0.1:5]
+// Manual nominal ring thread diameter (0 = automatic)
+ring_thread_d_set = 0; // [0:0.5:22]
+// Ring thread pitch
+ring_thread_pitch = 1; // [0.5:0.05:2]
+// Diametral thread clearance (radial play, split between carrier and ring)
+ring_thread_clearance = 0.2; // [0:0.05:1]
+// Axial thread clearance (split between carrier and ring). Max = pitch / 2
+ring_thread_z_clearance = 0.25; // [0:0.05:1]
+// Ring height
+ring_h = 3; // [1:0.1:8]
+// Radial overlap of the ring on the lens edge (inner diameter = lens_d - 2x)
+ring_overlap = 1.5; // [0.5:0.1:5]
+// With center = custom the ring is made for the custom thread (custom_thread_d x custom_thread_pitch, e.g. two rings holding a pinhole disc): its inner diameter (0 = thread minor diameter - 3)
+custom_ring_id = 0; // [0:0.1:21]
+// Spanner slots on the ring
+ring_slot_w = 3; // [0:0.1:10]
+ring_slot_d = 1.5; // [0:0.1:5]
+// 45 deg chamfer on both ends of the ring thread
+ring_chamfer = 0.5; // [0:0.1:1.5]
 
 /* [Adjusters] */
 // Adjuster screws, through captive nuts in the side bosses
@@ -156,6 +204,7 @@ spring_fit = 0.4;           // spring hole / bore over the spring diameter
 backout_min = 1;            // the plunger screw can back out this much with the nut fully engaged
 head_gap = 1;               // adjuster screw head to the boss at the innermost position
 carrier_chamfer = 0.4;
+carrier_back_chamfer = 0.2; // outer edge of the back face (it seats on the lip: lip_r leaves room for it)
 boss_round = 1;
 rod_screw = "M3";
 plunger_screw = "M4";
@@ -177,7 +226,7 @@ rod_surf = rod_r - rod_d / 2;                     // axis to the rod surface on 
 skirt_r  = floor((rod_surf - travel - skirt_clear) * 10) / 10;
 pocket_r = min(pocket_r_max, floor((skirt_r - travel - skirt_overlap_min) * 10) / 10);
 carrier_r = pocket_r - travel - carrier_clear;
-lip_r    = carrier_r - travel - lip_overlap;
+lip_r    = carrier_r - carrier_back_chamfer - travel - lip_overlap;
 overlap_c = skirt_r - pocket_r;                   // skirt over the face, centered
 overlap_w = skirt_r - travel - pocket_r;          // worst case
 
@@ -191,10 +240,34 @@ z_sk     = T + skirt_gap;                         // skirt back face
 z_ft     = z_sk + skirt_t;                        // carrier front
 function cone_r(z) = carrier_r - (max(lip_t, z) - lip_t) * tc;   // below the cone top
 r_ct     = cone_r(z_contact);
-threaded = center != "bore";
-thr_d    = threaded ? thread_spec_d(center) : 0;
-thr_P    = threaded ? thread_spec_pitch(center) : 0;
-center_r = threaded ? (thr_d + thread_clearance) / 2 : center_d / 2;   // the cut, at its largest
+lens_mode = center == "lens";
+threaded = center == "RMS" || center == "custom";
+thr_d    = center == "custom" ? custom_thread_d : threaded ? thread_spec_d(center) : 0;
+thr_P    = center == "custom" ? custom_thread_pitch : threaded ? thread_spec_pitch(center) : 0;
+thr_name = center == "custom" ? str("M", thr_d, " x ", thr_P) : center;
+
+// lens + retaining ring (lib/lens_seat.scad), in seat coordinates: u = 0 at
+// the carrier front face, increasing toward the back face (u = Lc)
+Lc         = z_ft - lip_t;                        // carrier length
+aperture_d = lens_d - 2 * lens_ledge;
+ring_d     = ring_thread_d_set > 0 ? ring_thread_d_set : lens_thread_d(lens_d, thread_margin);
+ring_P     = ring_thread_pitch;
+ring_id    = lens_d - 2 * ring_overlap;
+// the printed ring: for the lens seat, or for the custom thread
+rr_custom  = center == "custom";
+rr_d       = rr_custom ? custom_thread_d : ring_d;
+rr_P       = rr_custom ? custom_thread_pitch : ring_P;
+rr_id      = !rr_custom ? ring_id : custom_ring_id > 0 ? custom_ring_id : floor((thread_minor_d(rr_d, rr_P) - 3) * 10) / 10;
+lens_sg    = lens_sags(lens_shape, lens_edge_t, lens_center_t, lens_flat_down);
+u_ledge    = seat_floor;
+u_rim      = u_ledge + lens_rim_lift(lens_d, aperture_d, lens_sg[1]);
+pilot_gap  = 0.5;                                 // lens face past the bore end
+u_thread   = u_rim + lens_edge_t - pilot_gap;
+ring_u     = u_rim + lens_ring_rest(lens_d, lens_edge_t, ring_id, lens_sg[0]);
+u_needed   = ring_u + lens_play + ring_h;         // ring back face, untightened
+ring_entry_chamfer = 0.5;
+
+center_r = threaded ? (thr_d + thread_clearance) / 2 : lens_mode ? (ring_d + ring_thread_clearance) / 2 : center_d / 2;   // the cut, at its largest
 
 // pushers, radial positions along their own axis (carrier coordinates:
 // add the carrier offset projected on the axis)
@@ -319,7 +392,7 @@ wall_center   = r_neck - center_r;
 // ---------------------------------------------------------------------
 assert(str(standard) == "30mm", "Only the 30mm standard for now");
 assert(overlap_w >= skirt_overlap_min - eps, str("The skirt overlaps the plate face only ", fmt2(overlap_w), " mm with the carrier at full travel toward a diagonal (needs ", skirt_overlap_min, "): reduce travel"));
-assert(lip_r > 0 && carrier_r - travel - lip_r >= lip_overlap - eps, "The carrier does not stay on the lip: reduce travel");
+assert(lip_r > 0 && carrier_r - carrier_back_chamfer - travel - lip_r >= lip_overlap - eps, "The carrier does not stay on the lip: reduce travel");
 assert(post_h >= post_h_min - eps, str("post_h ", post_h, " is too small: the post nut comes ", fmt2(wall_post_pocket), " mm from the pocket (needs ", min_wall, "), the lower rod nuts ",
                                        fmt2(wall_rod_nut_base), " from the base (needs 1). Smallest post_h ", fmt2(post_h_min), " (the Thorlabs 20.32 does not fit this plate)"));
 assert(w_pocket[0] >= min_wall, str("The pocket comes ", fmt2(w_pocket[0]), " mm from ", w_pocket[1], " (needs ", min_wall, "): reduce travel or increase post_h"));
@@ -334,9 +407,22 @@ assert(z_contact >= lip_t + 0.5 && z_ct - z_contact >= 0.5, str("The balls touch
 assert(face_cone_clear >= 0.3, str("The pusher tip comes ", fmt2(face_cone_clear), " mm from the cone: reduce cone_angle or use a larger ball"));
 assert(z_b - bore_d / 2 >= lip_t && T - (z_b + bore_d / 2) >= 1, "The pusher bores do not fit between the lip and the front face: reduce pusher_d or lip_t");
 assert(spring_hole_h >= 1, str("The pusher is too short for the ball socket and the spring hole (", fmt2(spring_hole_h), " mm deep): increase pusher_l"));
-assert(threaded || wall_center >= min_wall, str("The center bore leaves ", fmt2(wall_center), " mm of carrier wall at the front (needs ", min_wall, "): reduce center_d (max ", fmt1(2 * (r_neck - min_wall)), ")"));
-assert(!threaded || wall_center >= min_wall, str("The ", center, " thread leaves ", fmt2(wall_center), " mm of carrier wall at the neck (needs ", min_wall, "): reduce travel or thread_clearance"));
+assert(threaded || lens_mode || wall_center >= min_wall, str("The center bore leaves ", fmt2(wall_center), " mm of carrier wall at the front (needs ", min_wall, "): reduce center_d (max ", fmt1(2 * (r_neck - min_wall)), ")"));
+assert(!threaded || wall_center >= min_wall, str("The ", thr_name, " thread leaves ", fmt2(wall_center), " mm of carrier wall at the neck (needs ", min_wall, "): reduce travel, the thread diameter or thread_clearance"));
 assert(!threaded || thread_z_clearance <= thr_P / 2 + 1e-9, str("thread_z_clearance is larger than half the pitch (", fmt2(thr_P / 2), ")"));
+assert(!lens_mode || wall_center >= min_wall, str("The ring thread M", ring_d, " leaves ", fmt2(wall_center), " mm of carrier wall at the neck (needs ", min_wall, "): use a smaller lens, thread_margin or ring_thread_d_set (largest thread about M",
+                                                  floor(2 * (r_neck - min_wall) - ring_thread_clearance), ")"));
+assert(!lens_mode || thread_minor_d(ring_d, ring_P) > lens_d + lens_fit + 1, str("The lens does not fit through the ring thread: the minor diameter (", fmt2(thread_minor_d(ring_d, ring_P)), ") must exceed lens_d + lens_fit + 1. Increase thread_margin or ring_thread_d_set"));
+assert(!lens_mode || u_needed <= Lc + eps, str("The lens and the ring do not fit in the carrier (", fmt2(u_needed), " mm needed, ", fmt2(Lc), " long): the ring would stick out of the back face onto the lip. Reduce seat_floor, ring_h or lens_play"));
+assert(!lens_mode || lens_edge_t - pilot_gap >= 0.5, "The lens edge is too thin for the centering bore (needs lens_edge_t >= 1)");
+assert(!lens_mode || ring_id < lens_d - 0.5, "The ring does not overlap the lens: increase ring_overlap");
+assert(!lens_mode || aperture_d > 0, "The ledge closes the aperture: reduce lens_ledge");
+assert(!lens_mode || ring_thread_z_clearance <= ring_P / 2 + 1e-9, str("ring_thread_z_clearance is larger than half the pitch (", ring_P / 2, ")"));
+assert(!lens_mode || 2 * ring_chamfer < ring_h, "ring_chamfer is too large for ring_h");
+if (lens_mode) lens_shape_check(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg);
+assert(!(rr_custom && part == "ring") || thread_minor_d(rr_d, rr_P) - ring_thread_clearance - rr_id >= 2, str("The custom ring is too thin under its thread: custom_ring_id at most ",
+                                                                         fmt1(thread_minor_d(rr_d, rr_P) - ring_thread_clearance - 2)));
+assert(!(rr_custom && part == "ring") || ring_thread_z_clearance <= rr_P + 1e-9, str("ring_thread_z_clearance is larger than the custom pitch (", rr_P, ")"));
 assert(tip_c >= r_be, str("The plunger spring is too short: the cap screw would reach the pusher. spring_free_l - spring_preload must be at least ", fmt1(r_be - seat_c)));
 assert(spring_preload > travel, str("spring_preload must exceed travel (", travel, "): the spring must push the carrier at both ends of the travel"));
 assert(pl_end >= W / 2 + 1, str("The plunger spring is too short for the plate: use a longer spring (spring_free_l - spring_preload at least ", fmt1(W / 2 + 1 - pl_len - seat_c), ")"));
@@ -348,12 +434,17 @@ assert(a_len != undef && pl_len != undef, "No stock screw for the adjusters or t
 // ---------------------------------------------------------------------
 offset_in = norm(show_offset) > travel ? show_offset * travel / norm(show_offset) : show_offset;
 if (part == "assembly" && norm(show_offset) > travel + eps) echo(str("Note: show_offset is clamped to the travel (", travel, " mm)"));
-if (2 * lip_r < center_d) echo(str("Note: the lip (Ø", fmt1(2 * lip_r), ") is smaller than the center bore: it reduces the aperture at the back"));
+if (center == "bore" && 2 * lip_r < center_d) echo(str("Note: the lip (Ø", fmt1(2 * lip_r), ") is smaller than the center bore: it reduces the aperture at the back"));
 echo(str(standard, " XY plate ", W, " x ", fmt1(post_h + pl_end), " x ", T, " (", fmt1(W_boss), " over the adjuster bosses), travel +-", travel, ": pocket Ø", fmt1(2 * pocket_r),
          ", carrier Ø", fmt1(2 * carrier_r), ", skirt Ø", fmt1(2 * skirt_r), " (overlap ", fmt2(overlap_c), " centered, ", fmt2(overlap_w), " worst), lip Ø", fmt1(2 * lip_r), " x ", lip_t,
          ", cone ", cone_angle, " deg (neck Ø", fmt1(2 * r_neck), "), center ",
-         threaded ? str(center, " thread (Ø", fmt2(thr_d), " x ", fmt2(thr_P), ", clearance ", thread_clearance, " radial + ", thread_z_clearance, " axial, ", fmt2(z_ft - lip_t), " long; the shoulder of the optic on the skirt face)")
-                  : str("Ø", center_d)));
+         threaded ? str(thr_name, " thread (Ø", fmt2(thr_d), " x ", fmt2(thr_P), ", clearance ", thread_clearance, " radial + ", thread_z_clearance, " axial, ", fmt2(Lc), " long; the shoulder of the optic on the skirt face)")
+         : lens_mode ? str("lens Ø", lens_d, " x ", lens_edge_t, " (edge) in a centering bore Ø", fmt2(lens_d + lens_fit), " on a ledge ", seat_floor, " from the front face, aperture Ø", fmt2(aperture_d),
+                           "; ring thread M", ring_d, " x ", ring_P, " from the back face (", fmt2(Lc - u_thread), " long), ring ", ring_h, " high, ID Ø", fmt2(ring_id), ", its back face ", fmt2(Lc - u_needed), " inside the carrier before tightening")
+         : str("Ø", center_d)));
+if (lens_mode && lens_shape != "disk") echo(lens_shape_txt(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg, ring_u - u_rim));
+echo(str("Wall around the center at the neck (Ø", fmt1(2 * r_neck), "): ", fmt2(wall_center), lens_mode ? str("; largest ring thread about M", floor(2 * (r_neck - min_wall) - ring_thread_clearance)) : ""));
+if (rr_custom) echo(str("Ring for the custom thread (part = ring): M", rr_d, " x ", rr_P, ", ", ring_h, " high, ID Ø", fmt1(rr_id), "; the thread is ", fmt2(Lc), " long (e.g. two rings and a disc up to ", fmt2(Lc - 2 * ring_h), " thick between them)"));
 echo(str("Adjusters ", adjuster, " at ", A_ANG[0], " / ", A_ANG[1], " deg: ", fmt2(per_turn), " mm per turn (each moves the carrier across the other's axis), each carries ", fmt2(force_adj),
          " x the spring force. Screws: 2x ", ap, " x ", a_len, " (thumbscrew or cap screw; head ", fmt1(a_gap0), " to ", fmt1(a_gap0 + 2 * travel), " mm off the boss) + ", ap, " nut"));
 echo(str("Pushers: 3x Ø", pusher_d, " x ", pusher_l, " in Ø", fmt2(bore_d), " bores, guided ", fmt2(guide), " to ", pusher_l, " mm; ball ", ball, " (Ø", fmt2(bd), ") pressed in the tip; spring hole Ø", fmt1(spring_hole_d), " x ", fmt2(spring_hole_h),
@@ -421,16 +512,36 @@ module carrier() {
     cc = ci > 0 ? c : 0;
     module body() {
         rotate_extrude($fn = 180) polygon([
-            [ci, lip_t], [carrier_r, lip_t], [r_neck, z_ct], each (z_sh < z_sk - eps ? [[r_sh, z_sh], [r_sh, z_sk]] : [[r_sh, z_sk]]), [skirt_r, z_sk],
-            [skirt_r, z_ft - c], [skirt_r - c, z_ft], [ci + cc, z_ft], [ci, z_ft - cc]]);
+            [ci + cc, lip_t], [carrier_r - carrier_back_chamfer, lip_t], [cone_r(lip_t + carrier_back_chamfer), lip_t + carrier_back_chamfer], [r_neck, z_ct], each (z_sh < z_sk - eps ? [[r_sh, z_sh], [r_sh, z_sk]] : [[r_sh, z_sk]]), [skirt_r, z_sk],
+            [skirt_r, z_ft - c], [skirt_r - c, z_ft], [ci + cc, z_ft], [ci, z_ft - cc], [ci, lip_t + cc]]);
     }
-    if (!threaded) render(convexity = 4) body();
+    if (!threaded && !lens_mode) render(convexity = 4) body();
     else render(convexity = 6) difference() {
         body();
-        translate([0, 0, lip_t - 0.5]) internal_thread_cutter(thr_d, thr_P, z_ft - lip_t + 1, thread_clearance, thread_fn, thread_zres, thread_z_clearance);
-        if (thread_chamfer > 0) for (z = [lip_t, z_ft]) translate([0, 0, z]) mirror([0, 0, z > lip_t ? 1 : 0])
-            translate([0, 0, -eps]) cylinder(r1 = center_r + thread_chamfer + eps, r2 = center_r - eps, h = thread_chamfer + eps, $fn = 96);
+        if (threaded) {
+            translate([0, 0, lip_t - 0.5]) internal_thread_cutter(thr_d, thr_P, Lc + 1, thread_clearance, thread_fn, thread_zres, thread_z_clearance);
+            if (thread_chamfer > 0) for (z = [lip_t, z_ft]) translate([0, 0, z]) mirror([0, 0, z > lip_t ? 1 : 0])
+                translate([0, 0, -eps]) cylinder(r1 = center_r + thread_chamfer + eps, r2 = center_r - eps, h = thread_chamfer + eps, $fn = 96);
+        } else seat_frame() lens_seat_cut();
     }
+}
+
+// Seat coordinates (u from the front face toward the back) to carrier
+// coordinates: a rotation, not mirror(), which would turn the ring thread
+// left-handed
+module seat_frame() { translate([0, 0, z_ft]) rotate([180, 0, 0]) children(); }
+
+// lens seat at the front (its floor prints on the bed, the ledge faces up),
+// ring thread from the ledge to the back face
+module lens_seat_cut() {
+    lens_pilot_cut(lens_d, aperture_d, u_ledge, u_thread, Lc, lens_fit, ring_d, ring_P, ring_thread_clearance, ring_thread_z_clearance / 2,
+                   fn = thread_fn, zres = thread_zres, entry_chamfer = ring_entry_chamfer);
+}
+
+// the ring for the lens seat, or with center = custom for the custom thread
+// (its clearances add to the carrier's thread_clearance / thread_z_clearance)
+module xy_ring() {
+    retaining_ring(rr_d, rr_P, ring_h, rr_id, ring_thread_clearance, ring_thread_z_clearance / 2, ring_chamfer, ring_slot_w, ring_slot_d, thread_fn, thread_zres);
 }
 
 // along +Z: back face (spring hole) at z = 0, tip (ball socket) at z = pusher_l
@@ -483,6 +594,10 @@ module channel_parts(a, len, tip_in, spring) {
 module assembly() {
     color("SteelBlue") cut() plate();
     color("Goldenrod") cut() translate(offset_in) carrier();
+    if (lens_mode) {
+        color("DarkOrange") cut() translate(offset_in) seat_frame() ring_screwed(ring_u, u_thread, ring_P) xy_ring();
+        color("PaleTurquoise", 0.8) cut() translate(offset_in) seat_frame() translate([0, 0, u_rim]) lens_solid(lens_d, lens_edge_t, lens_sg);
+    }
     rotate(90) channel_parts(90, pl_len, 0, true);
     for (a = A_ANG) rotate(a) channel_parts(a, a_len, a_tip_in, false);
     // ghost rods and set screws
@@ -514,7 +629,9 @@ module plate_dims(z) {
 module carrier_dims(z) {
     dim_linear([-carrier_r, 0], [carrier_r, 0], str("Ø", fmt1(2 * carrier_r)), dim_size, z);
     dim_linear([-skirt_r, -skirt_r - 3], [skirt_r, -skirt_r - 3], str("skirt Ø", fmt1(2 * skirt_r)), dim_size, z);
-    note_block([str("Carrier Ø", fmt1(2 * carrier_r), ", cone ", cone_angle, " deg, center ", threaded ? str(center, " thread") : str("Ø", center_d)), "Skirt down on the bed: no supports", "Back face on top: ironing"],
+    note_block([str("Carrier Ø", fmt1(2 * carrier_r), ", cone ", cone_angle, " deg, center ",
+                    threaded ? str(thr_name, " thread") : lens_mode ? str("lens Ø", lens_d, ", ring M", ring_d, "x", ring_P) : str("Ø", center_d)),
+                "Skirt down on the bed: no supports", "Back face on top: ironing"],
                [skirt_r + 4, skirt_r], dim_size, z);
 }
 
@@ -525,11 +642,17 @@ if (part == "plate") {
     plate();
     if (show_dims) %plate_dims(T + 0.5);
 } else if (part == "carrier") {
-    mirror([0, 0, 1]) translate([0, 0, -z_ft]) carrier();
+    // flipped with a rotation, not mirror(): a mirror turns the right-hand thread into a left-hand one
+    translate([0, 0, z_ft]) rotate([180, 0, 0]) carrier();
     if (show_dims) %carrier_dims(z_ft - lip_t + 0.5);
 } else if (part == "pusher") {
     pusher();
     if (show_dims) %note_block([str("Pusher Ø", pusher_d, " x ", pusher_l, ": print 3, back face down"), str("Press a Ø", fmt2(bd), " ball into the tip")], [pusher_d, pusher_d], dim_size / 2, pusher_l + 0.5);
+} else if (part == "ring") {
+    xy_ring();
+    if (show_dims) %note_block([str("Ring M", rr_d, "x", rr_P, ", height ", ring_h, ", ID Ø", fmt1(rr_id), center == "custom" ? " (custom thread)" : ""),
+                               str("Clearance ", fmt2(ring_thread_clearance), " radial + ", fmt2(ring_thread_z_clearance), " axial"), "Slots up; it goes in from the back face"],
+                              [ring_d / 2 + 4, ring_d / 2], dim_size / 2, ring_h + 0.5);
 } else {
     assembly();
     if (show_dims && section == "none") %plate_dims(z_ft + 0.5);

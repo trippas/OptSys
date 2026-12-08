@@ -1,6 +1,6 @@
 # Design: rotary insert for the cage cube, coverslip beamsplitter (`cage_cube_insert_rotary`)
 
-Status: **agreed with the owner (2026-12-02), implemented in `parts/cage_cubes/cage_cube_insert_rotary.scad` (README `parts/cage_cubes/cage_cube_insert_rotary.md`) and in the cube body; not printed yet.** Read "Found while implementing" at the end: it overrides the numbers below where they differ (lock at 17.3°, no register boss on the carrier, a few "≈" values).
+Status: **agreed with the owner (2026-12-02), implemented in `parts/cage_cubes/cage_cube_insert_rotary.scad` (README `parts/cage_cubes/cage_cube_insert_rotary.md`) and in the cube body. First print (2026-12-03): the rotor would not snap past the tube and broke; the tube now goes in after the rotor, through a tangential loading hole (agreed with the owner 2026-12-03). Second print (2026-12-04): the tube loaded but dragged in the last 30 mm; `tube_play` is now 0.3.** Read "Found while implementing" and "First print: the tube is loaded after the rotor" at the end: they override the numbers below where they differ (lock at 17.3°, no register boss on the carrier, no snap-in, a few "≈" values).
 
 The first insert for the [cage cube](cage_cube.md): it drops into the top bore, turns about the vertical axis to set the angle of the optic and locks. The optic hangs from it on an interchangeable **carrier** (the "third part"); the first carrier holds a **round microscope coverslip as a plate beamsplitter**. Later carriers (a cube, a mirror, a filter) use the same interface without changing the other two parts.
 
@@ -132,3 +132,36 @@ Checked with the asserts (wall prisms of every cut, as on the cube body), with 2
 ### Interferences in the assembly (Manifold, both seats)
 
 Empty or zero volume: cube with ring, rotor, carrier and tube; ring with rotor (`groove`: the knob on the ring, zero volume) and carrier; rotor with carrier (contact). Intended: rotor and tube 4.3 mm³ (`v`, 0.05 on two flanks) / 2.4 mm³ (`groove`), spring bumps and coverslip 0.15 mm³ (three 0.2 caps), ring and tube 0.04 mm³ (faceting of the tangent tube).
+
+## First print: the tube is loaded after the rotor (2026-12-03)
+
+**What happened:** the owner printed the ring and the rotor (`v`, 90°, the defaults) and pressed the PTFE tube into the ring's seat: that went well. The rotor went in with some force until its lead-in met the tube, then never reached the V; pressed and tapped, **the rotor broke** (the ring survived).
+
+**Why:** the V's lower flank had to pass the tube with **0.72 of radial interference all around at once**. Nothing could give: the tube sits in a Ø4.1 seat (0.1 of room), so it would have had to flatten 18 % of its diameter along all 109 mm together, and the ring and the rotor are closed rings of PLA. A snap fit needs one part that flexes; here none did. The 45° lead-in turned the push into radial force until the rotor broke. The `groove` lip (0.45) and a wider V (0.41 at 120°) have the same problem, smaller.
+
+**Change (agreed with the owner):** load the tube **after** the rotor, through a **tangential loading hole** in the ring, the way a full-complement bearing is loaded through a slot or a hydraulic fitting is locked with a spline wire.
+
+- **No snap-in:** the V's lower flank reaches the rotor body radius (r 16.3, the bore is 16.5), symmetric with the upper one; the `groove` lip too. The rotor drops into the empty ring. `lip_interference` is gone.
+- **Loading hole:** horizontal, Ø4.2 (`tube_d` + 0.2), at the tube height, **tangent to the tube's centerline 6° ahead of the rotor lock screw**, running back past the screw to the ring's outer face (12.5 from the tangent point). The tube is pushed in there and turns counterclockwise (seen from above) around the channel between the ring's seat and the rotor's V; a pusher (a short piece of the same tube, a Ø3 rod) takes its last end 12.5 in, so the two ends butt at the tangent point. Cut it 108.7, as before.
+- **The lock screw is the gate:** if the tube creeps with the rotor clockwise, its end at the tangent point would go straight out the hole. The rotor lock screw crosses the hole there: backed off less than **0.55** from locked (half a turn) it stops a tube end. For loading it is backed off 2 turns. (Counterclockwise the ends pass the hole's mouth: it opens backward.)
+- **The lock nut moves out** to `min_wall` from the boss face (centre r 22.5, was 22.18), to keep `min_wall` between the hole and the nut; the tangent angle is the largest (in 0.5° steps) that keeps it, computed (6° with the defaults). The set screw is still an M3 × 5.
+- **Loading:** ring locked in the cube, lock screw backed off 2 turns, rotor in; lift the knob ≈ 0.5 (it rests on the ring until the tube is in) and push the tube in, its leading end cut at a bevel. To take it out: back the screw off, hook the tube end at the tangent point through the hole and pull it out (or turn the rotor clockwise: if the tube moves with it, its end comes out the hole).
+- Checked: rotor ∩ ring empty (Manifold); the rotor's widest point below the knob is r 16.30; the coupon rings have the hole too.
+
+- **Play instead of preload (owner, 2026-12-04):** with the V pressing the tube 0.05 into a seat that wraps it, 109 mm of tube would not slide in (the owner's first ring already took the tube with force). Zero play and a sliding tube exclude each other, so the channel has play and the lock takes it out:
+  - `seat_d` **4.4** (0.2 radial play; the seat no longer has to hold the tube by itself, the rotor does), the tube 1.0 into the bore.
+  - `tube_preload` 0.05 → **`tube_play` 0.1**: the V (or the groove bottom) clears the tube against its seat by 0.1.
+  - Locked, the set screw pushes the tube 0.34 into the rotor; the rotor moves over and seats on the tube and the seat on the far side, which sets its height, tilt and centre like a QM lock. Loose, ≈ 0.3 of radial play; the axis may sit up to that far off centre, harmless for a beamsplitter set by hand.
+  - The gate counts from the locked position: 0.21 beyond the tube's circle plus the 0.34 of travel, 0.55 (half a turn).
+- **Fillet between the boss and the ring** r 1.5 (owner, for the print); checked: it does not come nearer the cube's rod or port lock set screws.
+
+## Second print: more play (2026-12-04)
+
+The owner printed the ring and the rotor and loaded the tube: it went in, but the last 30 mm took force and the tube sat tight.
+
+- **The printed ring was stale:** exported before `seat_d` went to 4.4, it still had the Ø4.1 seat. With the rotor, its channel takes a Ø4.09 tube at most (largest circle in the section of the two STLs, assembled concentric).
+- **Even the current geometry was tight:** the seat holds the tube against its outer wall and the V clears it by `tube_play`, so `tube_play` alone sets the room; `seat_d` adds room only on the inner side, where the rotor is. With 0.1 the channel took Ø4.11: 0.11 over a nominal Ø4 tube, along 109 mm of curve with an overhanging seat top. The friction grows along the wrap (capstan), hence the last 30 mm.
+- **Change:** `tube_play` 0.1 → **0.3**: the channel takes Ø4.35. The ring does not change (only the rotor's V and groove do), but the printed ring must be reprinted from the current file. Locked, the set screw pushes the tube 0.62 into the rotor; the gate is 0.84 from locked; loose, ≈ 0.6 of radial play.
+- **Loading tip:** if the last part drags, turn the knob counterclockwise while pushing: the V carries the tube along.
+
+**To test (coupon first):** the force to push 109 mm of tube around the channel (if it drags, more `tube_play` or `seat_d`: the printed seat comes out small, its top is an overhang), the play left when locked, the drag, and whether the tube creeps with the rotor when the lock is loose.
