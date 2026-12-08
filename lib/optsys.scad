@@ -12,6 +12,7 @@ include <multimaterial.scad>
 include <gears.scad>
 include <extrusions.scad>
 include <rod_seats.scad>
+include <rod_clamps.scad>
 include <kinematics.scad>
 include <knobs.scad>
 include <quickmount.scad>

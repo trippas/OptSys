@@ -11,7 +11,8 @@
 //  base; an M4 pull screw enters from the outer face, passes free through
 //  the jaw and threads into a captive nut in the body, closing the seat.
 //  Round seats, not V seats: this part only holds the cage, the plates
-//  align it.
+//  align it. The clamp is shared with the slot filter holder:
+//  lib/rod_clamps.scad.
 //
 //  Post: one M4 cap screw from above, through an oval counterbored slot,
 //  straight into the M4 tapped top of the post.
@@ -84,57 +85,44 @@ chamfer_steps = 5;
 
 /* [Hidden] */
 eps = 0.01;
-screw = standard == "16mm" ? "M3" : "M4";   // clamp screws
 post_screw = "M4";                           // into the post's M4 top
 head_h = 4;        // M4 cap screw head height (ISO 4762)
-// clamp cap screw head (ISO 4762): [diameter, height]
-clamp_head = screw == "M3" ? [5.5, 3] : [7, 4];
 wall = 1.2;        // minimum wall between cuts
-seat_fillet = 0.5; // rounds the corners where the split meets the seat
 
 // ---------------------------------------------------------------------
 // Derived values
 // ---------------------------------------------------------------------
-s     = cage_rod_spacing(standard);
-rod_d = cage_rod_d(standard);
-sx    = s / 2;                       // rod axis x (right rod; left is mirrored)
-sy    = -s / 2;                      // rod axis y
-r_s   = (rod_d + seat_clearance) / 2;
-mouth_y = sy + lip_h;                // narrowest point of the mouth
-top_y = mouth_y + lip_chamfer;       // lip tops = top of the jaws
-mouth_h = sqrt(r_s * r_s - lip_h * lip_h);   // half mouth
-snap  = rod_d - 2 * mouth_h;         // interference when snapping in
-x_out = sx + rod_d / 2 + jaw_w;      // outer face of the jaws
+// the clamp (seats, splits, jaws, clamp screws): lib/rod_clamps.scad
+clamp = rod_clamp(standard, seat_clearance, lip_h, lip_chamfer, lip_land, split_w, jaw_w,
+                  clamp_hole_d, clamp_cb_depth, nut_clearance, wall);
+function cl(k) = rod_clamp_get(clamp, k);
+s     = cl("s");
+rod_d = cl("rod_d");
+sx    = cl("sx");                    // rod axis x (right rod; left is mirrored)
+sy    = cl("sy");                    // rod axis y
+r_s   = cl("r_s");
+top_y = cl("top_y");                 // lip tops = top of the jaws
+mouth_h = cl("mouth_h");             // half mouth
+snap  = cl("snap");                  // interference when snapping in
+x_out = cl("x_out");                 // outer face of the jaws
+screw = cl("screw");                 // clamp screws: M3 on 16 mm, M4 otherwise
 
 // concave top: circle through both inner lip tips, lowest at y = arc_y0
 arc_y0 = -(s / 2 + arc_drop);
-lip_x  = sx - mouth_h - lip_chamfer - lip_land;   // inner lip: end of its flat land
+lip_x  = cl("lip_x");                // inner lip: end of its flat land
 arc_R  = (lip_x * lip_x + (top_y - arc_y0) * (top_y - arc_y0)) / (2 * (top_y - arc_y0));
 arc_c  = arc_y0 + arc_R;             // center y
 function arc_y(x) = arc_c - sqrt(arc_R * arc_R - x * x);
 
-// clamp screw: axis X, 1 mm of wall below the seat
-n_af = nut_af(screw); n_t = nut_t(screw);
-hole_d   = clamp_hole_d > 0 ? clamp_hole_d : clearance_d(screw);
-// head counterbore in the outer face of the jaw (head diameter + 1)
-ccb_r    = (clamp_head[0] + 1) / 2;
-ccb_depth = clamp_cb_depth > 0 ? clamp_cb_depth : clamp_head[1];
-x_head   = x_out - ccb_depth;                        // head seat
-// the screw goes low enough for the counterbore to keep `wall` from the seat
-dx_ccb   = max(0, x_head - sx);
-y_ccb    = dx_ccb >= r_s + wall ? 0 : sy - sqrt((r_s + wall) * (r_s + wall) - dx_ccb * dx_ccb) - ccb_r;
-clamp_y  = min(sy - r_s - 1 - hole_d / 2, y_ccb);
-// nut slot (nut standing on a corner, flats toward +-Y, open on the top face)
-slot_hw  = (n_af + nut_clearance) / 2;              // half width in Y
-slot_d   = n_t + nut_clearance;                      // thickness along X
-slot_top = clamp_y + slot_hw;
-slot_bot = clamp_y - slot_hw;
-// outer face of the slot: wall to the split and to the seat circle
-dyc = sy - slot_top;
-x_slot_seat = dyc >= r_s + wall ? 1e9 : sx - sqrt((r_s + wall) * (r_s + wall) - dyc * dyc);
-nut_x1 = min(sx - split_w / 2 - wall, x_slot_seat);
-nut_x0 = nut_x1 - slot_d;
-nut_hz = nut_ac(n_af) / 2 + 0.1;                     // nut center to slot floor (corner down)
+// clamp screw (axis X) and its nut
+n_af = cl("n_af"); n_t = cl("n_t");
+ccb_r    = cl("ccb_r");
+ccb_depth = cl("ccb_depth");
+clamp_y  = cl("clamp_y");
+slot_top = cl("slot_top");
+nut_x0 = cl("nut_x0");
+nut_x1 = cl("nut_x1");
+nut_hz = cl("nut_hz");               // nut center to slot floor (corner down)
 
 // post screw counterbore and slot: half widths along X. The counterbore
 // reaches up to the top, so the slot travel is limited by the seats.
@@ -157,11 +145,8 @@ clamp_z = side_by_side ? L / 2 : clamp_z_stag;
 nut_zb  = clamp_z - nut_hz;                          // slot floor
 
 // base: the lowest of what the clamp, the hinge and the post screw need
-split_bot_max = clamp_y - hole_d / 2 - 1;            // split 1 mm below the clamp hole
 base_need = min(arc_y0 - 0.5 - head_h - post_floor,  // head 0.5 below the arc + floor
-                slot_bot - 1,                         // clamp nut + 1 mm
-                clamp_y - ccb_r - wall,               // clamp head counterbore
-                split_bot_max - hinge_t);             // split + hinge
+                rod_clamp_base_need(clamp, hinge_t)); // clamp nut, head counterbore, split + hinge
 base_y    = floor(base_need * 2) / 2;                 // 0.5 mm steps
 split_bot = base_y + hinge_t;                        // lowest point of the round end
 cb_bot    = base_y + post_floor;                      // head seat
@@ -171,11 +156,12 @@ axis_h    = -base_y;
 // side) or of the other clamp hole (staggered)
 clamp_hole_end = max(nut_x0 - 2, side_by_side ? cb_hx + wall : wall / 2);
 
-// hardware
-clamp_min = x_head - nut_x1 + 0.8 * n_t;              // from the head seat, 80 % of the nut engaged
-clamp_max = x_head - clamp_hole_end;                   // end of the hole
-// the longest stock length that fits in the hole
-clamp_len = screw_len_fit(clamp_min, clamp_max);          // stock lengths: lib/hardware.scad
+// hardware: from the head seat, 80 % of the nut engaged, to the end of the
+// hole; the longest stock length that fits in the hole
+clamp_lens = rod_clamp_screw_len(clamp, clamp_hole_end);
+clamp_min = clamp_lens[0];
+clamp_max = clamp_lens[1];
+clamp_len = clamp_lens[2];
 post_len  = screw_len(post_floor + 5);                // ~6 mm into the post
 
 optic_r = cage_optic_d(standard) / 2;
@@ -187,7 +173,7 @@ wall_nut_cb   = side_by_side ? nut_x0 - cb_hx : nut_zb - (post_z + post_cb_d / 2
 // the concave top is lowest toward the center: check above the slot's inner face (past lip_x the top is the flat land)
 wall_nut_arc  = arc_y(min(nut_x0, lip_x)) - slot_top;
 wall_cb_faces = min(post_z, L - post_z) - post_cb_d / 2;
-wall_head_split = x_head - (sx + split_w / 2);
+wall_head_split = cl("wall_head_split");
 wall_ccb_faces  = min(clamp_z, L - clamp_z) - ccb_r;
 
 assert(lip_h < r_s - 0.5, "lip_h is too high: the mouth closes. Reduce lip_h");
@@ -218,21 +204,9 @@ echo(str("Walls: clamp head to split ", fmt2(wall_head_split), ", clamp nut to p
 // Body
 // ---------------------------------------------------------------------
 module profile2d() {
-    c = jaw_chamfer;
     difference() {
-        polygon([[-x_out, base_y], [x_out, base_y], [x_out, top_y - c], [x_out - c, top_y],
-                 [-x_out + c, top_y], [-x_out, top_y - c]]);
-        for (m = [0, 1]) mirror([m, 0]) {
-            // seat and split, the corners between them rounded
-            closing2d(seat_fillet) {
-                translate([sx, sy]) circle(r_s);
-                translate([sx - split_w / 2, split_bot + split_w / 2]) square([split_w, sy - split_bot - split_w / 2]);
-                translate([sx, split_bot + split_w / 2]) circle(split_w / 2, $fn = 32);
-            }
-            // lead-in chamfer above the mouth
-            polygon([[sx - mouth_h, mouth_y], [sx + mouth_h, mouth_y], [sx + mouth_h + lip_chamfer, top_y],
-                     [sx + mouth_h + lip_chamfer, top_y + 1], [sx - mouth_h - lip_chamfer, top_y + 1], [sx - mouth_h - lip_chamfer, top_y]]);
-        }
+        rod_clamp_body2d(clamp, base_y, jaw_chamfer);
+        rod_clamp_seats2d(clamp, split_bot);
         translate([0, arc_c]) circle(arc_R, $fn = 360);
     }
 }
@@ -244,14 +218,8 @@ module slot_y(hx, r, y0, y1) {
 }
 
 module hardware_cuts() {
-    for (m = [0, 1]) mirror([m, 0, 0]) {
-        // clamp screw: round hole along X, from the outer face through the nut
-        translate([clamp_hole_end, clamp_y, clamp_z]) rotate([0, 90, 0]) cylinder(d = hole_d, h = x_out - clamp_hole_end + 1, $fn = 48);
-        // head counterbore
-        translate([x_head, clamp_y, clamp_z]) rotate([0, 90, 0]) cylinder(r = ccb_r, h = ccb_depth + 1);
-        // captive nut, corner down, open on the top face
-        translate([nut_x0, clamp_y - slot_hw, nut_zb]) cube([slot_d, 2 * slot_hw, L - nut_zb + 1]);
-    }
+    // clamp screws, head counterbores and captive nuts, open on the top face
+    rod_clamp_screw_cuts(clamp, clamp_z, clamp_hole_end, nut_zb, L);
     // post screw: oval slot through the floor, oval counterbore up to the top
     slot_y(hole_hx, post_hole_d / 2, base_y - 1, cb_bot + eps);
     slot_y(cb_hx, post_cb_d / 2, cb_bot, top_y + 1);
