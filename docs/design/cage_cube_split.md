@@ -1,6 +1,6 @@
 # Design: the cage cube in four printed pieces (`cage_cube`, split)
 
-Status: **agreed with the owner (2026-12-09), not implemented.** It replaces the one-piece body of [`cage_cube.md`](cage_cube.md): same interfaces, same size (L 55.6 instead of 55.2), printed as four pieces and glued.
+Status: **agreed with the owner (2026-12-09), implemented in `parts/cage_cubes/cage_cube.scad` (2026-12-09), not printed yet.** Read "Found while implementing" at the end: it overrides the numbers below where they differ (corner screw at 22.9, M3 × 10; jig plug Ø39.1; a QM39 lock on every piece). It replaces the one-piece body of [`cage_cube.md`](cage_cube.md): same interfaces, same size (L 55.6 instead of 55.2), printed as four pieces and glued.
 
 ## Why
 
@@ -81,3 +81,15 @@ As the current body (16× M3 × 8 set screw + nut for the rods, 4× M3 × 12 set
 ## Later
 
 - A press fit or a flexure instead of the set screw for the QM receptors (owner, to think about).
+
+## Found while implementing (2026-12-09)
+
+Checked with the asserts (the wall prisms of the body plus the corner screw, its countersink and its nut slot, and every cut's distance to the joint planes), and on a Manifold render: each piece is one closed body; two neighbouring pieces meet with zero volume, opposite ones do not touch; the four together are the body minus the joint cuts and the extra QM39 locks.
+
+- **Corner screw at 22.9, M3 × 10 countersunk** (22.5 and M3 × 12 in the note). With the owner's nut (5.4 × 2.3, slot 5.6 × 2.5) the nut's bearing face must lie entirely in the next piece: `cy` − 2.8 ≥ the face's distance from the axis. That puts the nut at 17.6–20.1 (2.4 from the port bore). Through the nut with the head flush needs 10.0, an M3 × 12 would end 0.6 from the port bore: **M3 × 10**, its tip 2.6 from the bore. At 23 the countersink (Ø6.2) leaves exactly 1.2 to the joint and to the edge chamfer, which fails on rounding; at **22.9**: 1.27 to the joint, 1.30 to the 0.5 edge chamfer, 2.8 off the QM30 adapter flange. The assert picks the longest stock length between "through the nut" and "min_wall from the port bore".
+- **Nut slot:** a vertical pocket in print (the piece's X), from the nut to 1 mm past the joint, where it opens as a parallelogram above the screw hole on the joint face.
+- **Jig plug Ø39.1, not Ø38.8:** the pieces are pressed onto the plug, so the plug sets the bore diameter; it is the receptor bore (Ø39.2) minus 0.1 to pull it out. Full height less 1 mm, top chamfered, a tube (2 mm wall). The fence is 6 high, L + 0.2.
+- **Four QM39 locks per opening:** the body had one lock at 17.3° from +X; the pieces are the +X piece turned by 90°, so each carries its own, top and bottom. Kept (one STL; the insert can be locked from any side; one set screw per opening is enough). The rotary insert's ring, clocked on a diagonal, sees the checked lock 27.7° to one side and the next one 62.3° to the other.
+- **Vertical edge chamfer 0.5** (`corner_chamfer`, was `corner_r` 3), as the other edges.
+- **Knife edges:** where the two neighbouring port bores reach a joint, |z| < 6.2 near the inner end, the piece ends in a 45° wedge between its port bore and the joint face: under one extrusion line only within its last ≈ 0.45 mm. Not truncated; the slicer drops it.
+- The rotary insert reads L from the cube (`cage_cube_info`): its asserts pass with L 55.6 (`check.sh`).
