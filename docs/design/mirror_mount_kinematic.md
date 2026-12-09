@@ -1,0 +1,82 @@
+# Design: compact kinematic mount (`mirror_mount_kinematic`)
+
+Status: **agreed with the owner (2026-12-09).** The answers to the open questions are at the end; they override the proposals where they differ.
+
+A small tip/tilt mount on a post, for a ½" round optic or a cut mirror. Modelled on the Edmund Optics TechSpec "SM kinematic mount 2-screw" (#34720 for a 12.5 mm optic, #34722 flat): an L-shaped fixed body, a square moving plate in front of it, two adjusters and a pivot at the corners of the L, springs between body and plate; the beam passes through the open corner of the L. Reference: 23 × 23 body, 23.5 plate, 19.3 deep, M3 × 0.2 fine adjusters with M3 lock set screws, 2 × M4 mounting holes.
+
+## Agreed decisions (owner, 2026-12-09)
+
+- **Standalone block on a post**, not a cage plate. Captive M4 nut in the bottom face (post Ø12.7, M4 on top). The [cage post mount](../../parts/cage_mounts/README.md) and the post height set the alignment with the cage.
+- **Optic, kept simple as the reference** (`optic`):
+  - `round`: a bore for a round optic (Ø12.7 by default, `optic_d`), held by one **M3 set screw in the plate corner**, through a captive nut, as in the photo of #34720.
+  - `flat`: a plain flat front face to tape a cut mirror on (#34722).
+- **Adjusters: stock M3 × 0.5 screws, each held by two captive nuts** in the body, for a longer engagement (the screw stays parallel to its axis and wobbles less) and an **axial phase offset**: the nuts are `n · P + δ` apart, in slots without axial play, so the screw loads them in opposite directions and the thread backlash is taken out, with a friction set by δ.
+- **Spring pins in open grooves** (as on the right-angle mount plate), not through holes: the pin (steel wire, nail, paper clip) lies in a groove shaped like it across the spring channel.
+- From the right-angle mount: **every contact is metal** (steel balls in 90° cones, flat screw tips, steel pins), extension springs Ø4 cut to length, captive nuts, single material (PETG preferred for the constant spring load).
+
+## Design
+
+### Layout
+
+Coordinates: optical axis +Z, plate front face at the highest Z, the L elbow at +X / −Y (front view as the Edmund drawing: elbow bottom right).
+
+| Feature | Proposal | Ø12.7 default |
+|---|---|---|
+| Size `S` (body and plate, square) | computed from the optic: the open corner of the L must clear the optic bore plus a wall; the leg width `w` from the nut slots and ball cones | S ≈ 30, w ≈ 10 (Edmund 23: we need room for two printed nut slots and cones) |
+| Pivot **P** | ball between a cone in the body and a cone in the plate, at the elbow corner | (S − c, c), c = w / 2 |
+| Adjuster **A** | top of the vertical leg: tilt about X | lever S − 2c = 20 |
+| Adjuster **B** | end of the horizontal leg: tilt about Y | lever 20, axes orthogonal |
+| Contacts | flat screw tip on a steel ball glued in a cone in the plate back (as the right-angle mount, mirrored: here the screws are in the body) | 3/16" balls |
+| Plate-to-body gap | 1.5 | |
+| Depth | plate ≈ 6 (optic seat, cones) + gap 1.5 + body ≈ 12 (two nut slots) | ≈ 20 (Edmund 19.3) |
+
+Resolution with M3 × 0.5 and lever 20: **25 mrad (1.4°) per turn** (the beam turns twice). Edmund's M3 × 0.2 on a ~15 lever: ~13 mrad. Coarser, but a quarter turn is still 6 mrad; fine for alignment. The lever grows with `S` for larger optics.
+
+### Double nut (anti-backlash)
+
+- M3 nut: 5.4 across flats, 2.3 thick (`lib/hardware.scad`). Two nuts on the screw axis with a printed wall between them, centre distance `n · 0.5 + δ` (about 4.5 + δ), slots entering from a side face (the slot axis across the screw).
+- The slot width along the screw is the nut thickness plus `nut_z_fit`. **The preload is δ minus that fit:** if the slot has more axial play than δ, the nuts just float and nothing happens. So the slots must be tight, and δ chosen by test.
+- Note: the spring already pushes the screw tip one way, which removes the backlash in normal use (as on the right-angle mount). The double nut adds **parallelism** (two supports ~7 mm apart instead of one 2.3 nut) and **friction** that holds the setting against vibration, and replaces the reference's lock set screws. Proposal: **no lock screws**.
+- **Test coupon** (`part = nut_coupon`): a bar with five double-nut stations, δ = 0 / 0.05 / 0.10 / 0.15 / 0.20, marked by notches (1 to 5) on an edge. Print it in the mount material, thread an M3 through each, and choose the δ that turns firm but smooth. Its value becomes the default (expected 0.1–0.15).
+
+### Springs and pins
+
+- Two springs, one in each leg midway between its screw and the pivot: resultant inside the P-A-B triangle.
+- Spring channels Ø5 through the body; pins Ø`pin_d` (2 by default) in **open grooves**: on the body back face and on the plate front face (on `flat` the groove is outside the mirror area; on `round` outside the bore).
+- Preload ~4 mm (smaller mount than the right-angle one): the part prints the pin-to-pin distance and the cut length.
+
+### Optic
+
+- `round`: bore `optic_d + optic_fit` (0.3), a front lip (0.8) so the optic can't go through, seat depth `optic_t`. The M3 set screw comes radially from the free corner of the plate (diagonally opposite the elbow), nut 3.5 from the bore; a **nylon-tip** set screw or a small disc of felt / tape under a plain one, so the glass edge doesn't chip.
+- `flat`: front face flat over S × S; the mirror is taped (double-sided foam tape) and may cover the whole face. A recess is not needed.
+
+### Post
+
+- Captive M4 nut in the bottom face (−Y), centred under the optic axis if the leg allows it, otherwise under the horizontal leg.
+
+### Knobs
+
+- Socket head cap screws turned with a hex key from the back (as the reference), or the M3 knob from [`thumbscrew`](../../parts/thumbscrews/README.md) on top (no new knob code).
+
+### Customizer groups (by use)
+
+Output (`part`: `assembly`, `body`, `plate`, `nut_coupon`), Optic (`optic`, `optic_d`, `optic_t`, `optic_fit`), Adjusters (`delta`, `nut_z_fit`, ball), Springs (`pin_d`, `spring_d`, preload), Post, Body / Plate (gap, chamfers), Quality.
+
+## Answers (owner, 2026-12-09)
+
+1. **Size 30 for Ø12.7, keeping the proportions of the reference** (the owner likes how it looks): everything scales with `S`. Front view: legs `w` = 0.34 S, inner fillet 0.28 S, optic centre 0.4 S from the left and top edges (on the diagonal through the elbow, so A and B are symmetric); plate 0.217 S thick; body at least 0.6 S deep (more if the nut stacks need it).
+2. **No lock screws.**
+3. **`optic_d` adjustable:** `S` = max(30, the size the optic needs at these proportions); Ø25.4 gives S = 49.5 (the aperture must clear the legs and the inner fillet).
+4. **Print orientation as proposed:** body and plate on their back faces.
+
+## Found while laying it out (2026-12-09)
+
+- **Post under the optic axis** (x = 0): the M4 nut sits 3.5 above the bottom face, flats facing ±Z, slot open on the back face. It shares the X range of B's nut slots (0.05 apart), so it sits **behind** them: the body depth comes from that stack (≈ 18.8 at S = 30, 0.63 S).
+- **One spring at the elbow, on the diagonal** (as the reference), instead of two springs in the legs: a spring in the bottom leg would have to sit between the post nut and the pivot cone, where there is no room at S = 30. On the diagonal it is symmetric: load shares A 0.23, B 0.23, P 0.54 (two springs moved clear of the post gave only 0.14 at B). Its pins lie across the diagonal, in open grooves on the plate front and the body back.
+- Balls at mid-gap (as the right-angle mount): A / B glued in plate cones, pushed by the flat screw tips through Ø(ball + 1) pockets in the body front; P between a plate cone and a body cone.
+
+## Review (owner, 2026-12-09)
+
+- **The printed offset δ can't set the double nut preload.** A nut held in a hex slot can't turn, so where it sits on the screw depends on where its thread starts relative to its flats: random over ± half a pitch. The δ stations (0.05 steps) were also below the layer resolution. Decided: slots exactly `n · pitch` apart with little play, and the **friction is set at assembly by turning nut 2 by 60° (or flipping it)**: 12 phases ~0.04 apart. `nut_preload` dropped. The slot thickness is the nut plus `nut_z_fit`, rounded up to whole layers (`layer_h`, Quality group), and the slots are snapped to the layers of the body printed on its back. The coupon now tests the slot play: 2.4 / 2.6 / 2.8 / 3.0.
+- **Post nut turned** (flats facing ±X, a corner toward the front): 1.67 to screw B's hole instead of 1.13, and the slot roof is a 60° peak instead of a 4 mm bridge. The body is 1 deeper: 30 × 30 × 27.7 (0.92 S).
+- Added checks: spring channel to the optic bore (it sets `S` for Ø16 and up), ball contact inside the cones (limits `gap`), lip vs aperture, adjuster slots to the leg edges; `size_min` starts at 30. The pin grooves are 0.6 deeper so the spring wire over the pin stays below the face (a taped mirror lies flat).
