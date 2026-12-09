@@ -3,6 +3,7 @@
 # .json file. Fails on any OpenSCAD error or warning.
 #
 #   tools/check.sh                          # finds OpenSCAD (see below)
+#   tools/check.sh parts/x/y.scad ...       # only these parts
 #   OPENSCAD=openscad-nightly tools/check.sh
 #   OPENSCAD="/c/Program Files/OpenSCAD (Nightly)/openscad.com" tools/check.sh
 #
@@ -65,6 +66,7 @@ while IFS= read -r scad; do
             [ -n "$preset" ] && run "$scad [$preset]" -p "$json" -P "$preset" "$scad"
         done < <("$PYTHON" -c 'import json,sys; print("\n".join(json.load(open(sys.argv[1]))["parameterSets"]))' "$json")
     fi
-done < <(find parts -name '*.scad' | sort)
+done < <(if [ $# -gt 0 ]; then printf '%s
+' "$@"; else find parts -name '*.scad' | sort; fi)
 
 exit $fail
