@@ -18,6 +18,7 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 - Design notes agreed with the owner before implementation live in `docs/design/`: read the one for the part you are building.
 - **Captive nuts, not heat-set inserts** (nut 3.5 mm from the edge). No dowel-pin centering.
 - Post mount at the bottom by default. Magnets in blind holes by default.
+- **Post mount nuts: the screw hole stops at the captive nut.** No hole beyond the nut: an M4 set screw threaded through the nut bottoms on the wall behind it and stays locked in the part (tested by the owner, 2026-12-09); the rest of it goes into the post. Echo the set screw length (bottom face to that wall + the post thread depth).
 - Dimensions for the user go to the console (`echo`) and to **preview-only annotations called with `%`** (`show_dims`); never engraved or exported in the part.
 - Customizer groups ordered by use: Output, Standard and the main interface first; fine geometry and Quality last.
 - The presets in the repo are the owner's: don't rename, reorder or "fix" their values without asking. If a preset fails `check.sh`, say so instead of changing it silently.

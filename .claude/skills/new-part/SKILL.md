@@ -72,7 +72,8 @@ eps = 0.01;
 
 Rules while writing it (see CLAUDE.md for the reasons):
 - V rod seats (`rod_v_angle` 100); captive nuts 3.5 mm from the edge; post mount at
-  the bottom; magnets in blind holes.
+  the bottom, its hole stopping at the captive nut (the set screw bottoms on the wall
+  behind it); magnets in blind holes.
 - Every numeric parameter has `// [min:step:max]`; dropdown keys are non-numeric strings.
 - Interface dimensions only from `lib/standards.scad` functions.
 - One `echo` summary line (standard, key dimensions, hardware with lengths) and

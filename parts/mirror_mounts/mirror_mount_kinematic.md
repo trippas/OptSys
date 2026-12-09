@@ -19,7 +19,7 @@ From the open corner of the L: the inner fillet and the adjuster nut slots on th
 - **Optic** (`optic`):
   - `round`: bore `optic_d` + 0.3 with a 1 mm front lip; one **M3 set screw** (nylon tip, or a felt dot under a plain one) comes from the cut corner of the plate along the diagonal, through a captive nut dropped in from the front.
   - `flat`: a plain front face to tape a cut mirror on (double-sided foam tape).
-- **Post:** captive M4 nut in the bottom face, **halfway through the depth of the mount**; an M4 stud goes into the post. The nut drops in from the **body front**, so the plate hides its slot. It sits at the same depth as B's nuts, so it is shifted **1.1 toward +X** from the optic axis to keep 1.2 of wall to the V end of their slots (0 from Ø20 up, where the legs are wider).
+- **Post:** captive M4 nut in the bottom face, **halfway through the depth of the mount**; an **M4 set screw** goes through the nut and **bottoms on the wall behind it** (the hole stops at the nut), which locks it; the rest goes into the post. The nut drops in from the **body front**, so the plate hides its slot. It sits at the same depth as B's nuts, so it is shifted **1.1 toward +X** from the optic axis to keep 1.2 of wall to the V end of their slots (0 from Ø20 up, where the legs are wider).
 - **Size:** everything scales with the side `S` in the proportions of the reference: legs 0.34 S, inner fillet 0.28 S, optic centre 0.4 S from the left and top edges, plate 0.217 S thick. `S` is 30 for Ø12.7 and grows with the optic: 38.5 for Ø20, 49.5 for Ø25.4 (the aperture must clear the legs and the fillet). The body is 0.6 S deep or more, as the nut stacks need (18 at 30: the mount is 30 × 30 × 26).
 
 ## Printing
@@ -48,14 +48,14 @@ For the defaults (the console prints the lengths for the current settings):
 | Ø4 extension spring, cut to 19.6 | 1 |
 | Pin Ø2 × 8 (steel wire, nail, paper clip) | 2 |
 | M3 × 4 set screw, nylon tip, + M3 nut (`round`) | 1 |
-| M4 nut + M4 stud into the post | 1 |
+| M4 nut + M4 set screw, 5.2 + the post thread depth long (e.g. M4 × 10) | 1 |
 | Glue for the A and B balls (cyanoacrylate) | |
 
 ## Assembly
 
 1. Glue the A and B balls into their plate cones.
 2. Put two nuts into each adjuster stack (A from the top face, B from the left face) and thread the screws in from the back until the tips just show in the ball pockets.
-3. Drop the M4 nut into the post slot from the body front.
+3. Drop the M4 nut into the post slot from the body front and turn the M4 set screw in from the bottom until it bottoms on the wall behind the nut; screw the mount onto the post with the rest.
 4. Turn each adjuster's nut 2 to the position that gives the friction you want (see *Double nut adjusters*).
 5. Hook one end of the spring on a pin and lay the pin in the body back groove; pass the spring through the body.
 6. Put the P ball in the body cone, place the plate on the three balls, pull the spring through the plate with a hook and lay the second pin in the front groove.

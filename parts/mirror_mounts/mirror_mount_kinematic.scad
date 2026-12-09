@@ -154,6 +154,7 @@ f1 = pocket + wall + tz / 2;                      // nut 1 centre below the body
 f2 = f1 + nut_gap;                                // nut 2
 t4 = nut_t(post);  af4 = nut_af(post) + nut_fit;  ac4 = nut_ac(af4);
 post_y = Bt + 3.5;                                // post nut centre, 3.5 from the bottom
+post_stop = 3.5 + (nut_t(post) + nut_fit) / 2;    // bottom face to the wall behind the nut
 t_b = ceil(max(body_k * S, f2 + tz / 2 + wall) * 10) / 10;
 zbb = zbf - t_b;                                  // body back face
 // Post nut: flats facing +-X, a corner toward the back; its slot opens on the
@@ -218,7 +219,7 @@ echo(str("Kinematic mount: ", S, " x ", S, ", depth ", t_p + gap + t_b,
          " (load A ", round(share_a * 100) / 100, " B ", round(share_b * 100) / 100, ")",
          "; balls 3 x ", ball,
          round_optic ? str("; set screw M3x", set_len, " (nylon tip) + M3 nut") : "",
-         "; post: M4 nut from the body front, ", round(post_x * 100) / 100, " off the optic axis, stud into the post"));
+         "; post: M4 nut from the body front, ", round(post_x * 100) / 100, " off the optic axis; M4 set screw ", round(post_stop * 10) / 10, " + the post thread depth long, tightened against the wall behind the nut"));
 if (round_optic && optic_t > t_p - lip_t)
     echo(str("Note: the optic (", optic_t, ") is thicker than the plate seat (", t_p - lip_t, "): it stands out behind the plate"));
 
@@ -281,9 +282,11 @@ module body() {
         // spring channel and pin groove on the back
         translate([Sp[0], Sp[1], zbb - 1]) cylinder(r = r_s, h = t_b + 2, $fn = 48);
         pin_groove(Sp, 45, zbb, false);
-        // post: M4 hole from the bottom face, nut slot open on the body front
+        // post: M4 hole from the bottom face up to the nut only, so the set
+        // screw bottoms on the wall behind the nut and locks; nut slot open
+        // on the body front
         translate([post_x, Bt - 1, post_z]) rotate([-90, 0, 0])
-            cylinder(d = clearance_d(post), h = 1 + 3.5 + t4 / 2 + 3, $fn = 32);
+            cylinder(d = clearance_d(post), h = 1 + 3.5, $fn = 32);
         hull() for (z = [post_z, zbf + 1])
             translate([post_x, post_y, z]) rotate([90, 0, 0]) rotate(30) cylinder(d = ac4, h = t4 + nut_fit, center = true, $fn = 6);
     }
