@@ -20,7 +20,7 @@ Defined as `OPM32` in `OPTSYS_ROD_MOUNTS` ([`lib/standards.scad`](../../lib/stan
 
 - The mount is **threaded onto the rod from its end** (closed hole).
 - The rod hole is a **100° V** (apex on the side opposite the knob) with 0.4 mm of play on the knob side. An **M4 knob screw** from the side ear goes through a captive M4 nut and pushes the rod into the V: the rod touches both flanks along the whole thickness, so the mount cannot rock on it and the hole needs no tight fit.
-- The **base** takes a post: a captive M4 nut 3.5 mm above the base face and a hole for an M4 stud.
+- The **base** takes a post: a captive M4 nut 3.5 mm above the base face and a hole for an M4 stud that stops at the nut.
 - Both nut slots open on the front face (z = 10, the top when printing) and hold the nuts with their **flats facing the faces**, which leaves more material under them. The nut slots are 2.9 mm apart (corner to corner).
 - Around the optic: a 2 mm ring (`ring_wall`), with sides tangent to it down to the base.
 
@@ -77,7 +77,7 @@ To check the fit before printing, set `part = assembly` and `section = true`: th
 ## Hardware
 
 - Knob: M4 screw (in a printed knob, or a thumb screw) with at least 9.3 mm of thread past the ear face, and one M4 nut.
-- Post (optional, `post_mount`): one M4 nut and an M4 stud, up to 6.6 mm into the mount (M4 × 12 setscrew with 6 mm in the post).
+- Post (optional, `post_mount`): one M4 nut and an M4 × 10 set screw as the stud: it bottoms on the wall behind the nut, 5.1 mm from the base face, and leaves 4.9 mm for the post.
 - Lens + retaining ring: no hardware; the printed ring holds the lens.
 - QM42 receptor only: M4 × 10 setscrew and one M4 nut for the lock screw.
 

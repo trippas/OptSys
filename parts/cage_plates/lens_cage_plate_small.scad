@@ -104,8 +104,6 @@ post_h = 0; // [0:0.01:30]
 post_nut_depth_set = 0; // [0:0.1:10]
 // Stud hole (M4: 4.5 = clearance)
 post_hole_d = 4.5; // [3:0.05:6]
-// How far the stud hole continues past the nut (shortened to keep 0.8 mm from the ring thread)
-post_hole_extra = 1.5; // [0:0.1:5]
 // Fit of the M4 post nut in its slot: clearance added to across-flats, across-corners and thickness. Lower it if the nut is loose (0.1, 0.05), raise it if it doesn't go in
 post_nut_clearance = 0.2; // [0:0.05:0.5]
 
@@ -218,8 +216,8 @@ post_w   = nut_ac(p_af) + post_nut_clearance;
 post_d   = p_t + post_nut_clearance;
 post_ny  = base_y + post_nut_depth;
 post_top = post_ny + post_d / 2;                  // slot face toward the axis
-post_hole_end = max(post_top, min(post_top + post_hole_extra, -(cut_r + wall)));
-post_in_plate = post_hole_end - base_y;
+post_hole_end = post_ny;                          // the hole stops at the nut: a set screw bottoms on the wall behind it
+post_stop     = post_top - base_y;                // base face to the wall behind the nut
 nut_z    = T / 2;
 
 // ---------------------------------------------------------------------
@@ -268,13 +266,12 @@ lens_shape_check(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg);
 if (W > W_std && plate_w_set == 0) echo(str("Note: the plate grows from ", W_std, " to ", W, " mm so the rod screw nuts keep ", nut_wall, " mm to the side faces", ang == 45 ? " (45 deg screws)" : "",
                                          post_h == 0 ? str("; its base is cut flat at ", W_std / 2, " mm below the axis, as the ", W_std, " mm plate") : ""));
 if (T > T0) echo(str("Note: the plate grows from ", T0, " to ", T, " mm so the lens (", lens_edge_t, " mm edge) and the ring fit"));
-if (post_mount && post_hole_end < post_top + post_hole_extra - eps) echo(str("Note: the post stud hole stops ", fmt2(post_hole_end - post_top), " mm past the nut, to keep ", wall, " mm from the ring thread"));
 echo(str(standard, " small lens plate ", W, " x ", W, " x ", T, ": lens Ø", lens_d, " x ", lens_edge_t, " (edge) in a centering bore Ø", lens_d + lens_fit, " on a flat ledge, aperture Ø", aperture_d,
          ", ring thread M", ring_d, " x ", ring_P, " (z ", fmt2(z_thread), " to ", T, "), ring ", ring_h, " high, ID Ø", ring_id));
 if (lens_shape != "disk") echo(lens_shape_txt(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg, ring_z - z_rim));
 echo(str("Rods Ø", rod_d, " at ", s, " in ", rod_v_angle, " deg V seats, play ", rod_play, ". Rod screws: ", len(locked_q), "x ", rod_screw, " x ", grub_len, " set screw (grub, flat or cup point; ",
          fmt1(grub_min), " to ", fmt1(grub_max), " mm fits, flush with the face) + ", rod_screw, " nut, ", ang, " deg, ", rod_lock == "all" ? "all four rods" : "two diagonal rods (+X+Y and -X-Y)",
-         post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the base (", ph, " mm below the axis), M4 stud up to ", fmt1(post_in_plate), " mm into the plate (M4 x ", floor((post_in_plate + 6) / 2) * 2, " with 6 in the post)") : ""));
+         post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the base (", ph, " mm below the axis), M4 x ", floor((post_stop + 6) / 2) * 2, " set screw as the stud: it bottoms on the wall behind the nut, ", fmt1(post_stop), " mm from the base face, and leaves ", fmt1(floor((post_stop + 6) / 2) * 2 - post_stop), " for the post") : ""));
 echo(str("Walls: ring thread to rod holes ", fmt2(wall_thread_rod), " (", fmt2(rod_r - hole_r - cut_r_face), " at the ", thread_chamfer, " mm thread entry chamfer), rod nuts to thread ", fmt2(wall_nut_thread),
          ", rod nuts to side faces ", fmt2(wall_nut_side), ", slot to rod hole slit ", fmt2(2 * slit_hw), post_mount ? str(", post nut to thread ", fmt2(wall_post_thread)) : "", "; largest lens about Ø", max_lens_d));
 

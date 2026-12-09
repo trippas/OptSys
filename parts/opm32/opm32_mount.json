@@ -65,7 +65,6 @@
             "nut_clearance": 0.1,
             "part": "assembly",
             "post_hole_d": 4.5,
-            "post_hole_extra": 1.5,
             "post_mount": "true",
             "post_nut_depth": 3.5,
             "qm_bore_clearance": 0.4,

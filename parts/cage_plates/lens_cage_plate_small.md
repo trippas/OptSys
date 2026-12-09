@@ -55,7 +55,7 @@ The ring thread's entry chamfer at the front face is 0.6, reduced where the wall
 ## Hardware
 
 - 4× (or 2× with `rod_lock = diagonal`) M3 set screw, length from the console, and M3 nuts.
-- 1× M4 nut and an M4 stud for the post.
+- 1× M4 nut and an M4 × 10 set screw as the post stud (it bottoms on the wall behind the nut: the hole stops there).
 
 ## Printing
 

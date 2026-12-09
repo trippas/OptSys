@@ -108,8 +108,6 @@ post_nut_clearance = 0.2; // [0:0.05:1]
 post_nut_depth = 3.5; // [3:0.1:20]
 // Clearance hole for the stud
 post_hole_d = 4.5; // [2:0.05:8]
-// How far the hole continues past the nut (auto-shortened if it would reach the thread)
-post_hole_extra = 0; // [0:0.1:15]
 
 /* [Magnetic bellows recess] */
 // Bellows recess on the front face (thread side)
@@ -326,8 +324,9 @@ post_angle = post_mount == "right" ? 0 : post_mount == "top" ? 90 : post_mount =
 lobe_angles = [for (a = [0, 90, 180, 270]) if ((!post_on || a != post_angle) && (!qm_on || a != qm_angle)) a];
 post_nut_ac   = post_nut_af / cos(30);
 post_slot_in  = plate_w / 2 - post_nut_depth - (post_nut_t + post_nut_clearance) / 2;   // inner face of the slot (from the center)
-post_hole_end = max(plate_w / 2 - (post_nut_depth + post_nut_t / 2 + post_hole_extra), center_r + 1.5);
-if (post_on) echo(str("Post mount: M4 nut on side ", post_mount, ". M4 stud ", ceil(post_nut_depth + post_nut_t / 2 + 1.5 + 6), " to ", floor(plate_w / 2 - post_hole_end + 6), " mm long (with 6 mm threaded into the post)"));
+post_hole_end = plate_w / 2 - post_nut_depth;   // the hole stops at the nut (from the center): a set screw bottoms on the wall behind it
+post_stop     = post_nut_depth + (post_nut_t + post_nut_clearance) / 2;   // edge to the wall behind the nut
+if (post_on) echo(str("Post mount: M4 nut on side ", post_mount, ". M4 x ", floor((post_stop + 6) / 2) * 2, " set screw as the stud: it bottoms on the wall behind the nut, ", fmt1(post_stop), " mm from the edge, and leaves ", fmt1(floor((post_stop + 6) / 2) * 2 - post_stop), " for the post"));
 
 // --- interference checks between features (for when presets are changed) ---
 hinge_reach = notch_w / 2;

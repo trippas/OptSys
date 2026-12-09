@@ -33,7 +33,7 @@ For the defaults:
 - 1× **M4 × 6** cap screw + M4 nut (plunger), 1× compression spring Ø4 (8 free by default: measure yours and set `spring_free_l`; the plunger boss follows it).
 - 3× **Ø3.97 steel ball** (5/32 in, from a 608 bearing).
 - 2× **M3 × 4** set screw (upper rods, from the side faces), 2× **M3 × 5** set screw (lower rods, from the base face), 4× M3 nut.
-- 1× M4 nut and an M4 stud for the post.
+- 1× M4 nut and an M4 × 10 set screw as the post stud (it bottoms on the wall behind the nut: the hole stops there).
 
 ## Printing and assembly
 
@@ -57,7 +57,7 @@ Assembly: drop the nuts into their slots from the front (rods, adjusters, plunge
 | Lens and retaining ring | `lens_d` 12.7, `lens_edge_t` 3, `lens_shape`, `lens_center_t`, `lens_flat_down`, `lens_fit` 0.2, `lens_ledge` 1.5, `seat_floor` 2, `lens_play` 0.5, `thread_margin` 1.5, `ring_thread_d_set`, `ring_thread_pitch` 1, `ring_thread_clearance` 0.2, `ring_thread_z_clearance` 0.25, `ring_h` 3, `ring_overlap` 1.5, `custom_ring_id` 0, `ring_slot_w`, `ring_slot_d`, `ring_chamfer` 0.5 |
 | Adjusters | `adjuster` (M4, M4 × 0.5, M3), `adjuster_angle` 110, `ball`, `pusher_d` 6, `pusher_l` 5, `pusher_fit` 0.2, `ball_fit` 0, `adj_nut_clearance` 0.2 |
 | Plunger | `spring_d` 4, `spring_free_l` 8, `spring_preload` 2 (compression with the carrier centered; it varies ±`travel`) |
-| Post mount | `post_h` 23.5, `post_nut_depth` 3.5, `post_hole_d`, `post_hole_extra`, `post_nut_clearance` |
+| Post mount | `post_h` 23.5, `post_nut_depth` 3.5, `post_hole_d`, `post_nut_clearance` |
 | Rods | `rod_play` 0.2, `rod_v_angle` 100, `rod_nut_clearance` 0.2 |
 | Plate | `corner_r`, `edge_chamfer` |
 
