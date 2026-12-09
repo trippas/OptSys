@@ -25,7 +25,9 @@
 //
 //  Optic: round (bore with a front lip, one M3 set screw through a captive
 //  nut in the free corner) or flat (tape a cut mirror on the front face).
-//  Post: captive M4 nut in the bottom face, under the optic axis.
+//  Post: captive M4 nut in the bottom face, under the optic axis (shifted
+//  just enough to clear B's nuts) and halfway through the depth; it drops
+//  in from the body front, hidden by the plate.
 //
 //  Everything scales with the size S (30 for a 12.7 optic) in the
 //  proportions of the reference. Single material (PETG preferred: constant
@@ -41,7 +43,7 @@ use <../../lib/optsys.scad>
 // What to generate (printable parts are placed in their print orientation)
 part = "assembly"; // [assembly:Assembly (view), body:Body, plate:Plate, nut_coupon:Double nut test coupon]
 // Assembly cut by a plane (keeps the +X / +Y side): checks the nut stacks, the cones and the post nut
-section = "none"; // [none:No section, adjuster:Through B and P (y = P), post:Through the post and the optic axis (x = 0)]
+section = "none"; // [none:No section, adjuster:Through B and P (y = P), post:Through the post screw]
 // Show dimensions and key data in the preview (F5) only: never rendered or exported
 show_dims = true;
 
@@ -152,11 +154,16 @@ f1 = pocket + wall + tz / 2;                      // nut 1 centre below the body
 f2 = f1 + nut_gap;                                // nut 2
 t4 = nut_t(post);  af4 = nut_af(post) + nut_fit;  ac4 = nut_ac(af4);
 post_y = Bt + 3.5;                                // post nut centre, 3.5 from the bottom
-// The post nut (flats facing +-X, a corner toward the front, flush with the
-// back) sits behind B's nuts.
-t_b = ceil(max(body_k * S, f2 + tz / 2 + wall + ac4) * 10) / 10;
+t_b = ceil(max(body_k * S, f2 + tz / 2 + wall) * 10) / 10;
 zbb = zbf - t_b;                                  // body back face
-post_z = zbb + ac4 / 2;
+// Post nut: flats facing +-X, a corner toward the back; its slot opens on the
+// body front. It shares B's nut depths, so it moves off the optic axis
+// (toward +X) until `wall` separates it from B's nut slots: their V end
+// reaches ac3 / 2 past B at B's height, less beside it (60 deg flanks).
+b_reach = ac3 / 2 - max(0, B[1] - (post_y + (t4 + nut_fit) / 2)) / sqrt(3);
+post_x = max(0, B[0] + b_reach + wall + af4 / 2);
+// Halfway through the whole mount, inside the body and `wall` from the back.
+post_z = max(min(-(t_p + gap + t_b) / 2, zbf - ac4 / 2), zbb + wall + ac4 / 2);
 // Slot from z0 to z0 + tz with z0 snapped to the layers of a print on `bed`.
 function slot_z0(zc, bed) = bed + floor((zc - tz / 2 - bed) / layer_h + 1e-6) * layer_h;
 
@@ -188,8 +195,7 @@ ap_hits = [for (a = [0:5:355]) if (round_optic && material((r_ap + 0.5) * [cos(a
 assert(ap_hits == [], str("The aperture comes within 0.5 of the body legs: raise size_min or lower optic_d"));
 assert(!round_optic || T - r_bore >= wall - eps, "The optic bore is too close to the plate edge: raise size_min");
 assert(pin_l <= w - 1, str("pin_l must be at most ", w - 1, " (leg width - 1)"));
-post_b_wall = (0 - af4 / 2) - (B[0] + clearance_d(adj) / 2);
-assert(post_b_wall >= wall - eps, str("The post nut comes ", post_b_wall, " from screw B: raise size_min"));
+assert(post_z - ac4 / 2 >= zbb + wall - eps, "No room for the post nut in the body depth: raise size_min");
 leg_wall = (w - af3) / 2;
 assert(leg_wall >= wall - eps, str("The adjuster nut slots leave ", leg_wall, " to the leg edges: raise size_min or lower nut_fit"));
 assert(br / sqrt(2) - gap / 2 >= 0.5, "The balls would sit on the cone edges: lower gap (or use the larger balls)");
@@ -198,7 +204,7 @@ sp_bore_wall = norm(Sp) - r_s - (round_optic ? r_bore : 0);
 assert(!round_optic || sp_bore_wall >= wall - eps, str("The spring channel is ", sp_bore_wall, " from the optic bore: raise size_min or lower spring_hole_d"));
 sp_fillet_wall = norm(Sp - [x_in - R_f, y_in + R_f]) - R_f - r_s;
 assert(sp_fillet_wall >= wall - eps, str("The spring channel is ", sp_fillet_wall, " from the inner fillet: raise size_min or lower spring_hole_d"));
-sp_post_wall = Sp[0] - r_s - af4 / 2;
+sp_post_wall = Sp[0] - r_s - (post_x + af4 / 2);
 assert(sp_post_wall >= wall - eps, str("The spring channel is ", sp_post_wall, " from the post nut: lower spring_hole_d"));
 assert(d_face <= -L * sqrt(2) - 1, "No room for the set screw nut in the corner: raise size_min");
 
@@ -212,7 +218,7 @@ echo(str("Kinematic mount: ", S, " x ", S, ", depth ", t_p + gap + t_b,
          " (load A ", round(share_a * 100) / 100, " B ", round(share_b * 100) / 100, ")",
          "; balls 3 x ", ball,
          round_optic ? str("; set screw M3x", set_len, " (nylon tip) + M3 nut") : "",
-         "; post: M4 nut, stud into the post"));
+         "; post: M4 nut from the body front, ", round(post_x * 100) / 100, " off the optic axis, stud into the post"));
 if (round_optic && optic_t > t_p - lip_t)
     echo(str("Note: the optic (", optic_t, ") is thicker than the plate seat (", t_p - lip_t, "): it stands out behind the plate"));
 
@@ -275,11 +281,11 @@ module body() {
         // spring channel and pin groove on the back
         translate([Sp[0], Sp[1], zbb - 1]) cylinder(r = r_s, h = t_b + 2, $fn = 48);
         pin_groove(Sp, 45, zbb, false);
-        // post: M4 hole from the bottom face, nut slot open on the back
-        translate([0, Bt - 1, post_z]) rotate([-90, 0, 0])
+        // post: M4 hole from the bottom face, nut slot open on the body front
+        translate([post_x, Bt - 1, post_z]) rotate([-90, 0, 0])
             cylinder(d = clearance_d(post), h = 1 + 3.5 + t4 / 2 + 3, $fn = 32);
-        hull() for (z = [post_z, zbb - 1])
-            translate([0, post_y, z]) rotate([90, 0, 0]) rotate(30) cylinder(d = ac4, h = t4 + nut_fit, center = true, $fn = 6);
+        hull() for (z = [post_z, zbf + 1])
+            translate([post_x, post_y, z]) rotate([90, 0, 0]) rotate(30) cylinder(d = ac4, h = t4 + nut_fit, center = true, $fn = 6);
     }
 }
 
@@ -356,7 +362,7 @@ module assembly() {
 
 module cut() {
     if (section == "adjuster") intersection() { children(); translate([-100, P[1], -100]) cube(200); }
-    else if (section == "post") intersection() { children(); translate([0, -100, -100]) cube(200); }
+    else if (section == "post") intersection() { children(); translate([post_x, -100, -100]) cube(200); }
     else children();
 }
 
