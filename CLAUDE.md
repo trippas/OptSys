@@ -62,6 +62,13 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 - Multimaterial parts: zero-volume intersection between the STLs of each material.
 - New or changed part: README, image in `docs/`, row in the root README parts table.
 
+## Claude Code tooling (`.claude/`, `tools/claude/`)
+
+- Hooks (`.claude/settings.json`): before a `git checkout / switch / pull / merge / stash / rebase / reset / restore / cherry-pick`, presets with uncommitted changes are copied to `.presets_backup/` automatically; `git commit` is blocked if meshes or `.presets_backup/` are staged or if `tools/check.sh` fails on the staged parts; after editing a part (`.scad` or `.json`) it is compiled with its presets, after editing `lib/` every part is. The backup does not replace merging presets back by key.
+- `/new-part <part>` (`.claude/skills/new-part/`): the workflow from design note to PR.
+- `optsys-reviewer` agent (`.claude/agents/`): read-only review of a branch against these rules; run it before handing a part to the owner.
+- When a rule here changes, update the agent's checklist too.
+
 ## Git workflow
 
 - Never commit to `main`: every change goes on a branch and a PR; the owner reviews and merges.

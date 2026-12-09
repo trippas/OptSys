@@ -234,6 +234,7 @@ Line endings are LF everywhere (`.gitattributes`), so diffs only show real chang
 
 ```
 tools/check.sh            # finds OpenSCAD in PATH or in C:\Program Files\OpenSCAD*
+tools/check.sh parts/cage_plates/lens_cage_plate.scad   # only the parts named
 OPENSCAD=openscad-nightly tools/check.sh
 OPENSCAD="/c/Program Files/OpenSCAD (Nightly)/openscad.com" tools/check.sh
 ```
