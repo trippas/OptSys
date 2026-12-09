@@ -18,11 +18,13 @@
 //
 //  Printed as four identical pieces: the body cut by its two diagonal
 //  planes, each piece with its cage face on the bed, so the ports, the rod
-//  bores and their V seats come out vertical and round. The pieces are
-//  glued on an assembly jig (part = jig: a plug in the QM39 bore and a
-//  square fence) and held by four countersunk M3 screws, one per vertical
-//  edge at the beam height, into captive nuts of the next piece. Design
-//  note: docs/design/cage_cube_split.md. Single material.
+//  bores and their V seats come out vertical and round. No glue: at each
+//  vertical edge a key on one piece fits a mortise in the next (z = 0,
+//  it sets the height and the place along the joint) and two countersunk
+//  M3 screws at z = +-corner_screw_z clamp the joint, into captive nuts of
+//  the next piece. Optional assembly jig (part = jig: a plug in the QM39
+//  bore and a square fence) to hold the bore round while tightening.
+//  Design note: docs/design/cage_cube_split.md. Single material.
 //
 //  Coordinates: cube center at the origin; the beams lie in the XY plane
 //  (an exception to the "optical axis = +Z" convention, as on the mirror
@@ -68,6 +70,10 @@ corner_chamfer = 0.5; // [0:0.1:2]
 /* [Joining] */
 // Corner screws (countersunk M3, horizontal, at the beam height): distance from the center line of the face they enter. The captive nut of the next piece is beside its port bore
 corner_screw_y = 22.9; // [20:0.1:25]
+// Height of the two corner screws of each edge above and below the beam plane (z = 0, where the key is)
+corner_screw_z = 7; // [5:0.1:9]
+// Play of the key in its mortise, on each side
+key_clearance = 0.1; // [0:0.05:0.4]
 
 /* [Quality] */
 $fn = 64;
@@ -84,8 +90,9 @@ beam_d = 24;            // ghost beam in the assembly
 corner_screw = "M3";    // countersunk, ISO 10642
 csk_head_d = 6;         // ISO 10642 M3 head (90 deg)
 csk_clearance = 0.2;    // on the countersink diameter
-coupon_z = -4;          // the coupon: the piece above this height (the corner screw, the upper rods, the QM39 arc)
-jig_plug_clearance = 0.1;   // the plug in the Ø39.2 bore (diametral): the pieces are pressed round onto it
+key_size = [5, 3, 4.6]; // key at z = 0 on each joint: width along the joint, depth into the next piece, height
+coupon_z = -4;          // the coupon: the piece above this height (the key, the upper corner screw, the upper rods, the QM39 arc)
+jig_plug_clearance = 0.1;   // the plug in the Ø39.2 bore (diametral): the pieces are held round on it while the screws are tightened
 jig_fence_clearance = 0.2;  // the square fence around the cage faces
 jig_base_t = 2;
 jig_fence_h = 6;
@@ -159,13 +166,14 @@ top_lock_out    = top_lock_len - top_lock_max;          // > 0: sticks out of th
 top_exit        = [L2 * tan(top_lock_a), top_lock_z];
 gap_lock_flange = norm(top_exit) - cl3 / 2 - qm_flange_d(qm) / 2;
 
-// corner screws: one per vertical edge, at z = 0. Seen from the +X piece:
-// it enters the +X face at y = cy along -x, crosses the joint (x = y) and
+// corner screws: two per vertical edge, at z = +-cz. Seen from the +X piece:
+// each enters the +X face at y = cy along -x, crosses the joint (x = y) and
 // takes a nut in the +Y piece, flats facing +-y, beside the +Y port bore.
 // The nut's bearing face (x = cn_x1, toward the head) lies entirely in the
 // +Y piece (y >= x), so the screw pulls the two pieces together. The nut
-// slot runs from the nut to the joint face: the nut goes in before gluing.
+// slot runs from the nut to the joint face: the nut goes in before assembly.
 cy     = corner_screw_y;
+cz     = corner_screw_z;
 cl_cs  = clearance_d(corner_screw);
 cn_af  = nut_af(corner_screw) + rod_nut_clearance;
 cn_t   = nut_t(corner_screw) + rod_nut_clearance;
@@ -178,10 +186,25 @@ cs_min = L2 - (cn_x1 - nut_t(corner_screw));             // through the nut, hea
 cs_max = L2 - port_rb - min_wall;                         // the tip keeps min_wall to the port bore
 cs_len = screw_len_fit(cs_min - 0.05, cs_max, cap_screw_lengths());   // 0.05: rounding
 cs_tip = L2 - (cs_len == undef ? cs_min : cs_len);
-wall_cnut_port = cn_x0 - port_rb;
+wall_cnut_port = cn_x0 - sqrt(port_rb^2 - (cz - cn_ac / 2)^2);   // at the nut's lowest point
 wall_csk_joint = (L2 - cy - csk_d / 2) / r2;              // countersink to the joint, on the face
 wall_csk_edge  = L2 - corner_chamfer - (cy + csk_d / 2);  // countersink to the edge chamfer, on the face
-gap_csk_flange = cy - csk_d / 2 - qm_flange_d(qm) / 2;    // countersink to the QM30 adapter flange
+gap_csk_flange = norm([cy, cz]) - csk_d / 2 - qm_flange_d(qm) / 2;   // countersink to the QM30 adapter flange
+
+// key: on the +X piece's joint face toward the +Y piece, at z = 0; joint
+// coordinates a (along the joint from the axis) and b (into the +Y piece)
+ku = [1, 1] / r2;
+kn = [-1, 1] / r2;
+km = [key_size[0] / 2 + key_clearance, key_size[1] + key_clearance, key_size[2] / 2 + key_clearance];   // the mortise: half width, depth, half height
+// centered between min_wall to the +Y port bore and min_wall to the +Y face
+key_a_lo = (port_rb + min_wall) * r2 + km[1] + km[0];
+key_a_hi = (L2 - min_wall) * r2 - km[1] - km[0];
+key_a    = (key_a_lo + key_a_hi) / 2;
+function joint_pt(a, b) = a * ku + b * kn;
+// the mortise (key + clearance), cut in the +Y piece
+MORTISE_XY = [joint_pt(key_a - km[0], 0), joint_pt(key_a + km[0], 0), joint_pt(key_a + km[0], km[1]), joint_pt(key_a - km[0], km[1])];
+wall_key_port = min([for (p = MORTISE_XY) p[0]]) - sqrt(port_rb^2 - km[2]^2);   // to the +Y port bore
+gap_key_nut   = (cz - cn_ac / 2) - km[2];                                       // in z, to the corner nut slots
 
 // ---------------------------------------------------------------------
 // Wall checks. One corner (+X +Y) of the top half, by symmetry. Every cut
@@ -210,10 +233,11 @@ LOCK_TOP = let(naf = nut_af(top_lock_screw) + rod_nut_clearance, nt = nut_t(top_
     ["QM39 lock screw", [rbox_xy(top_lock_a, ch, top_edge_d + 1, cl3), [top_lock_z - cl3 / 2, top_lock_z + cl3 / 2]]],
     ["QM39 lock nut",   [rbox_xy(top_lock_a, top_nut_r - nt / 2, top_nut_r + nt / 2, naf),
                          [top_lock_z - nut_ac(nut_af(top_lock_screw)) / 2 - 0.1, H / 2]]]];
-JOINT = [  // the corner screw of this edge (it crosses the joint) and its nut slot in the +Y piece
-    ["corner screw", [box_xy(cs_tip, L2, cy - cl_cs / 2, cy + cl_cs / 2), [-cl_cs / 2, cl_cs / 2]]],
-    ["countersink",  [box_xy(L2 - csk_h, L2, cy - csk_d / 2, cy + csk_d / 2), [-csk_d / 2, csk_d / 2]]],
-    ["corner nut",   [[[cn_x0, cn_x0], [cn_x1, cn_x1], [cn_x1, cy + cn_af / 2], [cn_x0, cy + cn_af / 2]], [-cn_ac / 2, cn_ac / 2]]]];
+JOINT = [  // the upper corner screw of this edge (it crosses the joint), its nut slot in the +Y piece, the key's mortise
+    ["corner screw", [box_xy(cs_tip, L2, cy - cl_cs / 2, cy + cl_cs / 2), [cz - cl_cs / 2, cz + cl_cs / 2]]],
+    ["countersink",  [box_xy(L2 - csk_h, L2, cy - csk_d / 2, cy + csk_d / 2), [cz - csk_d / 2, cz + csk_d / 2]]],
+    ["corner nut",   [[[cn_x0, cn_x0], [cn_x1, cn_x1], [cn_x1, cy + cn_af / 2], [cn_x0, cy + cn_af / 2]], [cz - cn_ac / 2, cz + cn_ac / 2]]],
+    ["key mortise",  [MORTISE_XY, [-km[2], km[2]]]]];
 // [group, label, prism]
 FEATURES = concat(
     [for (f = ROD_X) ["rod +X", str(f[0], " +X"), f[1]]],
@@ -232,7 +256,7 @@ WALLS_FEAT = [for (i = [0:len(FEATURES) - 1], j = [0:len(FEATURES) - 1]) if (i <
 // to the vertical bore (the QM39 lock opens into it)
 WALLS_CAV = [for (f = FEATURES) if (f[0] != "lock") [min([for (p = outline_pts(f[2][0])) norm(p) - ch]), f[1]]];
 // to the side faces and the rounded vertical edges (the cuts that do not open on them)
-WALLS_OUT = [for (f = FEATURES) if (f[1] == "rod set screw +X" || f[1] == "rod set screw +Y" || f[1] == "port lock screw +X" || f[1] == "QM39 lock nut" || f[1] == "corner nut")
+WALLS_OUT = [for (f = FEATURES) if (f[1] == "rod set screw +X" || f[1] == "rod set screw +Y" || f[1] == "port lock screw +X" || f[1] == "QM39 lock nut" || f[1] == "corner nut" || f[1] == "key mortise")
     [min([for (p = outline_pts(f[2][0])) -csq_dist(p, L2, corner_chamfer)]), f[1]]];
 // the QM39 lock cuts to each of the others (the walls the design note lists)
 WALLS_LOCK = [for (i = [0:len(FEATURES) - 1], j = [0:len(FEATURES) - 1]) if (FEATURES[i][0] == "lock" && FEATURES[j][0] != "lock")
@@ -264,19 +288,23 @@ assert(wall_cnut_port >= min_wall, str("The corner screw nut comes ", fmt2(wall_
 assert(wall_csk_joint >= min_wall, str("The corner screw countersink comes ", fmt2(wall_csk_joint), " mm from the joint (needs ", min_wall, "): reduce corner_screw_y"));
 assert(wall_csk_edge >= min_wall, str("The corner screw countersink comes ", fmt2(wall_csk_edge), " mm from the edge chamfer (needs ", min_wall, "): reduce corner_screw_y or corner_chamfer"));
 assert(gap_csk_flange >= 0.5, str("The corner screw head comes ", fmt2(gap_csk_flange), " mm from the QM30 adapter flange: increase corner_screw_y"));
+assert(key_a_lo <= key_a_hi, "The key does not fit between the port bore and the face: reduce key_size");
+assert(wall_key_port >= min_wall, str("The key mortise comes ", fmt2(wall_key_port), " mm from the port bore (needs ", min_wall, ")"));
+assert(gap_key_nut >= min_wall, str("The key mortise comes ", fmt2(gap_key_nut), " mm from the corner screw nut slots (needs ", min_wall, "): increase corner_screw_z"));
 
 // ---------------------------------------------------------------------
 // Summary
 // ---------------------------------------------------------------------
 echo(str(standard, " cage cube: L = ", L, " (body ", L, " x ", L, " x ", H, "), QM39 receptors Ø", fmt1(2 * ch), " through the top and bottom faces, QM30 ports Ø", fmt2(2 * port_rb),
-         " through the four cage faces; four identical pieces (print the piece 4 times), glued on the jig"));
+         " through the four cage faces; four identical pieces (print the piece 4 times), keyed and screwed, no glue"));
 echo(str("Hardware: 16x ", rod_screw, " x ", grub_len, " set screw + nut (rods, upper from the top face, lower from the bottom face); 4x ", lock_screw, " x ", lock_len,
          " set screw + nut (port locks, from the top face); 2x ", top_lock_screw, " x ", top_lock_len, " set screw + nut (QM39 locks, top and bottom, ",
-         top_lock_a, " deg from the +X face); 4x ", corner_screw, " x ", cs_len, " countersunk screw (ISO 10642) + nut (corner screws); epoxy"));
-echo(str("Corner screws: ", fmt1(cy), " from the face center line at z = 0, nut ", fmt2(cn_x0), " to ", fmt2(cn_x1), " from the next face's port axis (",
+         top_lock_a, " deg from the +X face); 8x ", corner_screw, " x ", cs_len, " countersunk screw (ISO 10642) + nut (corner screws)"));
+echo(str("Corner screws: ", fmt1(cy), " from the face center line at z = +-", fmt1(cz), ", nut ", fmt2(cn_x0), " to ", fmt2(cn_x1), " from the next face's port axis (",
          fmt2(wall_cnut_port), " to its port bore), the tip ", fmt2(cs_tip - port_rb), " from it; countersink Ø", fmt1(csk_d), ": ",
          fmt2(wall_csk_joint), " to the joint, ", fmt2(wall_csk_edge), " to the edge chamfer, ", fmt2(gap_csk_flange), " off the QM30 adapter flange. Thinnest wall to a joint: ",
-         w_joint[1], " ", fmt2(w_joint[0])));
+         w_joint[1], " ", fmt2(w_joint[0]), ". Key ", key_size[0], " x ", key_size[1], " x ", key_size[2], " at z = 0, ", fmt2(key_a), " from the axis along the joint, ",
+         key_clearance, " play each side: mortise ", fmt2(wall_key_port), " to the port bore, ", fmt2(gap_key_nut), " to the corner nut slots"));
 echo(str("QM39 locks: ", fmt2(top_lock_z), " from the center, nut at r ", fmt2(top_nut_r), ", screw ", fmt2(top_edge_d), " from the axis to the face, out of the +X face ",
          fmt2(top_exit[0]), " from its center line (", fmt2(gap_lock_flange), " off the QM30 adapter flange); a ", top_lock_len, " mm set screw ",
          top_lock_out > 0 ? str("sticks out ", fmt2(top_lock_out), " when it bottoms in the groove") : "stays inside",
@@ -325,10 +353,10 @@ module body() {
 // ---------------------------------------------------------------------
 module wedge() { translate([0, 0, -H]) linear_extrude(2 * H) polygon([[0, 0], [2 * L, -2 * L], [2 * L, 2 * L]]); }
 
-// the corner screw of the +X / +Y edge, seen from the +X piece:
-// in the piece it enters (countersink and hole) ...
-module corner_screw_entry() {
-    translate([L2, cy, 0]) rotate([0, -90, 0]) {
+// the corner screws of the +X / +Y edge, seen from the +X piece:
+// in the piece they enter (countersink and hole) ...
+module corner_screw_entry() for (sz = [-1, 1]) {
+    translate([L2, cy, sz * cz]) rotate([0, -90, 0]) {
         translate([0, 0, -1]) cylinder(d = csk_d + 2, h = 1 + eps, $fn = 32);
         cylinder(d1 = csk_d, d2 = cl_cs - eps, h = csk_h, $fn = 32);
         cylinder(d = cl_cs, h = L2 - cs_tip + 0.5, $fn = 24);
@@ -336,17 +364,24 @@ module corner_screw_entry() {
 }
 // ... and in the next piece (hole and nut slot, open on the joint face: the
 // slot reaches 1 mm past the joint, into the piece it does not cut)
-module corner_screw_far() {
-    translate([L2, cy, 0]) rotate([0, -90, 0]) cylinder(d = cl_cs, h = L2 - cs_tip + 0.5, $fn = 24);
-    translate([0, 0, -cn_ac / 2]) linear_extrude(cn_ac)
+module corner_screw_far() for (sz = [-1, 1]) {
+    translate([L2, cy, sz * cz]) rotate([0, -90, 0]) cylinder(d = cl_cs, h = L2 - cs_tip + 0.5, $fn = 24);
+    translate([0, 0, sz * cz - cn_ac / 2]) linear_extrude(cn_ac)
         polygon([[cn_x0, cn_x0 - 1], [cn_x1, cn_x1 - 1], [cn_x1, cy + cn_af / 2], [cn_x0, cy + cn_af / 2]]);
 }
+// the key of the +X piece (0.5 into it, so it joins), and its mortise in
+// the +Y piece (1 mm past the joint, into the piece it does not cut)
+module key() translate([0, 0, -key_size[2] / 2]) linear_extrude(key_size[2])
+    polygon([joint_pt(key_a - key_size[0] / 2, -0.5), joint_pt(key_a + key_size[0] / 2, -0.5),
+             joint_pt(key_a + key_size[0] / 2, key_size[1]), joint_pt(key_a - key_size[0] / 2, key_size[1])]);
+module mortise() translate([0, 0, -km[2]]) linear_extrude(2 * km[2])
+    polygon([joint_pt(key_a - km[0], -1), joint_pt(key_a + km[0], -1), joint_pt(key_a + km[0], km[1]), joint_pt(key_a - km[0], km[1])]);
 
 module piece0() {
     difference() {
-        intersection() { body(); wedge(); }
-        corner_screw_entry();                      // its own screw, into the +Y piece
-        rotate(-90) corner_screw_far();           // the -Y piece's screw, into this one
+        union() { intersection() { body(); wedge(); } key(); }   // its key, into the +Y piece
+        corner_screw_entry();                      // its own screws, into the +Y piece
+        rotate(-90) { corner_screw_far(); mortise(); }   // the -Y piece's screws and key, into this one
     }
 }
 // a separate render node per position, so each keeps its color
@@ -357,9 +392,9 @@ module pieces() for (k = [0:3]) color(k % 2 == 0 ? "SteelBlue" : "LightSteelBlue
 module print_orient() translate([0, 0, L2]) rotate([0, 90, 0]) children();
 
 // ---------------------------------------------------------------------
-// Assembly jig: a plug that presses the four pieces round in the QM39 bore,
-// full height, and a square fence around the cage faces. Wax or tape it so
-// the epoxy does not take it.
+// Assembly jig (optional): a plug that holds the four pieces round in the
+// QM39 bore, full height, and a square fence around the cage faces, while
+// the corner screws are tightened.
 // ---------------------------------------------------------------------
 module jig() {
     plug_r = ch - jig_plug_clearance / 2;
@@ -413,11 +448,13 @@ module ghosts() {
         rotate([0, 90, 0]) cylinder(d = 3, h = top_lock_len, $fn = 16);
     // corner screws (countersunk) and their nuts
     for (k = [0:3]) rotate(90 * k) {
-        translate([L2, cy, 0]) rotate([0, -90, 0]) {
-            cylinder(d1 = csk_head_d, d2 = 3, h = (csk_head_d - 3) / 2, $fn = 24);
-            cylinder(d = 3, h = cs_len, $fn = 16);
+        for (sz = [-1, 1]) {
+            translate([L2, cy, sz * cz]) rotate([0, -90, 0]) {
+                cylinder(d1 = csk_head_d, d2 = 3, h = (csk_head_d - 3) / 2, $fn = 24);
+                cylinder(d = 3, h = cs_len, $fn = 16);
+            }
+            translate([cn_x1 - nut_t(corner_screw), cy, sz * cz]) rotate([0, 90, 0]) cylinder(d = nut_ac(nut_af(corner_screw)), h = nut_t(corner_screw), $fn = 6);
         }
-        translate([cn_x1 - nut_t(corner_screw), cy, 0]) rotate([0, 90, 0]) cylinder(d = nut_ac(nut_af(corner_screw)), h = nut_t(corner_screw), $fn = 6);
     }
 }
 
@@ -438,7 +475,7 @@ module body_dims(zt) {
                 str("QM39 top / bottom Ø", fmt1(2 * ch), ", QM30 ports through"),
                 str("QM39 locks ", top_lock_a, "° from +X, ", fmt1(top_lock_z), " from the center: ", top_lock_screw, " x ", top_lock_len),
                 str("Rod nuts ", fmt2(rod_nut_wall), " from the hole and the face"),
-                str("4 pieces; corner screws ", corner_screw, " x ", cs_len, " countersunk, ", fmt1(cy), " from the face center"),
+                str("4 pieces, keyed; corner screws 8x ", corner_screw, " x ", cs_len, " countersunk, ", fmt1(cy), " from the face center, z +-", fmt1(cz)),
                 str("Thinnest: ", w_feat[1], " ", fmt2(w_feat[0]), "; to a joint: ", w_joint[1], " ", fmt2(w_joint[0]))],
                [L2 + 10, L2], dim_size, zt);
 }
@@ -446,8 +483,8 @@ module body_dims(zt) {
 module piece_dims(zt) {
     dim_linear([0, -L2], [0, L2], str("face ", L), dim_size, zt);
     note_block([str("Print 4 (cage face on the bed)"),
-                str("Nut slot on the joint face: ", corner_screw, " nut before gluing"),
-                str("Corner screw ", corner_screw, " x ", cs_len, " countersunk")],
+                str("Nut slots on the joint face: ", corner_screw, " nuts before assembly"),
+                str("Corner screws ", corner_screw, " x ", cs_len, " countersunk; key and mortise at z = 0")],
                [H / 2 + 6, L2], dim_size, zt);
 }
 
@@ -459,11 +496,11 @@ if (part == "piece") {
     if (show_dims) %piece_dims(L2 + 0.5);
 } else if (part == "coupon") {
     print_orient() intersection() { piece0(); translate([0, -L, coupon_z]) cube([L, 2 * L, H]); }
-    if (show_dims) %note_block(["Coupon: upper half of a piece. Print 2 and join them with one corner screw"], [H / 2 + 6, L2], dim_size, L2 + 0.5);
+    if (show_dims) %note_block(["Coupon: upper half of a piece. Print 2 and join them with the key and one corner screw"], [H / 2 + 6, L2], dim_size, L2 + 0.5);
 } else if (part == "jig") {
     jig();
-    if (show_dims) %note_block([str("Assembly jig: plug Ø", fmt2(2 * ch - jig_plug_clearance), " in the QM39 bore, fence ", fmt1(L + jig_fence_clearance)),
-                                "Wax or tape it: the epoxy must not take it"], [L2 + 10, L2], dim_size, jig_base_t + jig_fence_h + 0.5);
+    if (show_dims) %note_block([str("Assembly jig (optional): plug Ø", fmt2(2 * ch - jig_plug_clearance), " in the QM39 bore, fence ", fmt1(L + jig_fence_clearance)),
+                                "Holds the bore round while the corner screws are tightened"], [L2 + 10, L2], dim_size, jig_base_t + jig_fence_h + 0.5);
 } else if (part == "assembly") {
     cut() pieces();
     %cut() ghosts();
