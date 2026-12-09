@@ -25,7 +25,7 @@ An OpenSCAD lens mount plate for a rod-based optical cage system. Each plate hol
 - **Compliant rod clamps**: slotted arm with a flexure hinge, locked with an M3 screw into a captive nut.
 - **Lens and section view**: `lens_shape` (biconvex, plano-convex, biconcave, plano-concave, or `disk`) with the measured center thickness `lens_center_t` sets the faces of the lens: on a convex lens the ring rests on the curved face inside the rim, which moves the thread start and the ring, and the console lists the face radii. `part = assembly` shows the lens on its seat and the retaining ring screwed down onto it (turned to match the thread); `section = true` cuts the assembly in half through the optical axis, to check the centering bore, the thread play and the nuts before printing. Measuring the lens: see [the OPM32 README](../opm32/README.md#measuring-the-lens-with-a-caliper).
 - **Dimensions in the preview** (`show_dims`): the F5 preview shows the bore or thread diameter, the plate width and the key data (QM bore Ø and clearance, lock screw, or thread, length, clearances, lens, aperture and ring). They use OpenSCAD's `%` modifier, so they never appear in the render (F6) or in the exported STL.
-- **Post mount**: captive M4 nut in the middle of one side (bottom by default, or none), to fix the plate on a post with an M4 setscrew stud.
+- **Post mount**: captive M4 nut in the middle of one side (bottom by default, or none), to fix the plate on a post with an M4 set screw as the stud. The stud hole stops at the nut, so the set screw bottoms on the wall behind it and stays locked in the plate.
 - **Retaining ring** generated to match the thread.
 - **Interference checks**: when a parameter change makes features collide, OpenSCAD stops with a message saying what to adjust.
 
@@ -62,7 +62,7 @@ Fits the 70 and 100 mm plates with recesses. On the 60 mm plate the groove (Ø46
 ### Hardware
 
 - Clamp screws: 4 × M3 screw + M3 nut (length printed in the console, M3 × 10 or 12).
-- Post mount: 1 × M4 nut + M4 setscrew stud (length printed in the console).
+- Post mount: 1 × M4 nut + M4 × 10 set screw as the stud (it bottoms on the wall behind the nut; length printed in the console).
 - QM receptor: 1 × M4 nut + M4 setscrew (length printed in the console).
 - Magnets: Ø6 (100 mm standard) or Ø5 (60 and 70 mm standards), when the recess is enabled.
 

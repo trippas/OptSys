@@ -54,7 +54,7 @@ The console prints the lengths for the current settings; for the defaults:
 - 8× M3 × 8 set screw (flat or cup point) + 8× M3 nut (rods).
 - 2× M3 × 12 set screw + 2× M3 nut (port locks, from the +Y end face).
 - 2× M3 × 8 cap screw + 2× M3 nut + 2× **Ø12 washer** (DIN 9021 M4 or a fender washer; each one bears 1.3 mm on the backing block).
-- 1× M4 nut (post), M4 stud.
+- 1× M4 nut (post), M4 × 10 set screw as the stud (it bottoms on the wall behind the nut: the hole stops there).
 - The mirror and a foam / felt pad cut to the mirror size, 1 mm thick.
 
 ## Printing and assembly
@@ -80,7 +80,7 @@ When cutting first-surface glass, score from the glass side so the coating isn't
 | Adjusters | `adjuster` M4, `ball`, `kin_x` 24, `kin_y` 21, `tilt_range` 4, `adj_nut_clearance` 0.2, `bushing_d` / `bushing_l` (M6 kit, not measured), `knob_d` 14, `knob_h` 8, `knob_ridges` 18 |
 | Springs | `spring_x` −10, `spring_y` 22, `spring_channel_d` 5, `spring_pin_d` 1.5, `spring_pin_z` 22, `spring_preload` 8 |
 | Rods | `rod_depth` 8, `rod_play` 0.2, `rod_v_angle` 100, `rod_wall` 1.5, `rod_nut_clearance` 0.2 |
-| Post mount | `post_mount`, `post_z` 16, `post_nut_depth` 3.5, `post_hole_d` 4.5, `post_hole_extra` 1.5, `post_nut_clearance` 0.2 |
+| Post mount | `post_mount`, `post_z` 16, `post_nut_depth` 3.5, `post_hole_d` 4.5, `post_nut_clearance` 0.2 |
 | Body / Plate | `body_w` 52, `gap` 1.5, `lip_t` 1, `beam_d` 24, `adj_floor` 2, `plate_wall` 1.2, `corner_r` 3 (body edges and plate; above ~3.5 the bottom rounds reach the lower rod nut slots, an assert stops it), `block_fit` 0.2, `washer_d` 12, `washer_t` 1 |
 
 The asserts check every wall between the rod bores and set screws, the ball cones, the spring channels and pins, the post nut and the port lock screws (`min_wall` 1.2), and print the thinnest ones on the console.

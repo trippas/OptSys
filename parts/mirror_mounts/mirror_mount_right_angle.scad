@@ -129,8 +129,6 @@ post_z = 16; // [5:0.5:40]
 post_nut_depth = 3.5; // [2:0.1:10]
 // Stud hole (M4: 4.5 = clearance)
 post_hole_d = 4.5; // [3:0.05:6]
-// How far the stud hole continues past the nut
-post_hole_extra = 1.5; // [0:0.1:5]
 // Fit of the M4 post nut in its slot
 post_nut_clearance = 0.2; // [0:0.05:0.5]
 
@@ -308,7 +306,8 @@ p_w  = nut_ac(nut_af(post_nut)) + post_nut_clearance;
 p_af = nut_af(post_nut) + post_nut_clearance;
 p_t  = nut_t(post_nut) + post_nut_clearance;
 post_ny  = -W / 2 + post_nut_depth;
-post_end = post_ny + p_t / 2 + post_hole_extra;
+post_end = post_ny;                  // the hole stops at the nut: a set screw bottoms on the wall behind it
+post_stop = post_nut_depth + p_t / 2; // end face to the wall behind the nut
 
 // ---------------------------------------------------------------------
 // Wall checks: every cut as a prism [polygon in XZ, [y0, y1]]
@@ -421,7 +420,7 @@ echo(str("Adjusters ", adjuster, " (pitch ", pitch, "): A ", fmt1(res_A), " mrad
 echo(str("Springs: Ø4 extension, pin to pin ", fmt1(pin_to_pin), " mm: cut them to ", fmt1(spring_cut), " (preload ", spring_preload, "); the stretch changes up to +-", fmt1(stretch), " over +-", tilt_range,
          " deg. Pins Ø", spring_pin_d, ": body ", fmt1(W / 2 - sy0), " long from the end faces, plate ", groove_l, " in the back grooves"));
 echo(str("Rods Ø", rod_d, " at ", s, ", ", rod_depth, " deep in ", rod_v_angle, " deg V seats: 8x ", rod_screw, " x ", grub_len, " set screw + nut from the end faces (nut ", fmt2(rod_nut_wall), " from the rod hole and from the end face). Ports: QM30 receptors (bore Ø", fmt2(2 * port_rb), "), ", lock_screw, " x ", lock_len, " set screw + nut from the +Y end face. Backing block: 2x ", cover_screw, " x ", cover_len, " + nut + Ø", washer_d, " washer (", fmt1(washer_over), " mm over the block)",
-         post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the -Y end face, stud ", fmt1(post_end + W / 2), " mm into the body") : ""));
+         post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the -Y end face, M4 x ", floor((post_stop + 6) / 2) * 2, " set screw as the stud: it bottoms on the wall behind the nut, ", fmt1(post_stop), " mm from the end face, and leaves ", fmt1(floor((post_stop + 6) / 2) * 2 - post_stop), " for the post") : ""));
 echo(str("Walls: rods to ", w_rod[1], " ", fmt2(w_rod[0]), ", ", w_feat[1], " ", fmt2(w_feat[0]), ", to the cage faces ", fmt2(wall_face), ", to the end faces ", fmt2(wall_end),
          corner_r > 0 ? str(", rounded edges to ", w_round[1], " ", fmt2(w_round[0])) : "",
          ", port bore to the rods ", fmt2(min(wall_port_rod, wall_port_grub)), ", adapter flange to the rods ", fmt2(gap_flange_rod),
