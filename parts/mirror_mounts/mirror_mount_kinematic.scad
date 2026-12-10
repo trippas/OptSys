@@ -170,8 +170,11 @@ zbb = zbf - t_b;                                  // body back face
 // reaches ac3 / 2 past B at B's height, less beside it (60 deg flanks).
 b_reach = ac3 / 2 - max(0, B[1] - (post_y + (t4 + nut_fit) / 2)) / sqrt(3);
 post_x = max(0, B[0] + b_reach + wall + af4 / 2);
-// Halfway through the whole mount, inside the body and `wall` from the back.
-post_z = max(min(-(t_p + gap + t_b) / 2, zbf - ac4 / 2), zbb + wall + ac4 / 2);
+// Halfway through the whole mount, but at least 2 more behind the body front
+// than the nut needs, so the washer between the post and the body does not
+// stand out in front of the body; inside the body and `wall` from the back.
+post_front = ac4 / 2 + 2;                         // least post axis distance behind the body front
+post_z = max(min(-(t_p + gap + t_b) / 2, zbf - post_front), zbb + wall + ac4 / 2);
 // Slot from z0 to z0 + tz with z0 snapped to the layers of a print on `bed`.
 function slot_z0(zc, bed) = bed + floor((zc - tz / 2 - bed) / layer_h + 1e-6) * layer_h;
 
