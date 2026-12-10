@@ -6,7 +6,7 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 
 - The owner writes in Spanish (Argentina): answer in Spanish. Code, comments, READMEs, commit messages and PRs stay in English.
 - Windows clone at `C:\Users\T14S GEN 2\OptSys`, edited in VS Code; terminal is PowerShell or Git Bash. OpenSCAD **nightly** with the **Manifold** backend, open next to VS Code with *Automatic Reload and Preview* and the editor hidden.
-- Printer: Snapmaker U1 (toolchanger), sliced in Snapmaker Orca. Plates print in a **single material**; TPU 95A only where a part needs it (bayonet spring ring, printed bellows). Filaments on hand: PLA, PETG HS black, PETG-CF, TPU 95A.
+- Printer: Snapmaker U1 (toolchanger), sliced in Snapmaker Orca, almost always at **0.16 mm** layers (`layer_h` defaults to it; layer-snapped features must land on it). Plates print in a **single material**; TPU 95A only where a part needs it (bayonet spring ring, printed bellows). Filaments on hand: PLA, PETG HS black, PETG-CF, TPU 95A.
 - The owner tests parts physically and reports back; tested values become defaults. Tested so far:
   - QM receptor bore: `qm_bore_clearance` **0.4** fits perfectly (60 mm plate + M39 adapter). The plate default is still 0.3: ask before changing it.
   - BQ42 bayonet: `bq_detent` 0.5; TPU spring ring lip 0.9, base 0.7, preload 0.6 (PR #6, now the defaults).
