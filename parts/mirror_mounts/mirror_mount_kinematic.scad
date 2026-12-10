@@ -65,7 +65,7 @@ ball = "3/16in"; // [3/16in:3/16 in (Ø4.76), 5/32in:5/32 in (Ø3.97)]
 // Axial play of the adjuster nut slots: the slot is the nut thickness plus this, rounded up to whole layers. Choose it with part = nut_coupon (0.26 tested: PETG, 0.16 layers)
 nut_z_fit = 0.26; // [0:0.01:0.8]
 // Lateral clearance of every nut slot (added to across flats)
-nut_fit = 0.15; // [0:0.05:0.5]
+nut_fit = 0.2; // [0:0.05:0.5]
 
 /* [Spring] */
 // Pin through the last coil at each end (steel wire, nail, paper clip)
