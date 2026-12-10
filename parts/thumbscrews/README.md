@@ -37,7 +37,7 @@ Assembly: drop the nut into its pocket, put the screw in from the outer face and
 | Screw | `screw_type` (cap, hex, nut), `screw` (M2 … M6), `screw_l` |
 | Knob | `d` 16, `h` 9 |
 | Knurl | `knurl`, `knurl_pitch` 1.6, `knurl_depth` 0.8, `knurl_angle` 30, `lobes` 6, `chamfer` 0.6 |
-| Fit | `head_clearance` 0.3, `nut_clearance` 0.2, `min_web` 1.2, `min_wall` 1.2, `layer_h` 0.2 |
+| Fit | `head_clearance` 0.3, `nut_clearance` 0.2, `min_web` 1.2, `min_wall` 1.2, `layer_h` 0.16 |
 
 Presets in `thumbscrew.json`: M3 cap Ø12 × 7, M4 cap Ø16 × 9, M4 thumb nut Ø16 × 6 with lobes.
 

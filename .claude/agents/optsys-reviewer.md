@@ -53,6 +53,8 @@ Geometry and printability (use judgement, cite numbers):
   design note says otherwise); nut slots reachable from an outside face.
 - Print orientation: overhangs beyond 45°, bridges, holes that need support.
 - Clearances consistent with the tested values in CLAUDE.md (e.g. QM bore 0.4 tested).
+- Layer-snapped features (`layer_h`, default 0.16: the owner's layer height) and their
+  test coupons land on whole layers.
 
 Repository:
 - New or changed part: README updated, image in `docs/`, row in the root README table.

@@ -69,7 +69,7 @@ min_web = 1.2; // [0.8:0.1:5]
 // Thinnest wall allowed between a pocket and the bottom of the knurl
 min_wall = 1.2; // [0.8:0.1:5]
 // Printed layer height: two bridging layers over the head pocket
-layer_h = 0.2; // [0.1:0.02:0.4]
+layer_h = 0.16; // [0.1:0.02:0.4]
 
 /* [Quality] */
 $fn = 64;

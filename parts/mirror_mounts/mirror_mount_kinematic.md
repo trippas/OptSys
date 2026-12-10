@@ -26,7 +26,7 @@ From the open corner of the L: the inner fillet, the adjuster nut slots on the s
 
 Single material, **PETG** preferred (constant spring load). No supports.
 
-- **Body** on its back face: the screw holes are vertical, the adjuster nut slots are horizontal with flat bridged ceilings (6.4 span) snapped to the layers of `layer_h` (0.2: set it to your layer height), the pin groove and the post nut slot open on the bed.
+- **Body** on its back face: the screw holes are vertical, the adjuster nut slots are horizontal with flat bridged ceilings (6.4 span) snapped to the layers of `layer_h` (0.16: set it to your layer height). The screw hole starts on two bridging layers, as in the [thumbscrews](../thumbscrews/README.md): layer 1 spans the slot from side wall to side wall and leaves a strip as wide as the hole, layer 2 bridges the strip and leaves a square, so the hole never hangs in the air and the ceiling sags less. The pin groove and the post nut slot open on the bed.
 - **Plate** on its back face, front up: the ball cones open on the bed (45° walls), the bore lip is a short overhang.
 - **Print the nut coupon first** (`part = nut_coupon`, below) in the same material and settings.
 
@@ -34,7 +34,7 @@ Single material, **PETG** preferred (constant spring load). No supports.
 
 ![Nut slot coupon: four stations with 1 to 4 notches](../../docs/mirror_mount_kinematic_coupon.png)
 
-Four stations with the body's double nut stack, slots **2.4 / 2.6 / 2.8 / 3.0** thick (`nut_z_fit` 0.1 / 0.3 / 0.5 / 0.7 over the 2.3 nut, whole layers at 0.2), marked by 1 to 4 notches on the top edge. A bridged slot roof sags, so the thinnest slot may not take a nut. Find the thinnest station where both nuts go in, set `nut_z_fit` to it, and try the 60° trick on it: an M3 screw through both nuts should reach a position that turns firm but smooth.
+Four stations with the body's double nut stack, slots **2.4 / 2.56 / 2.72 / 2.88** thick (`nut_z_fit` 0.1 / 0.26 / 0.42 / 0.58 over the 2.3 nut, whole layers at 0.16; the console prints them for your `layer_h`), marked by 1 to 4 notches on the top edge. The slot roofs have the same bridging layers as the body; a bridged roof can still sag a little, so the thinnest slot may not take a nut. Find the thinnest station where both nuts go in, set `nut_z_fit` to it, and try the 60° trick on it: an M3 screw through both nuts should reach a position that turns firm but smooth.
 
 ## Hardware
 

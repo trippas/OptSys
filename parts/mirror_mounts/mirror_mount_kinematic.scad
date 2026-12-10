@@ -63,7 +63,7 @@ lip_t = 0.8; // [0.4:0.1:2]
 // Steel balls (bicycle shop)
 ball = "3/16in"; // [3/16in:3/16 in (Ø4.76), 5/32in:5/32 in (Ø3.97)]
 // Axial play of the adjuster nut slots: the slot is the nut thickness plus this, rounded up to whole layers. Choose it with part = nut_coupon
-nut_z_fit = 0.1; // [0:0.05:0.8]
+nut_z_fit = 0.1; // [0:0.01:0.8]
 // Lateral clearance of every nut slot (added to across flats)
 nut_fit = 0.15; // [0:0.05:0.5]
 
@@ -90,7 +90,7 @@ edge_chamfer = 0.5; // [0:0.1:1.5]
 /* [Quality] */
 $fn = 96;
 // Layer height of the print: the adjuster nut slots are snapped to it
-layer_h = 0.2; // [0.08:0.04:0.32]
+layer_h = 0.16; // [0.08:0.04:0.32]
 // Steps of the edge chamfer (5 -> 0.1 mm)
 chamfer_steps = 5;
 
@@ -242,13 +242,20 @@ module pin_groove(c, ang, z_face, up) {
 }
 
 // Slot for a nut with its axis along Z at c = [x, y], flats facing dir,
-// open toward dir (a unit 2D vector), from z0 to z0 + t.
+// open toward dir (a unit 2D vector), from z0 to z0 + t. Its ceiling gets
+// the two bridging layers of the screw hole (printed with +Z up): layer 1
+// spans the slot from side wall to side wall and leaves a strip across it
+// as wide as the hole, layer 2 leaves a square.
 module nut_slot_t(c, dir, z0, t = tz) {
     a = atan2(dir[1], dir[0]);
-    translate([c[0], c[1], z0]) linear_extrude(t) hull() {
-        rotate(a + 30) circle(d = ac3, $fn = 6);
-        translate(dir * S) rotate(a + 30) circle(d = ac3, $fn = 6);
+    translate([c[0], c[1], z0]) {
+        linear_extrude(t) nut_slot2d(a);
+        translate([0, 0, t - eps]) rotate(a + 90) bridge_layers(clearance_d(adj), layer_h) rotate(-a - 90) nut_slot2d(a);
     }
+}
+module nut_slot2d(a) hull() {
+    rotate(a + 30) circle(d = ac3, $fn = 6);
+    rotate(a) translate([S, 0]) rotate(30) circle(d = ac3, $fn = 6);
 }
 
 // --- parts ------------------------------------------------------------------------
@@ -313,7 +320,8 @@ module nut_coupon() {
             x = (i + 0.5) * pitch_x;
             z1 = to_layers(wall);
             translate([x, by / 2, -1]) cylinder(d = clearance_d(adj), h = h + 2, $fn = 32);
-            for (z = [z1, z1 + n_pitch * pitch]) nut_slot_t([x, by / 2], [0, 1], z, tzs[i]);
+            z2 = z1 + floor(n_pitch * pitch / layer_h + 1e-6) * layer_h;   // on the layers, as in the body
+            for (z = [z1, z2]) nut_slot_t([x, by / 2], [0, 1], z, tzs[i]);
             for (k = [0:i]) translate([x + (k - i / 2) * 1.5, 0, h]) rotate([0, 45, 0]) cube(1.2, center = true);
         }
     }
