@@ -1,6 +1,6 @@
 # Lens cage plate
 
-*Part of [OptSys](../../README.md). For the 16 / 30 mm standards see the [small lens cage plate](lens_cage_plate_small.md); for an XY centering plate, the [30 mm XY plate](xy_cage_plate.md).*
+*Part of [OptSys](../../README.md). For the 16 / 30 mm standards see the [small lens cage plate](lens_cage_plate_small.md); for an XY centering plate, the [30 mm XY plate](xy_cage_plate.md); for fine focus of an objective along the axis, the [30 mm focus plate](focus_cage_plate.md).*
 
 An OpenSCAD lens mount plate for a rod-based optical cage system. Each plate holds a lens with a threaded retaining ring (or works as a receptor for [QM quick-mount lens adapters](../quick_mount/README.md)), can carry a magnetic bellows on either face, and clamps onto four steel rods with compliant clamps. Printed in a single material (PLA / PETG).
 
