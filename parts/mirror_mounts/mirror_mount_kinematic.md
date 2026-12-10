@@ -27,7 +27,7 @@ From the open corner of the L: the inner fillet and the adjuster nut slots on th
 Single material, **PETG** preferred (constant spring load). No supports.
 
 - **Body** on its back face: the screw holes are vertical, the adjuster nut slots are horizontal with flat bridged ceilings (5.6 span) snapped to the layers of `layer_h` (0.16: set it to your layer height). The screw hole starts on two bridging layers, as in the [thumbscrews](../thumbscrews/README.md): layer 1 spans the slot from side wall to side wall and leaves a strip as wide as the hole, layer 2 bridges the strip and leaves a square, so the hole never hangs in the air and the ceiling sags less. The pin groove opens on the bed and the post nut slot on top (the nut drops in, corner down).
-- **Plate** on its back face, front up: the ball cones open on the bed (45° walls), the bore lip is a short overhang.
+- **Plate** on its **front face**: the lip prints first, so the optic seat (the back of the lip) is a flat top surface instead of an overhang that could sag and tilt the optic, and the front face, where a cut mirror is taped, is the flattest face of the part. The bore and the ball cones open upward, the pin groove and the set screw nut slot open on the bed (round roof of about 1, flat roof of about 3).
 - **Print the nut coupon first** (`part = nut_coupon`, below) in the same material and settings.
 
 ### Nut slot coupon

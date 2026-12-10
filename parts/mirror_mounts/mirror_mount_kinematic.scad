@@ -31,7 +31,8 @@
 //
 //  Everything scales with the size S (30 for a 12.7 optic) in the
 //  proportions of the reference. Single material (PETG preferred: constant
-//  spring load). Body and plate printed on their back faces.
+//  spring load). Body printed on its back face, plate on its front face
+//  (the optic seat on the lip is then a flat top surface, not an overhang).
 //
 //  Coordinates: optical axis +Z through the origin, plate front face at
 //  z = 0 (the highest Z), body behind it. Front view: elbow at +X / -Y.
@@ -375,5 +376,5 @@ module cut() {
 
 if (part == "assembly") { cut() assembly(); if (show_dims) %dims(); }
 else if (part == "body") translate([0, 0, -zbb]) body();
-else if (part == "plate") translate([0, 0, t_p]) plate();
+else if (part == "plate") rotate([180, 0, 0]) plate();   // front face on the bed
 else if (part == "nut_coupon") nut_coupon();
