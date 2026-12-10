@@ -23,6 +23,8 @@ Owner preferences:
   and the slot filter holder (approved exceptions).
 - Captive nuts (nut 3.5 mm from the edge), never heat-set inserts; no dowel pins.
 - Post mount at the bottom by default; magnets in blind holes by default.
+- Post mount: the screw hole stops at the captive nut (solid wall behind it, the set
+  screw bottoms there and locks); the set screw length is echoed.
 - Dimensions for the user: `echo` and preview-only `%` annotations behind `show_dims`;
   never engraved or present in the exported part.
 - Customizer groups ordered by use: Output, Standard and the main interface first;

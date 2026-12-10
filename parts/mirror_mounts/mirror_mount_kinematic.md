@@ -6,27 +6,27 @@
 
 A small tip/tilt mount on a post, for a round optic (Ø12.7 by default, any diameter) or a cut mirror. Modelled on the Edmund Optics TechSpec SM kinematic mounts (2-screw, #34720 / #34722): an L-shaped fixed body and a square plate in front of it; the beam passes through the open corner of the L. Design note: [`docs/design/mirror_mount_kinematic.md`](../../docs/design/mirror_mount_kinematic.md).
 
-From the open corner of the L: the inner fillet, the adjuster nut slots on the side faces and the post nut slot on the back.
+From the open corner of the L: the inner fillet and the adjuster nut slots on the side faces.
 
 ![The mount seen from the open corner of the L body](../../docs/mirror_mount_kinematic_back.png)
 
 ## How it works
 
-- **Kinematics:** three **steel balls** (3/16 in from a bicycle shop, or 5/32 in) at mid-gap. **P**, the pivot, sits at the elbow of the L between a cone in the plate and a cone in the body. **A** (top of the vertical leg, tilt about X) and **B** (end of the horizontal leg, tilt about Y) are glued into cones in the plate back; the flat tip of an M3 cap screw pushes each one through the body. Levers 19.8 at the 30 size: **25 mrad (1.4°) per turn** of an M3 × 0.5 (the beam turns twice as much); about +5.5° / −3.4° of tilt (forward: the M3 × 20 screws; back: the plate edge touches the body).
-- **Double nut adjusters:** each screw runs through **two captive nuts** exactly 8 × 0.5 apart, in side slots with little axial play (`nut_z_fit`, rounded up to whole layers of `layer_h`). The two nuts ~4 mm apart keep the screw parallel to its axis. A's nuts go in from the top face, B's from the left face.
+- **Kinematics:** three **steel balls** (3/16 in from a bicycle shop, or 5/32 in) at mid-gap. **P**, the pivot, sits at the elbow of the L between a cone in the plate and a cone in the body. **A** (top of the vertical leg, tilt about X) and **B** (end of the horizontal leg, tilt about Y) are glued into cones in the plate back; the flat tip of an M3 cap screw pushes each one through the body. Levers 19.8 at the 30 size: **25 mrad (1.4°) per turn** of an M3 × 0.5 (the beam turns twice as much); about +4.7° / −3.4° of tilt (forward: the M3 × 18 screws; back: the plate edge touches the body).
+- **Double nut adjusters:** each screw runs through **two captive nuts** exactly 8 × 0.5 apart, in side slots with little axial play (`nut_z_fit`, rounded up to whole layers of `layer_h`). The two nuts ~4 mm apart keep the screw parallel to its axis. A's nuts go in from the top face, B's from the left face, **corner first**: the slot opening is only as wide as the nut flats plus `nut_fit` (5.6), and the nut centres itself in the V at the closed end.
   - **Friction (no lock screws):** where a nut sits on the screw depends on where its thread starts relative to its flats, which is random. So the offset between the two nuts can't be printed; it is set at assembly. Take nut 2 (the one nearer the back) out and put it back **turned by 60°**, and try the other face too: 12 positions, each moving the thread phase by about 0.04 mm. Keep the one where the screw turns **firm but smooth**. The two nuts then press against opposite walls of their slots, which takes the backlash out of the thread and holds the setting.
 - **Spring:** one Ø4 extension spring at the elbow, on the diagonal (the same place as the reference), pulls the plate onto the balls: A and B each carry 0.23 of the load, P the rest. **No hooks:** a pin (steel wire, nail or paper clip, Ø2 × 8) crosses the last coil at each end and lies in an **open groove shaped like the pin**, across the spring channel, on the plate front and on the body back. The console prints the pin-to-pin distance and the length to cut the spring to (`spring_preload` 3 shorter).
 - **Optic** (`optic`):
   - `round`: bore `optic_d` + 0.3 with a 1 mm front lip; one **M3 set screw** (nylon tip, or a felt dot under a plain one) comes from the cut corner of the plate along the diagonal, through a captive nut dropped in from the front.
   - `flat`: a plain front face to tape a cut mirror on (double-sided foam tape).
-- **Post:** captive M4 nut in the bottom face, **under the optic axis**; an M4 stud goes into the post. The nut (a corner toward the front, so its slot roof is a 60° peak) slot opens on the back face, behind B's nuts. Its axis is 4 from the back face, so a Ø12.7 post overhangs the back by about 2.4: only part of the post top bears on the body.
-- **Size:** everything scales with the side `S` in the proportions of the reference: legs 0.34 S, inner fillet 0.28 S, optic centre 0.4 S from the left and top edges, plate 0.217 S thick. `S` is 30 for Ø12.7 and grows with the optic: 38.5 for Ø20, 49.5 for Ø25.4 (the aperture must clear the legs and the fillet). The body is 0.6 S deep or more, as the nut stacks need (19.7 at 30: the mount is 30 × 30 × 27.7).
+- **Post:** captive M4 nut in the bottom face, **halfway through the depth of the mount**; an **M4 set screw** goes through the nut and **bottoms on the wall behind it** (the hole stops at the nut), which locks it; the rest goes into the post. The nut drops in from the **body front**, so the plate hides its slot. It sits at the same depth as B's nuts, so it is shifted **1.1 toward +X** from the optic axis to keep 1.2 of wall to the V end of their slots (0 from Ø20 up, where the legs are wider).
+- **Size:** everything scales with the side `S` in the proportions of the reference: legs 0.34 S, inner fillet 0.28 S, optic centre 0.4 S from the left and top edges, plate 0.217 S thick. `S` is 30 for Ø12.7 and grows with the optic: 38.5 for Ø20, 49.5 for Ø25.4 (the aperture must clear the legs and the fillet). The body is 0.6 S deep or more, as the nut stacks need (18 at 30: the mount is 30 × 30 × 26).
 
 ## Printing
 
 Single material, **PETG** preferred (constant spring load). No supports.
 
-- **Body** on its back face: the screw holes are vertical, the adjuster nut slots are horizontal with flat bridged ceilings (6.4 span) snapped to the layers of `layer_h` (0.16: set it to your layer height). The screw hole starts on two bridging layers, as in the [thumbscrews](../thumbscrews/README.md): layer 1 spans the slot from side wall to side wall and leaves a strip as wide as the hole, layer 2 bridges the strip and leaves a square, so the hole never hangs in the air and the ceiling sags less. The pin groove and the post nut slot open on the bed.
+- **Body** on its back face: the screw holes are vertical, the adjuster nut slots are horizontal with flat bridged ceilings (5.6 span) snapped to the layers of `layer_h` (0.16: set it to your layer height). The screw hole starts on two bridging layers, as in the [thumbscrews](../thumbscrews/README.md): layer 1 spans the slot from side wall to side wall and leaves a strip as wide as the hole, layer 2 bridges the strip and leaves a square, so the hole never hangs in the air and the ceiling sags less. The pin groove opens on the bed and the post nut slot on top (the nut drops in, corner down).
 - **Plate** on its back face, front up: the ball cones open on the bed (45° walls), the bore lip is a short overhang.
 - **Print the nut coupon first** (`part = nut_coupon`, below) in the same material and settings.
 
@@ -34,7 +34,7 @@ Single material, **PETG** preferred (constant spring load). No supports.
 
 ![Nut slot coupon: four stations with 1 to 4 notches](../../docs/mirror_mount_kinematic_coupon.png)
 
-Four stations with the body's double nut stack, slots **2.4 / 2.56 / 2.72 / 2.88** thick (`nut_z_fit` 0.1 / 0.26 / 0.42 / 0.58 over the 2.3 nut, whole layers at 0.16; the console prints them for your `layer_h`), marked by 1 to 4 notches on the top edge. The slot roofs have the same bridging layers as the body; a bridged roof can still sag a little, so the thinnest slot may not take a nut. Find the thinnest station where both nuts go in, set `nut_z_fit` to it, and try the 60° trick on it: an M3 screw through both nuts should reach a position that turns firm but smooth.
+Four stations with the body's double nut stack, slots **2.4 / 2.56 / 2.72 / 2.88** thick (`nut_z_fit` 0.1 / 0.26 / 0.42 / 0.58 over the 2.3 nut, whole layers at 0.16; the console prints them for your `layer_h`), marked by 1 to 4 notches on the top edge. The slot roofs have the same bridging layers as the body; a bridged roof can still sag a little, so the thinnest slot may not take a nut. Find the thinnest station where both nuts go in, set `nut_z_fit` to it, and try the 60° trick on it: an M3 screw through both nuts should reach a position that turns firm but smooth. **Tested:** station 2 (`nut_z_fit` 0.26, PETG at 0.16 layers), now the default. That coupon had the nuts flats first (6.4 slot opening); the corner-first slots now in the body and the coupon have a shorter bridge, which sags less, so the value should still hold. The corner-first slot is also the first to hold the nut between parallel walls across its flats (`nut_fit` 0.2, as the other captive nut slots): reprint the coupon to check that the nuts slide in before printing the body.
 
 ## Hardware
 
@@ -42,20 +42,20 @@ For the defaults (the console prints the lengths for the current settings):
 
 | Item | Qty |
 |---|---|
-| M3 × 20 socket head cap screw (adjusters A, B) | 2 |
+| M3 × 18 socket head cap screw (adjusters A, B) | 2 |
 | M3 nut (two per adjuster) | 4 |
 | Steel ball 3/16 in (Ø4.76) | 3 |
-| Ø4 extension spring, cut to 21.3 | 1 |
+| Ø4 extension spring, cut to 19.6 | 1 |
 | Pin Ø2 × 8 (steel wire, nail, paper clip) | 2 |
 | M3 × 4 set screw, nylon tip, + M3 nut (`round`) | 1 |
-| M4 nut + M4 stud into the post | 1 |
+| M4 nut + M4 set screw, 5.2 + the post thread depth long (e.g. M4 × 10) | 1 |
 | Glue for the A and B balls (cyanoacrylate) | |
 
 ## Assembly
 
 1. Glue the A and B balls into their plate cones.
 2. Put two nuts into each adjuster stack (A from the top face, B from the left face) and thread the screws in from the back until the tips just show in the ball pockets.
-3. Put the M4 nut into the post slot from the back.
+3. Drop the M4 nut into the post slot from the body front and turn the M4 set screw in from the bottom until it bottoms on the wall behind the nut; screw the mount onto the post with the rest.
 4. Turn each adjuster's nut 2 to the position that gives the friction you want (see *Double nut adjusters*).
 5. Hook one end of the spring on a pin and lay the pin in the body back groove; pass the spring through the body.
 6. Put the P ball in the body cone, place the plate on the three balls, pull the spring through the plate with a hook and lay the second pin in the front groove.
@@ -65,7 +65,7 @@ For the defaults (the console prints the lengths for the current settings):
 
 - **Output:** `part` (`assembly`, `body`, `plate`, `nut_coupon`), `section` (cut through B and P, or through the post), `show_dims`.
 - **Optic:** `optic`, `optic_d`, `optic_t` (sets the height of the set screw), `optic_fit`, `lip_w`, `lip_t`.
-- **Adjusters:** `ball`, `nut_z_fit` (from the coupon), `nut_fit`.
+- **Adjusters:** `ball`, `nut_z_fit` 0.26 (from the coupon), `nut_fit` 0.2.
 - **Spring:** `pin_d`, `pin_l`, `spring_hole_d`, `spring_preload`.
 - **Body and plate:** `size_min` (30), `gap` (1.5), `corner_r`, `edge_chamfer`.
 - **Quality:** `layer_h` (the adjuster nut slots are snapped to it).
