@@ -62,8 +62,8 @@ lip_t = 0.8; // [0.4:0.1:2]
 /* [Adjusters] */
 // Steel balls (bicycle shop)
 ball = "3/16in"; // [3/16in:3/16 in (Ø4.76), 5/32in:5/32 in (Ø3.97)]
-// Axial play of the adjuster nut slots: the slot is the nut thickness plus this, rounded up to whole layers. Choose it with part = nut_coupon
-nut_z_fit = 0.1; // [0:0.01:0.8]
+// Axial play of the adjuster nut slots: the slot is the nut thickness plus this, rounded up to whole layers. Choose it with part = nut_coupon (0.26 tested: PETG, 0.16 layers)
+nut_z_fit = 0.26; // [0:0.01:0.8]
 // Lateral clearance of every nut slot (added to across flats)
 nut_fit = 0.15; // [0:0.05:0.5]
 
@@ -190,7 +190,7 @@ assert(!round_optic || T - r_bore >= wall - eps, "The optic bore is too close to
 assert(pin_l <= w - 1, str("pin_l must be at most ", w - 1, " (leg width - 1)"));
 post_b_wall = (0 - af4 / 2) - (B[0] + clearance_d(adj) / 2);
 assert(post_b_wall >= wall - eps, str("The post nut comes ", post_b_wall, " from screw B: raise size_min"));
-leg_wall = (w - ac3) / 2;
+leg_wall = (w - af3) / 2;
 assert(leg_wall >= wall - eps, str("The adjuster nut slots leave ", leg_wall, " to the leg edges: raise size_min or lower nut_fit"));
 assert(br / sqrt(2) - gap / 2 >= 0.5, "The balls would sit on the cone edges: lower gap (or use the larger balls)");
 assert(!round_optic || r_ap >= 1, "The lip closes the aperture: lower lip_w or raise optic_d");
@@ -241,11 +241,12 @@ module pin_groove(c, ang, z_face, up) {
     }
 }
 
-// Slot for a nut with its axis along Z at c = [x, y], flats facing dir,
-// open toward dir (a unit 2D vector), from z0 to z0 + t. Its ceiling gets
-// the two bridging layers of the screw hole (printed with +Z up): layer 1
-// spans the slot from side wall to side wall and leaves a strip across it
-// as wide as the hole, layer 2 leaves a square.
+// Slot for a nut with its axis along Z at c = [x, y], a corner toward dir,
+// open toward dir (a unit 2D vector), from z0 to z0 + t: the opening is as
+// wide as the flats and the nut centres itself in the V at the closed end.
+// Its ceiling gets the two bridging layers of the screw hole (printed with
+// +Z up): layer 1 spans the slot from side wall to side wall and leaves a
+// strip across it as wide as the hole, layer 2 leaves a square.
 module nut_slot_t(c, dir, z0, t = tz) {
     a = atan2(dir[1], dir[0]);
     translate([c[0], c[1], z0]) {
@@ -254,8 +255,8 @@ module nut_slot_t(c, dir, z0, t = tz) {
     }
 }
 module nut_slot2d(a) hull() {
-    rotate(a + 30) circle(d = ac3, $fn = 6);
-    rotate(a) translate([S, 0]) rotate(30) circle(d = ac3, $fn = 6);
+    rotate(a) circle(d = ac3, $fn = 6);
+    rotate(a) translate([S, 0]) circle(d = ac3, $fn = 6);
 }
 
 // --- parts ------------------------------------------------------------------------

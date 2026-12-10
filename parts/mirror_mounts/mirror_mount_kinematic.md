@@ -13,7 +13,7 @@ From the open corner of the L: the inner fillet, the adjuster nut slots on the s
 ## How it works
 
 - **Kinematics:** three **steel balls** (3/16 in from a bicycle shop, or 5/32 in) at mid-gap. **P**, the pivot, sits at the elbow of the L between a cone in the plate and a cone in the body. **A** (top of the vertical leg, tilt about X) and **B** (end of the horizontal leg, tilt about Y) are glued into cones in the plate back; the flat tip of an M3 cap screw pushes each one through the body. Levers 19.8 at the 30 size: **25 mrad (1.4°) per turn** of an M3 × 0.5 (the beam turns twice as much); about +5.5° / −3.4° of tilt (forward: the M3 × 20 screws; back: the plate edge touches the body).
-- **Double nut adjusters:** each screw runs through **two captive nuts** exactly 8 × 0.5 apart, in side slots with little axial play (`nut_z_fit`, rounded up to whole layers of `layer_h`). The two nuts ~4 mm apart keep the screw parallel to its axis. A's nuts go in from the top face, B's from the left face.
+- **Double nut adjusters:** each screw runs through **two captive nuts** exactly 8 × 0.5 apart, in side slots with little axial play (`nut_z_fit`, rounded up to whole layers of `layer_h`). The two nuts ~4 mm apart keep the screw parallel to its axis. A's nuts go in from the top face, B's from the left face, **corner first**: the slot opening is only as wide as the nut flats (5.55), and the nut centres itself in the V at the closed end.
   - **Friction (no lock screws):** where a nut sits on the screw depends on where its thread starts relative to its flats, which is random. So the offset between the two nuts can't be printed; it is set at assembly. Take nut 2 (the one nearer the back) out and put it back **turned by 60°**, and try the other face too: 12 positions, each moving the thread phase by about 0.04 mm. Keep the one where the screw turns **firm but smooth**. The two nuts then press against opposite walls of their slots, which takes the backlash out of the thread and holds the setting.
 - **Spring:** one Ø4 extension spring at the elbow, on the diagonal (the same place as the reference), pulls the plate onto the balls: A and B each carry 0.23 of the load, P the rest. **No hooks:** a pin (steel wire, nail or paper clip, Ø2 × 8) crosses the last coil at each end and lies in an **open groove shaped like the pin**, across the spring channel, on the plate front and on the body back. The console prints the pin-to-pin distance and the length to cut the spring to (`spring_preload` 3 shorter).
 - **Optic** (`optic`):
@@ -26,7 +26,7 @@ From the open corner of the L: the inner fillet, the adjuster nut slots on the s
 
 Single material, **PETG** preferred (constant spring load). No supports.
 
-- **Body** on its back face: the screw holes are vertical, the adjuster nut slots are horizontal with flat bridged ceilings (6.4 span) snapped to the layers of `layer_h` (0.16: set it to your layer height). The screw hole starts on two bridging layers, as in the [thumbscrews](../thumbscrews/README.md): layer 1 spans the slot from side wall to side wall and leaves a strip as wide as the hole, layer 2 bridges the strip and leaves a square, so the hole never hangs in the air and the ceiling sags less. The pin groove and the post nut slot open on the bed.
+- **Body** on its back face: the screw holes are vertical, the adjuster nut slots are horizontal with flat bridged ceilings (5.55 span) snapped to the layers of `layer_h` (0.16: set it to your layer height). The screw hole starts on two bridging layers, as in the [thumbscrews](../thumbscrews/README.md): layer 1 spans the slot from side wall to side wall and leaves a strip as wide as the hole, layer 2 bridges the strip and leaves a square, so the hole never hangs in the air and the ceiling sags less. The pin groove and the post nut slot open on the bed.
 - **Plate** on its back face, front up: the ball cones open on the bed (45° walls), the bore lip is a short overhang.
 - **Print the nut coupon first** (`part = nut_coupon`, below) in the same material and settings.
 
@@ -34,7 +34,7 @@ Single material, **PETG** preferred (constant spring load). No supports.
 
 ![Nut slot coupon: four stations with 1 to 4 notches](../../docs/mirror_mount_kinematic_coupon.png)
 
-Four stations with the body's double nut stack, slots **2.4 / 2.56 / 2.72 / 2.88** thick (`nut_z_fit` 0.1 / 0.26 / 0.42 / 0.58 over the 2.3 nut, whole layers at 0.16; the console prints them for your `layer_h`), marked by 1 to 4 notches on the top edge. The slot roofs have the same bridging layers as the body; a bridged roof can still sag a little, so the thinnest slot may not take a nut. Find the thinnest station where both nuts go in, set `nut_z_fit` to it, and try the 60° trick on it: an M3 screw through both nuts should reach a position that turns firm but smooth.
+Four stations with the body's double nut stack, slots **2.4 / 2.56 / 2.72 / 2.88** thick (`nut_z_fit` 0.1 / 0.26 / 0.42 / 0.58 over the 2.3 nut, whole layers at 0.16; the console prints them for your `layer_h`), marked by 1 to 4 notches on the top edge. The slot roofs have the same bridging layers as the body; a bridged roof can still sag a little, so the thinnest slot may not take a nut. Find the thinnest station where both nuts go in, set `nut_z_fit` to it, and try the 60° trick on it: an M3 screw through both nuts should reach a position that turns firm but smooth. **Tested:** station 2 (`nut_z_fit` 0.26, PETG at 0.16 layers), now the default. That coupon had the nuts flats first (6.4 slot opening); the corner-first slots now in the body and the coupon have a shorter bridge, which sags less, so the value still holds.
 
 ## Hardware
 
@@ -65,7 +65,7 @@ For the defaults (the console prints the lengths for the current settings):
 
 - **Output:** `part` (`assembly`, `body`, `plate`, `nut_coupon`), `section` (cut through B and P, or through the post), `show_dims`.
 - **Optic:** `optic`, `optic_d`, `optic_t` (sets the height of the set screw), `optic_fit`, `lip_w`, `lip_t`.
-- **Adjusters:** `ball`, `nut_z_fit` (from the coupon), `nut_fit`.
+- **Adjusters:** `ball`, `nut_z_fit` 0.26 (from the coupon), `nut_fit`.
 - **Spring:** `pin_d`, `pin_l`, `spring_hole_d`, `spring_preload`.
 - **Body and plate:** `size_min` (30), `gap` (1.5), `corner_r`, `edge_chamfer`.
 - **Quality:** `layer_h` (the adjuster nut slots are snapped to it).
