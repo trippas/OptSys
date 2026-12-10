@@ -148,14 +148,18 @@ pocket = br + 0.3;                                // ball pocket depth (plate ag
 t3 = nut_t(adj);  af3 = nut_af(adj) + nut_fit;  ac3 = nut_ac(af3);
 function to_layers(x) = ceil(x / layer_h - 1e-6) * layer_h;
 tz = to_layers(t3 + nut_z_fit);                   // adjuster nut slot thickness, whole layers
-n_pitch = ceil((tz + wall) / pitch);
-nut_gap = n_pitch * pitch;                        // nut centre distance
 f1 = pocket + wall + tz / 2;                      // nut 1 centre below the body front
+n_min = ceil((tz + wall) / pitch);                // closest nut spacing, in pitches
+t_b = ceil(max(body_k * S, f1 + n_min * pitch + tz / 2 + wall) * 10) / 10;
+// Nut 2 as far back as the body allows (`wall` to the back face, one layer
+// spare for the layer snapping): the longer the span between the nuts, the
+// less the screw can tilt in them.
+n_pitch = floor((t_b - wall - layer_h - tz / 2 - f1) / pitch + 1e-6);
+nut_gap = n_pitch * pitch;                        // nut centre distance
 f2 = f1 + nut_gap;                                // nut 2
 t4 = nut_t(post);  af4 = nut_af(post) + nut_fit;  ac4 = nut_ac(af4);
 post_y = Bt + 3.5;                                // post nut centre, 3.5 from the bottom
 post_stop = 3.5 + (nut_t(post) + nut_fit) / 2;    // bottom face to the wall behind the nut
-t_b = ceil(max(body_k * S, f2 + tz / 2 + wall) * 10) / 10;
 zbb = zbf - t_b;                                  // body back face
 // Post nut: flats facing +-X, a corner toward the back; its slot opens on the
 // body front. It shares B's nut depths, so it moves off the optic axis
