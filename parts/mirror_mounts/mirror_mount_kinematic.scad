@@ -69,6 +69,8 @@ ball = "3/16in"; // [3/16in:3/16 in (Ø4.76), 5/32in:5/32 in (Ø3.97)]
 nut_z_fit = 0.26; // [0:0.01:0.8]
 // Lateral clearance of every nut slot (added to across flats)
 nut_fit = 0.2; // [0:0.05:0.5]
+// Screw length taken up by the thumbscrew knob on each adjuster (0 = bare cap screw): the console picks the screw length with it
+knob_l = 4; // [0:0.5:12]
 
 /* [Spring] */
 // Pin through the last coil at each end (steel wire, nail, paper clip)
@@ -105,7 +107,7 @@ leg_k    = 0.34;       // leg width / S
 fillet_k = 0.28;       // inner fillet radius / S
 optic_k  = 0.4;        // optic centre from the left and top edges / S
 plate_k  = 0.217;      // plate thickness / S
-body_k   = 0.6;        // minimum body depth / S
+body_k   = 0.466;      // minimum body depth / S (14 at S = 30: an M3 x 20 under a 4 mm thumbscrew knob)
 
 adj = "M3";            // adjuster screws (ISO 4762), pitch 0.5
 pitch = adjuster_pitch(adj);
@@ -189,8 +191,9 @@ set_len = screw_len_fit(3, d_face - r_bore, set_screw_lengths());
 
 // --- screws -----------------------------------------------------------------
 l_adj0 = (z_ball - br) - zbb;                     // back face to the ball (nominal)
-l_adj = screw_len(l_adj0 + 1.5);
-tilt_fwd = atan((l_adj - l_adj0) / lever);
+adj_travel = 3.5;                                 // forward screw travel past the nominal position, at least
+l_adj = screw_len(l_adj0 + knob_l + adj_travel);
+tilt_fwd = atan((l_adj - knob_l - l_adj0) / lever);
 tilt_back = atan(gap / (lever + c));                // the plate edge beyond A / B touches the body
 
 // --- checks ------------------------------------------------------------------
@@ -218,7 +221,7 @@ echo(str("Kinematic mount: ", S, " x ", S, ", depth ", t_p + gap + t_b,
          " (plate ", t_p, ", gap ", gap, ", body ", t_b, "); ",
          round_optic ? str("optic Ø", optic_d, " clear Ø", 2 * r_ap) : "flat face",
          "; levers ", lever, ", M3: ", round(adjuster_mrad(pitch, lever) * 10) / 10, " mrad/turn (beam x2)",
-         "; adjusters 2 x M3x", l_adj, " cap screw + 4 M3 nuts (tilt +", round(tilt_fwd * 10) / 10, " / -", round(tilt_back * 10) / 10, " deg)",
+         "; adjusters 2 x M3x", l_adj, " cap screw", knob_l > 0 ? str(" in a thumbscrew (knob ", knob_l, ")") : "", " + 4 M3 nuts (tilt +", round(tilt_fwd * 10) / 10, " / -", round(tilt_back * 10) / 10, " deg)",
          "; nut slots ", tz, " spaced ", n_pitch, " x ", pitch,
          "; spring pins Ø", pin_d, " x ", pin_l, " at ", round(pin_pin * 10) / 10, ": cut the spring to ", round((pin_pin - spring_preload) * 10) / 10,
          " (load A ", round(share_a * 100) / 100, " B ", round(share_b * 100) / 100, ")",

@@ -12,15 +12,15 @@ From the open corner of the L: the inner fillet and the adjuster nut slots on th
 
 ## How it works
 
-- **Kinematics:** three **steel balls** (3/16 in from a bicycle shop, or 5/32 in) at mid-gap. **P**, the pivot, sits at the elbow of the L between a cone in the plate and a cone in the body. **A** (top of the vertical leg, tilt about X) and **B** (end of the horizontal leg, tilt about Y) are glued into cones in the plate back; the flat tip of an M3 cap screw pushes each one through the body. Levers 19.8 at the 30 size: **25 mrad (1.4°) per turn** of an M3 × 0.5 (the beam turns twice as much); about +4.7° / −3.4° of tilt (forward: the M3 × 18 screws; back: the plate edge touches the body).
-- **Double nut adjusters:** each screw runs through **two captive nuts** exactly 20 × 0.5 = 10 apart (at the 30 size: nut 1 just behind the ball pocket, nut 2 as far back as the body allows), in side slots with little axial play (`nut_z_fit`, rounded up to whole layers of `layer_h`). The long span between the nuts keeps the screw parallel to its axis. A's nuts go in from the top face, B's from the left face, **corner first**: the slot opening is only as wide as the nut flats plus `nut_fit` (5.6), and the nut centres itself in the V at the closed end.
+- **Kinematics:** three **steel balls** (3/16 in from a bicycle shop, or 5/32 in) at mid-gap. **P**, the pivot, sits at the elbow of the L between a cone in the plate and a cone in the body. **A** (top of the vertical leg, tilt about X) and **B** (end of the horizontal leg, tilt about Y) are glued into cones in the plate back; the flat tip of an M3 cap screw pushes each one through the body. Levers 19.8 at the 30 size: **25 mrad (1.4°) per turn** of an M3 × 0.5 (the beam turns twice as much); about +10.4° / −3.4° of tilt (forward: 3.6 of travel on the M3 × 20 screws under a 4 mm [thumbscrew](../thumbscrews/README.md) knob, `knob_l`; back: the plate edge touches the body).
+- **Double nut adjusters:** each screw runs through **two captive nuts** exactly 12 × 0.5 = 6 apart (at the 30 size: nut 1 just behind the ball pocket, nut 2 as far back as the body allows), in side slots with little axial play (`nut_z_fit`, rounded up to whole layers of `layer_h`). The long span between the nuts keeps the screw parallel to its axis. A's nuts go in from the top face, B's from the left face, **corner first**: the slot opening is only as wide as the nut flats plus `nut_fit` (5.6), and the nut centres itself in the V at the closed end.
   - **Friction (no lock screws):** where a nut sits on the screw depends on where its thread starts relative to its flats, which is random. So the offset between the two nuts can't be printed; it is set at assembly. Take nut 2 (the one nearer the back) out and put it back **turned by 60°**, and try the other face too: 12 positions, each moving the thread phase by about 0.04 mm. Keep the one where the screw turns **firm but smooth**. The two nuts then press against opposite walls of their slots, which takes the backlash out of the thread and holds the setting.
 - **Spring:** one Ø4 extension spring at the elbow, on the diagonal (the same place as the reference), pulls the plate onto the balls: A and B each carry 0.23 of the load, P the rest. **No hooks:** a pin (steel wire, nail or paper clip, Ø2 × 8) crosses the last coil at each end and lies in an **open groove shaped like the pin**, across the spring channel, on the plate front and on the body back. The console prints the pin-to-pin distance and the length to cut the spring to (`spring_preload` 3 shorter).
 - **Optic** (`optic`):
   - `round`: bore `optic_d` + 0.3 with a 1 mm front lip; one **M3 set screw** (nylon tip, or a felt dot under a plain one) comes from the cut corner of the plate along the diagonal, through a captive nut dropped in from the front.
   - `flat`: a plain front face to tape a cut mirror on (double-sided foam tape).
-- **Post:** captive M4 nut in the bottom face, **halfway through the depth of the mount**; an **M4 set screw** goes through the nut and **bottoms on the wall behind it** (the hole stops at the nut), which locks it; the rest goes into the post. The nut drops in from the **body front**, so the plate hides its slot. It sits at the same depth as B's nuts, so it is shifted **1.1 toward +X** from the optic axis to keep 1.2 of wall to the V end of their slots (0 from Ø20 up, where the legs are wider).
-- **Size:** everything scales with the side `S` in the proportions of the reference: legs 0.34 S, inner fillet 0.28 S, optic centre 0.4 S from the left and top edges, plate 0.217 S thick. `S` is 30 for Ø12.7 and grows with the optic: 38.5 for Ø20, 49.5 for Ø25.4 (the aperture must clear the legs and the fillet). The body is 0.6 S deep or more, as the nut stacks need (18 at 30: the mount is 30 × 30 × 26).
+- **Post:** captive M4 nut in the bottom face, **as near mid-depth as the body allows** (4.1 behind the body front at the 30 size); an **M4 set screw** goes through the nut and **bottoms on the wall behind it** (the hole stops at the nut), which locks it; the rest goes into the post. The nut drops in from the **body front**, so the plate hides its slot. It sits at the same depth as B's nuts, so it is shifted **1.1 toward +X** from the optic axis to keep 1.2 of wall to the V end of their slots (0 from Ø20 up, where the legs are wider).
+- **Size:** everything scales with the side `S` in the proportions of the reference: legs 0.34 S, inner fillet 0.28 S, optic centre 0.4 S from the left and top edges, plate 0.217 S thick. `S` is 30 for Ø12.7 and grows with the optic: 38.5 for Ø20, 49.5 for Ø25.4 (the aperture must clear the legs and the fillet). The body is 0.466 S deep or more, as the nut stacks need (14 at 30, so an M3 × 20 under a 4 mm thumbscrew knob has 3.6 of travel: the mount is 30 × 30 × 22).
 
 ## Printing
 
@@ -42,10 +42,10 @@ For the defaults (the console prints the lengths for the current settings):
 
 | Item | Qty |
 |---|---|
-| M3 × 18 socket head cap screw (adjusters A, B) | 2 |
+| M3 × 20 socket head cap screw in an M3 [thumbscrew](../thumbscrews/README.md) knob (adjusters A, B; the console gives the length for `knob_l`) | 2 |
 | M3 nut (two per adjuster) | 4 |
 | Steel ball 3/16 in (Ø4.76) | 3 |
-| Ø4 extension spring, cut to 19.6 | 1 |
+| Ø4 extension spring, cut to 15.6 | 1 |
 | Pin Ø2 × 8 (steel wire, nail, paper clip) | 2 |
 | M3 × 4 set screw, nylon tip, + M3 nut (`round`) | 1 |
 | M4 nut + M4 set screw, 5.2 + the post thread depth long (e.g. M4 × 10) | 1 |
@@ -65,7 +65,7 @@ For the defaults (the console prints the lengths for the current settings):
 
 - **Output:** `part` (`assembly`, `body`, `plate`, `nut_coupon`), `section` (cut through B and P, or through the post), `show_dims`.
 - **Optic:** `optic`, `optic_d`, `optic_t` (sets the height of the set screw), `optic_fit`, `lip_w`, `lip_t`.
-- **Adjusters:** `ball`, `nut_z_fit` 0.26 (from the coupon), `nut_fit` 0.2.
+- **Adjusters:** `ball`, `nut_z_fit` 0.26 (from the coupon), `nut_fit` 0.2, `knob_l` 4 (screw length taken up by the thumbscrew knob).
 - **Spring:** `pin_d`, `pin_l`, `spring_hole_d`, `spring_preload`.
 - **Body and plate:** `size_min` (30), `gap` (1.5), `corner_r`, `edge_chamfer`.
 - **Quality:** `layer_h` (the adjuster nut slots are snapped to it).
