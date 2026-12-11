@@ -31,7 +31,8 @@
 //
 //  Everything scales with the size S (30 for a 12.7 optic) in the
 //  proportions of the reference. Single material (PETG preferred: constant
-//  spring load). Body and plate printed on their back faces.
+//  spring load). Body printed on its back face, plate on its front face
+//  (the optic seat on the lip is then a flat top surface, not an overhang).
 //
 //  Coordinates: optical axis +Z through the origin, plate front face at
 //  z = 0 (the highest Z), body behind it. Front view: elbow at +X / -Y.
@@ -68,6 +69,8 @@ ball = "3/16in"; // [3/16in:3/16 in (Ø4.76), 5/32in:5/32 in (Ø3.97)]
 nut_z_fit = 0.26; // [0:0.01:0.8]
 // Lateral clearance of every nut slot (added to across flats)
 nut_fit = 0.2; // [0:0.05:0.5]
+// Screw length taken up by the thumbscrew knob on each adjuster (0 = bare cap screw): the console picks the screw length with it
+knob_l = 4; // [0:0.5:12]
 
 /* [Spring] */
 // Pin through the last coil at each end (steel wire, nail, paper clip)
@@ -104,7 +107,7 @@ leg_k    = 0.34;       // leg width / S
 fillet_k = 0.28;       // inner fillet radius / S
 optic_k  = 0.4;        // optic centre from the left and top edges / S
 plate_k  = 0.217;      // plate thickness / S
-body_k   = 0.6;        // minimum body depth / S
+body_k   = 0.466;      // minimum body depth / S (14 at S = 30: an M3 x 20 under a 4 mm thumbscrew knob)
 
 adj = "M3";            // adjuster screws (ISO 4762), pitch 0.5
 pitch = adjuster_pitch(adj);
@@ -148,14 +151,18 @@ pocket = br + 0.3;                                // ball pocket depth (plate ag
 t3 = nut_t(adj);  af3 = nut_af(adj) + nut_fit;  ac3 = nut_ac(af3);
 function to_layers(x) = ceil(x / layer_h - 1e-6) * layer_h;
 tz = to_layers(t3 + nut_z_fit);                   // adjuster nut slot thickness, whole layers
-n_pitch = ceil((tz + wall) / pitch);
-nut_gap = n_pitch * pitch;                        // nut centre distance
 f1 = pocket + wall + tz / 2;                      // nut 1 centre below the body front
+n_min = ceil((tz + wall) / pitch);                // closest nut spacing, in pitches
+t_b = ceil(max(body_k * S, f1 + n_min * pitch + tz / 2 + wall) * 10) / 10;
+// Nut 2 as far back as the body allows (`wall` to the back face, one layer
+// spare for the layer snapping): the longer the span between the nuts, the
+// less the screw can tilt in them.
+n_pitch = floor((t_b - wall - layer_h - tz / 2 - f1) / pitch + 1e-6);
+nut_gap = n_pitch * pitch;                        // nut centre distance
 f2 = f1 + nut_gap;                                // nut 2
 t4 = nut_t(post);  af4 = nut_af(post) + nut_fit;  ac4 = nut_ac(af4);
 post_y = Bt + 3.5;                                // post nut centre, 3.5 from the bottom
 post_stop = 3.5 + (nut_t(post) + nut_fit) / 2;    // bottom face to the wall behind the nut
-t_b = ceil(max(body_k * S, f2 + tz / 2 + wall) * 10) / 10;
 zbb = zbf - t_b;                                  // body back face
 // Post nut: flats facing +-X, a corner toward the back; its slot opens on the
 // body front. It shares B's nut depths, so it moves off the optic axis
@@ -163,8 +170,11 @@ zbb = zbf - t_b;                                  // body back face
 // reaches ac3 / 2 past B at B's height, less beside it (60 deg flanks).
 b_reach = ac3 / 2 - max(0, B[1] - (post_y + (t4 + nut_fit) / 2)) / sqrt(3);
 post_x = max(0, B[0] + b_reach + wall + af4 / 2);
-// Halfway through the whole mount, inside the body and `wall` from the back.
-post_z = max(min(-(t_p + gap + t_b) / 2, zbf - ac4 / 2), zbb + wall + ac4 / 2);
+// Halfway through the whole mount, but at least 2 more behind the body front
+// than the nut needs, so the washer between the post and the body does not
+// stand out in front of the body; inside the body and `wall` from the back.
+post_front = ac4 / 2 + 2;                         // least post axis distance behind the body front
+post_z = max(min(-(t_p + gap + t_b) / 2, zbf - post_front), zbb + wall + ac4 / 2);
 // Slot from z0 to z0 + tz with z0 snapped to the layers of a print on `bed`.
 function slot_z0(zc, bed) = bed + floor((zc - tz / 2 - bed) / layer_h + 1e-6) * layer_h;
 
@@ -184,8 +194,9 @@ set_len = screw_len_fit(3, d_face - r_bore, set_screw_lengths());
 
 // --- screws -----------------------------------------------------------------
 l_adj0 = (z_ball - br) - zbb;                     // back face to the ball (nominal)
-l_adj = screw_len(l_adj0 + 1.5);
-tilt_fwd = atan((l_adj - l_adj0) / lever);
+adj_travel = 3.5;                                 // forward screw travel past the nominal position, at least
+l_adj = screw_len(l_adj0 + knob_l + adj_travel);
+tilt_fwd = atan((l_adj - knob_l - l_adj0) / lever);
 tilt_back = atan(gap / (lever + c));                // the plate edge beyond A / B touches the body
 
 // --- checks ------------------------------------------------------------------
@@ -213,7 +224,7 @@ echo(str("Kinematic mount: ", S, " x ", S, ", depth ", t_p + gap + t_b,
          " (plate ", t_p, ", gap ", gap, ", body ", t_b, "); ",
          round_optic ? str("optic Ø", optic_d, " clear Ø", 2 * r_ap) : "flat face",
          "; levers ", lever, ", M3: ", round(adjuster_mrad(pitch, lever) * 10) / 10, " mrad/turn (beam x2)",
-         "; adjusters 2 x M3x", l_adj, " cap screw + 4 M3 nuts (tilt +", round(tilt_fwd * 10) / 10, " / -", round(tilt_back * 10) / 10, " deg)",
+         "; adjusters 2 x M3x", l_adj, " cap screw", knob_l > 0 ? str(" in a thumbscrew (knob ", knob_l, ")") : "", " + 4 M3 nuts (tilt +", round(tilt_fwd * 10) / 10, " / -", round(tilt_back * 10) / 10, " deg)",
          "; nut slots ", tz, " spaced ", n_pitch, " x ", pitch,
          "; spring pins Ø", pin_d, " x ", pin_l, " at ", round(pin_pin * 10) / 10, ": cut the spring to ", round((pin_pin - spring_preload) * 10) / 10,
          " (load A ", round(share_a * 100) / 100, " B ", round(share_b * 100) / 100, ")",
@@ -371,5 +382,5 @@ module cut() {
 
 if (part == "assembly") { cut() assembly(); if (show_dims) %dims(); }
 else if (part == "body") translate([0, 0, -zbb]) body();
-else if (part == "plate") translate([0, 0, t_p]) plate();
+else if (part == "plate") rotate([180, 0, 0]) plate();   // front face on the bed
 else if (part == "nut_coupon") nut_coupon();
