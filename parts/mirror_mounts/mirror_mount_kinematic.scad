@@ -8,12 +8,18 @@
 //  the beam passes through the open corner of the L. Design note:
 //  docs/design/mirror_mount_kinematic.md.
 //
-//  Kinematics: three steel balls at mid-gap. A and B are glued into 90 deg
-//  cones in the plate back; the flat tips of two stock M3 x 0.5 cap screws
-//  push on them through the body. P sits between a cone in the plate and a
-//  cone in the body. One extension spring at the elbow pulls the plate onto
-//  the balls; a pin crosses its last coil at each end, lying in an open
-//  groove on the plate front and on the body back.
+//  Kinematics (Kelvin: cone, groove, flat): three steel balls at mid-gap.
+//  P sits between a cone in the plate and a cone in the body. The balls of
+//  A and B ride on the tips of two stock M3 x 0.5 cap screws, in a 140 deg
+//  cone turned in each tip, and push the plate on a flat (A: a square of
+//  microscope slide glued in a pocket) and in a V groove toward P (B: two
+//  hard steel rods slid into holes from the plate edge). The groove stops
+//  the plate turning about P and the screw turns under its ball. Without a
+//  lathe the balls lie loose in the body (seats = kelvin_loose); the basic
+//  version glues them in plate cones (seats = cones). One extension spring
+//  at the elbow pulls the plate onto the balls; a pin crosses its last coil
+//  at each end, lying in an open groove on the plate front and on the body
+//  back.
 //
 //  Adjusters: each screw runs through two captive nuts n * pitch apart, in
 //  slots with little axial play (whole layers). The thread of each nut
@@ -63,6 +69,8 @@ lip_w = 1; // [0.5:0.1:3]
 lip_t = 0.8; // [0.4:0.1:2]
 
 /* [Adjusters] */
+// Ball seats of A and B. Kelvin: B in a V groove of two rods, A on a glass flat, the balls on the screw tips (in a 140 deg cone turned in each tip, or loose in the body if there is no lathe). Cones: balls glued in plate cones (basic: the plate follows the screw tips a little)
+seats = "kelvin_tip"; // [kelvin_tip:Kelvin - balls in cones turned in the screw tips (lathe), kelvin_loose:Kelvin - balls loose in the body (no lathe), cones:Three cones - balls glued in the plate (basic)]
 // Steel balls (bicycle shop)
 ball = "3/16in"; // [3/16in:3/16 in (Ø4.76), 5/32in:5/32 in (Ø3.97)]
 // Axial play of the adjuster nut slots: the slot is the nut thickness plus this, rounded up to whole layers. Choose it with part = nut_coupon (0.26 tested: PETG, 0.16 layers)
@@ -71,11 +79,15 @@ nut_z_fit = 0.26; // [0:0.01:0.8]
 nut_fit = 0.2; // [0:0.05:0.5]
 // Screw length taken up by the thumbscrew knob on each adjuster (0 = bare cap screw): the console picks the screw length with it
 knob_l = 4; // [0:0.5:12]
+// Flat at A: side of the square cut from a microscope slide (glued in a pocket in the plate back)
+flat_w = 8; // [5:0.5:12]
+// Thickness of the slide (measure it)
+flat_t = 1; // [0.5:0.05:2]
 
 /* [Spring] */
-// Pin through the last coil at each end (steel wire, nail, paper clip)
+// Pins: one through the last coil at each end of the spring, and the two rods of the V groove at B (Kelvin: about 1.2 to 2.4 at the 30 size with 3/16 in balls)
 pin_d = 2; // [1:0.1:3]
-// Pin length (fits the groove; at most the leg width minus 1)
+// Pin length (fits the grooves; at most the leg width minus 1; Kelvin: 6 or more at the 30 size)
 pin_l = 8; // [4:0.5:20]
 // Spring channel diameter (Ø4 extension spring)
 spring_hole_d = 5; // [3:0.1:8]
@@ -114,6 +126,11 @@ pitch = adjuster_pitch(adj);
 post = "M4";
 pin_fit = 0.2;         // diametral clearance of the pin in its groove
 coil_w = 0.6;          // room for the spring wire over each pin
+ball_fit = 0.4;        // diametral clearance of the loose A / B balls in their body pockets
+flat_fit = 0.4;        // clearance of the glass square in its pocket
+ball_clear = 0.15;     // clearance around the groove ball in the plate (sets the rod hole opening)
+tip_cone_a = 140;      // included angle of the cone turned in the screw tips (kelvin_tip)
+tip_cone_d = 2;        // its diameter at the tip face
 
 round_optic = optic == "round";
 bd = ball_d(ball);
@@ -192,9 +209,34 @@ d_nut = r_bore + wall + tz / 2;                   // set screw nut centre from t
 d_face = d_nut + tz / 2 + wall;                   // corner face from the axis
 set_len = screw_len_fit(3, d_face - r_bore, set_screw_lengths());
 
+// --- ball seats -------------------------------------------------------------
+kelvin = seats != "cones";
+// B (Kelvin): V groove of two rods (the spring pins) along the line to P,
+// contacts at 45 deg as in a 90 deg cone. Each rod slides in from the left
+// edge into a hole that opens toward the ball through a slot narrower than
+// the rod, so the rod is held without glue.
+r_rg = (pin_d + pin_fit) / 2;                     // rod hole radius
+g_half = (br + pin_d / 2) / sqrt(2);              // rod axis from the groove line
+z_rod = z_ball + (br + pin_d / 2) / sqrt(2);      // rod axes
+rod_end = max(B[0] + pin_l / 2, L + pin_l);       // inner end of the rods (centred on B, inside the edge)
+rod_slide = 1.5;                                  // room for the ball to roll along the groove
+// hole opening: where the clearance sphere around the ball cuts the hole
+rod_D = br + pin_d / 2;  rod_R = br + ball_clear;
+rod_a = (rod_D * rod_D + r_rg * r_rg - rod_R * rod_R) / (2 * rod_D);
+rod_open = 2 * sqrt(max(0, r_rg * r_rg - rod_a * rod_a));
+// A (Kelvin): square of slide glass, the ball touching its face at z_ball + br.
+flat_p = flat_w + flat_fit;                       // glass pocket side
+Af = A - max(0, flat_p / 2 + wall - c) * [1, 1];  // pocket centre, in from the corner
+z_flat = z_ball + br;                             // glass face toward the ball
+// Ball centre above the screw tip face: on a flat tip one radius; in the
+// tip cone, the ball touches the cone wall inside its mouth.
+tip_al = tip_cone_a / 2;
+tip_rc = br * cos(tip_al);                        // contact ring radius in the tip cone
+tip_h = seats == "kelvin_tip" ? br * sin(tip_al) - (tip_cone_d / 2 - tip_rc) / tan(tip_al) : br;
+
 // --- screws -----------------------------------------------------------------
-l_adj0 = (z_ball - br) - zbb;                     // back face to the ball (nominal)
-adj_travel = 3.5;                                 // forward screw travel past the nominal position, at least
+l_adj0 = (z_ball - tip_h) - zbb;                  // back face to the screw tip (nominal)
+adj_travel = 3;                                   // forward screw travel past the nominal position, at least
 l_adj = screw_len(l_adj0 + knob_l + adj_travel);
 tilt_fwd = atan((l_adj - knob_l - l_adj0) / lever);
 tilt_back = atan(gap / (lever + c));                // the plate edge beyond A / B touches the body
@@ -219,6 +261,20 @@ assert(sp_fillet_wall >= wall - eps, str("The spring channel is ", sp_fillet_wal
 sp_post_wall = Sp[0] - r_s - (post_x + af4 / 2);
 assert(sp_post_wall >= wall - eps, str("The spring channel is ", sp_post_wall, " from the post nut: lower spring_hole_d"));
 assert(d_face <= -L * sqrt(2) - 1, "No room for the set screw nut in the corner: raise size_min");
+// distance from the origin to an axis-aligned rectangle (centre, half sides)
+function rect_dist(ctr, h) = norm([max(abs(ctr[0]) - h[0], 0), max(abs(ctr[1]) - h[1], 0)]);
+groove_edge = (B[1] - Bt) - (g_half + r_rg);
+assert(!kelvin || groove_edge >= wall - eps, str("The rod holes at B leave ", groove_edge, " to the plate edge: lower pin_d"));
+assert(!kelvin || rod_open < pin_d - 0.1, str("The rod holes at B open ", rod_open, " toward the ball: the ", pin_d, " rods would fall out; raise pin_d"));
+assert(!kelvin || (B[0] - rod_slide - (rod_end - pin_l) >= 1 && rod_end - (B[0] + rod_slide) >= 1), "The rods at B are too short for the ball: raise pin_l");
+assert(!kelvin || !round_optic || rect_dist([(rod_end + L) / 2, B[1]], [(rod_end - L) / 2, g_half + r_rg]) >= r_bore + wall - eps, "The rod holes at B come too close to the optic bore: lower pin_l");
+assert(!kelvin || !round_optic || rect_dist(Af, [flat_p / 2, flat_p / 2]) >= r_bore + wall - eps, "The glass pocket at A comes too close to the optic bore: lower flat_w");
+flat_margin = flat_w / 2 - (A[0] - Af[0]) - flat_fit / 2;   // contact to the nearest glass edge (the outer ones)
+assert(!kelvin || flat_margin >= 1.5, str("The ball touches the glass ", flat_margin, " from its edge: raise flat_w"));
+assert(!kelvin || z_flat + flat_t <= -wall, "The glass pocket at A leaves too little plate in front of it: lower flat_t, raise gap or use the smaller balls");
+assert(seats != "kelvin_tip" || tip_rc < tip_cone_d / 2, "The ball would sit on the rim of the screw tip cone: raise tip_cone_d");
+rod_roof = (z_rod - r_rg) + t_p;                  // plate over the rod holes (top skin of the print)
+assert(!kelvin || rod_roof >= 2 * layer_h - eps, str("Only ", rod_roof, " of plate over the rod holes at B: lower gap or pin_d, or use the 3/16 in balls"));
 
 echo(str("Kinematic mount: ", S, " x ", S, ", depth ", t_p + gap + t_b,
          " (plate ", t_p, ", gap ", gap, ", body ", t_b, "); ",
@@ -229,6 +285,10 @@ echo(str("Kinematic mount: ", S, " x ", S, ", depth ", t_p + gap + t_b,
          "; spring pins Ø", pin_d, " x ", pin_l, " at ", round(pin_pin * 10) / 10, ": cut the spring to ", round((pin_pin - spring_preload) * 10) / 10,
          " (load A ", round(share_a * 100) / 100, " B ", round(share_b * 100) / 100, ")",
          "; balls 3 x ", ball,
+         seats == "cones" ? " (A, B glued in the plate cones)"
+         : str(seats == "kelvin_tip" ? str(" (A, B in a ", tip_cone_a, " deg cone Ø", tip_cone_d, " turned in each screw tip)") : " (A, B loose in the body)",
+               "; B groove: 2 more pins Ø", pin_d, " x ", pin_l, " (hard: drill shanks) slid in from the plate's left edge",
+               "; A flat: slide glass ", flat_w, " x ", flat_w, " x ", flat_t, " glued in its pocket"),
          round_optic ? str("; set screw M3x", set_len, " (nylon tip) + M3 nut") : "",
          "; post: M4 nut from the body front, ", round(post_x * 100) / 100, " off the optic axis; M4 set screw ", round(post_stop * 10) / 10, " + the post thread depth long, tightened against the wall behind the nut"));
 if (round_optic && optic_t > t_p - lip_t)
@@ -285,7 +345,8 @@ module body() {
         for (s = [[A, [0, 1]], [B, [-1, 0]]]) {
             p = s[0];
             translate([p[0], p[1], zbb - 1]) cylinder(d = clearance_d(adj), h = t_b + 2, $fn = 32);
-            translate([p[0], p[1], zbf - pocket]) cylinder(d = bd + 1, h = pocket + 1, $fn = 48);
+            // ball pocket: holds the loose ball (kelvin_loose); clear of the ball otherwise
+            translate([p[0], p[1], zbf - pocket]) cylinder(d = bd + (seats == "kelvin_loose" ? ball_fit : 1), h = pocket + 1, $fn = 48);
             for (f = [f1, f2]) nut_slot_t([p[0], p[1]], s[1], slot_z0(zbf - f, zbb));
         }
         // pivot cone
@@ -306,8 +367,19 @@ module body() {
 module plate() {
     difference() {
         translate([0, 0, -t_p]) chamfered_extrude(t_p, edge_chamfer, chamfer_steps) plate2d();
-        // ball cones (A, B: balls glued; P: pivot)
-        for (p = [A, B, P]) translate([p[0], p[1], z_ball]) ball_cone_cut(bd, gap / 2 + 1);
+        // P: pivot cone; with seats = cones, A and B too (balls glued)
+        for (p = kelvin ? [P] : [A, B, P]) translate([p[0], p[1], z_ball]) ball_cone_cut(bd, gap / 2 + 1);
+        if (kelvin) {
+            // B: V groove toward P. Two rod holes from the left edge, opened
+            // toward the ball by the clearance around it (narrower than the
+            // rods, which stay held), the ball free to roll along the groove.
+            for (s = [-1, 1]) translate([L - 1, B[1] + s * g_half, z_rod]) rotate([0, 90, 0])
+                cylinder(r = r_rg, h = rod_end + 0.2 - (L - 1), $fn = 32);
+            hull() for (x = [-rod_slide, rod_slide], z = [z_ball, z_ball - 2])
+                translate([B[0] + x, B[1], z]) sphere(r = br + ball_clear, $fn = 48);
+            // A: pocket for the glass flat, open on the back
+            translate([Af[0], Af[1], -t_p - 1]) linear_extrude(z_flat + flat_t + t_p + 1) square(flat_p, center = true);
+        }
         // spring channel and pin groove on the front
         translate([Sp[0], Sp[1], -t_p - 1]) cylinder(r = r_s, h = t_p + 2, $fn = 48);
         pin_groove(Sp, 45, 0, true);
@@ -366,8 +438,12 @@ module dims() {
 module assembly() {
     color("SlateGray") render() body();
     color("Gainsboro") render() plate();
-    color("Silver") for (p = [A, B, P]) translate([p[0], p[1], z_ball]) sphere(d = bd, $fn = 32);
-    %for (p = [A, B]) translate([p[0], p[1], z_ball - br - l_adj]) {
+    color("Silver") {
+        for (p = [A, B, P]) translate([p[0], p[1], z_ball]) sphere(d = bd, $fn = 32);
+        if (kelvin) for (s = [-1, 1]) translate([rod_end - pin_l, B[1] + s * g_half, z_rod]) rotate([0, 90, 0]) cylinder(d = pin_d, h = pin_l, $fn = 16);
+    }
+    if (kelvin) color("LightCyan", 0.6) translate([Af[0] - flat_w / 2, Af[1] - flat_w / 2, z_flat]) cube([flat_w, flat_w, flat_t]);
+    %for (p = [A, B]) translate([p[0], p[1], z_ball - tip_h - l_adj]) {
         cylinder(d = 3, h = l_adj, $fn = 16);
         translate([0, 0, -cap_head_k(adj)]) cylinder(d = cap_head_d(adj), h = cap_head_k(adj), $fn = 24);
     }
