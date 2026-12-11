@@ -56,7 +56,7 @@ show_dims = true;
 
 /* [Optic] */
 // round: bore with a front lip and a corner set screw. flat: plain front face to tape a cut mirror on
-optic = "round"; // [round:Round optic (bore + set screw), flat:Flat face (cut mirror on tape)]
+optic = "round"; // [round:Round optic (bore + set screw), flat:Flat face (cut mirror on tape), open:L-shaped plate like the body (beamsplitter or window glued on the front face)]
 // Optic diameter (round). The mount grows above 30 when the optic needs it
 optic_d = 12.7; // [5:0.1:40]
 // Optic thickness (round): sets the height of the set screw
@@ -80,7 +80,7 @@ nut_fit = 0.2; // [0:0.05:0.5]
 // Screw length taken up by the thumbscrew knob on each adjuster (0 = bare cap screw): the console picks the screw length with it
 knob_l = 4; // [0:0.5:12]
 // Flat at A: side of the square cut from a microscope slide (glued in a pocket in the plate back)
-flat_w = 8; // [5:0.5:12]
+flat_w = 7; // [5:0.5:12]
 // Thickness of the slide (measure it)
 flat_t = 1; // [0.5:0.05:2]
 
@@ -133,6 +133,7 @@ tip_cone_a = 140;      // included angle of the cone turned in the screw tips (k
 tip_cone_d = 2;        // its diameter at the tip face
 
 round_optic = optic == "round";
+open_plate = optic == "open";                     // L plate: the beam passes through the open corner of both parts
 bd = ball_d(ball);
 br = bd / 2;
 
@@ -275,10 +276,17 @@ assert(!kelvin || z_flat + flat_t <= -wall, "The glass pocket at A leaves too li
 assert(seats != "kelvin_tip" || tip_rc < tip_cone_d / 2, "The ball would sit on the rim of the screw tip cone: raise tip_cone_d");
 rod_roof = (z_rod - r_rg) + t_p;                  // plate over the rod holes (top skin of the print)
 assert(!kelvin || rod_roof >= 2 * layer_h - eps, str("Only ", rod_roof, " of plate over the rod holes at B: lower gap or pin_d, or use the 3/16 in balls"));
+// L plate (open): the seats must keep `wall` to the inner edges of its legs
+assert(!(kelvin && open_plate) || (Af[0] - flat_p / 2) - x_in >= wall - eps, "The glass pocket at A comes too close to the inner edge of the L plate: lower flat_w");
+assert(!(kelvin && open_plate) || y_in - (B[1] + g_half + r_rg) >= wall - eps, "The rod holes at B come too close to the inner edge of the L plate: lower pin_d");
+// clear radius around the optical axis through the open corner of the L
+open_clear_r = min([for (a = [0:3:357], r = [0:0.1:S]) if (material(r * [cos(a), sin(a)])) r]);
 
 echo(str("Kinematic mount: ", S, " x ", S, ", depth ", t_p + gap + t_b,
          " (plate ", t_p, ", gap ", gap, ", body ", t_b, "); ",
-         round_optic ? str("optic Ø", optic_d, " clear Ø", 2 * r_ap) : "flat face",
+         round_optic ? str("optic Ø", optic_d, " clear Ø", 2 * r_ap)
+         : open_plate ? str("L plate, clear Ø", 2 * open_clear_r, " through the open corner: glue a beamsplitter (up to ", S, " x ", S, ") on the front face")
+         : "flat face",
          "; levers ", lever, ", M3: ", round(adjuster_mrad(pitch, lever) * 10) / 10, " mrad/turn (beam x2)",
          "; adjusters 2 x M3x", l_adj, " cap screw", knob_l > 0 ? str(" in a thumbscrew (knob ", knob_l, ")") : "", " + 4 M3 nuts (tilt +", round(tilt_fwd * 10) / 10, " / -", round(tilt_back * 10) / 10, " deg)",
          "; nut slots ", tz, " spaced ", n_pitch, " x ", pitch,
@@ -303,7 +311,8 @@ module body2d()
     }
 
 module plate2d()
-    offset(r = corner_r) offset(delta = -corner_r) difference() {
+    if (open_plate) body2d();
+    else offset(r = corner_r) offset(delta = -corner_r) difference() {
         translate([L, Bt]) square([S, S]);
         if (round_optic) rotate(135) translate([d_face, -S]) square([S, 2 * S]);
     }
@@ -448,6 +457,7 @@ module assembly() {
         translate([0, 0, -cap_head_k(adj)]) cylinder(d = cap_head_d(adj), h = cap_head_k(adj), $fn = 24);
     }
     if (round_optic) %translate([0, 0, -lip_t - optic_t]) cylinder(d = optic_d, h = optic_t);
+    if (open_plate) %translate([L, Bt, 0]) cube([S, S, 1]);   // beamsplitter on the front face
 }
 
 module cut() {
