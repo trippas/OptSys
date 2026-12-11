@@ -4,6 +4,10 @@
 
 ![Front of the compact kinematic mount: plate with the optic bore, the spring pin groove and the set screw nut in the cut corner](../../docs/mirror_mount_kinematic.png)
 
+The three plates on posts in post holders, with M3 [thumbscrews](../thumbscrews/README.md) on the adjusters: round optic, flat face with a cut mirror, L plate with a beamsplitter.
+
+![The three versions of the compact kinematic mount on posts: round optic, flat mirror and L plate with a beamsplitter](../../docs/mirror_mount_kinematic_family.png)
+
 A small tip/tilt mount on a post, for a round optic (Ø12.7 by default, any diameter) or a cut mirror. Modelled on the Edmund Optics TechSpec SM kinematic mounts (2-screw, #34720 / #34722): an L-shaped fixed body and a square plate in front of it; the beam passes through the open corner of the L. Design note: [`docs/design/mirror_mount_kinematic.md`](../../docs/design/mirror_mount_kinematic.md).
 
 From the open corner of the L: the inner fillet and the adjuster nut slots on the side faces.
@@ -16,6 +20,8 @@ From the open corner of the L: the inner fillet and the adjuster nut slots on th
   - **`kelvin_tip`** (default, needs a lathe): **Kelvin** layout. P in a cone, **B in a V groove** of two hard steel rods along the line to P (contacts at 45°), **A on a flat** (a 7 × 7 square of microscope slide glued in a pocket in the plate back). The A and B balls sit in a **140° cone turned in each screw tip** (Ø2 at the face, after facing it; the ball touches it at Ø1.6, inside the thread root), so they stay on the screw axes. The groove stops the plate turning about P and the screw turns under its ball without dragging it: no wobble. 3.4 of forward travel on the M3 × 20 (+9.8°).
   - **`kelvin_loose`** (no lathe): the same plate, the A and B balls loose in pockets in the body front, on the flat screw tips. The plate can still turn about P by the play of B's ball in its pocket (about ±0.3 mm, ±16 mrad), and above about +3.5° of tilt the ball can leave the screw tip flat: use it for small adjustments.
   - **`cones`** (basic): A and B glued in plate cones, as first printed. A screw tip that is not flat and square drags its ball, so the plate follows it in a small circle; face and grease the tips to reduce it.
+![Back of the plate with the Kelvin seats: the glass flat in its pocket (A), the two rods slid half way into their holes from the left edge (B), the pivot cone (P), with the three balls](../../docs/mirror_mount_kinematic_kelvin.png)
+
 - **Range:** Levers 19.8 at the 30 size: **25 mrad (1.4°) per turn** of an M3 × 0.5 (the beam turns twice as much); about +9.8° / −3.4° of tilt (forward: 3.4 of travel on the M3 × 20 screws under a 4 mm [thumbscrew](../thumbscrews/README.md) knob, `knob_l`, with the balls in the tip cones; 3.6 and +10.4° on flat tips; back: the plate edge touches the body).
 - **Double nut adjusters:** each screw runs through **two captive nuts** exactly 12 × 0.5 = 6 apart (at the 30 size: nut 1 just behind the ball pocket, nut 2 as far back as the body allows), in side slots with little axial play (`nut_z_fit`, rounded up to whole layers of `layer_h`). The long span between the nuts keeps the screw parallel to its axis. A's nuts go in from the top face, B's from the left face, **corner first**: the slot opening is only as wide as the nut flats plus `nut_fit` (5.6), and the nut centres itself in the V at the closed end.
   - **Friction (no lock screws):** where a nut sits on the screw depends on where its thread starts relative to its flats, which is random. So the offset between the two nuts can't be printed; it is set at assembly. Take nut 2 (the one nearer the back) out and put it back **turned by 60°**, and try the other face too: 12 positions, each moving the thread phase by about 0.04 mm. Keep the one where the screw turns **firm but smooth**. The two nuts then press against opposite walls of their slots, which takes the backlash out of the thread and holds the setting.
