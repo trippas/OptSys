@@ -75,6 +75,7 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 
 - Never commit to `main`: every change goes on a branch and a PR; the owner reviews and merges.
 - Commit only what the task changed; never commit `.presets_backup/`, STL, 3MF or G-code.
+- **Before pushing to a PR branch, check that the PR is still open** (`gh pr view <branch> --json state`). Commits pushed to a branch after its PR was merged never reach `main`: that happened with PR #40 (the mid-depth post nut and the post screw rule were lost until PR #44). Work after a merge goes on a new branch from `origin/main` (fetch first: the local `main` may be stale). When the owner merges, check that `git log origin/main..<branch>` is empty.
 - Ask before deleting branches, force-pushing, or discarding local changes (`git checkout -- .`, `git reset --hard`, `git stash drop`); restore single files after checking them instead.
 - Open branch not yet merged: `printed-bellows` (printed TPU bellows with PLA spacers and PETG frames, `lib/bellows.scad`); untested on the printer. It predates the 70 mm standard: its `OPTSYS_BELLOWS_RECESS` has only 50/60/100, so when merging add `70mm` (recess floor 57, magnets Ø5 at ±23.3, as in the 70 mm plate) to the table and to the bellows presets.
 - An iris diaphragm branch exists only as a patch from an earlier session. When picking it up, apply the owner's preferences (captive nuts, `%` dimensions, Customizer groups by use).

@@ -111,7 +111,9 @@ Rules while writing it (see CLAUDE.md for the reasons):
 2. Run the `optsys-reviewer` agent on the branch; fix the blocking findings and
    decide the rest with the owner.
 3. Commit only the files of the task; push and open a PR (body: summary, what was
-   checked, what needs a test print). The owner reviews and merges.
+   checked, what needs a test print). The owner reviews and merges. Before every
+   later push, check that the PR is still open (`gh pr view --json state`): after a
+   merge, new commits go on a new branch from `origin/main`.
 4. Tell the owner, in Spanish: what to print first (test coupons if a fit is new),
    which values to measure and report back, and to reopen the part in OpenSCAD
    (or Design → Flush Caches if `lib/` changed).
