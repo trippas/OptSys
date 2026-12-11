@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Renders the gallery images that combine several parts or variants:
+#   docs/mirror_mount_kinematic_family.png  the three plate versions on posts
+#   docs/mirror_mount_kinematic_kelvin.png  back of the plate: Kelvin seats
+#   docs/qm_adapters.png                    QM / BQ receptor and adapters
+# The parts are exported to STL in a temporary folder and placed by the
+# scenes in this folder. Usage: docs/scenes/render.sh (from the repo root).
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+if [ -z "${OPENSCAD:-}" ]; then
+    for exe in "/c/Program Files/OpenSCAD"*Nightly*/openscad.com openscad; do
+        if command -v "$exe" >/dev/null 2>&1 || [ -x "$exe" ]; then OPENSCAD=$exe; break; fi
+    done
+fi
+build=${BUILD:-$(mktemp -d)}
+mkdir -p "$build"
+echo "Building in $build"
+osc() { "$OPENSCAD" --backend=Manifold -q "$@"; }
+img="--imgsize=1600,1000 --colorscheme=Tomorrow --autocenter --viewall"
+
+# --- compact kinematic mount -------------------------------------------------------
+osc -o "$build/knob.stl" -p parts/thumbscrews/thumbscrew.json -P "M3 cap, Ø12" -D 'part="knob"' parts/thumbscrews/thumbscrew.scad
+for optic in round flat open; do
+    for comp in body plate metal glass knobs post holder; do
+        osc -o "$build/km_${optic}_$comp.stl" -D 'part="none"' -D "optic=\"$optic\"" -D "comp=\"$comp\"" \
+            -D "knob_stl=\"$build/knob.stl\"" docs/scenes/kinematic_parts.scad
+    done
+done
+osc -o docs/mirror_mount_kinematic_family.png $img --camera=0,0,0,70,0,28,0 \
+    -D "dir=\"$build\"" docs/scenes/kinematic_family.scad
+osc -o docs/mirror_mount_kinematic_kelvin.png $img --camera=0,0,0,230,0,-160,0 \
+    -D 'part="none"' -D 'comp="kelvin"' docs/scenes/kinematic_parts.scad
+
+# --- quick-mount adapters ----------------------------------------------------------
+osc -o "$build/qm_plate.stl" -p parts/cage_plates/lens_cage_plate.json -P "70 mm QM42 receptor, V rod seats" \
+    -D 'part="plate"' parts/cage_plates/lens_cage_plate.scad
+i=0
+for preset in "L39 enlarger lens (QM42)" "RMS objective (QM42)" "M42 x 1 male - Pentax bellows / helicoid (QM42)" \
+              "L39 enlarger lens (BQ42 bayonet)" "M30 x 1.5 OptSys tube (QM30)" "Tube sleeve Ø25 (QM30)"; do
+    osc -o "$build/qm_$i.stl" -p parts/quick_mount/qm_adapter.json -P "$preset" -D 'part="adapter"' parts/quick_mount/qm_adapter.scad
+    i=$((i + 1))
+done
+osc -o docs/qm_adapters.png ${img% --autocenter --viewall} --camera=0,-35,0,52,0,12,500 -D "dir=\"$build\"" docs/scenes/qm_adapters.scad
+echo "Done"

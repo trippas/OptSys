@@ -6,6 +6,13 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
 
 <table>
   <tr>
+    <td colspan="2" valign="top">
+      <a href="parts/mirror_mounts/mirror_mount_kinematic.md"><img src="docs/mirror_mount_kinematic_family.png" alt="Compact kinematic mount: round optic, flat mirror and L plate with a beamsplitter, on posts" width="100%"></a><br>
+      <b><a href="parts/mirror_mounts/mirror_mount_kinematic.md">Compact kinematic mount</a></b><br>
+      Tip/tilt on a post with three plates: a round optic held by a set screw, a flat face for a cut mirror, or an L plate like the body for a beamsplitter. Two M3 adjusters with printed thumbscrews, each held by two captive nuts.
+    </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="parts/cage_plates/README.md"><img src="docs/cage_plate_standards.png" alt="Cage plates in four standards" width="100%"></a><br>
       <b><a href="parts/cage_plates/README.md">Cage plates in four standards</a></b><br>
@@ -36,9 +43,9 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
       The lens is centered by a close bore on a flat ledge; the ring only pushes it. Knob and post nuts are captive.
     </td>
     <td width="50%" valign="top">
-      <a href="parts/quick_mount/README.md"><img src="docs/quick_mount.png" alt="Quick-mount lens adapters" width="100%"></a><br>
-      <b><a href="parts/quick_mount/README.md">Quick-mount lens adapters</a></b><br>
-      One adapter per lens (L39 enlarger lenses, RMS / M25 objectives, M42 / T2 bellows), swapped in seconds between plates.
+      <a href="parts/quick_mount/README.md"><img src="docs/qm_adapters.png" alt="Quick-mount lens and tube adapters" width="100%"></a><br>
+      <b><a href="parts/quick_mount/README.md">Quick-mount lens and tube adapters</a></b><br>
+      One adapter per lens or tube, swapped in seconds: L39 enlarger lenses, RMS objectives, M42 bellows on QM42 or the BQ42 bayonet (TPU spring ring), and QM30 adapters for M30 tubes or a tube sleeve.
     </td>
   </tr>
   <tr>
@@ -72,21 +79,9 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
       90° fold for the 30 mm cage: cut first-surface mirror on a tip/tilt plate with steel balls, two adjusters against a pivot, springs on pins.
     </td>
     <td width="50%" valign="top">
-      <a href="parts/quick_mount/README.md"><img src="docs/qm30_adapters.png" alt="QM30 tube adapters" width="100%"></a><br>
-      <b><a href="parts/quick_mount/README.md">QM30 ports and tube adapters</a></b><br>
-      The mirror mount's faces are plain QM30 receptors; printed adapters carry an M30 × 1.5 tube thread or a sleeve for a tube.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="parts/cage_cubes/README.md"><img src="docs/cage_cube.png" alt="30 mm cage cube" width="100%"></a><br>
-      <b><a href="parts/cage_cubes/README.md">30 mm cage cube</a></b><br>
-      Four cage faces with QM30 ports and a QM39 receptor through the top and bottom, for inserts that drop in and lock.
-    </td>
-    <td width="50%" valign="top">
-      <a href="parts/cage_cubes/README.md"><img src="docs/cage_cube_piece.png" alt="Cage cube piece" width="100%"></a><br>
-      <b><a href="parts/cage_cubes/README.md">Cage cube piece</a></b><br>
-      One of four identical pieces, printed with its cage face on the bed so the ports and rod seats come out round; keyed and screwed together at the corners, no glue.
+      <a href="parts/mirror_mounts/mirror_mount_kinematic.md"><img src="docs/mirror_mount_kinematic_kelvin.png" alt="Kelvin seats on the back of the kinematic plate" width="100%"></a><br>
+      <b><a href="parts/mirror_mounts/mirror_mount_kinematic.md">Kelvin seats</a></b><br>
+      Back of the plate: a cone, a groove of two steel rods slid in from the edge (shown half way) and a glass flat, against balls held in cones in the screw tips.
     </td>
   </tr>
   <tr>
@@ -99,18 +94,6 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
       <a href="parts/cage_plates/xy_cage_plate.md"><img src="docs/xy_cage_plate_section.png" alt="XY plate section through an adjuster" width="100%"></a><br>
       <b><a href="parts/cage_plates/xy_cage_plate.md">Half V on a lip</a></b><br>
       Steel balls in printed pushers press a cone on the carrier rim, which holds it on a flat lip: two printed parts and three pushers.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="parts/cage_cubes/cage_cube_insert_rotary.md"><img src="docs/cage_cube_insert_rotary.png" alt="Rotary insert for the cage cube" width="100%"></a><br>
-      <b><a href="parts/cage_cubes/cage_cube_insert_rotary.md">Rotary insert for the cage cube</a></b><br>
-      Drops into the cube's top opening and turns to set the angle of a coverslip beamsplitter, its reflecting face on the axis; one screw locks it.
-    </td>
-    <td width="50%" valign="top">
-      <a href="parts/cage_cubes/cage_cube_insert_rotary.md"><img src="docs/cage_cube_insert_rotary_section.png" alt="Rotary insert section: rotor on a PTFE ring" width="100%"></a><br>
-      <b><a href="parts/cage_cubes/cage_cube_insert_rotary.md">Rotor on a PTFE ring</a></b><br>
-      A Bowden tube bent into a ring is the bearing and the brake pad: the rotor's V rides on it, a set screw presses it to lock.
     </td>
   </tr>
   <tr>
@@ -195,6 +178,7 @@ parts/<family>/          one folder per part family
   <part>.json            Customizer presets (same base name)
   README.md              what it is, how to print, hardware
 docs/                    images
+  scenes/                gallery scenes that combine parts or variants (render.sh)
 tools/check.sh           compiles every part and preset, fails on errors
 ```
 
