@@ -15,7 +15,7 @@
             "ring_thread_d_set": 0,
             "ring_thread_z_clearance": 0.35000000000000003,
             "rod_nut_clearance": 0,
-            "rod_play": 0.3,
+            "rod_play": 0.1,
             "section": "true",
             "standard": "30mm"
         },
@@ -52,7 +52,7 @@
             "ring_thread_z_clearance": 0.25,
             "rod_lock": "all",
             "rod_nut_clearance": 0.2,
-            "rod_play": 0.2,
+            "rod_play": 0.1,
             "rod_screw_angle": 0,
             "rod_v_angle": 100,
             "seat_floor": 2,

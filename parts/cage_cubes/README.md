@@ -53,7 +53,7 @@ Assembly:
 | Output | `part` (assembly with ghost rods, QM30 adapters, the lock and corner screws and the beams; piece; coupon; jig), `section` (through the ports, the ±X rods, the QM39 locks or the corner screws), `show_dims` |
 | Standard | `standard` (30 mm) |
 | Ports (QM30) and inserts (QM39) | `qm_bore_clearance` 0.4 (the value that fitted the owner's QM42 adapters), for both receptors |
-| Rods | `rod_depth` 8, `rod_play` 0.2, `rod_v_angle` 100, `rod_wall` 1.7, `rod_nut_clearance` 0.2 |
+| Rods | `rod_depth` 8, `rod_play` 0.1, `rod_v_angle` 100, `rod_wall` 1.7, `rod_nut_clearance` 0.2 |
 | Body | `body_h` 52, `corner_chamfer` 0.5 |
 | Joining | `corner_screw_y` 22.9, `corner_screw_z` 7, `key_clearance` 0.1 |
 

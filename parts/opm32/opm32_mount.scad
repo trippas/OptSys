@@ -105,8 +105,8 @@ ring_chamfer = 0.5; // [0:0.1:1.5]
 /* [Rod and knob] */
 // Included angle of the V seat (the knob pushes the rod into it)
 rod_v_angle = 100; // [60:1:150]
-// Radial play on the knob side of the rod hole (the rod slides in from the rod end)
-rod_clearance = 0.4; // [0.1:0.05:1.5]
+// Radial play on the knob side of the rod hole (the rod slides in from the rod end). 0.05 = rod_play 0.1 of the other parts (rod hole test coupon)
+rod_clearance = 0.05; // [0.05:0.05:1.5]
 // Knob ear: x of its face (+X side)
 knob_ear_x = 11.8; // [8:0.1:25]
 // Knob ear height (along Y, centered on the rod)

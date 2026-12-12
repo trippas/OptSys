@@ -32,7 +32,7 @@ The screw pushes the rod in and the nut out, so only the wall between the nut an
 | `rod_lock` | `all`: a screw on each rod (stiff). `diagonal`: screws on two opposite rods (+X+Y and −X−Y); the other two sit in their V with `rod_play` and only guide, so the plate never binds on rods that are not quite parallel |
 | `rod_screw_angle` | `0`: screw horizontal at the rod height. `45`: the screw enters the side face 7 mm from its middle and pushes the rod diagonally toward the top / bottom face (30 mm only; the nut would break the side face of the 16 mm plate) |
 | `nut_wall` | Wall between the nut and the side face (1.2) |
-| `rod_play` | Diametral play of the rod in its seat (0.2): how far the screw travels before it locks, and how loosely an unlocked rod guides |
+| `rod_play` | Diametral play of the rod in its seat (0.1, from the rod hole test coupon): how far the screw travels before it locks, and how loosely an unlocked rod guides |
 
 The console gives the set screw length: the longest stock length that goes through the nut and stays flush with the face (M3 × 4 at 0°, M3 × 8 at 45°).
 
