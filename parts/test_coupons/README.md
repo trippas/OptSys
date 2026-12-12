@@ -30,6 +30,16 @@ Why a V: a rod pushed against a round seat with clearance touches it along a sin
 
 Presets: `Ø6 rods (30 / 50 / 60 mm cages)`, `Ø8 rods (OptSys 100)`. Other rods: set `rod_d_set`. The cell lists (`v_angles`, `hole_clearances`, `round_clearance`) can be edited.
 
+## Rod hole test (`rod_hole_test.scad`)
+
+![Rod hole test: six closed V seats, rod_play 0 to 0.25](../../docs/rod_hole_test.png)
+
+A bar of closed rod holes, the plates' own seat (100° closed V, as in `lens_cage_plate_small` and `xy_cage_plate`), each with a different `rod_play` (diametral clearance on the side away from the V), engraved below the hole. Use it to choose `rod_play`: on the Snapmaker U1 the plates' rod holes print true to size, so 0.2–0.3 leaves the plate loose on the rods until the set screws are tightened.
+
+- Defaults: 6 holes, `rod_play` 0 to 0.25 in steps of 0.05 (`play_min`, `play_step`, `count`). Presets: `Ø6 rods (30 / 50 / 60 mm cages)`, `Ø8 rods (OptSys 100)`.
+- **Print:** flat, 10 mm thick (`block_t`, the plate thickness), same material, layer height (0.16) and settings as the plates. No hardware.
+- **Test:** slide a rod through each hole by hand. Keep the `rod_play` whose hole slides without play and without forcing; check that the rod still goes in at an angle of a few degrees (the plates go on four rods that are not perfectly parallel). That value becomes the plates' default.
+
 ## Thread test rings (`thread_ring_test.scad`)
 
 A set of short rings (5 mm, about 5 turns for L39) with the same internal thread and increasing diametral clearance, engraved on the top face. Screw the real lens into each and keep the clearance that turns smoothly without play.

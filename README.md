@@ -137,7 +137,7 @@ All images are rendered from the `.scad` files in this repository.
 | Thumbscrew | [`parts/thumbscrews`](parts/thumbscrews/README.md) | M2 … M6 | Knurled knob on a stock screw or a thumb nut: socket head cap screw (head flush in the outer face, held and turned by a nut that clamps the web), hex head screw or nut only; straight, diamond, round groove, lobed or plain knurl; bridging layers over the head pocket printed on the bed |
 | Rail carriage | [`parts/rails`](parts/rails/README.md) | 2020 V-slot | Rack-and-pinion carriage on PTFE tubes, XY (stackable) and Z versions, with pinion, knob and rack |
 | Optics organizer | [`parts/storage`](parts/storage/README.md) | Gridfinity (42 mm grid) | Desk bins for Ø10 posts, Ø6 rods and Ø25 post holders standing in blind holes (posts with a relief for a stud left in), or screws in compartments with a front scoop; the bin size sets the quantity; optional magnet holes; no stacking lip |
-| Test coupons | [`parts/test_coupons`](parts/test_coupons/README.md) | Ø6 / Ø8 rods, lens threads, QM42 | Rod seat test (V seats vs round seat vs tight holes), internal thread test rings (L39 enlarger, RMS, M25 objectives) and bayonet quick-mount test (receptors, adapter, TPU spring rings) |
+| Test coupons | [`parts/test_coupons`](parts/test_coupons/README.md) | Ø6 / Ø8 rods, lens threads, QM42 | Rod seat test (V seats vs round seat vs tight holes), rod hole test (`rod_play` of the plates' closed V seats), internal thread test rings (L39 enlarger, RMS, M25 objectives) and bayonet quick-mount test (receptors, adapter, TPU spring rings) |
 
 ## Interface standards
 
