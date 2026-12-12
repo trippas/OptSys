@@ -10,6 +10,9 @@
 //  retaining ring; the ring thread is derived from the lens
 //  (lib/lens_seat.scad). No SM thread, no bellows recess, magnets, quick
 //  mounts or compliant clamps (those live in lens_cage_plate).
+//  optic = cylinder (30 mm only): in place of the lens, a through bore for
+//  a round bar (Ø25 LED heatsink) with three flexure pads that hold it by
+//  friction. Design note: docs/design/lens_cage_plate_cylinder.md.
 //
 //  Rods: each rod sits in a closed V seat and an M3 set screw (grub)
 //  through a captive nut pushes it into the V, entering from the side
@@ -47,6 +50,10 @@ show_dims = true;
 /* [Standard] */
 // Cage standard (lib/standards.scad): rods and rod spacing Thorlabs compatible, OptSys plate size
 standard = "30mm"; // [30mm:30 mm - Ø6 rods at 30, 44 x 44 plate (46 at 45 deg), 1 in lens, 16mm:16 mm - Ø4 rods at 16, 28 x 28 plate, 1/2 in lens]
+
+/* [Optic] */
+// lens: lens seat and retaining ring. cylinder (30 mm only): through bore with three flexure pads for a round bar, e.g. a Ø25 LED heatsink; it slides in by hand and is held by friction (docs/design/lens_cage_plate_cylinder.md)
+optic = "lens"; // [lens:Lens and retaining ring, cylinder:Cylinder (LED heatsink bar; 30 mm only)]
 
 /* [Lens and retaining ring] */
 // Lens diameter, measured: aperture, centering bore, ring thread and ring are derived from it (0 = from standard: 25.4 / 12.7)
@@ -86,6 +93,18 @@ ring_slot_w = 3; // [0:0.1:10]
 ring_slot_d = 1.5; // [0:0.1:5]
 // 45 deg chamfer on both ends of the ring thread
 ring_chamfer = 0.5; // [0:0.1:1.5]
+
+/* [Cylinder (optic = cylinder)] */
+// Bar diameter, measured
+cyl_d = 25; // [10:0.05:30]
+// Diametral clearance of the bore away from the pads' contact lands
+cyl_clearance = 0.4; // [0:0.05:1.5]
+// Grip: how far each pad's contact land stands inside the bar's surface (radial). More = tighter (about 25 N/mm per pad with the defaults)
+cyl_grip = 0.5; // [0.05:0.05:1]
+// Thickness of the flexure pads (bore to relief slot). Thinner = softer (stiffness goes with the cube)
+pad_t = 2.0; // [1:0.1:3]
+// Angular length of each pad, root to free tip. Longer = softer
+pad_arc = 60; // [35:5:90]
 
 /* [Rod clamp] */
 // all: an M3 set screw on each rod (stiff). diagonal: screws on two opposite rods; the other two sit in their V with rod_play and only guide, so the plate never binds on rods that are not quite parallel
@@ -160,6 +179,11 @@ snap = lower_rods == "snap";
 flex_slot_w = 0.8;          // relief slot beside a snap seat
 flex_leg_y  = 0.6;          // where it leaves the seat: above the lip, below the outer V flank
 base_flare  = 0.5;          // 45 deg flare of a snap channel at the base face
+cyl = optic == "cylinder";
+pad_slot_w  = 1.0;          // relief slot behind a cylinder pad
+pad_tip_gap = 0.5;          // pad's free tip to its contact land
+pad_land    = 3;            // length of a pad's contact land (along the bore)
+PAD_ANGLES  = [90, 210, 330];   // pads; the bottom (post nut) stays solid
 
 // ---------------------------------------------------------------------
 // Derived values
@@ -186,13 +210,23 @@ pilot_gap  = 0.5;                                 // lens face above the bore to
 z_thread   = z_rim + lens_edge_t - pilot_gap;
 ring_z     = z_rim + lens_ring_rest(lens_d, lens_edge_t, ring_id, lens_sg[0]);
 t_needed   = ring_z + lens_play + ring_h;
-T          = max(T0, ceil(t_needed * 2) / 2);     // plate thickness (0.5 steps)
-cut_r      = (ring_d + ring_thread_clearance) / 2;
+// cylinder (optic = cylinder): bore, three flexure pads between the bore
+// and arc relief slots, a contact land in the middle of each pad
+cyl_r      = (cyl_d + cyl_clearance) / 2;          // bore
+land_r     = cyl_d / 2 - cyl_grip;                 // contact lands
+pad_r0     = cyl_r + pad_t;                        // relief slots, inner
+pad_r1     = pad_r0 + pad_slot_w;                  // relief slots, outer
+land_ang   = pad_land / (cyl_d / 2) * 180 / PI;    // angular width of a land
+lead_in    = 0.5;                                  // bore entry chamfer at both faces
+
+T          = cyl ? T0 : max(T0, ceil(t_needed * 2) / 2);   // plate thickness (0.5 steps)
+// largest radius of the optic cut: the ring thread, or the relief slots of the cylinder pads
+cut_r      = cyl ? pad_r1 : (ring_d + ring_thread_clearance) / 2;
 // entry chamfer of the ring thread at the front face: 0.6, smaller where
 // the wall to the rod holes is thin (0.3 on 16 mm), so it keeps `wall`
 wall_thread_rod = rod_r - (rod_d / 2 + rod_play / 2) - cut_r;
 thread_chamfer  = max(0, min(0.6, floor((wall_thread_rod - wall) * 10) / 10));
-cut_r_face = cut_r + thread_chamfer;
+cut_r_face = cyl ? cut_r : cut_r + thread_chamfer;
 
 // rod screws: one per rod. u = screw axis from the rod center out to the
 // side face; the V apex points the other way (-u).
@@ -284,9 +318,9 @@ max_ring_d = floor(2 * (rod_r - hole_r - wall) - ring_thread_clearance);
 max_lens_d = max_ring_d - 2 * margin;
 
 assert(!(is16 && ang == 45), "rod_screw_angle = 45 does not fit on the 16 mm plate (its nut would break the side face): use 0");
-assert(wall_thread_rod >= wall, str("The lens is too large for the ", standard, " plate: its ring thread M", ring_d, " leaves ", fmt2(wall_thread_rod), " mm to the rod holes (needs ", wall,
+assert(cyl || wall_thread_rod >= wall, str("The lens is too large for the ", standard, " plate: its ring thread M", ring_d, " leaves ", fmt2(wall_thread_rod), " mm to the rod holes (needs ", wall,
                                     "). Largest lens about Ø", max_lens_d, " (thread M", max_ring_d, "), or a smaller thread_margin_set"));
-assert(wall_nut_thread >= wall, str("The rod screw nuts come too close to the ring thread (wall ", fmt2(wall_nut_thread), " mm): use a smaller lens"));
+assert(cyl || wall_nut_thread >= wall, str("The rod screw nuts come too close to the ring thread (wall ", fmt2(wall_nut_thread), " mm): use a smaller lens"));
 assert(wall_nut_side >= 1, str("The rod screw nuts come too close to the side faces (outer wall ", fmt2(wall_nut_side), " mm, needs 1): increase plate_w_set (", W_need, " gives nut_wall)"));
 assert(2 * slit_hw < n_af - 1, str("The opening between the nut slot and the rod hole (", fmt2(2 * slit_hw), " mm) would let the nut fall into the hole: reduce rod_play"));
 assert(grub_len != undef, str("No stock ", rod_screw, " set screw between ", fmt1(grub_min), " (through the nut) and ", fmt1(grub_max), " mm (flush with the face): increase plate_w_set"));
@@ -300,16 +334,22 @@ assert(!snap || wall_flex_seat >= wall, str("The relief slots come too close to 
 assert(!snap || wall_flex_thread >= wall, str("The relief slots come too close to the ring thread (wall ", fmt2(wall_flex_thread), " mm): reduce flex_h"));
 assert(!snap || snap_d > 0, str("lip_h is too small: the mouth of the snap seats (", fmt2(2 * mouth_h), ") is not narrower than the rod, nothing snaps. Increase lip_h"));
 assert(wall_base_nut >= 1, str("post_h is too small: the base cut leaves ", fmt2(wall_base_nut), " mm under the lower rod screw nuts (needs 1). Increase post_h"));
-assert(!post_mount || wall_post_thread >= post_thread_wall, str("The post nut comes too close to the ring thread (wall ", fmt2(wall_post_thread), " mm, needs ", post_thread_wall, "): increase post_h or reduce post_nut_depth_set"));
+assert(cyl || !post_mount || wall_post_thread >= post_thread_wall, str("The post nut comes too close to the ring thread (wall ", fmt2(wall_post_thread), " mm, needs ", post_thread_wall, "): increase post_h or reduce post_nut_depth_set"));
 assert(!post_mount || wall_post_base >= wall, "The post nut is too close to the base face: increase post_nut_depth_set");
 assert(!post_mount || wall_post_floor >= 0.6, "The plate is too thin for the post nut: increase plate_t_set");
-assert(aperture_d > 1, "lens_ledge is too wide for this lens");
-assert(thread_minor_d(ring_d, ring_P) > lens_d + lens_fit + 1, str("The lens does not fit through the ring thread: the minor diameter (", thread_minor_d(ring_d, ring_P), ") must exceed lens_d + lens_fit + 1. Increase thread_margin_set or ring_thread_d_set"));
-assert(lens_edge_t - pilot_gap >= 0.5, "The lens edge is too thin for the centering bore (needs lens_edge_t >= 1)");
-assert(ring_id < lens_d - 0.5, "The ring does not overlap the lens: increase ring_overlap");
-assert(ring_thread_z_clearance <= ring_P / 2 + 1e-9, str("ring_thread_z_clearance is larger than half the pitch (", ring_P / 2, ")"));
-assert(2 * ring_chamfer < ring_h, "ring_chamfer is too large for ring_h");
-lens_shape_check(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg);
+assert(cyl || aperture_d > 1, "lens_ledge is too wide for this lens");
+assert(cyl || thread_minor_d(ring_d, ring_P) > lens_d + lens_fit + 1, str("The lens does not fit through the ring thread: the minor diameter (", thread_minor_d(ring_d, ring_P), ") must exceed lens_d + lens_fit + 1. Increase thread_margin_set or ring_thread_d_set"));
+assert(cyl || lens_edge_t - pilot_gap >= 0.5, "The lens edge is too thin for the centering bore (needs lens_edge_t >= 1)");
+assert(cyl || ring_id < lens_d - 0.5, "The ring does not overlap the lens: increase ring_overlap");
+assert(cyl || ring_thread_z_clearance <= ring_P / 2 + 1e-9, str("ring_thread_z_clearance is larger than half the pitch (", ring_P / 2, ")"));
+assert(cyl || 2 * ring_chamfer < ring_h, "ring_chamfer is too large for ring_h");
+if (!cyl) lens_shape_check(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg);
+// cylinder: the pads' relief slots take the place of the ring thread in the wall checks
+wall_cyl = min(wall_thread_rod, wall_nut_thread, post_mount ? wall_post_thread : 1e9);
+assert(!(cyl && is16), "optic = cylinder is for the 30 mm plate only: use lens on 16 mm");
+assert(!(cyl && part == "ring"), "optic = cylinder has no retaining ring: use part = plate or assembly");
+assert(!cyl || wall_cyl >= wall, str("The cylinder bore and its pads come too close to the rod holes, the rod screw nuts or the post nut (wall ", fmt2(wall_cyl), " mm, needs ", wall, "): reduce cyl_d or pad_t"));
+assert(!cyl || land_ang + (pad_tip_gap + pad_slot_w) / (cyl_d / 2) * 180 / PI < pad_arc - 10, "pad_arc is too short for the contact land: increase pad_arc");
 
 // ---------------------------------------------------------------------
 // Summary
@@ -317,16 +357,20 @@ lens_shape_check(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg);
 if (W > W_std && plate_w_set == 0) echo(str("Note: the plate grows from ", W_std, " to ", W, " mm so the rod screw nuts keep ", nut_wall, " mm to the side faces", ang == 45 ? " (45 deg screws)" : "",
                                          post_h == 0 ? str("; its base is cut flat at ", W_std / 2, " mm below the axis, as the ", W_std, " mm plate") : ""));
 if (T > T0) echo(str("Note: the plate grows from ", T0, " to ", T, " mm so the lens (", lens_edge_t, " mm edge) and the ring fit"));
-echo(str(standard, " small lens plate ", W, " x ", W, " x ", T, ": lens Ø", lens_d, " x ", lens_edge_t, " (edge) in a centering bore Ø", lens_d + lens_fit, " on a flat ledge, aperture Ø", aperture_d,
+if (cyl) echo(str(standard, " small plate ", W, " x ", W, " x ", T, " for a Ø", cyl_d, " cylinder: through bore Ø", 2 * cyl_r, " with ", lead_in, " mm lead-ins, ", len(PAD_ANGLES), " flexure pads ", pad_t, " thick x ", pad_arc,
+                  " deg (relief slots r ", fmt2(pad_r0), " to ", fmt2(pad_r1), "), contact lands at Ø", fmt2(2 * land_r), " (", cyl_grip, " radial grip each). Print in PETG: the heatsink gets warm"));
+else echo(str(standard, " small lens plate ", W, " x ", W, " x ", T, ": lens Ø", lens_d, " x ", lens_edge_t, " (edge) in a centering bore Ø", lens_d + lens_fit, " on a flat ledge, aperture Ø", aperture_d,
          ", ring thread M", ring_d, " x ", ring_P, " (z ", fmt2(z_thread), " to ", T, "), ring ", ring_h, " high, ID Ø", ring_id));
-if (lens_shape != "disk") echo(lens_shape_txt(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg, ring_z - z_rim));
+if (!cyl && lens_shape != "disk") echo(lens_shape_txt(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg, ring_z - z_rim));
 echo(str("Rods Ø", rod_d, " at ", s, " in ", rod_v_angle, " deg V seats, play ", rod_play, ". Rod screws: ", len(locked_q), "x ", rod_screw, " x ", grub_len, " set screw (grub, flat or cup point; ",
          fmt1(grub_min), " to ", fmt1(grub_max), " mm fits, flush with the face) + ", rod_screw, " nut, ", ang, " deg, ",
          snap ? str("the two upper rods; the lower rods snap in from above, no screws (V roof, seat Ø", 2 * r_s, ", mouth ", fmt2(2 * mouth_h), " = snap ", fmt2(snap_d),
                     ", outer jaw ", jaw_w, " wide hanging from a relief slot ", flex_h, " above the rod center)")
               : rod_lock == "all" ? "all four rods" : "two diagonal rods (+X+Y and -X-Y)",
          post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the base (", ph, " mm below the axis), M4 x ", floor((post_stop + 6) / 2) * 2, " set screw as the stud: it bottoms on the wall behind the nut, ", fmt1(post_stop), " mm from the base face, and leaves ", fmt1(floor((post_stop + 6) / 2) * 2 - post_stop), " for the post") : ""));
-echo(str("Walls: ring thread to rod holes ", fmt2(wall_thread_rod), " (", fmt2(rod_r - hole_r - cut_r_face), " at the ", thread_chamfer, " mm thread entry chamfer), rod nuts to thread ", fmt2(wall_nut_thread),
+if (cyl) echo(str("Walls (radial, from the relief slot radius at any angle): to rod holes ", fmt2(wall_thread_rod), ", to rod nuts ", fmt2(wall_nut_thread), post_mount ? str(", to post nut ", fmt2(wall_post_thread)) : "",
+                  "; rod nuts to side faces ", fmt2(wall_nut_side), snap ? str(", snap relief slot to seat ", fmt2(wall_flex_seat)) : ""));
+else echo(str("Walls: ring thread to rod holes ", fmt2(wall_thread_rod), " (", fmt2(rod_r - hole_r - cut_r_face), " at the ", thread_chamfer, " mm thread entry chamfer), rod nuts to thread ", fmt2(wall_nut_thread),
          ", rod nuts to side faces ", fmt2(wall_nut_side), ", slot to rod hole slit ", fmt2(2 * slit_hw), post_mount ? str(", post nut to thread ", fmt2(wall_post_thread)) : "",
          snap ? str(", relief slot to seat ", fmt2(wall_flex_seat), " and to thread ", fmt2(wall_flex_thread)) : "", "; largest lens about Ø", max_lens_d));
 if (snap && rod_lock != "all") echo("Note: rod_lock does not apply with lower_rods = snap: both upper rods get set screws");
@@ -388,13 +432,49 @@ module lens_cut() {
     lens_pilot_cut(lens_d, aperture_d, z_ledge, z_thread, T, lens_fit, ring_d, ring_P, ring_thread_clearance, ring_thread_z_clearance / 2, fn = thread_fn, zres = thread_zres, entry_chamfer = thread_chamfer);
 }
 
+// annular sector, angles in degrees
+module arc_band2d(r0, r1, a0, a1) {
+    n = max(4, ceil((a1 - a0) / 2));
+    polygon(concat([for (i = [0:n]) r1 * [cos(a0 + i * (a1 - a0) / n), sin(a0 + i * (a1 - a0) / n)]],
+                   [for (i = [n:-1:0]) r0 * [cos(a0 + i * (a1 - a0) / n), sin(a0 + i * (a1 - a0) / n)]]));
+}
+
+// Cylinder bore (optic = cylinder): the bore minus the pads' contact lands,
+// and behind each pad an arc relief slot, round at the pad's root and open
+// into the bore at its free tip, so the pad is a curved cantilever that the
+// bar pushes outward at its land, near the tip. (A pad fixed at both ends
+// is an arch: it has to stretch to open, and is several times stiffer.)
+function pad_tip(a) = a + pad_arc / 2;
+function land_mid(a) = pad_tip(a) - (pad_slot_w / 2 + pad_tip_gap + pad_land / 2) / (cyl_d / 2) * 180 / PI;
+module cylinder_bore2d() {
+    difference() {
+        circle(cyl_r);
+        for (a = PAD_ANGLES) arc_band2d(land_r, cyl_r + eps, land_mid(a) - land_ang / 2, land_mid(a) + land_ang / 2);
+    }
+    for (a = PAD_ANGLES) {
+        arc_band2d(pad_r0, pad_r1, a - pad_arc / 2, pad_tip(a));
+        rotate(a - pad_arc / 2) translate([(pad_r0 + pad_r1) / 2, 0]) circle(d = pad_slot_w, $fn = 24);
+        // the slot opens into the bore at the free tip
+        rotate(pad_tip(a)) translate([cyl_r - 1, -pad_slot_w / 2]) square([pad_r1 - cyl_r + 1, pad_slot_w]);
+    }
+}
+
+module cylinder_cut() {
+    translate([0, 0, -1]) linear_extrude(T + 2) cylinder_bore2d();
+    // 45 deg lead-ins on both faces, down past the contact lands
+    ld = cyl_r + lead_in - land_r;
+    translate([0, 0, -eps]) cylinder(h = ld + eps, r1 = cyl_r + lead_in + eps, r2 = land_r - eps);
+    translate([0, 0, T - ld]) cylinder(h = ld + eps, r1 = land_r - eps, r2 = cyl_r + lead_in + eps);
+}
+
 module small_plate() {
     difference() {
         render(convexity = 4) difference() {
             chamfered_extrude(T, edge_chamfer, chamfer_steps, eps) outline2d();
             hardware_cuts();
         }
-        lens_cut();
+        if (cyl) cylinder_cut();
+        else lens_cut();
     }
 }
 
@@ -420,9 +500,11 @@ module dims() {
         dim_linear([-W / 2, W / 2 + 2 * dim_size], [W / 2, W / 2 + 2 * dim_size], fmt1(W), dim_size, dim_z);
         dim_linear([-sx, sx + 0.5], [sx, sx + 0.5], fmt1(s), dim_size, dim_z);
         dim_linear([xl, 0], [xl, base_y], fmt2(ph), dim_size, dim_z);
-        dim_linear([-cut_r, 0], [cut_r, 0], str("M", ring_d, "x", ring_P), dim_size, dim_z);
+        if (cyl) dim_linear([-cyl_r, 0], [cyl_r, 0], str("Ø", fmt2(2 * cyl_r)), dim_size, dim_z);
+        else dim_linear([-cut_r, 0], [cut_r, 0], str("M", ring_d, "x", ring_P), dim_size, dim_z);
         note_block([str(standard, " plate ", W, " x ", W, " x ", T),
-                    str("Lens Ø", lens_d, " x ", lens_edge_t, lens_shape != "disk" ? str(" (", lens_shape, ")") : "", ", ring M", ring_d, "x", ring_P),
+                    cyl ? str("Cylinder Ø", cyl_d, ": ", len(PAD_ANGLES), " pads, grip ", fmt2(cyl_grip), " (lands Ø", fmt2(2 * land_r), ")")
+                        : str("Lens Ø", lens_d, " x ", lens_edge_t, lens_shape != "disk" ? str(" (", lens_shape, ")") : "", ", ring M", ring_d, "x", ring_P),
                     str("Rods Ø", rod_d, ", V ", rod_v_angle, " deg, play ", fmt2(rod_play)),
                     str(len(locked_q), "x ", rod_screw, " x ", grub_len, " set screw + nut, ", ang, " deg"),
                     if (snap) str("Lower rods: snap, mouth ", fmt2(2 * mouth_h), " (", fmt2(snap_d), ")"),
@@ -442,8 +524,11 @@ if (part == "ring") small_ring();
 else if (part != "assembly") small_plate();
 else {
     half_section(section) color("SteelBlue") small_plate();
-    half_section(section) color("Orange") ring_screwed(ring_z, z_thread, ring_P) small_ring();
-    half_section(section) color("PaleTurquoise", 0.8) translate([0, 0, z_rim]) lens_solid(lens_d, lens_edge_t, lens_sg);
+    if (cyl) %half_section(section) translate([0, 0, -20]) cylinder(d = cyl_d, h = T + 40);   // the bar
+    else {
+        half_section(section) color("Orange") ring_screwed(ring_z, z_thread, ring_P) small_ring();
+        half_section(section) color("PaleTurquoise", 0.8) translate([0, 0, z_rim]) lens_solid(lens_d, lens_edge_t, lens_sg);
+    }
     if (show_rods) {
         for (q = QUADS) %half_section(section) translate(concat(sx * q, -30)) cylinder(d = rod_d, h = T + 60);
         // set screws, seated on the rods

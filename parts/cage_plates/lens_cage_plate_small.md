@@ -36,6 +36,19 @@ The screw pushes the rod in and the nut out, so only the wall between the nut an
 
 The console gives the set screw length: the longest stock length that goes through the nut and stays flush with the face (M3 × 4 at 0°, M3 × 8 at 45°).
 
+## Cylinder mount (`optic = cylinder`, 30 mm)
+
+![30 mm plate for a Ø25 bar: through bore with three flexure pads](../../docs/lens_cage_plate_cylinder.png)
+
+For LEDs mounted on the end of a **Ø25 bar used as a heatsink**: in place of the lens seat and ring, a **through bore** the bar slides into by hand and is held by friction, at any depth. Works with both `lower_rods` options. Design note: [`docs/design/lens_cage_plate_cylinder.md`](../../docs/design/lens_cage_plate_cylinder.md).
+
+- **Bore** Ø `cyl_d` + `cyl_clearance` (25 + 0.4), with 45° lead-ins on both faces.
+- **Three flexure pads** centred at 90°, 210° and 330° (the bottom, with the post nut, stays solid). Each is a curved cantilever `pad_t` (2.0) thick and `pad_arc` (60°) long: the arc relief slot behind it is round at its root and opens into the bore at its free tip. A 3 mm contact land near the tip stands `cyl_grip` (0.5) inside the bar's surface. Estimate: ~12 N per pad, ~1.0 % strain, ~11 N of axial hold.
+- **Measure the bars** and set `cyl_d`. Too tight: `cyl_grip` 0.4 or `pad_t` 1.8; too loose: `cyl_grip` 0.6.
+- The bore is 10 mm long, so the bar can tilt about 2°; a thicker plate (`plate_t_set`) guides it better.
+- **PETG or PETG-CF, not PLA:** the heatsink gets warm, and PLA softens around 60 °C and would lose the grip.
+- `part = ring` does not apply; the assembly shows the bar as a ghost.
+
 ## Snap-in lower rods (`lower_rods = snap`, 30 mm)
 
 ![30 mm plate with snap-in lower rods: open seats at the bottom with a relief slot beside each](../../docs/lens_cage_plate_snap.png)
@@ -81,5 +94,7 @@ Nut fit: `rod_nut_clearance` (M3 set screw nuts, group Rod clamp) and `post_nut_
 ## To test
 
 Not printed yet. Print a 30 mm plate with `rod_lock = all` and one with `rod_screw_angle = 45` to compare the grip, and check `rod_play` and `lens_fit` with your printer. Tested values become the defaults.
+
+Cylinder mount (in PETG): insertion and hold with your bars (after measuring them), the grip after the heatsink has run warm for a while, the pads after several insertions.
 
 Snap variant (in PETG): the force to snap the plate onto the rods, how well it holds while you slide it by hand, whether the upper rods pass through every plate before their set screws are tightened, and the jaw after several cycles. If the snap is too hard, try `jaw_w` 1.8 or `flex_h` 11 before lowering `lip_h`.
