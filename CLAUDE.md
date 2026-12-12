@@ -11,6 +11,7 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
   - QM receptor bore: `qm_bore_clearance` **0.4** fits perfectly (60 mm plate + M39 adapter). The plate default is still 0.3: ask before changing it.
   - BQ42 bayonet: `bq_detent` 0.5; TPU spring ring lip 0.9, base 0.7, preload 0.6 (PR #6, now the defaults).
   - Kinematic mount adjuster nut slots (M3, PETG, 0.16 layers): `nut_z_fit` **0.26**, corner first with `nut_fit` **0.2** (coupon, 2026-12-10; now the defaults).
+  - Rod holes (closed V seats, Ø6, PETG, 0.16 layers): `rod_play` **0.1** slides by hand without play (`rod_hole_test` coupon, 2026-12-12; now the default of the small, XY, focus plates, cage cube and right-angle mirror mount). 0.2–0.3 print true to size on the U1 and are loose.
 
 ## Owner preferences (apply to every part)
 

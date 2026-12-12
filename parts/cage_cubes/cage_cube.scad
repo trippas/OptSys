@@ -53,7 +53,7 @@ qm_bore_clearance = 0.4; // [0:0.05:1]
 // Rod bore depth
 rod_depth = 8; // [4:0.5:15]
 // Diametral play of the rod in its seat: how far the set screw travels before it locks
-rod_play = 0.2; // [0.05:0.05:1]
+rod_play = 0.1; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it, toward z = 0)
 rod_v_angle = 100; // [60:1:150]
 // Wall from the rod bores to the bore, and between the rod bores of two faces near each vertical edge (the joint between two pieces splits it in half): sets the width L. 1.7: L 55.6, min_wall on each side of the joint

@@ -116,7 +116,7 @@ lower_rods = "screw"; // [screw:Set screws (as the upper rods), snap:Snap in fro
 // 0: screw horizontal at the rod height, from the side face. 45: screw enters the side face away from the corner and pushes the rod diagonally toward the top / bottom face (30 mm only)
 rod_screw_angle = 0; // [0:0 deg - horizontal, 45:45 deg - diagonal (30 mm only)]
 // Diametral play of the rod in its seat: how far the screw travels before it locks, and how loosely an unlocked rod guides
-rod_play = 0.2; // [0.05:0.05:1]
+rod_play = 0.1; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it)
 rod_v_angle = 100; // [60:1:150]
 // Wall between the nut and the side face: the only wall that carries the screw load (the nut slot is open toward the rod). Not below 1
