@@ -108,6 +108,13 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
       The round head sits flush in the outer face; a nut in the shank face clamps the web, holds the screw and turns it.
     </td>
   </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <a href="parts/storage/README.md"><img src="docs/optics_organizer.png" alt="Optics organizer: Gridfinity bins for posts, rods, post holders and screws" width="100%"></a><br>
+      <b><a href="parts/storage/README.md">Optics organizer</a></b><br>
+      Gridfinity bins that keep posts, rods and post holders standing in blind holes, and screws in compartments with a scoop; the size of the bin sets how many fit.
+    </td>
+  </tr>
 </table>
 
 All images are rendered from the `.scad` files in this repository.
@@ -129,6 +136,7 @@ All images are rendered from the `.scad` files in this repository.
 | Focus cage plate | [`parts/cage_plates`](parts/cage_plates/focus_cage_plate.md) | 30 mm, RMS | Carrier with an RMS thread moving ±1 mm along the axis (Thorlabs SM1Z style), for the objective of a spatial filter: two Ø4 PTFE tubes in 90° V's as the guide, one V on a flexure block preloaded by an M3 set screw; differential screw M6 × 1 / M4 × 0.7 (a lathe-turned M6 screw, 0.3 mm per turn) with a floating M4 nut and an anti-backlash spring around it; V rod seats with M3 set screws, post mount |
 | Thumbscrew | [`parts/thumbscrews`](parts/thumbscrews/README.md) | M2 … M6 | Knurled knob on a stock screw or a thumb nut: socket head cap screw (head flush in the outer face, held and turned by a nut that clamps the web), hex head screw or nut only; straight, diamond, round groove, lobed or plain knurl; bridging layers over the head pocket printed on the bed |
 | Rail carriage | [`parts/rails`](parts/rails/README.md) | 2020 V-slot | Rack-and-pinion carriage on PTFE tubes, XY (stackable) and Z versions, with pinion, knob and rack |
+| Optics organizer | [`parts/storage`](parts/storage/README.md) | Gridfinity (42 mm grid) | Desk bins for Ø10 posts, Ø6 rods and Ø25 post holders standing in blind holes (posts with a relief for a stud left in), or screws in compartments with a front scoop; the bin size sets the quantity; optional magnet holes; no stacking lip |
 | Test coupons | [`parts/test_coupons`](parts/test_coupons/README.md) | Ø6 / Ø8 rods, lens threads, QM42 | Rod seat test (V seats vs round seat vs tight holes), internal thread test rings (L39 enlarger, RMS, M25 objectives) and bayonet quick-mount test (receptors, adapter, TPU spring rings) |
 
 ## Interface standards
@@ -144,7 +152,7 @@ Defined once in [`lib/standards.scad`](lib/standards.scad) and used by every par
 | `70mm` (OptSys) | 70 mm | Ø6 | QM42 / BQ42 quick mounts | 83 mm |
 | `100mm` (OptSys) | 85 mm | Ø8 | M64×1.5 | 100 mm |
 
-The 16/30/60 mm rows match the Thorlabs cage standards. Extrusions (`OPTSYS_EXTRUSIONS`, currently `2020V` = 2020 V-slot) and ball bearings (`OPTSYS_BEARINGS`, MR84ZZ to 608ZZ) are defined there too. Metric posts are Ø12.7 mm with M4 on top and M6 at the bottom; metric breadboards use M6 holes on a 25 mm grid.
+The 16/30/60 mm rows match the Thorlabs cage standards. Extrusions (`OPTSYS_EXTRUSIONS`, currently `2020V` = 2020 V-slot) and ball bearings (`OPTSYS_BEARINGS`, MR84ZZ to 608ZZ) are defined there too. Metric posts are Ø12.7 mm with M4 on top and M6 at the bottom; metric breadboards use M6 holes on a 25 mm grid. Storage bins follow the open Gridfinity standard (42 mm grid, 7 mm height units; `gridfinity_*`).
 
 Note: the SM thread series are 40 TPI (0.635 mm pitch), at the limit of FDM printing. OptSys parts use coarser threads (1.5 mm pitch) for their own interfaces; test before relying on printed SM threads with commercial lens tubes.
 
@@ -153,7 +161,7 @@ Note: the SM thread series are 40 TPI (0.635 mm pitch), at the limit of FDM prin
 ```
 lib/                     shared code, no output of its own
   optsys.scad            entry point: use <../../lib/optsys.scad>
-  standards.scad         cage, single-rod mount, thread, post and extrusion standards
+  standards.scad         cage, single-rod mount, thread, post, extrusion and Gridfinity standards
   hardware.scad          metric nuts / clearance holes, cap screw heads, captive nut slots, bearings,
                          steel balls, adjuster screws, stock screw lengths
   geometry.scad          2D/3D helpers (sectors, closing, mirror4, chamfered boxes, wall
@@ -165,6 +173,7 @@ lib/                     shared code, no output of its own
   gears.scad             involute spur gears and racks
   extrusions.scad        slotted profile outlines (ghost previews)
   annotations.scad       preview-only dimension lines and notes (use with %)
+  gridfinity.scad        Gridfinity bin base (feet, magnet holes), rounded rectangles
   rod_seats.scad         V rod seats (no-play plate-to-rod contact), open and closed,
                          and a seat locked by a set screw in a captive nut
   kinematics.scad        kinematic mounts: ball cones, adjuster resolution, knurled knob

@@ -3,6 +3,7 @@
 #   docs/mirror_mount_kinematic_family.png  the three plate versions on posts
 #   docs/mirror_mount_kinematic_kelvin.png  back of the plate: Kelvin seats
 #   docs/qm_adapters.png                    QM / BQ receptor and adapters
+#   docs/optics_organizer.png               Gridfinity bins for posts, rods, holders, screws
 # The parts are exported to STL in a temporary folder and placed by the
 # scenes in this folder. Usage: docs/scenes/render.sh (from the repo root).
 set -euo pipefail
@@ -42,4 +43,12 @@ for preset in "L39 enlarger lens (QM42)" "RMS objective (QM42)" "M42 x 1 male - 
     i=$((i + 1))
 done
 osc -o docs/qm_adapters.png ${img% --autocenter --viewall} --camera=0,-35,0,52,0,12,500 -D "dir=\"$build\"" docs/scenes/qm_adapters.scad
+
+# --- optics organizer --------------------------------------------------------------
+org=parts/storage/optics_organizer.scad
+osc -o "$build/org_posts.stl"   -D 'part="bin"' -D 'content="posts"' $org
+osc -o "$build/org_rods.stl"    -D 'part="bin"' -D 'content="rods"' -D 'grid_x=1' $org
+osc -o "$build/org_holders.stl" -D 'part="bin"' -D 'content="holders"' $org
+osc -o "$build/org_screws.stl"  -D 'part="bin"' -D 'content="screws"' -D 'grid_x=1' -D 'cells_x=1' -D 'cells_y=3' $org
+osc -o docs/optics_organizer.png ${img% --autocenter --viewall} --camera=0,0,55,62,0,24,640 -D "dir=\"$build\"" docs/scenes/optics_organizer.scad
 echo "Done"
