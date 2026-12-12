@@ -15,6 +15,12 @@
 //  through a captive nut pushes it into the V, entering from the side
 //  face, flush. Straight (0 deg) or diagonal (45 deg, 30 mm only). All
 //  four rods locked, or two diagonal ones (the other two only guide).
+//  lower_rods = snap (30 mm only): the lower seats open at the bottom, a V
+//  roof above the rod and lips below it, so the plate snaps down onto a
+//  cage that has only its two lower rods; a slot leaves each seat between
+//  the lip and the V and runs up beside it, so the outer jaw hangs from
+//  well above the rod and flexes (as on Thorlabs CP45). The upper rods go in later and both get set
+//  screws. Design note: docs/design/lens_cage_plate_snap.md.
 //
 //  Post: captive M4 nut at the bottom, 3.5 mm (16 mm: 3.0) from the base face, for an
 //  M4 stud. post_h below half the plate cuts the base flat.
@@ -84,6 +90,8 @@ ring_chamfer = 0.5; // [0:0.1:1.5]
 /* [Rod clamp] */
 // all: an M3 set screw on each rod (stiff). diagonal: screws on two opposite rods; the other two sit in their V with rod_play and only guide, so the plate never binds on rods that are not quite parallel
 rod_lock = "all"; // [all:All four rods, diagonal:Two diagonal rods]
+// screw: the lower rods as the upper ones. snap (30 mm only): the lower seats open at the bottom and snap down onto the rods from above, without screws, so the plate drops onto a cage that has only its two lower rods; both upper rods get set screws (rod_lock does not apply)
+lower_rods = "screw"; // [screw:Set screws (as the upper rods), snap:Snap in from above (30 mm only)]
 // 0: screw horizontal at the rod height, from the side face. 45: screw enters the side face away from the corner and pushes the rod diagonally toward the top / bottom face (30 mm only)
 rod_screw_angle = 0; // [0:0 deg - horizontal, 45:45 deg - diagonal (30 mm only)]
 // Diametral play of the rod in its seat: how far the screw travels before it locks, and how loosely an unlocked rod guides
@@ -94,6 +102,18 @@ rod_v_angle = 100; // [60:1:150]
 nut_wall = 1.2; // [1:0.1:3]
 // Fit of the M3 set screw nuts in their slots: clearance added to across-flats, across-corners and thickness. Lower it if the nuts are loose (0.1, 0.05), raise it if they don't go in
 rod_nut_clearance = 0.2; // [0:0.05:0.5]
+
+/* [Snap seats (lower_rods = snap)] */
+// Diametral clearance of the round seat under the rod (the V roof above has none: the plate's weight seats the rod in it)
+seat_clearance = 0.1; // [0.05:0.05:0.5]
+// Depth of the lip tips below the rod center: sets the snap (mouth = 2 * sqrt(r^2 - lip_h^2))
+lip_h = 1.0; // [0.1:0.1:2.5]
+// 45 deg lead-in chamfer under the mouth: the channel below is this much wider than the mouth on each side
+lip_chamfer = 0.4; // [0:0.05:1.5]
+// Width of the flexing jaw: from the relief slot to the side face. Thinner = softer snap
+jaw_w = 2.2; // [1:0.1:4]
+// Top of the relief slot above the rod center: higher = longer, softer jaw
+flex_h = 9; // [3:0.5:14]
 
 /* [Post mount] */
 // Captive M4 nut at the bottom, for an M4 stud into a post
@@ -136,6 +156,10 @@ rod_screw = "M3";           // set screws on both standards
 post_nut = "M4";
 is16 = str(standard) == "16mm";
 ang  = str(rod_screw_angle) == "45" ? 45 : 0;
+snap = lower_rods == "snap";
+flex_slot_w = 0.8;          // relief slot beside a snap seat
+flex_leg_y  = 0.6;          // where it leaves the seat: above the lip, below the outer V flank
+base_flare  = 0.5;          // 45 deg flare of a snap channel at the base face
 
 // ---------------------------------------------------------------------
 // Derived values
@@ -174,7 +198,8 @@ cut_r_face = cut_r + thread_chamfer;
 // side face; the V apex points the other way (-u).
 function rod_u(q) = ang == 0 ? [q[0], 0] : [q[0], -q[1]] / sqrt(2);
 function rod_perp(q) = let(u = rod_u(q)) [-u[1], u[0]];
-function locked(q) = rod_lock == "all" || q[0] == q[1];
+function locked(q) = snap ? q[1] > 0 : rod_lock == "all" || q[0] == q[1];
+function snapped(q) = snap && q[1] < 0;
 QUADS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 n_af = nut_af(rod_screw); n_t = nut_t(rod_screw);
 screw_hole_d = clearance_d(rod_screw);
@@ -220,6 +245,22 @@ post_hole_end = post_ny;                          // the hole stops at the nut: 
 post_stop     = post_top - base_y;                // base face to the wall behind the nut
 nut_z    = T / 2;
 
+// snap seats (lower rods, lower_rods = snap), from the rod center: V roof
+// above, round seat below, the mouth lip_h under the center, a channel
+// down to the base face. The relief slot leaves the seat on the outer
+// side (+x for the +X rod) at flex_leg_y and runs up to flex_h: the jaw
+// outside it is a strip jaw_w wide hanging from the slot top, the V stays
+// in the rigid plate
+r_s     = (rod_d + seat_clearance) / 2;
+mouth_y = -lip_h;
+mouth_h = sqrt(max(0, r_s * r_s - lip_h * lip_h));  // half mouth
+chan_h  = mouth_h + lip_chamfer;                    // half channel
+lead_y  = mouth_y - lip_chamfer;                    // lead-in ends, channel starts
+base_l  = base_y + sx;                              // base face, from the rod center
+flex_x1 = W / 2 - sx - jaw_w;                       // relief slot, outer face
+flex_x0 = flex_x1 - flex_slot_w;                    // relief slot, inner face
+snap_d  = rod_d - 2 * mouth_h;                      // snap: rod wider than the mouth
+
 // ---------------------------------------------------------------------
 // Checks
 // ---------------------------------------------------------------------
@@ -227,7 +268,11 @@ locked_q  = [for (q = QUADS) if (locked(q)) q];
 all_corners = [for (q = locked_q) each slot_corners(q)];
 wall_nut_side    = min([for (c = all_corners) W / 2 - max(abs(c[0]), abs(c[1]))]);
 wall_nut_thread  = min([for (q = locked_q) slot_axis_dist(q)]) - cut_r;
-wall_base_rod    = -sx - hole_r - base_y;
+wall_base_rod    = snap ? 1e9 : -sx - hole_r - base_y;
+// snap seats: relief slot to the seat (the rigid strip that carries the outer V flank) and to the ring thread
+wall_flex_seat   = flex_x0 - hole_r;
+wall_flex_thread = norm([sx + flex_x0, max(0, sx - flex_h)]) - cut_r_face;
+wall_chan_post   = sx - chan_h - post_w / 2;
 lower_corners    = [for (q = locked_q) if (q[1] < 0) each slot_corners(q)];
 wall_base_nut    = lower_corners == [] ? 1e9 : min([for (c = lower_corners) c[1]]) - base_y;
 wall_post_thread = -post_top - cut_r;
@@ -248,6 +293,12 @@ assert(grub_len != undef, str("No stock ", rod_screw, " set screw between ", fmt
 assert(wall_nut_floor >= 0.6, "The plate is too thin for the rod screw nuts: increase plate_t_set");
 assert(-base_y <= W / 2 + eps, "post_h is larger than half the plate");
 assert(wall_base_rod >= 1, str("post_h is too small: the base cut leaves ", fmt2(wall_base_rod), " mm under the lower rod holes (needs 1). Increase post_h"));
+assert(!(snap && is16), "lower_rods = snap is for the 30 mm plate only: use screw on 16 mm");
+assert(!snap || lip_h < r_s - 0.5, "lip_h is too large: the mouth of the snap seats closes. Reduce lip_h");
+assert(!snap || base_l <= lead_y - 0.5, str("post_h is too small for the snap seats: the base face must stay 0.5 below their lead-in (post_h >= ", fmt2(sx - lead_y + 0.5), ")"));
+assert(!snap || wall_flex_seat >= wall, str("The relief slots come too close to the seats (wall ", fmt2(wall_flex_seat), " mm, needs ", wall, "): reduce jaw_w"));
+assert(!snap || wall_flex_thread >= wall, str("The relief slots come too close to the ring thread (wall ", fmt2(wall_flex_thread), " mm): reduce flex_h"));
+assert(!snap || snap_d > 0, str("lip_h is too small: the mouth of the snap seats (", fmt2(2 * mouth_h), ") is not narrower than the rod, nothing snaps. Increase lip_h"));
 assert(wall_base_nut >= 1, str("post_h is too small: the base cut leaves ", fmt2(wall_base_nut), " mm under the lower rod screw nuts (needs 1). Increase post_h"));
 assert(!post_mount || wall_post_thread >= post_thread_wall, str("The post nut comes too close to the ring thread (wall ", fmt2(wall_post_thread), " mm, needs ", post_thread_wall, "): increase post_h or reduce post_nut_depth_set"));
 assert(!post_mount || wall_post_base >= wall, "The post nut is too close to the base face: increase post_nut_depth_set");
@@ -270,10 +321,15 @@ echo(str(standard, " small lens plate ", W, " x ", W, " x ", T, ": lens Ø", len
          ", ring thread M", ring_d, " x ", ring_P, " (z ", fmt2(z_thread), " to ", T, "), ring ", ring_h, " high, ID Ø", ring_id));
 if (lens_shape != "disk") echo(lens_shape_txt(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg, ring_z - z_rim));
 echo(str("Rods Ø", rod_d, " at ", s, " in ", rod_v_angle, " deg V seats, play ", rod_play, ". Rod screws: ", len(locked_q), "x ", rod_screw, " x ", grub_len, " set screw (grub, flat or cup point; ",
-         fmt1(grub_min), " to ", fmt1(grub_max), " mm fits, flush with the face) + ", rod_screw, " nut, ", ang, " deg, ", rod_lock == "all" ? "all four rods" : "two diagonal rods (+X+Y and -X-Y)",
+         fmt1(grub_min), " to ", fmt1(grub_max), " mm fits, flush with the face) + ", rod_screw, " nut, ", ang, " deg, ",
+         snap ? str("the two upper rods; the lower rods snap in from above, no screws (V roof, seat Ø", 2 * r_s, ", mouth ", fmt2(2 * mouth_h), " = snap ", fmt2(snap_d),
+                    ", outer jaw ", jaw_w, " wide hanging from a relief slot ", flex_h, " above the rod center)")
+              : rod_lock == "all" ? "all four rods" : "two diagonal rods (+X+Y and -X-Y)",
          post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the base (", ph, " mm below the axis), M4 x ", floor((post_stop + 6) / 2) * 2, " set screw as the stud: it bottoms on the wall behind the nut, ", fmt1(post_stop), " mm from the base face, and leaves ", fmt1(floor((post_stop + 6) / 2) * 2 - post_stop), " for the post") : ""));
 echo(str("Walls: ring thread to rod holes ", fmt2(wall_thread_rod), " (", fmt2(rod_r - hole_r - cut_r_face), " at the ", thread_chamfer, " mm thread entry chamfer), rod nuts to thread ", fmt2(wall_nut_thread),
-         ", rod nuts to side faces ", fmt2(wall_nut_side), ", slot to rod hole slit ", fmt2(2 * slit_hw), post_mount ? str(", post nut to thread ", fmt2(wall_post_thread)) : "", "; largest lens about Ø", max_lens_d));
+         ", rod nuts to side faces ", fmt2(wall_nut_side), ", slot to rod hole slit ", fmt2(2 * slit_hw), post_mount ? str(", post nut to thread ", fmt2(wall_post_thread)) : "",
+         snap ? str(", relief slot to seat ", fmt2(wall_flex_seat), " and to thread ", fmt2(wall_flex_thread)) : "", "; largest lens about Ø", max_lens_d));
+if (snap && rod_lock != "all") echo("Note: rod_lock does not apply with lower_rods = snap: both upper rods get set screws");
 
 // ---------------------------------------------------------------------
 // Plate
@@ -285,9 +341,32 @@ module outline2d() {
             translate([-W, base_y]) square([2 * W, 2 * W]);
         }
         // closed V rod seats (lib: apex on -Y, screw side +Y), turned so the screw side faces +u
-        for (q = QUADS) translate(sx * q) rotate(atan2(rod_u(q)[1], rod_u(q)[0]) - 90)
+        for (q = QUADS) if (!snapped(q)) translate(sx * q) rotate(atan2(rod_u(q)[1], rod_u(q)[0]) - 90)
             rod_seat_v_closed2d(rod_d, rod_v_angle, hole_c);
+        for (q = QUADS) if (snapped(q)) translate(sx * q) scale([q[0], 1]) snap_seat2d();
     }
+}
+
+// Snap seat around a lower rod at the origin, outer side +x: above the rod
+// center the closed V seat of the other rods turned over (apex up: the
+// plate's weight seats the rod in the V), below it the round seat
+// (seat_clearance) closing to the mouth, the lead-in and the channel to
+// the base face, and the relief slot that frees the outer jaw: it leaves
+// the seat between the lip and the outer V flank and runs up beside it.
+module snap_seat2d() {
+    intersection() {
+        rotate(180) rod_seat_v_closed2d(rod_d, rod_v_angle, hole_c);
+        translate([-rod_d, -eps]) square(2 * rod_d);
+    }
+    intersection() {
+        circle(r_s);
+        translate([-rod_d, -2 * rod_d]) square(2 * rod_d);
+    }
+    polygon([[-mouth_h, mouth_y + eps], [mouth_h, mouth_y + eps], [chan_h, lead_y], [chan_h, base_l + base_flare],
+             [chan_h + base_flare + 1, base_l - 1], [-chan_h - base_flare - 1, base_l - 1], [-chan_h, base_l + base_flare], [-chan_h, lead_y]]);
+    translate([0, flex_leg_y - flex_slot_w / 2]) square([flex_x1, flex_slot_w]);
+    translate([flex_x0, flex_leg_y - flex_slot_w / 2]) square([flex_slot_w, flex_h - flex_leg_y]);
+    translate([flex_x0 + flex_slot_w / 2, flex_h - flex_slot_w / 2]) circle(d = flex_slot_w, $fn = 32);
 }
 
 module hardware_cuts() {
@@ -346,6 +425,7 @@ module dims() {
                     str("Lens Ø", lens_d, " x ", lens_edge_t, lens_shape != "disk" ? str(" (", lens_shape, ")") : "", ", ring M", ring_d, "x", ring_P),
                     str("Rods Ø", rod_d, ", V ", rod_v_angle, " deg, play ", fmt2(rod_play)),
                     str(len(locked_q), "x ", rod_screw, " x ", grub_len, " set screw + nut, ", ang, " deg"),
+                    if (snap) str("Lower rods: snap, mouth ", fmt2(2 * mouth_h), " (", fmt2(snap_d), ")"),
                     post_mount ? str("Post M4 nut, axis ", fmt2(ph), " above the base") : "No post mount"],
                    [W / 2 + 5, W / 2], dim_size, dim_z);
         // thickness, standing beside the right end of the base face
