@@ -21,6 +21,13 @@
             "d": 16,
             "h": 6,
             "knurl": "lobes"
+        },
+        "M3 head, Ø12": {
+            "screw_type": "head",
+            "screw": "M3",
+            "screw_l": 20,
+            "d": 12,
+            "h": 6
         }
     }
 }

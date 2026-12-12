@@ -100,7 +100,7 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
     <td width="50%" valign="top">
       <a href="parts/thumbscrews/README.md"><img src="docs/thumbscrew.png" alt="Thumbscrew knurls" width="100%"></a><br>
       <b><a href="parts/thumbscrews/README.md">Thumbscrews</a></b><br>
-      Knurled knob on a stock M2 to M6 screw, or a thumb nut: straight, diamond, grooves, lobes or smooth.
+      Knurled knob on a stock M2 to M6 screw (held by a nut, or pressed onto a cap screw head), or a thumb nut: straight, diamond, grooves, lobes or smooth.
     </td>
     <td width="50%" valign="top">
       <a href="parts/thumbscrews/README.md"><img src="docs/thumbscrew_section.png" alt="Thumbscrew section" width="100%"></a><br>
