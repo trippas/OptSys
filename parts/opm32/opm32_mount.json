@@ -82,7 +82,7 @@
             "ring_thread_pitch": 1.5,
             "ring_thread_z_clearance": 0.25,
             "ring_wall": 2,
-            "rod_clearance": 0.4,
+            "rod_clearance": 0.05,
             "rod_v_angle": 100,
             "seat_floor": 2,
             "section": "true",

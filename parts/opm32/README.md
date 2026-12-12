@@ -19,7 +19,7 @@ Defined as `OPM32` in `OPTSYS_ROD_MOUNTS` ([`lib/standards.scad`](../../lib/stan
 ## How it works
 
 - The mount is **threaded onto the rod from its end** (closed hole).
-- The rod hole is a **100° V** (apex on the side opposite the knob) with 0.4 mm of play on the knob side. An **M4 knob screw** from the side ear goes through a captive M4 nut and pushes the rod into the V: the rod touches both flanks along the whole thickness, so the mount cannot rock on it and the hole needs no tight fit.
+- The rod hole is a **100° V** (apex on the side opposite the knob) with 0.05 mm of play on the knob side (`rod_clearance`, radial: the `rod_play` 0.1 chosen on the rod hole test coupon). An **M4 knob screw** from the side ear goes through a captive M4 nut and pushes the rod into the V: the rod touches both flanks along the whole thickness, so the mount cannot rock on it and the hole needs no tight fit.
 - The **base** takes a post: a captive M4 nut 3.5 mm above the base face and a hole for an M4 stud that stops at the nut.
 - Both nut slots open on the front face (z = 10, the top when printing) and hold the nuts with their **flats facing the faces**, which leaves more material under them. The nut slots are 2.9 mm apart (corner to corner).
 - Around the optic: a 2 mm ring (`ring_wall`), with sides tangent to it down to the base.
