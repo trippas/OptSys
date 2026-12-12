@@ -225,6 +225,19 @@ rod_slide = 1.5;                                  // room for the ball to roll a
 rod_D = br + pin_d / 2;  rod_R = br + ball_clear;
 rod_a = (rod_D * rod_D + r_rg * r_rg - rod_R * rod_R) / (2 * rod_D);
 rod_open = 2 * sqrt(max(0, r_rg * r_rg - rod_a * rod_a));
+// Lead-in (owner, after the first print): the plate over the rods is cut
+// away down to the level where the hole opening, measured from its edge on
+// the ball side, reaches pin_d - rod_keep. The rod tops are then exposed and
+// a ball landing off the groove rolls into it on a rod; a 45 deg chamfer
+// takes the mouth up to the back face. Angles in the YZ plane from the rod
+// axis, 225 deg pointing at the ball (z toward the back face is negative).
+rod_keep = 0.4;                                   // the rod stays held by this much
+rod_th_in = 225 - asin(rod_open / (2 * r_rg));    // hole opening edge on the ball side
+rod_th_out = rod_th_in + 2 * asin(max(rod_open, pin_d - rod_keep) / (2 * r_rg));
+lead_y = g_half + r_rg * cos(rod_th_out);         // lead-in bottom edge, from the groove line
+lead_z = z_rod + r_rg * sin(rod_th_out);          // its level
+lead_w = lead_y + (lead_z + t_p);                 // mouth half width at the back face
+lead_x = rod_slide + sqrt(rod_R * rod_R - pow(z_ball + t_p, 2));   // half length: the pocket mouth
 // A (Kelvin): square of slide glass, the ball touching its face at z_ball + br.
 flat_p = flat_w + flat_fit;                       // glass pocket side
 Af = A - max(0, flat_p / 2 + wall - c) * [1, 1];  // pocket centre, in from the corner
@@ -266,6 +279,7 @@ assert(d_face <= -L * sqrt(2) - 1, "No room for the set screw nut in the corner:
 function rect_dist(ctr, h) = norm([max(abs(ctr[0]) - h[0], 0), max(abs(ctr[1]) - h[1], 0)]);
 groove_edge = (B[1] - Bt) - (g_half + r_rg);
 assert(!kelvin || groove_edge >= wall - eps, str("The rod holes at B leave ", groove_edge, " to the plate edge: lower pin_d"));
+assert(!kelvin || (B[1] - Bt) - lead_w >= wall - eps, str("The lead-in at B leaves ", (B[1] - Bt) - lead_w, " to the plate edge: lower pin_d"));
 assert(!kelvin || rod_open < pin_d - 0.1, str("The rod holes at B open ", rod_open, " toward the ball: the ", pin_d, " rods would fall out; raise pin_d"));
 assert(!kelvin || (B[0] - rod_slide - (rod_end - pin_l) >= 1 && rod_end - (B[0] + rod_slide) >= 1), "The rods at B are too short for the ball: raise pin_l");
 assert(!kelvin || !round_optic || rect_dist([(rod_end + L) / 2, B[1]], [(rod_end - L) / 2, g_half + r_rg]) >= r_bore + wall - eps, "The rod holes at B come too close to the optic bore: lower pin_l");
@@ -278,7 +292,7 @@ rod_roof = (z_rod - r_rg) + t_p;                  // plate over the rod holes (t
 assert(!kelvin || rod_roof >= 2 * layer_h - eps, str("Only ", rod_roof, " of plate over the rod holes at B: lower gap or pin_d, or use the 3/16 in balls"));
 // L plate (open): the seats must keep `wall` to the inner edges of its legs
 assert(!(kelvin && open_plate) || (Af[0] - flat_p / 2) - x_in >= wall - eps, "The glass pocket at A comes too close to the inner edge of the L plate: lower flat_w");
-assert(!(kelvin && open_plate) || y_in - (B[1] + g_half + r_rg) >= wall - eps, "The rod holes at B come too close to the inner edge of the L plate: lower pin_d");
+assert(!(kelvin && open_plate) || y_in - (B[1] + max(g_half + r_rg, lead_w)) >= wall - eps, "The rod holes at B come too close to the inner edge of the L plate: lower pin_d");
 // clear radius around the optical axis through the open corner of the L
 open_clear_r = min([for (a = [0:3:357], r = [0:0.1:S]) if (material(r * [cos(a), sin(a)])) r]);
 
@@ -295,7 +309,7 @@ echo(str("Kinematic mount: ", S, " x ", S, ", depth ", t_p + gap + t_b,
          "; balls 3 x ", ball,
          seats == "cones" ? " (A, B glued in the plate cones)"
          : str(seats == "kelvin_tip" ? str(" (A, B in a ", tip_cone_a, " deg cone Ø", tip_cone_d, " turned in each screw tip)") : " (A, B loose in the body)",
-               "; B groove: 2 more pins Ø", pin_d, " x ", pin_l, " (hard: drill shanks) slid in from the plate's left edge",
+               "; B groove: 2 more pins Ø", pin_d, " x ", pin_l, " (hard: drill shanks) slid in from the plate's left edge (groove mouth ", round(20 * lead_w) / 10, " wide)",
                "; A flat: slide glass ", flat_w, " x ", flat_w, " x ", flat_t, " glued in its pocket"),
          round_optic ? str("; set screw M3x", set_len, " (nylon tip) + M3 nut") : "",
          "; post: M4 nut from the body front, ", round(post_x * 100) / 100, " off the optic axis; M4 set screw ", round(post_stop * 10) / 10, " + the post thread depth long, tightened against the wall behind the nut"));
@@ -386,6 +400,11 @@ module plate() {
                 cylinder(r = r_rg, h = rod_end + 0.2 - (L - 1), $fn = 32);
             hull() for (x = [-rod_slide, rod_slide], z = [z_ball, z_ball - 2])
                 translate([B[0] + x, B[1], z]) sphere(r = br + ball_clear, $fn = 48);
+            // lead-in over the rods, 45 deg chamfer to the back face
+            hull() {
+                translate([B[0] - lead_x, B[1] - lead_y, lead_z]) cube([2 * lead_x, 2 * lead_y, eps]);
+                translate([B[0] - lead_x, B[1] - lead_w - 1, -t_p - 1]) cube([2 * lead_x, 2 * (lead_w + 1), eps]);
+            }
             // A: pocket for the glass flat, open on the back
             translate([Af[0], Af[1], -t_p - 1]) linear_extrude(z_flat + flat_t + t_p + 1) square(flat_p, center = true);
         }
