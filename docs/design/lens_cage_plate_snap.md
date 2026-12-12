@@ -4,6 +4,10 @@ Status: **agreed with the owner (2026-12-12), implemented in `parts/cage_plates/
 
 The plate snaps **down onto the two lower rods** of a 30 mm cage from above, like the [cage post mount](cage_post_mount.md) turned upside down, and keeps the normal closed V seats with set screws for the two upper rods. Use: build a cage with only the two lower rods (held by normal plates or cage post mounts at the ends), drop in lens plates, slide them by hand to test a lens train quickly, and swap them without taking the cage apart. When the train is right, push the two upper rods through and tighten their set screws.
 
+## After the first print (2026-12-12)
+
+Printed with the values below: **very loose, no grip.** The STL matched the design (V flanks touching the rod, lips 0.05 radial away from it): the jaw had no preload, so nothing held the plate except its weight. Change: new `snap_grip` (default 0.15, radial): the outer (jaw) half of the round seat has radius `rod_d / 2 - snap_grip`, so the jaw stays bent by 0.15 and squeezes the rod horizontally against the inner half (still `seat_clearance`), ~8 N per rod. The mouth narrows to 5.55: the jaw opens 0.45 to let the rod in (~24 N, ~1.5 % strain). An assert stops `snap_d` above 0.6. The bullet below about "no preload" is replaced by this.
+
 ## Agreed decisions
 
 - **Variant of `lens_cage_plate_small`:** new option `lower_rods` = `screw` (default, the plate as it is) | `snap`. The lens seat, retaining ring, upper rod clamp, post mount and plate size stay shared. With `screw`, the CSG of every existing preset must not change.

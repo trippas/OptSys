@@ -17,4 +17,5 @@ include <knobs.scad>
 include <quickmount.scad>
 include <optic_holder.scad>
 include <bayonet.scad>
+include <gridfinity.scad>
 include <annotations.scad>

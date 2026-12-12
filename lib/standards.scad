@@ -176,3 +176,16 @@ function extrusion_lip_t(name)     = _extrusion(name)[4];
 function extrusion_slot_depth(name)= _extrusion(name)[5];
 function extrusion_cavity_w(name)  = _extrusion(name)[6];
 function extrusion_core_d(name)    = _extrusion(name)[7];
+
+// Gridfinity storage bins (open standard by Zack Freedman, MIT licence):
+// bins on a 42 mm grid, heights in 7 mm units (base included), each grid
+// unit of a bin standing on its own foot that drops into the baseplate.
+function gridfinity_pitch()       = 42;
+function gridfinity_height_unit() = 7;
+function gridfinity_gap()         = 0.5;    // bin outside = n * pitch - gap
+function gridfinity_corner_r()    = 3.75;   // outside corner radius
+// Foot profile, bottom up: 45 deg chamfer, vertical, 45 deg chamfer.
+function gridfinity_foot_profile() = [0.8, 1.8, 2.15];
+function gridfinity_base_h()      = let(f = gridfinity_foot_profile()) f[0] + f[1] + f[2];   // 4.75
+// Magnets: [hole d, hole depth, offset of the 4 holes from the unit centre].
+function gridfinity_magnet()      = [6.5, 2.4, 13];
