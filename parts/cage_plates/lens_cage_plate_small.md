@@ -36,6 +36,17 @@ The screw pushes the rod in and the nut out, so only the wall between the nut an
 
 The console gives the set screw length: the longest stock length that goes through the nut and stays flush with the face (M3 × 4 at 0°, M3 × 8 at 45°).
 
+## Snap-in lower rods (`lower_rods = snap`, 30 mm)
+
+![30 mm plate with snap-in lower rods: open seats at the bottom with a relief slot beside each](../../docs/lens_cage_plate_snap.png)
+
+To try a lens train quickly: build the cage with only its **two lower rods** (held by normal plates or [cage post mounts](../cage_mounts/README.md) at the ends), press the plates down onto them from above, slide them by hand along the rods, and swap them without taking anything apart. When the train is right, push the two upper rods through all the plates and tighten their set screws. Design note: [`docs/design/lens_cage_plate_snap.md`](../../docs/design/lens_cage_plate_snap.md).
+
+- **Lower seats:** open at the bottom. Above the rod, the same closed 100° V as the other seats, turned over (apex up): the plate's weight seats the rods in the V and centers it. Below, a round seat (`seat_clearance` 0.1) whose lips close `lip_h` (1) under the rod center: mouth 5.76 on Ø6, 0.24 of snap (the [cage post mount](../cage_mounts/README.md)'s values). A 45° lead-in (`lip_chamfer` 0.4) and a channel open to the base face guide the rod in.
+- **The outer jaw flexes** (as on Thorlabs CP45): a 0.8 mm relief slot leaves each seat on the outer side, between the lip and the V, and runs up beside it to `flex_h` (9) above the rod center. The jaw outside it, a strip `jaw_w` (2.2) wide, hangs from the slot top and bends outward by the whole snap: about 13 N per rod and 0.8 % strain at its root (estimate). The V and the inner lip stay in the rigid plate.
+- **Upper rods:** V seats with set screws on **both** (`rod_lock` does not apply). The lower rods have no screws: the upper set screws fix the plate along the rods.
+- 30 mm only (assert on 16 mm). **PETG** for the lips: PLA is more brittle and creeps under the snap.
+
 ## On posts
 
 30 mm (left) and 16 mm (right) cages, three plates each, held on posts by two [cage post mounts](../cage_mounts/README.md) on the lower rods:
@@ -54,7 +65,7 @@ The ring thread's entry chamfer at the front face is 0.6, reduced where the wall
 
 ## Hardware
 
-- 4× (or 2× with `rod_lock = diagonal`) M3 set screw, length from the console, and M3 nuts.
+- 4× (or 2× with `rod_lock = diagonal` or `lower_rods = snap`) M3 set screw, length from the console, and M3 nuts.
 - 1× M4 nut and an M4 × 10 set screw as the post stud (it bottoms on the wall behind the nut: the hole stops there).
 
 ## Printing
@@ -70,3 +81,5 @@ Nut fit: `rod_nut_clearance` (M3 set screw nuts, group Rod clamp) and `post_nut_
 ## To test
 
 Not printed yet. Print a 30 mm plate with `rod_lock = all` and one with `rod_screw_angle = 45` to compare the grip, and check `rod_play` and `lens_fit` with your printer. Tested values become the defaults.
+
+Snap variant (in PETG): the force to snap the plate onto the rods, how well it holds while you slide it by hand, whether the upper rods pass through every plate before their set screws are tightened, and the jaw after several cycles. If the snap is too hard, try `jaw_w` 1.8 or `flex_h` 11 before lowering `lip_h`.
