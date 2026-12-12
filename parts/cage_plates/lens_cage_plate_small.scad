@@ -22,7 +22,9 @@
 //  roof above the rod and lips below it, so the plate snaps down onto a
 //  cage that has only its two lower rods; a slot leaves each seat between
 //  the lip and the V and runs up beside it, so the outer jaw hangs from
-//  well above the rod and flexes (as on Thorlabs CP45). The upper rods go in later and both get set
+//  well above the rod and flexes (as on Thorlabs CP45); the jaw's seat is
+//  snap_grip smaller than the rod, so it stays bent and squeezes the rod
+//  against the inner side. The upper rods go in later and both get set
 //  screws. Design note: docs/design/lens_cage_plate_snap.md.
 //
 //  Post: captive M4 nut at the bottom, 3.5 mm (16 mm: 3.0) from the base face, for an
@@ -125,6 +127,8 @@ rod_nut_clearance = 0.2; // [0:0.05:0.5]
 /* [Snap seats (lower_rods = snap)] */
 // Diametral clearance of the round seat under the rod (the V roof above has none: the plate's weight seats the rod in it)
 seat_clearance = 0.1; // [0.05:0.05:0.5]
+// Grip: how far the outer jaw's half of the seat stands inside the rod's surface (radial). The jaw stays bent by this much and squeezes the rod against the inner side. 0 = no grip, the plate only rests on the rods (about 50 N/mm of jaw with the defaults)
+snap_grip = 0.15; // [0:0.05:0.5]
 // Depth of the lip tips below the rod center: sets the snap (mouth = 2 * sqrt(r^2 - lip_h^2))
 lip_h = 1.0; // [0.1:0.1:2.5]
 // 45 deg lead-in chamfer under the mouth: the channel below is this much wider than the mouth on each side
@@ -281,19 +285,24 @@ nut_z    = T / 2;
 
 // snap seats (lower rods, lower_rods = snap), from the rod center: V roof
 // above, round seat below, the mouth lip_h under the center, a channel
-// down to the base face. The relief slot leaves the seat on the outer
+// down to the base face. The outer half of the round seat (the jaw's) is
+// snap_grip inside the rod's surface: the jaw stays bent and squeezes the
+// rod against the inner side. The relief slot leaves the seat on the outer
 // side (+x for the +X rod) at flex_leg_y and runs up to flex_h: the jaw
 // outside it is a strip jaw_w wide hanging from the slot top, the V stays
 // in the rigid plate
 r_s     = (rod_d + seat_clearance) / 2;
 mouth_y = -lip_h;
-mouth_h = sqrt(max(0, r_s * r_s - lip_h * lip_h));  // half mouth
-chan_h  = mouth_h + lip_chamfer;                    // half channel
+r_o     = rod_d / 2 - snap_grip;                    // outer (jaw) half of the round seat
+mouth_h = sqrt(max(0, r_s * r_s - lip_h * lip_h));  // half mouth, inner side
+mouth_o = sqrt(max(0, r_o * r_o - lip_h * lip_h));  // half mouth, outer side (jaw)
+chan_h  = mouth_h + lip_chamfer;                    // half channel, inner side
+chan_o  = mouth_o + lip_chamfer;                    // half channel, outer side
 lead_y  = mouth_y - lip_chamfer;                    // lead-in ends, channel starts
 base_l  = base_y + sx;                              // base face, from the rod center
 flex_x1 = W / 2 - sx - jaw_w;                       // relief slot, outer face
 flex_x0 = flex_x1 - flex_slot_w;                    // relief slot, inner face
-snap_d  = rod_d - 2 * mouth_h;                      // snap: rod wider than the mouth
+snap_d  = rod_d - mouth_h - mouth_o;                // snap: rod wider than the mouth (the jaw opens by this much)
 
 // ---------------------------------------------------------------------
 // Checks
@@ -328,11 +337,12 @@ assert(wall_nut_floor >= 0.6, "The plate is too thin for the rod screw nuts: inc
 assert(-base_y <= W / 2 + eps, "post_h is larger than half the plate");
 assert(wall_base_rod >= 1, str("post_h is too small: the base cut leaves ", fmt2(wall_base_rod), " mm under the lower rod holes (needs 1). Increase post_h"));
 assert(!(snap && is16), "lower_rods = snap is for the 30 mm plate only: use screw on 16 mm");
-assert(!snap || lip_h < r_s - 0.5, "lip_h is too large: the mouth of the snap seats closes. Reduce lip_h");
+assert(!snap || lip_h < r_o - 0.5, "lip_h is too large: the mouth of the snap seats closes. Reduce lip_h");
 assert(!snap || base_l <= lead_y - 0.5, str("post_h is too small for the snap seats: the base face must stay 0.5 below their lead-in (post_h >= ", fmt2(sx - lead_y + 0.5), ")"));
 assert(!snap || wall_flex_seat >= wall, str("The relief slots come too close to the seats (wall ", fmt2(wall_flex_seat), " mm, needs ", wall, "): reduce jaw_w"));
 assert(!snap || wall_flex_thread >= wall, str("The relief slots come too close to the ring thread (wall ", fmt2(wall_flex_thread), " mm): reduce flex_h"));
 assert(!snap || snap_d > 0, str("lip_h is too small: the mouth of the snap seats (", fmt2(2 * mouth_h), ") is not narrower than the rod, nothing snaps. Increase lip_h"));
+assert(!snap || snap_d <= 0.6, str("The jaw opens ", fmt2(snap_d), " mm to let the rod in (more than 0.6): reduce snap_grip or lip_h"));
 assert(wall_base_nut >= 1, str("post_h is too small: the base cut leaves ", fmt2(wall_base_nut), " mm under the lower rod screw nuts (needs 1). Increase post_h"));
 assert(cyl || !post_mount || wall_post_thread >= post_thread_wall, str("The post nut comes too close to the ring thread (wall ", fmt2(wall_post_thread), " mm, needs ", post_thread_wall, "): increase post_h or reduce post_nut_depth_set"));
 assert(!post_mount || wall_post_base >= wall, "The post nut is too close to the base face: increase post_nut_depth_set");
@@ -364,7 +374,7 @@ else echo(str(standard, " small lens plate ", W, " x ", W, " x ", T, ": lens Ø"
 if (!cyl && lens_shape != "disk") echo(lens_shape_txt(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg, ring_z - z_rim));
 echo(str("Rods Ø", rod_d, " at ", s, " in ", rod_v_angle, " deg V seats, play ", rod_play, ". Rod screws: ", len(locked_q), "x ", rod_screw, " x ", grub_len, " set screw (grub, flat or cup point; ",
          fmt1(grub_min), " to ", fmt1(grub_max), " mm fits, flush with the face) + ", rod_screw, " nut, ", ang, " deg, ",
-         snap ? str("the two upper rods; the lower rods snap in from above, no screws (V roof, seat Ø", 2 * r_s, ", mouth ", fmt2(2 * mouth_h), " = snap ", fmt2(snap_d),
+         snap ? str("the two upper rods; the lower rods snap in from above, no screws (V roof, seat Ø", 2 * r_s, " inner / Ø", fmt2(2 * r_o), " jaw = grip ", snap_grip, ", mouth ", fmt2(mouth_h + mouth_o), ": the jaw opens ", fmt2(snap_d),
                     ", outer jaw ", jaw_w, " wide hanging from a relief slot ", flex_h, " above the rod center)")
               : rod_lock == "all" ? "all four rods" : "two diagonal rods (+X+Y and -X-Y)",
          post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the base (", ph, " mm below the axis), M4 x ", floor((post_stop + 6) / 2) * 2, " set screw as the stud: it bottoms on the wall behind the nut, ", fmt1(post_stop), " mm from the base face, and leaves ", fmt1(floor((post_stop + 6) / 2) * 2 - post_stop), " for the post") : ""));
@@ -404,10 +414,14 @@ module snap_seat2d() {
     }
     intersection() {
         circle(r_s);
-        translate([-rod_d, -2 * rod_d]) square(2 * rod_d);
+        translate([-rod_d, -2 * rod_d]) square([rod_d, 2 * rod_d]);
     }
-    polygon([[-mouth_h, mouth_y + eps], [mouth_h, mouth_y + eps], [chan_h, lead_y], [chan_h, base_l + base_flare],
-             [chan_h + base_flare + 1, base_l - 1], [-chan_h - base_flare - 1, base_l - 1], [-chan_h, base_l + base_flare], [-chan_h, lead_y]]);
+    intersection() {
+        circle(r_o);
+        translate([-eps, -2 * rod_d]) square([rod_d, 2 * rod_d]);
+    }
+    polygon([[-mouth_h, mouth_y + eps], [mouth_o, mouth_y + eps], [chan_o, lead_y], [chan_o, base_l + base_flare],
+             [chan_o + base_flare + 1, base_l - 1], [-chan_h - base_flare - 1, base_l - 1], [-chan_h, base_l + base_flare], [-chan_h, lead_y]]);
     translate([0, flex_leg_y - flex_slot_w / 2]) square([flex_x1, flex_slot_w]);
     translate([flex_x0, flex_leg_y - flex_slot_w / 2]) square([flex_slot_w, flex_h - flex_leg_y]);
     translate([flex_x0 + flex_slot_w / 2, flex_h - flex_slot_w / 2]) circle(d = flex_slot_w, $fn = 32);
@@ -507,7 +521,7 @@ module dims() {
                         : str("Lens Ø", lens_d, " x ", lens_edge_t, lens_shape != "disk" ? str(" (", lens_shape, ")") : "", ", ring M", ring_d, "x", ring_P),
                     str("Rods Ø", rod_d, ", V ", rod_v_angle, " deg, play ", fmt2(rod_play)),
                     str(len(locked_q), "x ", rod_screw, " x ", grub_len, " set screw + nut, ", ang, " deg"),
-                    if (snap) str("Lower rods: snap, mouth ", fmt2(2 * mouth_h), " (", fmt2(snap_d), ")"),
+                    if (snap) str("Lower rods: snap, grip ", fmt2(snap_grip), ", mouth ", fmt2(mouth_h + mouth_o), " (", fmt2(snap_d), ")"),
                     post_mount ? str("Post M4 nut, axis ", fmt2(ph), " above the base") : "No post mount"],
                    [W / 2 + 5, W / 2], dim_size, dim_z);
         // thickness, standing beside the right end of the base face
