@@ -8,7 +8,7 @@ A six-face cube for the **30 mm** cage (16 and 60 mm later), in the spirit of Ne
 
 Same series as the [right-angle mirror mount](../mirror_mounts/README.md): the same rod grip and the same QM30 ports.
 
-![One of the four pieces as printed, cage face on the bed: the QM30 port and the rod bores vertical, the quarter of the QM39 bore on top, on the joint face the two corner screw nut slots, the screw holes and the key's mortise; the key on the other joint face](../../docs/cage_cube_piece.png)
+![One of the four pieces as printed, cage face on the bed: the QM30 port and the rod bores vertical, the quarter of the QM39 bore on top, on the joint face the two corner screw nut slots, the screw holes and the key's groove; the key, a tongue along the joint, on the other joint face](../../docs/cage_cube_piece.png)
 
 ## How it works
 
@@ -18,9 +18,9 @@ Same series as the [right-angle mirror mount](../mirror_mounts/README.md): the s
 - **Top and bottom (QM39):** the Ø39.2 bore is a QM39 receptor (the QM30 profile on a Ø38.8 spigot, `lib/standards.scad`): an insert's spigot drops in and an **M3 set screw** locks it, 3.5 below the face, pressing the cone of its groove so the flange is pulled onto the face. The screw is horizontal, at **17.3° from a face normal**: the face center line is taken by the port lock nut and the diagonals by the rod nuts, and this is the one free path (1.28 or more to every other cut). Its nut stands on edge in a slot open on the top (bottom) face, 24.4 from the axis; the screw comes out of the cage face 8.7 from its center line, above the cage plates and outside the QM30 adapter flange. **Every piece has one, top and bottom** (the pieces are identical): four lock positions per opening, one is enough.
 - **Ports:** each cage face is a **QM30 receptor**, a Ø30.4 bore straight through into the cavity, locked by an M3 set screw from the top face, on the center line of the face, 3.5 from it. Adapters come from [`qm_adapter.scad`](../quick_mount/README.md) with `qm = QM30`: an M30 × 1.5 female thread for a printed tube, or a sleeve for a tube. The adapter seats on the cage face and can be turned to any angle; its Ø34 flange clears the rods by 1.2.
 - **Joining, no glue:** at each vertical edge, in the band around the beam plane where the corner is free of rods and set screws:
-  - a **key** (5 × 3 × 4.6) at z = 0 on one piece's joint face fits a **mortise** in the next, 0.1 of play each side (`key_clearance`): it sets the height and the place along the joint;
+  - a **key** on one piece's joint face fits a **groove** in the next: a tongue **10 long along the joint**, at z = 0, with a **V section** (4.6 high, 1.6 deep, 45° flanks, flat tip). The corner screws run along the cage face normal, at 45° to the joint, so they do two things: they close the joint, and they slide each piece toward the axis along it, onto the **inner end of the tongue, the radial stop** that sets where the quarters of the bore sit. As the joint closes, the V flanks centre the height. `key_clearance` (0.1) is the play on the flanks and at the inner end; the groove is 0.3 deeper at the tip and 0.5 longer at the outer end, so only the flanks and the inner end touch. It is as long as the room between the port bore and the face allows (1.2 to each), and 10 long it also keeps the joint from turning about its normal;
   - **two M3 × 10 countersunk screws** at z = ±7 (`corner_screw_z`) enter a cage face 22.9 from its center line, flush, cross the joint and take **captive nuts in the next piece**, beside its port bore (2.88 of wall). The nut slots open on the joint face, so the nuts go in before assembly; their bearing face lies entirely in the next piece, so the screws pull the two pieces together. Two per edge keep the joint from opening or turning.
-  - Each piece has the key and its screws at one side edge, the mortise and the nut slots at the other. The cube can be taken apart.
+  - Each piece has the key and its screws at one side edge, the groove and the nut slots at the other. The cube can be taken apart.
 - **Assembly jig** (`part = jig`, optional): a base with a square fence (L + 0.2) and a **Ø39.1 plug, full height**, that holds the four quarters of the bore round and coaxial top and bottom while the screws are tightened.
 
 ## Hardware
@@ -35,14 +35,14 @@ The console prints the lengths for the current settings; for the defaults:
 
 ## Printing and assembly
 
-Single material (PLA or PETG). Print **`part = piece` four times**, cage face on the bed, no supports: the joint faces slope inward (45°), the key's outer face and the mortise's roof are 45° overhangs, the countersinks are 45° cone roofs, the nut slots on the cage face have bridged roofs, the screw holes from the top and bottom edges are horizontal Ø3.4. The quarter of the bore is the top surface. Where the neighbouring port bores reach a joint, near the inner end, the piece ends in a 45° knife edge: the slicer drops its last fraction of a millimetre, nothing functional is there.
+Single material (PLA or PETG). Print **`part = piece` four times**, cage face on the bed, no supports: the joint faces slope inward (45°); the key's flanks face up at 60° on both pieces (its outer end and the groove's inner end are 45° overhangs); the countersinks are 45° cone roofs; the nut slots on the cage face have short bridged roofs (2.5 across), the rod bores flat Ø6 bridged ends; the screw holes from the top and bottom edges are horizontal Ø3.4. The **QM39 lock nut slots** open on the top (bottom) edge with the nut at 17.3° to the bed, so their roof would be a 17° overhang: it is raised by up to 1.8 into a **flat bridge on a layer** (`layer_h`, 0.16) with a 45° ramp at its low side, and the screw hole through it starts on **two bridging layers**, as on the nut slots of the kinematic mirror mount: the first bridges across the slot and leaves a strip as wide as the hole, the second leaves a square. Use the slicer's bridge detection; no support is needed anywhere. The quarter of the bore is the top surface. Where the neighbouring port bores reach a joint, near the inner end, the piece ends in a 45° knife edge: the slicer drops its last fraction of a millimetre, nothing functional is there.
 
 Before the four pieces, print the **coupon** twice (`part = coupon`, the upper half of a piece) and join the two with the key and the upper corner screw: it checks the joint, the key's fit (`key_clearance`), the countersink, the nut slot and the upper rod seats. The jig (`part = jig`, base on the bed) is optional.
 
 Assembly:
 
 1. Drop the eight corner screw nuts into their slots on the joint faces.
-2. Set the four pieces together, each key in the next piece's mortise (around the jig's plug, inside its fence, if you use it).
+2. Set the four pieces together on a flat surface (the top and bottom faces come out flush), each key in the next piece's groove (around the jig's plug, inside its fence, if you use it).
 3. Drive the eight corner screws until the joints close, crosswise; lift the cube off the jig.
 4. Drop the M3 nuts into the slots on the cage faces (rods and port locks) and into the QM39 lock slots you will use on the top and bottom faces, start the set screws a couple of turns; slide the rods in and tighten.
 
@@ -55,9 +55,10 @@ Assembly:
 | Ports (QM30) and inserts (QM39) | `qm_bore_clearance` 0.4 (the value that fitted the owner's QM42 adapters), for both receptors |
 | Rods | `rod_depth` 8, `rod_play` 0.1, `rod_v_angle` 100, `rod_wall` 1.7, `rod_nut_clearance` 0.2 |
 | Body | `body_h` 52, `corner_chamfer` 0.5 |
-| Joining | `corner_screw_y` 22.9, `corner_screw_z` 7, `key_clearance` 0.1 |
+| Joining | `corner_screw_y` 22.9, `corner_screw_z` 7, `key_clearance` 0.1 (on the key's flanks and at its inner end) |
+| Quality | `layer_h` 0.16 (the QM39 lock nut slot bridges), `$fn`, `chamfer_steps` |
 
-The asserts check every wall between the rod bores, the rod set screws and their nuts, the port locks, the QM39 locks, the corner screws and the key's mortise (`min_wall` 1.2), to the bore, the side faces and the edge chamfers, **to the joints between the pieces**, that the walls leave room for the QM39 receptor, where its lock screw comes out, and the corner screw (a stock length that goes through its nut and stays off the port bore, the countersink to the joint and to the edge chamfer); the console prints the thinnest ones. For the defaults: rod bore end to a joint 1.20, countersink to the joint 1.27 and to the edge chamfer 1.30, QM39 lock screw to the rod set screw nut 1.28, key mortise to the corner nut slots 1.38, port lock nuts to the bore 1.48, key mortise to the port bore 2.46, corner nut to the port bore 2.88, port bore to the rods 2.91.
+The asserts check every wall between the rod bores, the rod set screws and their nuts, the port locks, the QM39 locks, the corner screws, the key's groove and the raised QM39 lock nut slot roofs (`min_wall` 1.2), to the bore, the side faces and the edge chamfers, **to the joints between the pieces**, that the walls leave room for the QM39 receptor, where its lock screw comes out, and the corner screw (a stock length that goes through its nut and stays off the port bore, the countersink to the joint and to the edge chamfer); the console prints the thinnest ones. For the defaults: rod bore end to a joint 1.20, countersink to the joint 1.27 and to the edge chamfer 1.30, QM39 lock screw to the rod set screw nut 1.28, key groove to the port bore and to the cage face 1.20 (the tongue is as long as they allow), key groove to the corner nut slots 1.34, QM39 lock nut slot roof to the port lock nut 1.40, port lock nuts to the bore 1.48, corner nut to the port bore 2.88, port bore to the rods 2.91.
 
 Presets in `cage_cube.json`: 30 mm.
 
@@ -68,5 +69,5 @@ Presets in `cage_cube.json`: 30 mm.
 - **Body height:** 52, not 50 as first estimated: with 50 there is no stock set screw for the port locks (they need 10.8–11.5); 52 takes M3 × 12, flush, as on the mirror mount. The heights that work are 52–52.5 (M3 × 12) and 59–60.5 (M3 × 16).
 - **Bore Ø39.2:** a larger one (Ø42, room for a 38 mirror with the full Ø24 beam or a 1 in beamsplitter cube) needs a wider body.
 - **QM30 bores:** `qm_bore_clearance` 0.4 was tested on a QM42 bore printed flat, as these now are; check the fit on the coupon.
-- **Joints:** printed 45° faces are stepped by the layers; if they keep the joint open or the key binds, sand lightly or raise `key_clearance`. The coupon tells.
+- **Joints:** printed 45° faces are stepped by the layers; if they keep the joint open or the key binds, sand lightly or raise `key_clearance`; if the height has play, lower it. The coupon tells.
 - Not printed yet as four pieces (the one-piece body printed badly: only its top and bottom faces came out well).
