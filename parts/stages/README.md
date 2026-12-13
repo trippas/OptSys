@@ -15,11 +15,11 @@ A small manual rotation stage for the breadboard, to turn a prism or a diffracti
 - **Preload:** an M3 cap screw from below goes up through the hub into a captive nut in the table. A compression spring between its head (on an M3 washer, OD 7: the spring's bore is about the head's diameter) and the 608's inner ring (through an M5 washer, OD 10) pushes the inner ring up. The hub stops 1 above the inner ring bottom, so the washer never touches it. The force goes through the balls to the outer ring and its shoulder, so the screw pulls the table onto the thrust bearing. The spring sets the force: 30 N by default, ≈ 9.5 N per turn of the screw. The table turns almost freely; the clutch holds it.
 - **Clutch, lock and fine drive:**
   - A **split collar** around the table carries a **tangent arm**. A knob on an M3 screw across the slit clamps the collar to the table.
-  - **Collar loose:** the table turns 360° by hand; read the angle on the scale against the index post.
+  - **Collar loose:** the table turns 360° by hand; read the angle on the scale against the index on the tower.
   - **Collar clamped:** an extension spring pulls the arm onto the **fine screw** in a tower of the base: that locks the table. Turning the screw turns the table ±5°, **0.84° per turn** (M3 × 0.5 at a 34 mm lever).
-  - The fine screw runs in **two captive nuts 6 apart**: as on the [compact kinematic mount](../mirror_mounts/mirror_mount_kinematic.md), turn nut 2 by 60° (or flip it) to set the friction and take out the play. Its flat tip pushes a **3/16 in steel ball** glued in a pocket in the arm. The spring runs above the tower, from a pin in the arm to a pin in a post between the two nut slots (both slots stay open on top).
+  - The fine screw runs in **two captive nuts 6 apart**: as on the [compact kinematic mount](../mirror_mounts/mirror_mount_kinematic.md), turn nut 2 by 60° (or flip it) to set the friction and take out the play. Its flat tip pushes a **3/16 in steel ball** glued in a pocket in the arm. The **tower rises to the table top**: the two nuts slide in from its outer face (corner first, flats on top and bottom), the spring runs from a pin in the arm into a tunnel in the tower to a pin between the two nuts, and the index sits on its top, next to the scale. Plan outlines have their inside corners rounded (r 3) for the print.
 - **Top:** a **captive M6 nut** in the centre (an M6 stud for a post or a post holder bottoms on the wall under the nut) and **4 × M4 nuts** on a 25 mm square. All the nuts go in from the table's side, corner first: they stop centred on their holes. The preload nut bears on a bridged roof, printed with two bridging layers.
-- **Scale:** marks every 5° (longer every 10°), numbers every 30°, inlaid 3 layers deep in the table top in a second colour, 0 at the index post; the marks and numbers stay clear of the M4 and M6 holes. A triangle on the index post.
+- **Scale:** marks every 5° (longer every 10°), numbers every 30°, inlaid 3 layers deep in the table top in a second colour, 0 at the index; the marks and numbers stay clear of the M4 and M6 holes (the table's holes and nut slots turn with the scale). The index is a triangle inlaid in the tower top.
 - **Breadboard:** 2 M6 slots on a diagonal, ±2 mm of travel, M6 × 12 cap screws.
 
 The console prints the height (34.7 with the defaults), the fine drive and the hardware with lengths.
@@ -41,7 +41,7 @@ The console prints the height (34.7 with the defaults), the fine drive and the h
 | M6 nut | 1 | top centre |
 | 3/16 in steel ball | 1 | glued in the arm |
 | Extension spring Ø4 | 1 | pins 16.5 apart: cut it shorter by the preload, ≈ 8 (the console prints it) |
-| Steel pins Ø1.5 × 8 | 2 | wire or nails, in blind holes from the top, through the spring's end coils |
+| Steel pins Ø1.5 | 2 | 7.5 (arm) and 9 (tower) long, wire or nails, in blind holes from the top, through the spring's end coils |
 | M6 × 12 cap screw | 2 | breadboard |
 
 ## Printing
@@ -51,7 +51,7 @@ PETG, 0.16 layers.
 | Part | Orientation | Notes |
 |---|---|---|
 | `base` | upright, bottom on the bed | The 608 bore opens on the bed; the shoulder over it starts with two bridging layers. Use ironing for the washer seat (top surface). |
-| `base_index` | with `base` | Second colour: the index triangle on the post top. |
+| `base_index` | with `base` | Second colour: the index triangle on the tower top. |
 | `table` | top face on the bed | The scale and the M4 / M6 holes on the bed; the hub points up. Use ironing for the washer seat. |
 | `table_scale` | with `table` | Second colour (white), the first 3 layers. |
 | `collar` | flat | |
@@ -66,7 +66,7 @@ Load the body and its inlay as one object with two parts in the slicer and give 
 4. From below: the M3 × 20 with its washer, the spring and the M5 washer, into the hub. Tighten until the spring is compressed by about `preload / spring_k` (1.6 with the defaults): ≈ 3 turns after it touches.
 
 The M6 stud for a post goes 7.7 into the table (top face to the wall under the nut) plus the post's thread depth.
-5. Fine screw: the two nuts into the tower, the screw through them, nut 2 turned by 60° for the friction. Ball glued in the arm. Spring on its two pins.
+5. Fine screw: the two nuts into the tower from its outer face, the screw through them, nut 2 turned by 60° for the friction. Ball glued in the arm. Spring on its two pins.
 6. Clutch screw and nut; screw the base to the breadboard.
 
 ## Coupon

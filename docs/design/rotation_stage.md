@@ -112,3 +112,9 @@ The fine screw gives the precision; the scale is for coarse setting and for read
 - **Clutch:** slit **2** (it must close by π · `collar_play` = 0.94 to grip; assert), clamp nut with flats on the floor (1.2 of floor instead of 0.67) and 2 of wall to the slit, lugs 1.5 beyond the nut slot; screw **M3 × 20**.
 - **Index post** 0.6 from the collar, fused with the base disc.
 - **M6 post stud:** 7.7 from the top face to the wall under the nut, plus the post's thread depth (console).
+
+## Owner's changes after the first render (2026-12-13)
+
+- **No sharp inside angles in plan:** the base outline (ears, tower) and the collar outline (arm, clutch lugs) are closed with r 3 (`closing2d`), so the ears and lugs blend into the disc and the ring.
+- **Index on the tower, not on a post:** the Ø5 × 35 post was too tall and thin to print. The fine screw **tower rises to the table top** (10 × 10.9) and carries the index triangle on its top, 2.5 from its inner corner, pointing at the axis (−21°). The scale's 0 and the table's holes and nut slots turn with it (`tab_a`), so the numbers stay 15° from the M4 holes.
+- **Spring anchor in the tower:** the thin post between the nut slots is gone; the spring enters a tunnel in the tower's front face and hooks a pin between the two nuts (blind hole from the top, 1.5 under the tunnel, clear of the screw). The **fine nuts slide in from the tower's outer face**, corner first, flats on top and bottom. Pins 7.4 (arm) and 9.2 (tower).

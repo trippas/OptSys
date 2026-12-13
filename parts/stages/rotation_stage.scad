@@ -196,14 +196,14 @@ y_tf    = y_tip0 - travel - 1;                         // tower front face
 y_n1    = y_tf - wall - ty3 / 2;
 y_n2    = y_n1 - nut_pitches * pitch3;
 y_tbk   = y_n2 - ty3 / 2 - wall;                       // tower back face
-tw_w    = af3 + 2 * 1.5;
-tower_top = z_s + ac3 / 2 + 1;
-z_sp    = tower_top + xspring_d / 2 + 0.6;             // extension spring axis
+tw_w    = 10;                                          // tower width (X): nuts slide in from its outer face
+nut_top = z_s + af3 / 2;                               // fine nut slots: flats on top and bottom
+z_sp    = nut_top + 2 + xspring_d / 2 + 0.3;           // extension spring axis: its tunnel 2 above the nut slots
 arm_top = z_sp + xspring_d / 2 + 1.6;
 y_pin_a = 1.5;                                         // pin in the arm
-y_pin_t = (y_n1 + y_n2) / 2;                           // pin in the tower post, between the two nut slots
-pin_z0  = z_sp - (xspring_d + 0.6) / 2 - 2;            // blind pin holes from the top, 2 below the spring channel
-pin_len = arm_top - pin_z0;
+y_pin_t = (y_n1 + y_n2) / 2;                           // pin in the tower, between the two nut slots
+pin_z0  = z_sp - (xspring_d + 0.6) / 2 - 1.5;          // blind pin holes from the top, 1.5 below the spring channel
+pin_len = arm_top - pin_z0;                            // arm pin; the tower pin is z_top - pin_z0
 fine_len_need = knob_l + 0.5 + (y_tf - y_tbk) + (y_tip0 + travel - y_tf);
 fine_len = screw_len(fine_len_need);
 // clamp (clutch) screw
@@ -215,10 +215,11 @@ y_cn = -(slit / 2 + clamp_wall + ty3 / 2);             // clamp nut centre
 clamp_len = screw_len_fit(knob_l + lug_w + slit / 2 + (slit / 2 + clamp_wall + ty3), knob_l + 2 * lug_w + slit);
 clamp_floor = collar_h / 2 - (nut_af("M3") + nut_fit) / 2;   // flat nut slot floor
 lug_out = (nut_ac(nut_af("M3")) + nut_fit) / 2 + 1.5;  // lug beyond the clamp screw: 1.5 outside the nut slot
-// breadboard ears and index post
+// breadboard ears; index on the tower top, pointing at the axis
 ear_a   = 45;
-idx_a   = 90;
-idx_r   = r_co + 0.6 + 2.5;                            // 0.6 from the collar, fused with the base disc
+idx_p   = [arm_r - tw_w / 2 + 2.5, y_tf - 2.5];         // index centre on the tower top
+idx_a   = atan2(idx_p[1], idx_p[0]);
+tab_a   = idx_a - 90;                                  // table holes and nut slots turn with the scale (numbers 15 deg from the M4 holes)
 m6_len  = screw_len(ear_t + 6);
 
 // ---------- checks ----------
@@ -261,38 +262,30 @@ module nut_slot_z(p, af, t, a) {
         rotate(a) translate([0, -af / 2, 0]) cube([60, af, t]);
     }
 }
-// Nut with its axis along Y, slot open on top
-module nut_slot_y(c, top) {
-    z0 = c[2] - ac3 / 2 - 0.1;
-    translate([c[0] - af3 / 2, c[1] - ty3 / 2, z0]) cube([af3, ty3, top - z0 + 1]);
-}
 module chamfered_cyl(r, h, c = edge_chamfer) chamfered_extrude(h, c, chamfer_steps, eps) circle(r = r);
 
 // ---------- base ----------
-module base_outline() {
-    union() {
-        circle(r = base_r);
-        hull() { circle(r = 18); translate([arm_r - tw_w / 2, y_tbk]) square([tw_w, y_tf - y_tbk]); }
-        for (s = [0, 180]) hull() for (d = [-ear_slot, ear_slot]) rotate(ear_a + s) translate([ear_r + d, 0]) circle(r = 6.5);
-        hull() { circle(r = 18); rotate(idx_a) translate([idx_r, 0]) circle(r = 2.5); }
-    }
+// Plan outlines; closing2d rounds the inside corners (no sharp re-entrant angles to print).
+module tower2d() translate([arm_r - tw_w / 2, y_tbk]) square([tw_w, y_tf - y_tbk]);
+module base_outline() closing2d(3) union() {
+    circle(r = base_r);
+    tower2d();
+    for (s = [0, 180]) hull() for (d = [-ear_slot, ear_slot]) rotate(ear_a + s) translate([ear_r + d, 0]) circle(r = 6.5);
+}
+// Fine screw nut: axis along Y, flats on top and bottom, slides in from the tower's outer (+X) face, corner first.
+module nut_slot_side(c) translate(c) rotate([90, 0, 0]) linear_extrude(ty3, center = true) {
+    circle(d = ac3, $fn = 6);
+    translate([0, -af3 / 2]) square([20, af3]);
 }
 module base() {
     difference() {
         union() {
             chamfered_extrude(ear_t, edge_chamfer, chamfer_steps, eps) base_outline();
-            chamfered_extrude(z_bt, edge_chamfer, chamfer_steps, eps) circle(r = base_r);
+            chamfered_extrude(z_bt, edge_chamfer, chamfer_steps, eps) closing2d(3) union() { circle(r = base_r); tower2d(); }
             // inner collar around the 608, centres the thrust washers
             cylinder(r = r_icol, h = z_sh);
-            // fine screw tower and spring post
-            chamfered_box([arm_r - tw_w / 2, y_tbk, 0], [arm_r + tw_w / 2, y_tf, tower_top], edge_chamfer);
-            chamfered_box([arm_r - 3.5, y_n2 + ty3 / 2, 0], [arm_r + 3.5, y_n1 - ty3 / 2, arm_top], edge_chamfer);   // spring post between the nut slots
-            hull() {
-                translate([0, 0, 0]) linear_extrude(z_bt) intersection() { circle(r = base_r); translate([arm_r - tw_w / 2, y_tbk]) square([tw_w, y_tf - y_tbk]); }
-                translate([arm_r - tw_w / 2, y_tbk, 0]) cube([tw_w, y_tf - y_tbk, ear_t]);
-            }
-            // index post
-            rotate(idx_a) translate([idx_r, 0, 0]) chamfered_cyl(2.5, z_top);
+            // fine screw tower, up to the table top: it holds the screw nuts, the spring pin and the index
+            chamfered_box([arm_r - tw_w / 2, y_tbk, 0], [arm_r + tw_w / 2, y_tf, z_top], edge_chamfer);
         }
         // 608 bore from below, shoulder, washer recess
         translate([0, 0, -1]) cylinder(d = b_od + bore_play + 2 * lead_c, h = 1 + lead_c);
@@ -307,16 +300,17 @@ module base() {
         }
         // fine screw and its nuts
         translate([arm_r, y_tbk - 1, z_s]) rotate([-90, 0, 0]) cylinder(d = clearance_d("M3"), h = y_tf - y_tbk + 2, $fn = 32);
-        for (y = [y_n1, y_n2]) nut_slot_y([arm_r, y, z_s], tower_top);
-        // spring channel and pin in the post
-        translate([arm_r - (xspring_d + 0.6) / 2, y_n2, z_sp - (xspring_d + 0.6) / 2]) cube([xspring_d + 0.6, y_n1 - y_n2, xspring_d + 0.6]);
+        for (y = [y_n1, y_n2]) nut_slot_side([arm_r, y, z_s]);
+        // spring tunnel from the front face past the pin; pin blind from the top, between the nut slots
+        translate([arm_r - (xspring_d + 0.6) / 2, y_pin_t - xspring_d / 2 - 0.5, z_sp - (xspring_d + 0.6) / 2])
+            cube([xspring_d + 0.6, y_tf - y_pin_t + xspring_d / 2 + 1.5, xspring_d + 0.6]);
         translate([arm_r, y_pin_t, pin_z0]) cylinder(d = pin_d + 0.2, h = 50, $fn = 24);
         // index inlay (second colour)
-        rotate(idx_a) translate([idx_r, 0, z_top - scale_t]) linear_extrude(1) index_mark2d();
+        translate([idx_p[0], idx_p[1], z_top - scale_t]) linear_extrude(1) rotate(idx_a) index_mark2d();
     }
 }
-module index_mark2d() polygon([[-1.8, 0], [1.4, -1.1], [1.4, 1.1]]);   // inside the post top chamfer (r 2)
-module base_index() rotate(idx_a) translate([idx_r, 0, z_top - scale_t]) linear_extrude(scale_t) index_mark2d();
+module index_mark2d() polygon([[-1.8, 0], [1.4, -1.1], [1.4, 1.1]]);   // points at the axis
+module base_index() translate([idx_p[0], idx_p[1], z_top - scale_t]) linear_extrude(scale_t) rotate(idx_a) index_mark2d();
 
 // ---------- table ----------
 // Scale, 0 toward the index post; clear of the M4 and M6 holes.
@@ -329,7 +323,7 @@ module scale2d() difference() {
         for (a = [0 : 30 : 330]) rotate(a) translate([r_tab - edge_chamfer - 0.6 - 2.4 - 1.6, 0]) rotate(-90)
             text(str(a), size = 2.4, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
     }
-    for (a = [45 : 90 : 315]) rotate(a) translate([mount_square / sqrt(2), 0]) circle(d = clearance_d("M4") + 1.2);
+    for (a = [45 : 90 : 315]) rotate(tab_a + a) translate([mount_square / sqrt(2), 0]) circle(d = clearance_d("M4") + 1.2);
     circle(d = clearance_d("M6") + 1.2);
 }
 module table_body() {
@@ -342,14 +336,14 @@ module table_body() {
         translate([0, 0, z_tb - 1]) difference() { cylinder(r = r_wrec, h = 1 + washer_recess); cylinder(r = r_icol, h = 5); }
         // preload screw and its nut (slot toward 180 deg)
         translate([0, 0, z_tb - 1]) cylinder(d = hub_hole_d, h = pl_floor + tz3 + preload_up + 1, $fn = 32);
-        translate([0, 0, z_n3]) nut_slot_z([0, 0, 0], af3, tz3, 180);
+        translate([0, 0, z_n3]) nut_slot_z([0, 0, 0], af3, tz3, tab_a + 180);
         // the preload nut bears on the slot's lower face, a bridged roof as printed: two bridging layers around the screw hole
-        translate([0, 0, z_n3 + eps]) mirror([0, 0, 1]) rotate(90) bridge_layers(hub_hole_d, layer_h) rotate(-90) projection() nut_slot_z([0, 0, 0], af3, 1, 180);
+        translate([0, 0, z_n3 + eps]) mirror([0, 0, 1]) rotate(tab_a + 90) bridge_layers(hub_hole_d, layer_h) rotate(-tab_a - 90) projection() nut_slot_z([0, 0, 0], af3, 1, tab_a + 180);
         // M6 nut (slot toward 0 deg) and the post stud hole: the stud stops on the wall under the nut
-        translate([0, 0, z_n6]) nut_slot_z([0, 0, 0], af6, tz6, 0);
+        translate([0, 0, z_n6]) nut_slot_z([0, 0, 0], af6, tz6, tab_a);
         translate([0, 0, z_n6]) cylinder(d = clearance_d("M6"), h = 50);
         // 4 x M4 nuts, slots radially out
-        for (a = [45 : 90 : 315]) rotate(a) {
+        for (a = [45 : 90 : 315]) rotate(tab_a + a) {
             translate([mount_square / sqrt(2), 0, z_n4]) nut_slot_z([0, 0, 0], af4, tz4, 0);
             translate([mount_square / sqrt(2), 0, z_tb + washer_recess + wall]) cylinder(d = clearance_d("M4"), h = 50, $fn = 32);
         }
@@ -366,7 +360,7 @@ module collar() {
     difference() {
         union() {
             translate([0, 0, z_bt]) chamfered_extrude(collar_h, edge_chamfer, chamfer_steps, eps) difference() {
-                union() {
+                closing2d(3) union() {   // rounded inside corners at the arm and the lugs
                     circle(r = r_co);
                     translate([r_ci + 1, -arm_w / 2]) square([arm_r + 3 - r_ci - 1, arm_w]);
                     translate([x_cl - lug_out, -lug_w - slit / 2]) square([-(r_ci + 1) - (x_cl - lug_out), 2 * lug_w + slit]);   // lugs from the ring out past the clamp nut
@@ -457,7 +451,7 @@ else {
              " under its head + spring ", spring_free_l, " long (", fmt1(preload), " N at ", fmt2(work), ", ", fmt1(spring_k * pitch3),
              " N per turn of the screw) + washer OD <= 10 x ", spring_washer_t, " under the 608, nut in the table; fine M3 x ", fine_len,
              " cap screw in a ", knob_l, " mm knob + 2 M3 nuts ", nut_pitches * pitch3, " apart + 3/16 in ball (glued in the arm) + Ø", xspring_d,
-             " extension spring, pins ", fmt2(y_pin_a - y_pin_t), " apart (cut it shorter by the preload, ~8) + 2 pins Ø", pin_d, " x ", fmt1(pin_len),
+             " extension spring, pins ", fmt2(y_pin_a - y_pin_t), " apart (cut it shorter by the preload, ~8) + pins Ø", pin_d, " x ", fmt1(pin_len), " (arm) and x ", fmt1(z_top - pin_z0), " (tower)",
              "; clutch M3 x ", clamp_len, " in a knob + M3 nut; top: 4 M4 nuts + M6 nut, post stud ", fmt2(z_top - z_n6),
              " from the top face to the wall under the nut + the post's thread depth; breadboard: 2 x M6 x ", m6_len));
 }
