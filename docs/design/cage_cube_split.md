@@ -1,6 +1,6 @@
 # Design: the cage cube in four printed pieces (`cage_cube`, split)
 
-Status: **agreed with the owner (2026-12-09), implemented in `parts/cage_cubes/cage_cube.scad` (2026-12-09), not printed yet. Joined without glue: a key and two screws per edge (owner, 2026-12-09).** Read "Found while implementing" at the end for what changed from the first numbers. It replaces the one-piece body of [`cage_cube.md`](cage_cube.md): same interfaces, same size (L 55.6 instead of 55.2), printed as four pieces, keyed and screwed together.
+Status: **agreed with the owner (2026-12-09), implemented in `parts/cage_cubes/cage_cube.scad` (2026-12-09), not printed yet. Joined without glue: a key and two screws per edge (owner, 2026-12-09).** Read "Found while implementing" and "The key and the overhangs, second pass" at the end for what changed from the first numbers (the key is now a tongue with a V section). It replaces the one-piece body of [`cage_cube.md`](cage_cube.md): same interfaces, same size (L 55.6 instead of 55.2), printed as four pieces, keyed and screwed together.
 
 ## Why
 
@@ -53,7 +53,7 @@ Two **M3 × 10 countersunk** (ISO 10642) per vertical edge, horizontal, at **z =
 
 ### Key
 
-A **5 × 3 × 4.6** key at **z = 0** on each joint (`key_size`, hidden): it stands on the +X piece's joint face, perpendicular to it, and fits a **mortise** in the +Y piece with **0.1 of play each side** (`key_clearance`). It sets the height (its z faces come from the print plane, the most accurate) and the place along the joint; the screws close the joint across it.
+*Replaced by a tongue with a V section: see "The key and the overhangs, second pass" at the end.* A **5 × 3 × 4.6** key at **z = 0** on each joint (`key_size`, hidden): it stands on the +X piece's joint face, perpendicular to it, and fits a **mortise** in the +Y piece with **0.1 of play each side** (`key_clearance`). It sets the height (its z faces come from the print plane, the most accurate) and the place along the joint; the screws close the joint across it.
 
 - Centered along the joint between `min_wall` to the +Y port bore and `min_wall` to the +Y face (30.4 from the axis): the mortise is 2.46 from the port bore and 1.38 (in z) from the corner nut slots.
 - **Prints without supports:** on the key, the face toward the outer edge is a 45° overhang, the others face up or are vertical; in the mortise the face toward the axis is a 45° roof.
@@ -97,3 +97,28 @@ Checked with the asserts (the wall prisms of the body plus the corner screw, its
 - **Vertical edge chamfer 0.5** (`corner_chamfer`, was `corner_r` 3), as the other edges.
 - **Knife edges:** where the two neighbouring port bores reach a joint, |z| < 6.2 near the inner end, the piece ends in a 45° wedge between its port bore and the joint face: under one extrusion line only within its last ≈ 0.45 mm. Not truncated; the slicer drops it.
 - The rotary insert reads L from the cube (`cage_cube_info`): its asserts pass with L 55.6 (`check.sh`).
+
+## The key and the overhangs, second pass (2026-12-12)
+
+The owner asked, before printing, to rethink the small square key and to make the overhangs print without supports with bridging steps, as on the nut slots of the kinematic mirror mount.
+
+### What the key has to do
+
+- The corner screws run along the cage face normal (x for the +X / +Y edge), at **45° to the joint**: tightening them closes the joint (b) and **slides the +X piece toward the axis along the joint** (−a), in equal parts. The joint face takes the first; the key's inner face has to take the second. So the key's inner end is the **radial stop** of each quarter of the bore: the only face of the key that is always loaded. The old key did this already, without saying so; its outer face never touched.
+- The height (z) and the turn about the joint normal were only held by the 0.1 play of a 5 mm key, and the faces that locate printed as 45° stairs on both pieces.
+- In this joint, at the beam plane, the room is set by the neighbouring port bore (inside), the cage face (outside) and the corner screw nut slots (above and below, z from ±3.7): a band 4.8 high and about 10 long. Above and below the rods the rod set screw nut slots take the joint, so a second key there does not fit; a dovetail along z would need an undercut, which on these 45° joint faces is a 60° overhang on one of the two pieces.
+
+### The new key: a tongue with a V section
+
+- **10 long along the joint** (25.2 to 35.2 from the axis, as long as `min_wall` to the port bore and to the cage face allows), **4.6 high, 1.6 deep, 45° flanks**, flat tip 1.4.
+- Only two things touch: the **flanks**, which centre the height as the screws close the joint (with `key_clearance` 0.1 normal to them: up to ±0.14 of height before the print's own growth takes it), and the **inner end**, the radial stop (`key_clearance` there too, so the jig's plug decides the bore when it is used). The groove is 0.3 deeper at the tip and 0.5 longer at the outer end.
+- Prints without overhang on both pieces: on the bed the flanks face up at 60° on the key and in the groove; the key's outer end and the groove's inner end are 45°.
+- 10 long it holds the turn about the joint normal over twice the length; the assembly on a flat surface sets the top and bottom faces flush.
+- Walls (asserts): groove 1.20 to the port bore and 1.21 to the cage face (the limits), 1.34 to the corner screw nut slots. The four pieces still meet with zero volume, opposite ones do not touch.
+
+### Overhangs on the bed
+
+From the downward faces of the piece's STL in print orientation (the cage face on the bed):
+
+- **QM39 lock nut slots** (two per piece): the only real overhang. The slot opens on the top (bottom) edge, a side face in print, and its inner face, perpendicular to the screw at 17.3°, was a roof 17° from horizontal, 5.6 across. **Now:** raised to a **flat bridge on a layer** at the height of its upper corner, with a 45° ramp from its lower corner; the slot's sides stay (a flat roof by moving the low side up would leave 0.88 to the port lock nut). The bridge is 3.5 across, held by the ramp and the slot's upper side. The lock screw hole goes on through it toward the bore, so it starts on the **two bridging layers** (`bridge_layers` as in `lib/knobs.scad`, built here in world axes because the hole is tilted): layer 1 bridges across the slot and leaves a strip along it as wide as the hole, layer 2 leaves a square. The roof rises at most 1.82; it stays 1.40 from the port lock nut (as the nut did) and 2.24 from the rod set screw nut. `layer_h` (0.16) puts the bridge on a layer.
+- Left as they are, bridges and small holes: the nut slots on the cage face (rods and port locks: flat roofs 2.5 across), the rod bore ends (Ø6 flat bridges), the horizontal Ø3.4 screw holes, the 45° countersink cones and the 0.1 steps of the edge chamfers.
