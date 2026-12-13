@@ -15,6 +15,8 @@
 //  Design note: docs/design/focus_cage_plate.md.
 //
 //  Printed: plate back face down, carrier front face down (PETG or PLA).
+//  The M6 and M4 nut slot roofs (the faces the nuts bear on) are flat
+//  bridges on a layer, with the two bridging layers of the screw hole.
 //  Coordinates: optical axis +Z through the origin, plate back face at
 //  z = 0, front face at z = plate_t; the screw at the top (+Y), post at
 //  the bottom.
@@ -99,6 +101,8 @@ corner_r = 2; // [0:0.1:6]
 edge_chamfer = 0.5; // [0:0.1:2]
 
 /* [Quality] */
+// Printed layer height: the M6 and M4 nut slot roofs land on a layer, with two bridging layers over the screw hole
+layer_h = 0.16; // [0.08:0.04:0.32]
 $fn = 96; // [24:8:192]
 // Steps of the edge chamfer (5 -> 0.1 mm)
 chamfer_steps = 5; // [1:1:10]
@@ -169,14 +173,18 @@ ac4 = nut_ac(nut_af(fine)) + post_nut_clearance;
 guide6_d = screw_d(coarse) + 0.2;                 // M6 guide holes in the plate walls
 // rotation stop: real nut corners (ISO 4032 e min ~ 0.96 x the sharp hexagon) below the slot floor
 m4_bite = 0.96 * nut_ac(nut_af(fine)) / 2 - af4 / 2;
-z_n6  = m6_back_wall;                             // M6 nut slot back face
+// nut slot roofs on a layer (print Z): the plate prints from z = 0 up, the
+// carrier from z_cf down; the back wall and the tongue front grow to it
+function to_layers(x) = ceil(x / layer_h - 1e-6) * layer_h;
+z_n6  = to_layers(m6_back_wall + t6) - t6;        // M6 nut slot back face (its front face, the roof, on a layer)
 z_w   = z_n6 + t6 + m6_front_wall;                // front face of the M6 wall: spring seat
 spring_id = spring_od - 2 * spring_wire;
 ls    = spring_free_l - spring_preload;           // spring length, carrier centered
 cb_d  = spring_od + spring_fit;
 z_tb  = z_w + ls - spring_cb_depth;               // tongue back face, carrier centered
 z_n4  = z_tb + spring_cb_depth + tongue_wall;     // M4 nut slot back face (the nut bears on it)
-z_cf  = z_n4 + t4 + tongue_front;                 // carrier front face
+z_cf  = z_n4 + to_layers(t4 + tongue_front);      // carrier front face (the M4 slot back face, its roof in print, on a layer)
+d4h   = clearance_d(fine) + 2 * nut_float;        // M4 screw hole in the carrier
 z_cb  = travel;                                   // carrier back face (flush with the plate at -travel)
 Lc    = z_cf - z_cb;
 // screw step (M6 -> M4) position s0 with the carrier centered: in the middle
@@ -259,6 +267,7 @@ assert(spring_preload + travel <= 0.4 * spring_free_l + eps, str("The spring is 
 assert(s_hi >= s_lo, str("The screw step cannot stay between the M6 nut and the spring counterbore over the travel (", fmt2(s_hi - s_lo), " mm short): use a longer spring (spring_free_l)"));
 assert(z_g1 - z_g0 >= 8, "The tube grooves are too short: use a longer spring");
 assert(z_cf - travel >= T + 0.5, str("The carrier front face goes ", fmt2(T + 0.5 - (z_cf - travel)), " mm too deep into the plate at the back end of the travel (the objective shoulder must stay outside): reduce plate_t or use a longer spring"));
+assert(m6_front_wall >= 2 * layer_h + 0.5 && tongue_wall >= 2 * layer_h + 0.5, "The walls over the nut slots are too thin for the two bridging layers: reduce layer_h");
 assert(m4_bite >= 0.25, str("The M4 nut slot floor stops its corners only ", fmt2(m4_bite), " mm (needs 0.25): reduce post_nut_clearance"));
 assert(wall_m6_pocket >= min_wall - eps, "The M6 nut comes too close to the carrier pocket");
 assert(wall_blade_rod >= min_wall - eps, "The flexure blades come too close to the rod seats");
@@ -288,6 +297,9 @@ echo(str("Rods Ø", rod_d, " at ", s, " in ", rod_v_angle, " deg V seats: 4x ", 
          post_h, " below the axis), M4 x ", floor((post_stop + 6) / 2) * 2, " set screw as the stud (it bottoms ", fmt1(post_stop), " mm from the base face)"));
 echo(str("Walls: carrier V to the thread ", fmt2(wall_v_thread), ", M6 nut to the pocket ", fmt2(wall_m6_pocket), ", flexure blades to the rod seats ", fmt2(wall_blade_rod),
          ", flexure slot to the side face ", fmt2(wall_slot_face), ", M4 nut corners below the slot floor ", fmt2(m4_bite), ", post nut to the pocket ", fmt2(wall_post_pocket), "; screw step margins ", fmt2((s_hi - s_lo) / 2), " each way"));
+echo(str("Nut slot roofs (print, ", layer_h, " layers): M6 in the plate ", fmt2(z_n6 + t6), " above the bed (back wall ", fmt2(z_n6), "), a ", fmt1(ac6),
+         " bridge; M4 in the carrier ", fmt2(z_cf - z_n4), " above the bed (front wall ", fmt2(z_cf - z_n4 - t4), "), a ", fmt1(ac4 + 2 * nut_float),
+         " bridge; each with two bridging layers of the screw hole (Ø", fmt1(guide6_d), " / Ø", fmt1(d4h), ")"));
 
 // ---------------------------------------------------------------------
 // 2D outlines
@@ -329,6 +341,8 @@ module plate() {
         captive_nut_slot_flat([x_n3 + t3 / 2 - eps, 0, T / 2], "x", nut_af(flex_screw), nut_t(flex_screw), T, rod_nut_clearance);
         // M6 nut: flats toward +-Y, slot open to the top of the boss; screw hole
         translate([-ac6 / 2, screw_y - m6_floor, z_n6]) cube([ac6, boss_top, t6]);
+        // its roof (the face the nut bears on) bridges across X: two bridging layers of the guide hole
+        translate([0, screw_y, z_n6 + t6 - eps]) bridge_layers(guide6_d, layer_h) translate([-ac6 / 2, -m6_floor]) square([ac6, boss_top]);
         // the walls either side of the nut guide the M6 thread (keeps the screw axis, so the slot floors stop both nuts turning)
         translate([0, screw_y, -1]) cylinder(d = guide6_d, h = z_w + 2, $fn = 48);
         // rods: V seat, set screw from the side face, captive nut open on the front face
@@ -362,9 +376,12 @@ module carrier() {
         }
         // spring counterbore, screw hole, floating M4 nut (open to the top of the tongue)
         translate([0, screw_y, z_tb - 1]) cylinder(d = cb_d, h = spring_cb_depth + 1, $fn = 48);
-        translate([0, screw_y, z_tb]) cylinder(d = clearance_d(fine) + 2 * nut_float, h = z_cf - z_tb + 1, $fn = 32);
+        translate([0, screw_y, z_tb]) cylinder(d = d4h, h = z_cf - z_tb + 1, $fn = 32);
         // floor right under the nut (no float downward: the floor keeps it from turning), float sideways
         translate([-ac4 / 2 - nut_float, screw_y - af4 / 2, z_n4]) cube([ac4 + 2 * nut_float, tongue_top, t4]);
+        // its back face (the roof in print, the nut bears on it) bridges across X: two bridging layers of the screw hole, toward -Z
+        translate([0, screw_y, z_n4 + eps]) mirror([0, 0, 1]) bridge_layers(d4h, layer_h)
+            translate([-ac4 / 2 - nut_float, -af4 / 2]) square([ac4 + 2 * nut_float, tongue_top]);
     }
 }
 
@@ -437,7 +454,7 @@ if (part == "plate") {
 } else if (part == "carrier") {
     // front face down, flipped with a rotation (a mirror would turn the thread left-handed)
     translate([0, 0, z_cf]) rotate([180, 0, 0]) carrier();
-    if (show_dims) %note_block([str("Carrier Ø", fmt1(2 * rc), " x ", fmt2(Lc), ", RMS thread"), "Front face down: no supports",
+    if (show_dims) %note_block([str("Carrier Ø", fmt1(2 * rc), " x ", fmt2(Lc), ", RMS thread"), "Front face down: no supports (M4 nut slot roof bridged)",
                                 str(fine, " nut in the tongue slot, spring in the counterbore")], [tube_x + 4, rc], dim_size, Lc + 0.5);
 } else {
     assembly();
