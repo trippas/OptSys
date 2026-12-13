@@ -199,7 +199,9 @@ y_tbk   = y_n2 - ty3 / 2 - wall;                       // tower back face
 tw_w    = 10;                                          // tower width (X): nuts slide in from its outer face
 nut_top = z_s + af3 / 2;                               // fine nut slots: flats on top and bottom
 z_sp    = nut_top + 2 + xspring_d / 2 + 0.3;           // extension spring axis: its tunnel 2 above the nut slots
-arm_top = z_sp + xspring_d / 2 + 1.6;
+spring_wall = 2.5;                                      // arm wall around the spring channel
+arm_top = z_sp + (xspring_d + 0.6) / 2 + spring_wall;
+arm_x1  = arm_r + (xspring_d + 0.6) / 2 + spring_wall;   // arm outer face
 y_pin_a = 1.5;                                         // pin in the arm
 y_pin_t = (y_n1 + y_n2) / 2;                           // pin in the tower, between the two nut slots
 pin_z0  = z_sp - (xspring_d + 0.6) / 2 - 1.5;          // blind pin holes from the top, 1.5 below the spring channel
@@ -235,6 +237,8 @@ assert(norm([arm_r - tw_w / 2, y_tf]) >= r_co + 1, str("arm_r: the tower comes "
 assert(ear_r - ear_slot - 5.5 >= r_tab, "ear_r: the M6 heads must clear the table");
 assert(coupon_plate_t >= shoulder_t, "coupon_plate_t: the plate must be at least the shoulder thickness");
 assert(pl_len != undef && fine_len != undef && clamp_len != undef, "No stock screw length fits: change spring_free_l / preload (preload screw), fine_range / nut_pitches (fine screw) or knob_l (clutch)");
+assert(arm_top <= z_top, "spring_wall / xspring_d: the arm rises above the table top");
+assert(z_top - (z_sp + (xspring_d + 0.6) / 2) >= 2, "xspring_d: the tower needs 2 over the spring tunnel");
 assert(slit >= PI * collar_play + 0.5, "collar_play: the collar slit cannot close enough to grip the table");
 assert(clamp_floor >= 0.8, "collar_h: the clutch nut slot needs 0.8 of floor");
 assert(hub_bot + 5 <= z_608 + b_w, "The hub engages the 608 by less than 5");
@@ -362,13 +366,13 @@ module collar() {
             translate([0, 0, z_bt]) chamfered_extrude(collar_h, edge_chamfer, chamfer_steps, eps) difference() {
                 closing2d(3) union() {   // rounded inside corners at the arm and the lugs
                     circle(r = r_co);
-                    translate([r_ci + 1, -arm_w / 2]) square([arm_r + 3 - r_ci - 1, arm_w]);
+                    translate([r_ci + 1, -arm_w / 2]) square([arm_x1 - r_ci - 1, arm_w]);
                     translate([x_cl - lug_out, -lug_w - slit / 2]) square([-(r_ci + 1) - (x_cl - lug_out), 2 * lug_w + slit]);   // lugs from the ring out past the clamp nut
                 }
                 circle(r = r_ci);
             }
             // arm block over the collar, beside the table, carries the spring pin
-            chamfered_box([r_tab + 2, -arm_w / 2, z_bt], [arm_r + 3, arm_w / 2, arm_top], edge_chamfer);
+            chamfered_box([r_tab + 2, -arm_w / 2, z_bt], [arm_x1, arm_w / 2, arm_top], edge_chamfer);
         }
         // slit and clamp screw
         translate([x_cl - 10, -slit / 2, z_bt - 1]) cube([(-r_ci + 1) - (x_cl - 10), slit, collar_h + 2]);   // slit through the lugs into the bore
@@ -377,7 +381,7 @@ module collar() {
         // ball pocket on the -Y face of the arm
         translate([arm_r, -arm_w / 2 - 1, z_s]) rotate([-90, 0, 0]) cylinder(d = ball + 0.1, h = ball - ball_out + 1, $fn = 32);
         // spring channel and pin
-        translate([arm_r - (xspring_d + 0.6) / 2, -arm_w / 2 - 1, z_sp - (xspring_d + 0.6) / 2]) cube([xspring_d + 0.6, y_pin_a + arm_w / 2 + 1 + xspring_d / 2 + 0.3, xspring_d + 0.6]);   // stops 0.2 inside the +Y face
+        translate([arm_r - (xspring_d + 0.6) / 2, -arm_w / 2 - 1, z_sp - (xspring_d + 0.6) / 2]) cube([xspring_d + 0.6, arm_w + 2, xspring_d + 0.6]);   // through the arm: no thin skin at its +Y face
         translate([arm_r, y_pin_a, pin_z0]) cylinder(d = pin_d + 0.2, h = 50, $fn = 24);
     }
 }
