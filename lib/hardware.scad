@@ -55,6 +55,17 @@ function bearing_id(name) = _bearing(name)[1];
 function bearing_od(name) = _bearing(name)[2];
 function bearing_w(name)  = _bearing(name)[3];
 
+// Needle thrust bearings: [name, bore, outer diameter, cage thickness,
+// washer thickness] (cage AXK.., two AS.. washers)
+OPTSYS_THRUST_BEARINGS = [
+    ["AXK2542", 25, 42, 2, 1],
+];
+function _thrust(name) = OPTSYS_THRUST_BEARINGS[search([str(name)], OPTSYS_THRUST_BEARINGS)[0]];
+function thrust_id(name)       = _thrust(name)[1];
+function thrust_od(name)       = _thrust(name)[2];
+function thrust_cage_t(name)   = _thrust(name)[3];
+function thrust_washer_t(name) = _thrust(name)[4];
+
 // Slot for a hex nut standing on edge, open toward +Z, so the nut drops in
 // from the top face. The nut axis is along Y; the slot is centered on the
 // nut center `c` = [x, y, z]. `top` is the Z of the face it opens on.

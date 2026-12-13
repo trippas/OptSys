@@ -1,6 +1,6 @@
 # Design: rotation stage (`rotation_stage`)
 
-Status: **agreed with the owner (2026-12-13), except the preload spring** (open question 1). A concept sketch (proportions only) was shown to the owner before agreeing.
+Status: **agreed with the owner (2026-12-13), implemented in `parts/stages/rotation_stage.scad` (README `parts/stages/README.md`), not printed except the coupon.** Read "Found while implementing" at the end: it overrides the proposals above where they differ (base printed upright, the stack, the spring cut to 8.5). A concept sketch (proportions only) was shown to the owner before agreeing.
 
 A small manual rotation stage screwed to the breadboard, turning about a vertical axis, to carry a post holder, a post or another part on top: for a prism or a diffraction grating. Size and function modelled on the OptoSigma KSP-406FP (Ø40 brass table on a lapped sliding surface, 360° coarse by hand, a clutch screw, then ±5° fine with a 0.25 pitch screw; 20 µm wobble, M3 holes). Its precision comes from a large flat bearing surface, not from a ball bearing: here a needle thrust bearing plays that role.
 
@@ -84,3 +84,31 @@ The fine screw gives the precision; the scale is for coarse setting and for read
   - **3D printer bed-levelling springs** (OD ≈ 8, wire ≈ 0.8–1, 20–25 long, ≈ 2–5 N/mm): common, the right force at 6–10 of compression; loose on the M3 (ID ≈ 6), centred by the washer and the recess. Cut shorter if the base would get too tall (a shorter spring is stiffer).
   - Not: pen springs (wire 0.3–0.4, ≈ 0.3 N/mm: too weak); disc springs and wave washers (a few tenths of stroke: creep of the printed parts would lose the preload).
 - The owner measures the candidates (OD, wire Ø, free length, number of coils) and the spring is chosen from the computed force.
+
+## Coupon result (owner, 2026-12-13)
+
+- **`bore_play` 0.1 and `hub_play` 0.1** (PETG, 0.16): the 608 is held without play in the Ø22.1 bore and slides onto the Ø7.9 hub by hand without play. Now the defaults.
+- Spring: the owner's 20 mm spring (OD 7.5, wire 1), **cut to ≈ 8.5**.
+
+## Found while implementing (2026-12-13)
+
+- **Base printed upright, not on its top face:** the fine screw tower, its spring post and the index post stand above the top face. The 608 bore opens on the bed; the shoulder over it starts with two bridging layers (`bridge_layers`, as the thumbscrews). The washer seat is a top surface: ironing.
+- **Stack (defaults):** the base's inner collar around the 608 rises inside the thrust bearing's bore (r 12.3, 1.25 of wall around the bore), centres the lower washer and the cage, and carries the shoulder on top: the 608 sits 1 below the lower washer seat instead of under the whole thrust stack. A boss of the table (same radius) centres the upper washer. Table bottom 0.6 above the collar; base top 2.4 under the table.
+- **The spring sets the height:** the cavity under the 608 holds the screw head (3), the spring at its working length (`spring_free_l − preload / spring_k`: 6.83 for 8.5 mm, 18 N/mm, 30 N) and the washer (1). The M3 preload nut sits in the table at the height that makes a stock screw end within 0.8 under the nut top (**M3 × 20**); the hole goes 1.5 above the nut for tightening, then 1.2 of wall under the M6 nut. Height **34.6** (base top 18.1, table 14.1). A stiffer, shorter spring lowers it.
+- **Nuts from the side:** the M6 nut (slot toward 0°), the M3 preload nut (toward 180°) and the 4 M4 nuts (radially out) all go into the table from its side face: the hub covers the centre from below and the washer covers the M4 nuts. Nut slots with the nut axis along Z use `nut_z_fit` 0.26 (layers); the ones with a horizontal axis (fine screw, clutch) `nut_fit` 0.2 both ways.
+- **Fine drive:** lever 34 → ±2.97 for ±5°, **0.84° per turn**. Nuts 12 pitches (6) apart. Screw **M3 × 25** in a 4 mm knob. The extension spring lies above the tower, from a pin in the arm (which rises beside the table) to a pin in a post at the back of the tower, 19.5 apart.
+- **Collar:** rests on the base top; when clamped it slides on it with the table over the ±5° (only its weight). The clutch screw is 5.5 outside the collar so its Ø12 knob clears the collar ring and the base: **M3 × 18**.
+- **Breadboard ears** 6 thick with M6 × 12 screws; the heads sit in pockets cut through the base rim, under the collar's outer edge (hex key from above, clear of the collar).
+- **Index post** Ø5 at 90°, up to the table top, 7.6 outside the scale; its triangle is inlaid like the scale.
+- Checked: base, table and collar do not intersect (Manifold, empty); scale and index inlays have zero volume in their bodies; the drawn hardware only touches its seats (thrust washers, 608 shoulder, M6 heads).
+
+## Review fixes (2026-12-13)
+
+- **Table nuts corner first:** the side slots now hold the nut with its flats along the channel and a corner toward the closed end, so the nut stops centred on its hole (a hex turned 30° would stop 0.6–1.4 off axis).
+- **Fine screw nut 2 is reachable:** the spring post stands between the two nut slots (both open on top); its pin and the arm's are blind holes from the top, clear of the screw. Pins 16.5 apart, Ø1.5 × 8.
+- **Preload stack:** the spring's bore (5.5) is the M3 head's diameter, so a **washer under the head** (M3 DIN 125, OD 7 × 0.5); to keep an **M3 × 20** the spring is cut to **8** (30 N at 6.4 with 19 N/mm: measure the cut spring and set `spring_k`). The hub stops **1** above the inner ring bottom (it was 0.3: the 608's axial play and the print could let the spring washer touch the hub and short the preload). Height **34.7**.
+- **Preload nut roof** gets two bridging layers (it carries the preload, as on the focus plate); the hub's lead-in is at its free end; `top_skin` on the layers (2.08).
+- **Scale:** 0 at the index post; marks shorter (2.4 / 1.4), numbers 2.4 high at r 19.9, everything clear of the M4 and M6 holes by 0.6.
+- **Clutch:** slit **2** (it must close by π · `collar_play` = 0.94 to grip; assert), clamp nut with flats on the floor (1.2 of floor instead of 0.67) and 2 of wall to the slit, lugs 1.5 beyond the nut slot; screw **M3 × 20**.
+- **Index post** 0.6 from the collar, fused with the base disc.
+- **M6 post stud:** 7.7 from the top face to the wall under the nut, plus the post's thread depth (console).
