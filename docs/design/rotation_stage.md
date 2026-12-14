@@ -1,6 +1,6 @@
 # Design: rotation stage (`rotation_stage`)
 
-Status: **agreed with the owner (2026-12-13), implemented in `parts/stages/rotation_stage.scad` (README `parts/stages/README.md`), not printed except the coupon.** Read "Found while implementing" at the end: it overrides the proposals above where they differ (base printed upright, the stack, the spring cut to 8.5). A concept sketch (proportions only) was shown to the owner before agreeing.
+Status: **agreed with the owner (2026-12-13), implemented in `parts/stages/rotation_stage.scad` (README `parts/stages/README.md`), printed by the owner in white PETG without the scale (`scale_marks` off): works perfectly (2026-12-14); the two-colour scale is still to print.** Read "Found while implementing" at the end: it overrides the proposals above where they differ (base printed upright, the stack, the spring cut to 8.5). A concept sketch (proportions only) was shown to the owner before agreeing.
 
 A small manual rotation stage screwed to the breadboard, turning about a vertical axis, to carry a post holder, a post or another part on top: for a prism or a diffraction grating. Size and function modelled on the OptoSigma KSP-406FP (Ø40 brass table on a lapped sliding surface, 360° coarse by hand, a clutch screw, then ±5° fine with a 0.25 pitch screw; 20 µm wobble, M3 holes). Its precision comes from a large flat bearing surface, not from a ball bearing: here a needle thrust bearing plays that role.
 
