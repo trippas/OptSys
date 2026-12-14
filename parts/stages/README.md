@@ -53,7 +53,7 @@ PETG, 0.16 layers.
 | `base` | upright, bottom on the bed | The 608 bore opens on the bed; the shoulder over it starts with two bridging layers. Use ironing for the washer seat (top surface). |
 | `base_index` | with `base` | Second colour: the index triangle on the tower top. |
 | `table` | top face on the bed | The scale and the M4 / M6 holes on the bed; the hub points up. Use ironing for the washer seat. |
-| `table_scale` | with `table` | Second colour (white), the first 3 layers. |
+| `table_scale` | with `table` | Second colour (white), the first 3 layers. Optional: with `scale_inlay` off the scale is only engraved and the table prints in one colour. |
 | `collar` | flat | |
 
 Load the body and its inlay as one object with two parts in the slicer and give the inlay the second filament.
@@ -77,4 +77,4 @@ The M6 stud for a post goes 7.7 into the table (top face to the wall under the n
 
 ## Customizer
 
-Output (`part`, `section`, `show_dims`), Bearings (`bore_play`, `hub_play`), Preload spring (`spring_free_l`, `spring_k`, `spring_od`, `preload`), Fine drive (`arm_r`, `fine_range`, `nut_pitches`, `knob_l`, pins and spring), Table and scale (`table_d`, `mount_square`, `scale_step`, `scale_layers`), Collar, Breadboard (`ear_r`, `ear_slot`, `ear_t`), Fine geometry, Quality (`layer_h`).
+Output (`part`, `section`, `show_dims`), Bearings (`bore_play`, `hub_play`), Preload spring (`spring_free_l`, `spring_k`, `spring_od`, `preload`), Fine drive (`arm_r`, `fine_range`, `nut_pitches`, `knob_l`, pins and spring), Table and scale (`table_d`, `mount_square`, `scale_step`, `scale_layers`, `scale_inlay`), Collar, Breadboard (`ear_r`, `ear_slot`, `ear_t`), Fine geometry, Quality (`layer_h`).
