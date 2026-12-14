@@ -12,7 +12,7 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
   - BQ42 bayonet: `bq_detent` 0.5; TPU spring ring lip 0.9, base 0.7, preload 0.6 (PR #6, now the defaults).
   - Kinematic mount adjuster nut slots (M3, PETG, 0.16 layers): `nut_z_fit` **0.26**, corner first with `nut_fit` **0.2** (coupon, 2026-12-10; now the defaults).
   - Rotation stage 608 seat (PETG, 0.16 layers): `bore_play` **0.1** holds the outer ring without play, `hub_play` **0.1** slides the inner ring onto the printed Ø8 hub by hand without play (coupon, 2026-12-13; now the defaults).
-  - Rotation stage, whole stage (PETG white, 0.16 layers, `scale_marks` off): works perfectly (2026-12-14). The two-colour scale is not printed yet: the owner has to calibrate the second PETG first.
+  - Rotation stage, whole stage (PETG white, 0.16 layers, `scale_marks` off, the owner's preset: preload spring 8.5 long at 18 N/mm, extension spring Ø5): works perfectly (2026-12-14; now the defaults). The two-colour scale is not printed yet: the owner has to calibrate the second PETG first.
   - Rod holes (closed V seats, Ø6, PETG, 0.16 layers): `rod_play` **0.1** slides by hand without play (`rod_hole_test` coupon, 2026-12-12; now the default of the small, XY, focus plates, cage cube and right-angle mirror mount, and of the owner's presets; OPM32 `rod_clearance` 0.05, radial). 0.2–0.3 print true to size on the U1 and are loose.
 
 ## Owner preferences (apply to every part)

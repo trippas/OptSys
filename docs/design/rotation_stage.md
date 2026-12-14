@@ -119,4 +119,9 @@ The fine screw gives the precision; the scale is for coarse setting and for read
 - **Index on the tower, not on a post:** the Ø5 × 35 post was too tall and thin to print. The fine screw **tower rises to the table top** (10 × 10.9) and carries the index triangle on its top, 2.5 from its inner corner, pointing at the axis (−21°). The scale's 0 and the table's holes and nut slots turn with it (`tab_a`), so the numbers stay 15° from the M4 holes.
 - **Spring anchor in the tower:** the thin post between the nut slots is gone; the spring enters a tunnel in the tower's front face and hooks a pin between the two nuts (blind hole from the top, 1.5 under the tunnel, clear of the screw). The **fine nuts slide in from the tower's outer face**, corner first, flats on top and bottom. Pins 8.6 (arm) and 9.2 (tower).
 - **Scale optional** (`scale_marks`, on by default): off, the table top is plain, without marks or numbers, and the table prints in one colour. The index inlay on the tower stays.
+
+## Printed by the owner (2026-12-14)
+
+- White PETG, 0.16 layers, `scale_marks` off, with the owner's preset: **works perfectly**. The two-colour scale waits until the owner has calibrated the second PETG.
+- The preset's springs are now the defaults: preload spring **8.5** long, **18 N/mm**; extension spring **Ø5**. Height **38.95**, preload screw **M3 × 25**, pins 9.6 (arm) and 13.0 (tower).
 - **Thicker arm around the spring:** the arm wall beside the spring channel was 0.7 (outside) and 1.3 (on top), with a 0.2 skin closing the channel. Now `spring_wall` 2.5 all around and the channel runs through the arm (open at both faces).

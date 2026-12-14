@@ -43,9 +43,9 @@ hub_play = 0.1; // [-0.2:0.01:0.5]
 
 /* [Preload spring] */
 // Free length of the compression spring (cut to length)
-spring_free_l = 8; // [3:0.5:30]
+spring_free_l = 8.5; // [3:0.5:30]
 // Spring rate, N/mm (measure: force at 1 mm of compression)
-spring_k = 19; // [1:0.5:100]
+spring_k = 18; // [1:0.5:100]
 // Outside diameter of the spring
 spring_od = 7.5; // [3:0.1:12]
 // Preload: force of the spring on the thrust bearing at the nominal screw position (N)
@@ -63,7 +63,7 @@ knob_l = 4; // [0:0.5:10]
 // Spring pins (steel wire) diameter
 pin_d = 1.5; // [0.8:0.1:2.5]
 // Extension spring outside diameter
-xspring_d = 4; // [2:0.5:6]
+xspring_d = 5; // [2:0.5:6]
 
 /* [Table and scale] */
 // Table diameter (over the thrust bearing)

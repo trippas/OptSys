@@ -4,7 +4,7 @@
 
 ![Rotation stage: base with the fine screw tower, table with the white scale, collar with the clutch knob and the tangent arm](../../docs/rotation_stage.png)
 
-A small manual rotation stage for the breadboard, to turn a prism or a diffraction grating about a vertical axis. A post, a post holder or another part goes on top. Modelled on the OptoSigma KSP-406FP (a Ø40 brass table: 360° by hand, a clutch, then ±5° fine with a screw); this one has a Ø50 table, set by the Ø42 thrust bearing, and stands 34.7 high. Design note: [`docs/design/rotation_stage.md`](../../docs/design/rotation_stage.md).
+A small manual rotation stage for the breadboard, to turn a prism or a diffraction grating about a vertical axis. A post, a post holder or another part goes on top. Modelled on the OptoSigma KSP-406FP (a Ø40 brass table: 360° by hand, a clutch, then ±5° fine with a screw); this one has a Ø50 table, set by the Ø42 thrust bearing, and stands 39 high. Design note: [`docs/design/rotation_stage.md`](../../docs/design/rotation_stage.md).
 
 ## How it works
 
@@ -22,7 +22,7 @@ A small manual rotation stage for the breadboard, to turn a prism or a diffracti
 - **Scale:** marks every 5° (longer every 10°), numbers every 30°, inlaid 3 layers deep in the table top in a second colour, 0 at the index; the marks and numbers stay clear of the M4 and M6 holes (the table's holes and nut slots turn with the scale). The index is a triangle inlaid in the tower top.
 - **Breadboard:** 2 M6 slots on a diagonal, ±2 mm of travel, M6 × 12 cap screws.
 
-The console prints the height (34.7 with the defaults), the fine drive and the hardware with lengths.
+The console prints the height (38.95 with the defaults), the fine drive and the hardware with lengths.
 
 ## Hardware
 
@@ -30,9 +30,9 @@ The console prints the height (34.7 with the defaults), the fine drive and the h
 |---|---|---|
 | 608ZZ | 1 | pressed into the base from below |
 | AXK2542 + 2 × AS2542 | 1 | needle thrust bearing |
-| M3 × 20 cap screw | 1 | preload, from below |
+| M3 × 25 cap screw | 1 | preload, from below |
 | M3 washer (DIN 125, OD 7 × 0.5) | 1 | under the preload screw head |
-| Compression spring OD ≤ 10, wire 1 | 1 | 8 long (the owner's 20 mm spring, OD 7.5, cut down); measure its rate and set `spring_free_l` and `spring_k` |
+| Compression spring OD ≤ 10, wire 1 | 1 | 8.5 long, 18 N/mm (the owner's 20 mm spring, OD 7.5, cut down; printed and working); with another spring, measure its rate and set `spring_free_l` and `spring_k` |
 | M5 washer (OD 10 × 1) | 1 | between the spring and the 608's inner ring |
 | M3 × 25 cap screw in a `thumbscrew` knob | 1 | fine screw |
 | M3 × 20 cap screw in a `thumbscrew` knob | 1 | clutch |
@@ -40,8 +40,8 @@ The console prints the height (34.7 with the defaults), the fine drive and the h
 | M4 nut | 4 | top |
 | M6 nut | 1 | top centre |
 | 3/16 in steel ball | 1 | glued in the arm |
-| Extension spring Ø4 | 1 | pins 16.5 apart: cut it shorter by the preload, ≈ 8 (the console prints it) |
-| Steel pins Ø1.5 | 2 | 8.6 (arm) and 9.2 (tower) long, wire or nails, in blind holes from the top, through the spring's end coils |
+| Extension spring Ø5 | 1 | pins 16.5 apart: cut it shorter by the preload, ≈ 8 (the console prints it) |
+| Steel pins Ø1.5 | 2 | 9.6 (arm) and 13 (tower) long, wire or nails, in blind holes from the top, through the spring's end coils |
 | M6 × 12 cap screw | 2 | breadboard |
 
 ## Printing
@@ -63,7 +63,7 @@ Load the body and its inlay as one object with two parts in the slicer and give 
 1. Press the 608 into the base from below, up to the shoulder.
 2. Put the M3, M6 and M4 nuts into the table from the side. Slide the collar over the table.
 3. Lay a washer, the needle cage and the second washer on the base; put the table on, its hub into the 608.
-4. From below: the M3 × 20 with its washer, the spring and the M5 washer, into the hub. Tighten until the spring is compressed by about `preload / spring_k` (1.6 with the defaults): ≈ 3 turns after it touches.
+4. From below: the M3 × 25 with its washer, the spring and the M5 washer, into the hub. Tighten until the spring is compressed by about `preload / spring_k` (1.7 with the defaults): ≈ 3 turns after it touches.
 
 The M6 stud for a post goes 7.7 into the table (top face to the wall under the nut) plus the post's thread depth.
 5. Fine screw: the two nuts into the tower from its outer face, the screw through them, nut 2 turned by 60° for the friction. Ball glued in the arm. Spring on its two pins.
