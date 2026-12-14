@@ -16,7 +16,7 @@
 //
 //  Printed in PETG. Base upright; table on its top face (the scale on the
 //  bed, white inlay + black body); collar flat. The scale inlay is
-//  optional (scale_inlay): off, the scale is engraved.
+//  optional (scale_marks): off, the table top is plain.
 //  Coordinates: rotation axis +Z through the origin, base bottom at z = 0,
 //  tangent arm toward +X, fine screw pushing toward +Y.
 // =====================================================================
@@ -74,8 +74,8 @@ mount_square = 25; // [15:0.5:35]
 scale_step = 5; // [2:1:10]
 // Scale inlay depth, in layers
 scale_layers = 3; // [2:1:6]
-// Scale inlaid in a second colour; off: the scale is only engraved and the table prints in one colour
-scale_inlay = true;
+// Scale marks and numbers on the table top (second colour inlay); off: plain top, one colour
+scale_marks = true;
 
 /* [Collar] */
 // Collar height
@@ -354,8 +354,8 @@ module table_body() {
             translate([mount_square / sqrt(2), 0, z_n4]) nut_slot_z([0, 0, 0], af4, tz4, 0);
             translate([mount_square / sqrt(2), 0, z_tb + washer_recess + wall]) cylinder(d = clearance_d("M4"), h = 50, $fn = 32);
         }
-        // scale: inlay pocket (second colour), or engraved with scale_inlay off
-        translate([0, 0, z_top - scale_t]) linear_extrude(1) scale2d();
+        // scale inlay pocket (second colour)
+        if (scale_marks) translate([0, 0, z_top - scale_t]) linear_extrude(1) scale2d();
     }
 }
 module table_scale() intersection() {
@@ -480,7 +480,7 @@ if (part == "coupon") {
         color([0.2, 0.2, 0.22]) render(convexity = 8) base();
         color("White") render() base_index();
         color([0.16, 0.16, 0.18]) render(convexity = 8) table_body();
-        if (scale_inlay) color("White") render(convexity = 8) table_scale();
+        if (scale_marks) color("White") render(convexity = 8) table_scale();
         color("SteelBlue") render(convexity = 6) collar();
         hardware();
     }
@@ -489,7 +489,7 @@ if (part == "coupon") {
 else if (part == "base_index") base_index();
 else if (part == "table") translate([0, 0, z_top]) rotate([180, 0, 0]) render(convexity = 8) table_body();
 else if (part == "table_scale") {
-    if (scale_inlay) translate([0, 0, z_top]) rotate([180, 0, 0]) table_scale();
-    else echo("Note: scale_inlay is off: the scale is engraved in the table, there is no inlay to print");
+    if (scale_marks) translate([0, 0, z_top]) rotate([180, 0, 0]) table_scale();
+    else echo("Note: scale_marks is off: the table top is plain, there is no scale to print");
 }
 else if (part == "collar") translate([0, 0, -z_bt]) render(convexity = 6) collar();
