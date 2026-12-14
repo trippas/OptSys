@@ -1,6 +1,6 @@
 # Design: rotation stage (`rotation_stage`)
 
-Status: **agreed with the owner (2026-12-13), implemented in `parts/stages/rotation_stage.scad` (README `parts/stages/README.md`), not printed except the coupon.** Read "Found while implementing" at the end: it overrides the proposals above where they differ (base printed upright, the stack, the spring cut to 8.5). A concept sketch (proportions only) was shown to the owner before agreeing.
+Status: **agreed with the owner (2026-12-13), implemented in `parts/stages/rotation_stage.scad` (README `parts/stages/README.md`), printed by the owner in white PETG without the scale (`scale_marks` off): works perfectly (2026-12-14); the two-colour scale is still to print.** Read "Found while implementing" at the end: it overrides the proposals above where they differ (base printed upright, the stack, the spring cut to 8.5). A concept sketch (proportions only) was shown to the owner before agreeing.
 
 A small manual rotation stage screwed to the breadboard, turning about a vertical axis, to carry a post holder, a post or another part on top: for a prism or a diffraction grating. Size and function modelled on the OptoSigma KSP-406FP (Ø40 brass table on a lapped sliding surface, 360° coarse by hand, a clutch screw, then ±5° fine with a 0.25 pitch screw; 20 µm wobble, M3 holes). Its precision comes from a large flat bearing surface, not from a ball bearing: here a needle thrust bearing plays that role.
 
@@ -117,4 +117,11 @@ The fine screw gives the precision; the scale is for coarse setting and for read
 
 - **No sharp inside angles in plan:** the base outline (ears, tower) and the collar outline (arm, clutch lugs) are closed with r 3 (`closing2d`), so the ears and lugs blend into the disc and the ring.
 - **Index on the tower, not on a post:** the Ø5 × 35 post was too tall and thin to print. The fine screw **tower rises to the table top** (10 × 10.9) and carries the index triangle on its top, 2.5 from its inner corner, pointing at the axis (−21°). The scale's 0 and the table's holes and nut slots turn with it (`tab_a`), so the numbers stay 15° from the M4 holes.
-- **Spring anchor in the tower:** the thin post between the nut slots is gone; the spring enters a tunnel in the tower's front face and hooks a pin between the two nuts (blind hole from the top, 1.5 under the tunnel, clear of the screw). The **fine nuts slide in from the tower's outer face**, corner first, flats on top and bottom. Pins 7.4 (arm) and 9.2 (tower).
+- **Spring anchor in the tower:** the thin post between the nut slots is gone; the spring enters a tunnel in the tower's front face and hooks a pin between the two nuts (blind hole from the top, 1.5 under the tunnel, clear of the screw). The **fine nuts slide in from the tower's outer face**, corner first, flats on top and bottom. Pins 8.6 (arm) and 9.2 (tower).
+- **Scale optional** (`scale_marks`, on by default): off, the table top is plain, without marks or numbers, and the table prints in one colour. The index inlay on the tower stays.
+
+## Printed by the owner (2026-12-14)
+
+- White PETG, 0.16 layers, `scale_marks` off, with the owner's preset: **works perfectly**. The two-colour scale waits until the owner has calibrated the second PETG.
+- The preset's springs are now the defaults: preload spring **8.5** long, **18 N/mm**; extension spring **Ø5**. Height **38.95**, preload screw **M3 × 25**, pins 9.6 (arm) and 13.0 (tower).
+- **Thicker arm around the spring:** the arm wall beside the spring channel was 0.7 (outside) and 1.3 (on top), with a 0.2 skin closing the channel. Now `spring_wall` 2.5 all around and the channel runs through the arm (open at both faces).
