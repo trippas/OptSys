@@ -74,6 +74,8 @@ mount_square = 25; // [15:0.5:35]
 scale_step = 5; // [2:1:10]
 // Scale inlay depth, in layers
 scale_layers = 3; // [2:1:6]
+// Width of the scale marks: one extrusion line (0.45 for a 0.4 nozzle) prints as a single line, not a closed loop
+mark_w = 0.45; // [0.3:0.05:1.2]
 // Scale marks and numbers on the table top (second colour inlay); off: plain top, one colour
 scale_marks = true;
 
@@ -321,14 +323,18 @@ module base_index() translate([idx_p[0], idx_p[1], z_top - scale_t]) linear_extr
 
 // ---------- table ----------
 // Scale, 0 toward the index post; clear of the M4 and M6 holes.
+mark_long = 2.8; mark_short = 1.8;            // every 2 steps / every step
+num_size = 2;                                 // numbers: smaller would print too thin, larger hits the M4 hole clearances
+r_mark = r_tab - edge_chamfer - 0.3;          // outer end of the marks
+r_num  = r_mark - mark_long - 1.4;            // centre of the numbers
 module scale2d() difference() {
     rotate(idx_a) {
         for (a = [0 : scale_step : 359.9]) {
-            l = round(a / scale_step) % 2 == 0 ? 2.4 : 1.4;
-            rotate(a) translate([r_tab - edge_chamfer - 0.6 - l, -0.4]) square([l, 0.8]);
+            l = round(a / scale_step) % 2 == 0 ? mark_long : mark_short;
+            rotate(a) translate([r_mark - l, -mark_w / 2]) square([l, mark_w]);
         }
-        for (a = [0 : 30 : 330]) rotate(a) translate([r_tab - edge_chamfer - 0.6 - 2.4 - 1.6, 0]) rotate(-90)
-            text(str(a), size = 2.4, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+        for (a = [0 : 30 : 330]) rotate(a) translate([r_num, 0]) rotate(-90)
+            text(str(a), size = num_size, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
     }
     for (a = [45 : 90 : 315]) rotate(tab_a + a) translate([mount_square / sqrt(2), 0]) circle(d = clearance_d("M4") + 1.2);
     circle(d = clearance_d("M6") + 1.2);
