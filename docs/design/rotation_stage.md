@@ -127,4 +127,13 @@ The fine screw gives the precision; the scale is for coarse setting and for read
 - The preset's springs are now the defaults: preload spring **8.5** long, **18 N/mm**; extension spring **Ø5**. Height **38.95**, preload screw **M3 × 25**, pins 9.6 (arm) and 13.0 (tower).
 - **Scale marks for the print** (owner: at 0.8 wide the slicer made them closed loops, not lines): marks **0.45** wide (`mark_w`, one extrusion line of a 0.4 nozzle) and longer, **2.8 / 1.8** (were 2.4 / 1.4), from 0.3 inside the edge chamfer. The numbers go to **2.0** high at r 20.0: at 2.4 the 0.6 clearance around the M4 holes trimmed the numbers next to them by up to 1.1 (checked numerically: numbers ∩ hole clearances and marks ∩ numbers grown by 0.3 are now empty). Smaller numbers would print too thin.
 - **No M4 on the table, single-line digits** (owner, after slicing: the 2.0 numbers broke into blobs, their strokes were about 0.3): the 4 × M4 nuts are removed, the M6 nut stays. The numbers are seven-segment digits drawn with `mark_w` strokes and 0.6 of body between strokes (digit 1.5 × 2.55), 0.6 inside the long marks, so every stroke is one extrusion line. Height unchanged (38.95).
+
+## Square base (owner, 2026-12-14)
+
+After using it (clutch tight: perfect; loose: the table turns freely; the table very firm) the owner found the 6 mm breadboard ears fragile and asked for a squarer base with more material, in the style of the square commercial stages. Agreed:
+
+- **Square plinth** 67.9 × 67.9 (rounded corners r 5), **15.04 high**: its top stays 1.5 under the Ø12 knobs of the fine and clutch screws, which hang 2 below the base top. The round part of the base stays above it, up to the base top, as before; the fine screw tower stands on one side and sticks out by about 5.
+- **2 counterbored M6 slots on the diagonal** (45° / 225°, `hole_r` 35: 50 apart on the 25 mm grid), **±1** of travel (`hole_slot`, was ±2), **8 of floor** under the heads (`floor_t`), **M6 × 16** (8 of thread in the breadboard). The fourth corner would cut into the fine screw tower, so 2 holes, as before.
+- The ear parameters (`ear_r`, `ear_slot`, `ear_t`) are replaced by `hole_r`, `hole_slot`, `floor_t`; the owner's preset still carries the old keys, now unused.
+- Checked: base ∩ collar and base ∩ table empty, base ∩ drawn hardware (heads, knobs, washers) zero volume.
 - **Thicker arm around the spring:** the arm wall beside the spring channel was 0.7 (outside) and 1.3 (on top), with a 0.2 skin closing the channel. Now `spring_wall` 2.5 all around and the channel runs through the arm (open at both faces).

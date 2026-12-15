@@ -20,7 +20,7 @@ A small manual rotation stage for the breadboard, to turn a prism or a diffracti
   - The fine screw runs in **two captive nuts 6 apart**: as on the [compact kinematic mount](../mirror_mounts/mirror_mount_kinematic.md), turn nut 2 by 60° (or flip it) to set the friction and take out the play. Its flat tip pushes a **3/16 in steel ball** glued in a pocket in the arm. The **tower rises to the table top**: the two nuts slide in from its outer face (corner first, flats on top and bottom), the spring runs from a pin in the arm (2.5 of wall around its channel) into a tunnel in the tower to a pin between the two nuts, and the index sits on its top, next to the scale. Plan outlines have their inside corners rounded (r 3) for the print.
 - **Top:** a **captive M6 nut** in the centre (an M6 stud for a post or a post holder bottoms on the wall under the nut). The nuts go in from the table's side, corner first: they stop centred on their holes. The preload nut bears on a bridged roof, printed with two bridging layers.
 - **Scale:** marks every 5° (longer every 10°), 0.45 wide (`mark_w`: one extrusion line, so the slicer prints a single line instead of a closed loop), numbers every 30° in single-line digits (strokes `mark_w` wide with 0.6 of body between them, so they print as lines too), inlaid 3 layers deep in the table top in a second colour, 0 at the index. The index is a triangle inlaid in the tower top.
-- **Breadboard:** 2 M6 slots on a diagonal, ±2 mm of travel, M6 × 12 cap screws.
+- **Breadboard:** a square base (67.9, the console prints it) with a 15 high plinth under the knobs and 2 counterbored M6 slots on its diagonal, 50 apart on the 25 mm grid, ±1 mm of travel, 8 of floor under the heads, M6 × 16 cap screws. The fourth corner is the fine screw tower's.
 
 The console prints the height (38.95 with the defaults), the fine drive and the hardware with lengths.
 
@@ -41,7 +41,7 @@ The console prints the height (38.95 with the defaults), the fine drive and the 
 | 3/16 in steel ball | 1 | glued in the arm |
 | Extension spring Ø5 | 1 | pins 16.5 apart: cut it shorter by the preload, ≈ 8 (the console prints it) |
 | Steel pins Ø1.5 | 2 | 9.6 (arm) and 13 (tower) long, wire or nails, in blind holes from the top, through the spring's end coils |
-| M6 × 12 cap screw | 2 | breadboard |
+| M6 × 16 cap screw | 2 | breadboard |
 
 ## Printing
 
@@ -76,4 +76,4 @@ The M6 stud for a post goes 7.7 into the table (top face to the wall under the n
 
 ## Customizer
 
-Output (`part`, `section`, `show_dims`), Bearings (`bore_play`, `hub_play`), Preload spring (`spring_free_l`, `spring_k`, `spring_od`, `preload`), Fine drive (`arm_r`, `fine_range`, `nut_pitches`, `knob_l`, pins and spring), Table and scale (`table_d`, `scale_step`, `scale_layers`, `mark_w`, `scale_marks`), Collar, Breadboard (`ear_r`, `ear_slot`, `ear_t`), Fine geometry, Quality (`layer_h`).
+Output (`part`, `section`, `show_dims`), Bearings (`bore_play`, `hub_play`), Preload spring (`spring_free_l`, `spring_k`, `spring_od`, `preload`), Fine drive (`arm_r`, `fine_range`, `nut_pitches`, `knob_l`, pins and spring), Table and scale (`table_d`, `scale_step`, `scale_layers`, `mark_w`, `scale_marks`), Collar, Breadboard (`hole_r`, `hole_slot`, `floor_t`), Fine geometry, Quality (`layer_h`).
