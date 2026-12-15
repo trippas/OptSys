@@ -94,7 +94,7 @@ Nut fit: `rod_nut_clearance` (M3 set screw nuts, group Rod clamp) and `post_nut_
 
 ## To test
 
-Not printed yet. Print a 30 mm plate with `rod_lock = all` and one with `rod_screw_angle = 45` to compare the grip, and check `rod_play` and `lens_fit` with your printer. Tested values become the defaults.
+Printed and working on 30 mm in PETG-CF (owner, 2026-12-15): lens + retaining ring, `optic = cylinder` for Ø20 and Ø25 cylinders, and `lower_rods = snap`. The 16 mm standard is not printed yet. Print a 30 mm plate with `rod_lock = all` and one with `rod_screw_angle = 45` to compare the grip, and check `rod_play` and `lens_fit` with your printer. Tested values become the defaults.
 
 Cylinder mount (in PETG): insertion and hold with your bars (after measuring them), the grip after the heatsink has run warm for a while, the pads after several insertions.
 

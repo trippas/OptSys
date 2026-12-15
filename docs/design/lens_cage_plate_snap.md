@@ -1,6 +1,8 @@
 # Design: snap-in lower rods for the small lens plate (`lens_cage_plate_small`, `lower_rods = snap`)
 
-Status: **agreed with the owner (2026-12-12), implemented in `parts/cage_plates/lens_cage_plate_small.scad` (`lower_rods = snap`), not printed yet.** Found while implementing: the V above the rod center keeps the other seats' clearance (`rod_play` 0.2, flanks about 1.6 mm long; with `seat_clearance` alone they would be about 1 mm), the round seat below it `seat_clearance`, so there is a 0.05 mm step at the rod center line. A variant of [`lens_cage_plate_small`](lens_cage_plate_small.md), not a new part.
+Status: **agreed with the owner (2026-12-12), implemented in `parts/cage_plates/lens_cage_plate_small.scad` (`lower_rods = snap`), printed and working (2026-12-15).** Found while implementing: the V above the rod center keeps the other seats' clearance (`rod_play` 0.2, flanks about 1.6 mm long; with `seat_clearance` alone they would be about 1 mm), the round seat below it `seat_clearance`, so there is a 0.05 mm step at the rod center line. A variant of [`lens_cage_plate_small`](lens_cage_plate_small.md), not a new part.
+
+**Print result (owner, 2026-12-15): printed in PETG-CF (two rod bores on top, two snap seats below for quick coupling) and tested; works.**
 
 The plate snaps **down onto the two lower rods** of a 30 mm cage from above, like the [cage post mount](cage_post_mount.md) turned upside down, and keeps the normal closed V seats with set screws for the two upper rods. Use: build a cage with only the two lower rods (held by normal plates or cage post mounts at the ends), drop in lens plates, slide them by hand to test a lens train quickly, and swap them without taking the cage apart. When the train is right, push the two upper rods through and tighten their set screws.
 
