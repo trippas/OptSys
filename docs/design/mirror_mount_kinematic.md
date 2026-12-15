@@ -1,6 +1,8 @@
 # Design: compact kinematic mount (`mirror_mount_kinematic`)
 
-Status: **agreed with the owner (2026-12-09).** The answers to the open questions are at the end; they override the proposals where they differ.
+Status: **agreed with the owner (2026-12-09); implemented, printed and working (2026-12-15).** The answers to the open questions are at the end; they override the proposals where they differ.
+
+**Print result (owner, 2026-12-15): works very well.**
 
 A small tip/tilt mount on a post, for a ½" round optic or a cut mirror. Modelled on the Edmund Optics TechSpec "SM kinematic mount 2-screw" (#34720 for a 12.5 mm optic, #34722 flat): an L-shaped fixed body, a square moving plate in front of it, two adjusters and a pivot at the corners of the L, springs between body and plate; the beam passes through the open corner of the L. Reference: 23 × 23 body, 23.5 plate, 19.3 deep, M3 × 0.2 fine adjusters with M3 lock set screws, 2 × M4 mounting holes.
 

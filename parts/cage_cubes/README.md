@@ -70,4 +70,4 @@ Presets in `cage_cube.json`: 30 mm.
 - **Bore Ø39.2:** a larger one (Ø42, room for a 38 mirror with the full Ø24 beam or a 1 in beamsplitter cube) needs a wider body.
 - **QM30 bores:** `qm_bore_clearance` 0.4 was tested on a QM42 bore printed flat, as these now are; check the fit on the coupon.
 - **Joints:** printed 45° faces are stepped by the layers; if they keep the joint open or the key binds, sand lightly or raise `key_clearance`; if the height has play, lower it. The coupon tells.
-- Not printed yet as four pieces (the one-piece body printed badly: only its top and bottom faces came out well).
+- Printed as four pieces (2026-12-15): better than the one-piece body (which printed badly: only its top and bottom faces came out well), but the pieces slide inward along the joints when the corner screws are tightened. Fix under discussion: see the print result in [`cage_cube_split.md`](../../docs/design/cage_cube_split.md).
