@@ -75,4 +75,4 @@ Presets in `xy_cage_plate.json`: 30 mm, ±1 mm; 30 mm, ±1 mm, RMS objective.
 - **RMS thread:** pitch 0.706, fine for FDM and not printed yet: print [`thread_ring_test`](../test_coupons/README.md) with its RMS preset first and carry the clearance that works over. The carrier prints skirt down, so the thread axis is vertical and its entry is on the bed (the chamfer absorbs the elephant's foot).
 - **Heavy optics:** the carrier is held on the lip only by the cone preload (≈ 1.6 × the spring force). A long objective cantilevered in a horizontal cage may lift it off the lip; vertical, or with small objectives, no problem.
 - Only the 30 mm standard. Carriers for an LED, a lens or a pinhole come later.
-- Not printed yet.
+- Printed and working (owner, 2026-12-15): several plates in use, with carriers for an LED, a pinhole and a microscope objective.

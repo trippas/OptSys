@@ -1,6 +1,8 @@
 # Design: the cage cube in four printed pieces (`cage_cube`, split)
 
-Status: **agreed with the owner (2026-12-09), implemented in `parts/cage_cubes/cage_cube.scad` (2026-12-09), not printed yet. Joined without glue: a key and two screws per edge (owner, 2026-12-09).** Read "Found while implementing" and "The key and the overhangs, second pass" at the end for what changed from the first numbers (the key is now a tongue with a V section). It replaces the one-piece body of [`cage_cube.md`](cage_cube.md): same interfaces, same size (L 55.6 instead of 55.2), printed as four pieces, keyed and screwed together.
+Status: **agreed with the owner (2026-12-09), implemented in `parts/cage_cubes/cage_cube.scad` (2026-12-09), printed (2026-12-15): to improve, see the print result below. Joined without glue: a key and two screws per edge (owner, 2026-12-09).** Read "Found while implementing" and "The key and the overhangs, second pass" at the end for what changed from the first numbers (the key is now a tongue with a V section). It replaces the one-piece body of [`cage_cube.md`](cage_cube.md): same interfaces, same size (L 55.6 instead of 55.2), printed as four pieces, keyed and screwed together.
+
+**Print result (owner, 2026-12-15): works better than the one-piece body, but when the corner screws are tightened the pieces slide inward along the joints; they need something that keeps them from moving.** Probable cause: the corner screws run along the cage face normal, at 45° to the joint, so half of their pull slides each piece toward the axis along the joint, and only the inner end of the key holds it (see "What the key has to do" below): a 4.6 × 1.6 face with 0.1 of play. Both screws of an edge enter from the same piece, so their sliding pulls add up. Fix under discussion with the owner.
 
 ## Why
 

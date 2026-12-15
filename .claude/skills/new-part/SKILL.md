@@ -102,7 +102,7 @@ Rules while writing it (see CLAUDE.md for the reasons):
   hardware list with lengths, Customizer notes. Follow the style of the existing
   READMEs (e.g. `parts/mirror_mounts/README.md`).
 - Image in `docs/<part>.png` rendered from the assembly.
-- Row in the root `README.md` parts table.
+- Row in the root `README.md` parts table, Status *Not printed yet*.
 - `CLAUDE.md` "Pending ideas": update the entry for this part (implemented, not printed).
 
 ## 6. Review and hand over

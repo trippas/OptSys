@@ -1,6 +1,8 @@
 # Design: Ø25 cylinder mount for the small lens plate (`lens_cage_plate_small`, `optic = cylinder`)
 
-Status: **agreed with the owner (2026-12-12), implemented in `parts/cage_plates/lens_cage_plate_small.scad` (`optic = cylinder`), not printed yet.** A variant of [`lens_cage_plate_small`](lens_cage_plate_small.md), not a new part.
+Status: **agreed with the owner (2026-12-12), implemented in `parts/cage_plates/lens_cage_plate_small.scad` (`optic = cylinder`), printed and working (2026-12-15).** A variant of [`lens_cage_plate_small`](lens_cage_plate_small.md), not a new part.
+
+**Print result (owner, 2026-12-15): printed in PETG-CF for Ø20 and Ø25 cylinders; works.**
 
 The owner has several LEDs mounted on the ends of **Ø25 aluminium bars** used as heatsinks. This option replaces the lens seat and retaining ring of the 30 mm plate with a **through bore for the bar, with compliant pads** that let it slide in by hand and hold it by friction. It works with both `lower_rods` options (with `snap`, an LED drops into a cage that has only its two lower rods).
 

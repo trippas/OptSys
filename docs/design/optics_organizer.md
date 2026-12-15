@@ -1,6 +1,8 @@
 # Design: optics organizer (`parts/storage/optics_organizer.scad`)
 
-Status: **agreed with the owner (2026-12-12), implemented in `parts/storage/optics_organizer.scad`, not printed yet.**
+Status: **agreed with the owner (2026-12-12), implemented in `parts/storage/optics_organizer.scad`, printed and working (2026-12-15).**
+
+**Print result (owner, 2026-12-15): several bins printed, they work very well.**
 
 The owner uses many **Ø10 posts**, **Ø6 rods** and **Ø25 aluminium post holders** (about 50 mm tall), plus M3 set screws, M4 and M6 screws and set screws. This part is a set of small desk bins to keep them in order: each bin holds one kind of item, standing upright in blind holes (posts, rods, post holders) or loose in compartments (screws). The bins follow the **Gridfinity** grid, so they can be moved, rearranged and set in the owner's Gridfinity baseplates.
 

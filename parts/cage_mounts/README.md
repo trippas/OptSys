@@ -56,4 +56,4 @@ Presets in `cage_post_mount.json`: one per standard.
 
 ## To test
 
-Not printed yet. Print the 30 mm version and check: snap force when pressing it onto the rods, clamping with the screws, the hinge after several cycles, and the post screw slot. Tested values become the defaults.
+Printed and working on 30 mm (owner, 2026-12-15: several in use). The other standards are not printed yet; check on them the snap force when pressing the mount onto the rods, the clamping, the hinge after several cycles and the post screw slot.
