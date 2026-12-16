@@ -1,6 +1,6 @@
 # Design: iris diaphragm cage plate, 30 mm (`iris_cage_plate`)
 
-Status: **agreed with the owner (2026-12-16), not implemented.** Print the coupon (below) first. Numbers marked "≈" are estimates to confirm in CAD. The leaf geometry is checked by [`tools/iris_check.py`](../../tools/iris_check.py); its defaults are this note's numbers.
+Status: **agreed with the owner (2026-12-16); implemented in `parts/cage_plates/iris_cage_plate.scad` (README `parts/cage_plates/iris_cage_plate.md`) and the coupon `parts/test_coupons/iris_test.scad`, not printed.** Print the coupon (below) first. Read "Found while implementing" at the end: it overrides the geometry below where they differ. Numbers marked "≈" are estimates to confirm in CAD. The leaf geometry is checked by [`tools/iris_check.py`](../../tools/iris_check.py); its defaults are this note's numbers.
 
 An adjustable iris in a 30 mm cage plate (Thorlabs CP20S style): clear aperture **Ø18 fully open, Ø1.5 at the closing stop**, **10 printed leaves**, set by a **lever on the top edge**. It belongs to the 30 mm series ([small lens plates](lens_cage_plate_small.md), [XY plate](xy_cage_plate.md), [cage post mount](cage_post_mount.md)) and shares their rod grip and post mount.
 
@@ -143,3 +143,20 @@ Output (`part`: assembly with ghost rods, plate, rotor, stator, leaf, leaves (al
 - Other standards (60 / 70 mm) by scaling the leaf geometry with the aperture; check with `iris_check.py`.
 - Sheet leaves (black shim or film) with steel pins, cut from a printed template.
 - The large and rectangular irises of `iris_diaphragm.md`.
+
+## Found while implementing (2026-12-16)
+
+Implemented in a cloud session with OpenSCAD 2021.01 (no Manifold): the images were rendered there, and the interferences checked with CGAL intersections of the assembled parts (rotor, stator, leaves, plate and ring, open, half way and at the stop: all empty; at the stops the arm only touches the notch faces). These points override the geometry above; the first two change what was agreed and need the owner's OK.
+
+- **Stator key: a tab in the lever notch**, not a notch at the bottom. A tab at the bottom could not pass the ring thread when the stator drops in (thread minor r 16.29, tab out to ≈ 17). The notch is open to the front, so the tab goes down it and sits above the lever arm (0.16 clear), out to the top face: it keys the stator and closes the notch above the arm. The arm's own opening in the top face (2.56 high, below the tab) stays open: through it, light reaches the 0.16 gap between rotor and stator, as described under "Lever and stops".
+- **Coupon: one block** (3.52 thick), not two strips. Each column has a pivot hole **with its stator window** (through, as the stator), so a leaf sits flat on its two pins and turns through its whole travel, and a rotor slot (the real shape, 2.84 deep) with a **pocket for the pivot pin** beside it (1.28 deep), so the leaf moves along the slot as in the iris. Without them, the other pin of the leaf lands on the block face (review).
+- **The stack lands on layers** (`layer_h` 0.16): floor 1.6, rotor 2.4, rotor gap 0.16, stator 1.28, leaf gap 2.72 (5 × 0.48 + 0.3, rounded up), ring wall 1.44; ring front face at 9.6. Pins: pivot 1.08, drive 2.64.
+- **The stator stands one layer (0.16) above the plate ledge** around it, and the ring thread starts at the ledge: the ring bottoms on the stator rim only, never on the plate (with the stator flush, layer rounding could leave the ring on the ledge and the stator loose).
+- **No chamfers on the stator, nor on the rotor bore:** they would thin the 0.55 walls between the stator windows and the bore and at the inner ends of the rotor slots to under a line width at the faces. Both walls are echoed and asserted (≥ 0.5).
+- **Pin root cone inside the clearance:** `pin_root` = `pin_clearance` − 0.05 (0.1 with the default), at most 0.3, so the root never sits on the edge of a hole or window and lifts the leaf. The coupon's leaves use the smallest clearance's value.
+- **Rotor and stator clearances 0.1 radial** (rotor 0.2 in the first draft): off centre, their Ø18 bores can clip the edge of the Ø18 aperture by up to 0.1, fully open only.
+- **Slots and windows run 1° of leaf rotation past both stops** (`slot_margin`), so the pins never bottom on their ends; the lever stops first. With it the rotor wall at the slot inner ends is 0.55 (rim 0.6 nominal) and 1.17 between neighbour slots.
+- **Aperture in closed form** (`lib/iris.scad`): the leaves' inner arcs are centred on the axis fully open, so turning a leaf by β moves its arc centre 2 `pivot_r` sin(β / 2) off the axis and the aperture radius is `edge_r` − 2 `pivot_r` sin(β / 2). It gives the stop at 40.3°, as `iris_check.py`.
+- **Assembly order:** each leaf's tip lies over the roots of the next two (counterclockwise), so the leaves go in **clockwise** seen from the front, each new tip over the roots already placed.
+- **Geometry as built (defaults):** plate 44 × 46 × 10 (`post_h` 24: post nut 1.52 from the ring thread, asserted ≥ 1.2); rotor r 9.0–14.8 in a 14.9 pocket; stator r 9.0–15.9 on a 1.0 shoulder; ring bore r 14.78 (contact on the stator rim 1.12 wide), thread M34 × 1.5 (minor r 16.29), 1.06 to the rod holes (entry chamfer 0.2); knob Ø6 at r 26, 0.52 above the top face at the open stop; notch 6.45 from the upper rod V seats. Hardware: 4× M3 × 4 set screws, M4 × 10 set screw stud.
+- **Shared code in `lib/iris.scad`:** the leaf with its pins (`iris_leaf`), the drive pin paths (`iris_slot_path`, `iris_window_path`) and the aperture functions, used by the part and the coupon. The part exposes `iris_stack()` for scenes (`docs/scenes/iris_exploded.scad`).
