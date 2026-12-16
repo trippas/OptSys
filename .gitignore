@@ -11,3 +11,4 @@
 .presets_backup/
 reference/
 
+__pycache__/
