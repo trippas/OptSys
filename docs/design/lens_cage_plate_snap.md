@@ -60,3 +60,7 @@ Snap force on the rods (PETG), the hold along the rods while sliding by hand, ce
 ## Checklist
 
 `lens_cage_plate_small.scad` (+ preset "30 mm, snap lower rods" if the owner wants one), README `parts/cage_plates/lens_cage_plate_small.md`, image `docs/lens_cage_plate_snap.png`, row or mention in the root README parts table, CSG of the existing presets unchanged, `tools/check.sh` green.
+
+## Shared seat (2026-12-16)
+
+The 2D profile of the snap seat now lives in `lib/rod_seats.scad` (`rod_seat_snap2d`, with `rod_seat_snap()` for the mouth and channel widths); the [alignment target](alignment_target.md) is its second user. The plate's CSG did not change.
