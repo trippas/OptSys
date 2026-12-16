@@ -401,31 +401,13 @@ module outline2d() {
     }
 }
 
-// Snap seat around a lower rod at the origin, outer side +x: above the rod
-// center the closed V seat of the other rods turned over (apex up: the
-// plate's weight seats the rod in the V), below it the round seat
-// (seat_clearance) closing to the mouth, the lead-in and the channel to
-// the base face, and the relief slot that frees the outer jaw: it leaves
-// the seat between the lip and the outer V flank and runs up beside it.
-module snap_seat2d() {
-    intersection() {
-        rotate(180) rod_seat_v_closed2d(rod_d, rod_v_angle, hole_c);
-        translate([-rod_d, -eps]) square(2 * rod_d);
-    }
-    intersection() {
-        circle(r_s);
-        translate([-rod_d, -2 * rod_d]) square([rod_d, 2 * rod_d]);
-    }
-    intersection() {
-        circle(r_o);
-        translate([-eps, -2 * rod_d]) square([rod_d, 2 * rod_d]);
-    }
-    polygon([[-mouth_h, mouth_y + eps], [mouth_o, mouth_y + eps], [chan_o, lead_y], [chan_o, base_l + base_flare],
-             [chan_o + base_flare + 1, base_l - 1], [-chan_h - base_flare - 1, base_l - 1], [-chan_h, base_l + base_flare], [-chan_h, lead_y]]);
-    translate([0, flex_leg_y - flex_slot_w / 2]) square([flex_x1, flex_slot_w]);
-    translate([flex_x0, flex_leg_y - flex_slot_w / 2]) square([flex_slot_w, flex_h - flex_leg_y]);
-    translate([flex_x0 + flex_slot_w / 2, flex_h - flex_slot_w / 2]) circle(d = flex_slot_w, $fn = 32);
-}
+// Snap seat around a lower rod at the origin, outer side +x (lib:
+// rod_seat_snap2d): V roof above the rod, round seat and lips below, the
+// lead-in and the channel to the base face, and the relief slot that frees
+// the outer jaw.
+module snap_seat2d()
+    rod_seat_snap2d(rod_d, rod_v_angle, hole_c, seat_clearance, snap_grip, lip_h, lip_chamfer,
+                    flex_x0, flex_slot_w, flex_leg_y, flex_h, base_l, base_flare, eps);
 
 module hardware_cuts() {
     for (q = locked_q) translate(sx * q) rotate(atan2(rod_u(q)[1], rod_u(q)[0])) {
