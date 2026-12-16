@@ -59,14 +59,14 @@ qm_bore_clearance = 0.4; // [0:0.05:1]
 /* [Rods] */
 // Rod bore depth
 rod_depth = 8; // [4:0.5:15]
-// Diametral play of the rod in its seat: how far the set screw travels before it locks
-rod_play = 0.1; // [0.05:0.05:1]
+// Diametral play of the rod in its seat: how far the set screw travels before it locks. 0.1 (the plates' value) was tight in the printed cube (2026-12-16)
+rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it, toward z = 0)
 rod_v_angle = 100; // [60:1:150]
-// Wall from the rod bores to the bore, and between the rod bores of two faces near each vertical edge (the diagonal part of the joint, with its gap, splits it in half): sets the width L. 1.8: L 55.8, min_wall on each side of the joint gap
-rod_wall = 1.8; // [1:0.1:4]
-// Fit of the M3 set screw nuts (rods and port locks) in their slots
-rod_nut_clearance = 0.2; // [0:0.05:0.5]
+// Wall from the rod bores to the bore, and between the rod bores of two faces near each vertical edge (the diagonal part of the joint, with its gap, splits it in half): sets the width L. 1.85: L 56, min_wall on each side of the joint gap
+rod_wall = 1.85; // [1:0.05:4]
+// Fit of every M3 nut in its slot (rods, port locks, QM39 locks, corner screws). 0.2 was a little loose in the printed cube (2026-12-16)
+rod_nut_clearance = 0.1; // [0:0.05:0.5]
 
 /* [Body] */
 // Height between the top and bottom faces. 52: the port lock set screws (M3 x 12) are flush, as on the mirror mount
