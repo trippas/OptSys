@@ -98,6 +98,18 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <a href="parts/cage_plates/iris_cage_plate.md"><img src="docs/iris_cage_plate.png" alt="30 mm iris cage plate, leaves half closed" width="100%"></a><br>
+      <b><a href="parts/cage_plates/iris_cage_plate.md">Iris diaphragm (30 mm)</a></b><br>
+      Ø18 to Ø1.5 with ten printed leaves, set by a lever on the top edge with stops at both ends.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/cage_plates/iris_cage_plate.md"><img src="docs/iris_cage_plate_exploded.png" alt="Iris exploded: plate, rotor, stator, leaves, ring" width="100%"></a><br>
+      <b><a href="parts/cage_plates/iris_cage_plate.md">Pins going back</a></b><br>
+      Each leaf pivots in the stator and is driven by a rotor slot behind it; the ring clamps only the stator.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <a href="parts/thumbscrews/README.md"><img src="docs/thumbscrew.png" alt="Thumbscrew knurls" width="100%"></a><br>
       <b><a href="parts/thumbscrews/README.md">Thumbscrews</a></b><br>
       Knurled knob on a stock M2 to M6 screw (held by a nut, or pressed onto a cap screw head), or a thumb nut: straight, diamond, grooves, lobes or smooth.
@@ -136,11 +148,12 @@ All images are rendered from the `.scad` files in this repository.
 | Cage cube rotary insert | Works, on hold (2026-12-15) | [`parts/cage_cubes`](parts/cage_cubes/cage_cube_insert_rotary.md) | 30 mm, QM39 | Insert that turns in the cube's top opening and locks (OC1-CM-A style, without tilt): fixed ring with a QM39 spigot and a PTFE tube ring in its bore, rotor with a knurled knob on a V groove (or a groove + knob on the ring) locked by a set screw on the tube, carrier for a round coverslip as a plate beamsplitter (reflecting face on the axis, three pads, printed leaf springs); test coupon for the seat |
 | XY centering cage plate | Works (2026-12-15) | [`parts/cage_plates`](parts/cage_plates/xy_cage_plate.md) | 30 mm | Center moving ±1 mm (`travel`) to center an optic on the axis (microscope condenser / Standa style): round carrier in a pocket, one spring plunger and two M4 adjusters through printed pushers with steel balls on a cone on the carrier, which sits on a back lip; plain bore or RMS thread (objectives) in the carrier; front skirt as light seal; V rod seats with M3 set screws (lower rods from the base face), post mount |
 | Focus cage plate | Not printed yet | [`parts/cage_plates`](parts/cage_plates/focus_cage_plate.md) | 30 mm, RMS | Carrier with an RMS thread moving ±1 mm along the axis (Thorlabs SM1Z style), for the objective of a spatial filter: two Ø4 PTFE tubes in 90° V's as the guide, one V on a flexure block preloaded by an M3 set screw; differential screw M6 × 1 / M4 × 0.7 (a lathe-turned M6 screw, 0.3 mm per turn) with a floating M4 nut and an anti-backlash spring around it; V rod seats with M3 set screws, post mount |
+| Iris diaphragm cage plate | Not printed yet (print the `iris_test` coupon first) | [`parts/cage_plates`](parts/cage_plates/iris_cage_plate.md) | 30 mm | Adjustable iris Ø18 → Ø1.5 (Thorlabs CP20S style): 10 printed leaves of 88° (Ø2 pins printed on them), pivot pins in a stator ring, drive pins through stator windows into blind slots of a rotor turned by a lever on the top edge (22°, stops at both ends of its notch), retaining ring M34 × 1.5 on the stator; leaf geometry checked by `tools/iris_check.py`; V rod seats with M3 set screws, post mount |
 | Rotation stage | Works (2026-12-14) | [`parts/stages`](parts/stages/README.md) | breadboard M6, post (M6) | Small manual rotation stage (OptoSigma KSP-406FP style) for a prism or a grating: AXK2542 needle thrust bearing and a 608ZZ in its bore, spring preload from below; split collar clutch with a tangent arm: 360° by hand, locked, ±5° fine with an M3 screw in two captive nuts (0.84° per turn); M6 nut on top; scale inlaid in a second colour (optional); 608 seat / hub coupon |
 | Thumbscrew | Works (several, 2026-12-15) | [`parts/thumbscrews`](parts/thumbscrews/README.md) | M2 … M6 | Knurled knob on a stock screw or a thumb nut: socket head cap screw (head flush in the outer face, held and turned by a nut that clamps the web), hex head screw or nut only; straight, diamond, round groove, lobed or plain knurl; bridging layers over the head pocket printed on the bed |
 | Rail carriage | Not printed yet (the owner's original design, in PETG-CF, works) | [`parts/rails`](parts/rails/README.md) | 2020 V-slot | Rack-and-pinion carriage on PTFE tubes, XY (stackable) and Z versions, with pinion, knob and rack |
 | Optics organizer | Works (2026-12-15) | [`parts/storage`](parts/storage/README.md) | Gridfinity (42 mm grid) | Desk bins for Ø10 posts, Ø6 rods and Ø25 post holders standing in blind holes (posts with a relief for a stud left in), or screws in compartments with a front scoop; the bin size sets the quantity; optional magnet holes; no stacking lip |
-| Test coupons | Used for the values in `CLAUDE.md` | [`parts/test_coupons`](parts/test_coupons/README.md) | Ø6 / Ø8 rods, lens threads, QM42 | Rod seat test (V seats vs round seat vs tight holes), rod hole test (`rod_play` of the plates' closed V seats), internal thread test rings (L39 enlarger, RMS, M25 objectives) and bayonet quick-mount test (receptors, adapter, TPU spring rings) |
+| Test coupons | Used for the values in `CLAUDE.md` | [`parts/test_coupons`](parts/test_coupons/README.md) | Ø6 / Ø8 rods, lens threads, QM42 | Rod seat test (V seats vs round seat vs tight holes), rod hole test (`rod_play` of the plates' closed V seats), internal thread test rings (L39 enlarger, RMS, M25 objectives), bayonet quick-mount test (receptors, adapter, TPU spring rings) and iris leaf and pin test (pin clearances, leaf thickness) |
 
 ## Interface standards
 
@@ -185,6 +198,8 @@ lib/                     shared code, no output of its own
   quickmount.scad        QM quick mount: adapter spigot/flange, receptor cutter
   optic_holder.scad      cut flat optic at 45 deg on three front pads: size, clear aperture,
                          beam window, pads, seat cutter (mirror mount)
+  iris.scad              iris diaphragm leaves: outline, pins, aperture, drive pin paths
+                         (rotor slots, stator windows)
 parts/<family>/          one folder per part family
   <part>.scad            the part, with Customizer parameters
   <part>.json            Customizer presets (same base name)

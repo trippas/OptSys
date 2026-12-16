@@ -84,3 +84,22 @@ How it works: the adapter has 3 lugs at the end of its spigot. Push it into the 
 Rough force estimate (TPU 95A, E ≈ 25–50 MPa, very uncertain): lip 0.7 ≈ 10–30 N locked, about twice that pushed in to turn. Lip force goes with the cube of the thickness.
 
 Sizes: lug tips Ø45.6 and groove Ø46.2 with the defaults (`lug_depth` 1.8). The same values are the `BQ42` interface of the plates and adapters (`lens_mount = bayonet`, `qm = BQ42`); it fits the 70 and 100 mm plates, and the 60 mm one only with Ø4 magnets and no front recess. The receptor is 7 mm thick, the web of a 10 mm plate with 1.5 mm recesses.
+
+## Iris leaf and pin test (`iris_test.scad`)
+
+![Iris test: block with four pivot holes and four rotor slots, four leaves with their pins up](../../docs/iris_test.png)
+
+For the [30 mm iris cage plate](../cage_plates/iris_cage_plate.md), before printing it: the printed Ø2 pins, their fit and the leaves.
+
+- **Block** (3.52 thick), one column per `pin_clearance` (radial: 0.10, 0.15, 0.20, 0.25, engraved below it):
+  - a **pivot hole with its stator window** beside it, both through and without lead-in, as in the stator: a leaf sits flat on its two pins and turns through its whole travel;
+  - below, a **rotor slot** (the iris's real slot shape, blind, 2.84 deep) with a shallow **pocket** beside it for the pivot pin, so the leaf moves along the slot as in the iris. The pocket takes the top 1.28 of the slot wall on one side; the lower part keeps both walls.
+- **4 complete leaves** (the iris leaf, pivot pin 1.08 and drive pin 2.64 long): two **0.48** thick and two **0.64**, in that order from the left (`leaf_ts`).
+- **Print:** as exported, in the iris material (PETG-CF or black PETG), 0.16 layers. The leaves lie front face down with the pins up; take them off the bed gently. No hardware.
+
+**Test:**
+1. The pins print straight and round, and survive taking the leaves off the bed and bending a leaf a little.
+2. Put a leaf in each hole + window (pivot pin in the hole, drive pin in the window) and turn it: keep the clearance that turns freely without visible play.
+3. Put a leaf in each slot (drive pin in the slot, pivot pin in the pocket) and slide it along: keep the clearance that slides without play or catching.
+4. Stack the four leaves and press their tips down: they should flex and spring back flat. Hold one against a light: it must be opaque. Compare the 0.48 and 0.64 leaves (stiffness, flatness).
+5. Report `pin_clearance` and `leaf_t`: they become the iris defaults. With 0.64 leaves the plate grows to about 11 (`plate_t`).
