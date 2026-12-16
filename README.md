@@ -192,6 +192,7 @@ parts/<family>/          one folder per part family
 docs/                    images
   scenes/                gallery scenes that combine parts or variants (render.sh)
 tools/check.sh           compiles every part and preset, fails on errors
+tools/iris_check.py      checks the iris leaf geometry (Python + shapely): light leaks, roundness, stack
 ```
 
 ## Requirements

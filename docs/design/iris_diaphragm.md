@@ -1,5 +1,7 @@
 # Design: adjustable iris diaphragm (`iris_diaphragm`)
 
+**For the 30 mm cage this is superseded by [`iris_cage_plate.md`](iris_cage_plate.md)** (agreed 2026-12-16: 10 printed leaves, Ø18 → Ø1.5, lever, checked by `tools/iris_check.py`). What follows stays for the large and rectangular irises.
+
 Status: **designed and implemented in an earlier session (2026-11-19) on a local branch `iris-diaphragm` that was never pushed: it was handed over as a patch + zip and is not in this repository.** Not printed. This note keeps what was decided, so the part can be rebuilt (or the patch applied) later. When it is picked up, apply the owner's preferences that came after it: captive nuts, not heat-set inserts; dimensions as `%` preview annotations; Customizer groups by use.
 
 ## What it was
