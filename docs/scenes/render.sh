@@ -5,6 +5,7 @@
 #   docs/qm_adapters.png                    QM / BQ receptor and adapters
 #   docs/optics_organizer.png               Gridfinity bins for posts, rods, holders, screws
 #   docs/iris_cage_plate_exploded.png       30 mm iris plate, exploded
+#   docs/screen_holder.png                  screen holder with a card on a post
 # The parts are exported to STL in a temporary folder and placed by the
 # scenes in this folder. Usage: docs/scenes/render.sh (from the repo root).
 set -euo pipefail
@@ -54,4 +55,6 @@ osc -o "$build/org_screws.stl"  -D 'part="bin"' -D 'content="screws"' -D 'grid_x
 osc -o docs/optics_organizer.png ${img% --autocenter --viewall} --camera=0,0,55,62,0,24,640 -D "dir=\"$build\"" docs/scenes/optics_organizer.scad
 # --- iris cage plate (the scene uses the part's modules directly) ----------------------
 osc -o docs/iris_cage_plate_exploded.png --imgsize=1600,1100 --colorscheme=Tomorrow --camera=0,0,28,58,0,205,215 docs/scenes/iris_exploded.scad
+# --- screen holder (the scene uses the part's modules directly) ------------------------
+osc -o docs/screen_holder.png --imgsize=1200,900 --colorscheme=Tomorrow --camera=0,0,-10,70,0,30,260 docs/scenes/screen_holder.scad
 echo "Done"
