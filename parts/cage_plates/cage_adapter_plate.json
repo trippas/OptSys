@@ -1,0 +1,17 @@
+{
+    "fileFormatVersion": "1",
+    "parameterSets": {
+        "30 mm to 50 mm (EPI cage)": {
+            "standard_a": "30mm",
+            "standard_b": "50mm"
+        },
+        "30 mm to 60 mm (LCP33)": {
+            "standard_a": "30mm",
+            "standard_b": "60mm"
+        },
+        "30 mm to 70 mm": {
+            "standard_a": "30mm",
+            "standard_b": "70mm"
+        }
+    }
+}
