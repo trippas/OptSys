@@ -1,0 +1,146 @@
+// =====================================================================
+//  OptSys - post collar (posts Ø10, Ø12.7, any Ø)
+//
+//  Split ring clamped on a post (Thorlabs R2 / Newport style), so the post
+//  always goes back into its post holder at the same height: the collar
+//  rests on the top of the holder. One tangential screw across the slit,
+//  a stock cap screw (with an OptSys thumbscrew knob, or a plain head) and
+//  a captive nut on the other side: it squeezes the ring round the post
+//  without marking it.
+//  Design note: docs/design/post_collar.md.
+//
+//  Printed flat on its bottom face (the face that rests on the holder),
+//  single material.
+//  Coordinates: post axis +Z through the origin, bottom face at z = 0,
+//  the slit and the screw lug toward +Y, the screw along X.
+// =====================================================================
+
+use <../../lib/optsys.scad>
+
+/* [Output] */
+// What to generate (the collar is in its print orientation in both)
+part = "assembly"; // [assembly:Assembly (view, with ghost post and screw), collar:Collar]
+// Show dimensions and key data in the preview (F5) only: never rendered or exported
+show_dims = true;
+
+/* [Post] */
+// Post diameter (the owner's posts Ø10; metric optical posts Ø12.7)
+post_d = 10; // [3:0.1:30]
+// Diametral clearance of the bore: the screw closes it
+bore_clearance = 0.3; // [0:0.05:1]
+
+/* [Clamp] */
+// Clamp screw (a stock cap screw, with an OptSys thumbscrew knob or a plain head)
+clamp_screw = "M4"; // [M3:M3, M4:M4]
+// Slit width (the screw closes it by about pi x bore_clearance)
+slit_w = 1.5; // [0.8:0.1:3]
+// Fit of the clamp nut in its slot: clearance added to across-flats, across-corners and thickness
+nut_clearance = 0.2; // [0:0.05:0.5]
+
+/* [Shape] */
+// Collar height (the nut needs about its across-flats + 2)
+collar_h = 10; // [6:0.5:20]
+// Ring wall around the bore
+ring_wall = 4; // [2:0.5:10]
+// Edge chamfer of the top and bottom faces, bore included (0 = none)
+edge_chamfer = 0.5; // [0:0.1:1.5]
+
+/* [Quality] */
+$fn = 96;
+// Steps of the edge chamfer (5 -> 0.1 mm)
+chamfer_steps = 5;
+
+/* [Hidden] */
+eps = 0.01;
+wall     = 1.2;                         // minimum wall
+bore_wall = 1.5;                        // screw hole to the bore
+nut_in    = 1.5;                        // slit face to the nut slot
+nut_out   = 2;                          // nut slot to the outer face (carries the pull)
+hole_d   = clearance_d(clamp_screw);
+n_af     = nut_af(clamp_screw);
+n_t      = nut_t(clamp_screw);
+n_ac     = nut_ac(n_af);
+
+// ---------------------------------------------------------------------
+// Derived values
+// ---------------------------------------------------------------------
+r_in   = (post_d + bore_clearance) / 2;
+r_out  = r_in + ring_wall;
+ys     = r_in + bore_wall + hole_d / 2;                 // screw axis (y)
+zs     = collar_h / 2;                                  // screw axis (z)
+slot_w = n_ac + nut_clearance;                          // nut slot extent along Y
+slot_d = n_t + nut_clearance;                           // nut slot extent along X
+nx0    = slit_w / 2 + nut_in;                           // nut slot, slit side
+nx1    = nx0 + slot_d;                                  // nut slot, outer side (bearing face)
+lug_hw = nx1 + nut_out;                                 // lug half width (both sides)
+lug_y  = ys + max(slot_w, hole_d + 2 * wall) / 2 + wall; // lug outer face
+nut_floor = zs - (n_af + nut_clearance) / 2;            // under the nut slot
+// screw: from under the head (outer face, -X) through the nut and 0.5 past it; no longer than the lug
+screw_min = lug_hw + nx1 + 0.5;
+screw_l   = screw_len_fit(screw_min, 2 * lug_hw);
+close_gap = slit_w - PI * bore_clearance;               // slit left when the bore closes on the post
+
+// ---------------------------------------------------------------------
+// Checks
+// ---------------------------------------------------------------------
+assert(nut_floor >= 0.8, str("collar_h is too small for the ", clamp_screw, " nut: it needs ", fmt1(n_af + nut_clearance + 1.6), " (or use M3)"));
+assert(lug_y > r_out, "The lug does not reach out of the ring: increase ring_wall");
+assert(close_gap >= 0.3, str("The slit closes before the bore grips the post (", fmt2(close_gap), " left): increase slit_w or reduce bore_clearance"));
+assert(screw_l != undef, str("No stock ", clamp_screw, " length between ", fmt1(screw_min), " and ", fmt1(2 * lug_hw), ": change the screw size"));
+
+// ---------------------------------------------------------------------
+// Summary
+// ---------------------------------------------------------------------
+echo(str("Post collar: bore Ø", fmt2(2 * r_in), " for a Ø", post_d, " post, Ø", fmt1(2 * r_out), " x ", collar_h,
+         "; lug ", fmt1(2 * lug_hw), " wide, reaching ", fmt1(lug_y), " from the axis"));
+echo(str("Clamp: ", clamp_screw, " x ", screw_l, " cap screw (OptSys thumbscrew knob or plain head) across the ", slit_w,
+         " slit, ", fmt1(ys), " from the axis, captive ", clamp_screw, " nut (drops in from the top face); slit left when closed on the post ", fmt2(close_gap)));
+
+// ---------------------------------------------------------------------
+// Collar (print frame = use frame)
+// ---------------------------------------------------------------------
+module footprint2d() {
+    difference() {
+        union() {
+            circle(r = r_out);
+            translate([-lug_hw, 0]) square([2 * lug_hw, lug_y]);
+        }
+        circle(r = r_in);
+    }
+}
+
+module post_collar() {
+    difference() {
+        render(convexity = 4) chamfered_extrude(collar_h, edge_chamfer, chamfer_steps, eps) footprint2d();
+        // slit, from the bore out through the lug
+        translate([-slit_w / 2, 0, -1]) cube([slit_w, lug_y + 1, collar_h + 2]);
+        // clamp screw hole, through the lug along X (round: horizontal hole)
+        translate([-lug_hw - 1, ys, zs]) rotate([0, 90, 0]) cylinder(d = hole_d, h = 2 * lug_hw + 2, $fn = 48);
+        // captive nut, dropped in from the top face, flats up and down
+        captive_nut_slot_flat([(nx0 + nx1) / 2, ys, zs], "x", n_af, n_t, collar_h, nut_clearance);
+    }
+}
+
+// ---------------------------------------------------------------------
+// Preview-only dimensions (% modifier: F5 only), top view
+// ---------------------------------------------------------------------
+dim_size = 2.5;
+module dims() {
+    z = collar_h + 1;
+    dim_linear([-r_out, -r_out - 4], [r_out, -r_out - 4], str("Ø", fmt1(2 * r_out)), dim_size, z);
+    dim_linear([-lug_hw, lug_y + 4], [lug_hw, lug_y + 4], fmt1(2 * lug_hw), dim_size, z);
+    note_block([str("Post collar Ø", post_d, " (bore Ø", fmt2(2 * r_in), ")"),
+                str("Height ", collar_h),
+                str("Clamp ", clamp_screw, " x ", screw_l, " + nut")],
+               [r_out + 6, 0], dim_size, z);
+}
+
+// ---------------------------------------------------------------------
+// Output
+// ---------------------------------------------------------------------
+if (show_dims) %dims();
+color("SteelBlue") post_collar();
+if (part == "assembly") {
+    %translate([0, 0, -20]) cylinder(d = post_d, h = collar_h + 40);
+    %translate([-lug_hw - 0.5, ys, zs]) rotate([0, 90, 0]) cylinder(d = screw_d(clamp_screw), h = screw_l);
+}
