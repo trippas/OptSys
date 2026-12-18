@@ -39,4 +39,4 @@ Standing on its base face, slot up, single material (PETG-CF is fine: the screen
 
 ## To test
 
-Not printed yet. Check the press fit with your card (and the `rib_interference` that suits it), and whether two ribs keep a 75 mm card from rocking or it wants a deeper slot.
+Printed and working (owner, 2026-12-18) with the defaults (`card_t` 3, `rib_interference` 0.3). With another card, measure it and set `card_t`.

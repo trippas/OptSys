@@ -44,4 +44,4 @@ Flat, **back face (`standard_a`) on the bed**, no supports, 0.16 layers, PETG-CF
 
 ## Status
 
-Not printed yet. To test: both rod patterns slide in by hand and lock without play, and two cages on the same adapter are coaxial (an alignment target at each end).
+Printed and working (owner, 2026-12-18).

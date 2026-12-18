@@ -1,6 +1,8 @@
 # Design: alignment target for the 30 mm cage (`alignment_target`)
 
-Status: **agreed with the owner (2026-12-16), implemented in `parts/cage_plates/alignment_target.scad` (README `parts/cage_plates/alignment_target.md`), not printed yet.** Read "Found while implementing" at the end.
+Status: **agreed with the owner (2026-12-16), implemented in `parts/cage_plates/alignment_target.scad` (README `parts/cage_plates/alignment_target.md`), printed and working.** Read "Found while implementing" at the end.
+
+**Print result (owner, 2026-12-18): works** (defaults, `target_t` 6).
 
 A drop-in beam target for the 30 mm cage, like Thorlabs VRC3CPT (the owner's reference photo, 2026-12-16: a black T-shaped plate hanging on the two upper rods, white crosshair and rings) and CPA1 (Ø1 mm hole) / CPA2 (Ø5 mm hole): it goes into an assembled cage without taking it apart, puts a small hole and a crosshair on the cage axis, and comes out again. The usual procedure: two targets far apart along the cage; adjust the source (or a mirror) until the beam passes through both holes.
 

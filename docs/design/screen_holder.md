@@ -1,6 +1,8 @@
 # Design: post-mounted screen holder (`screen_holder`)
 
-Status: **agreed with the owner (2026-12-17), implemented in `parts/screens/screen_holder.scad`, not printed yet.**
+Status: **agreed with the owner (2026-12-17), implemented in `parts/screens/screen_holder.scad`, printed and working.**
+
+**Print result (owner, 2026-12-18): works perfectly** (defaults: `card_t` 3, `rib_interference` 0.3).
 
 A small base that holds a flat viewing screen upright on a post, like Thorlabs EDU-VS1 / EDU-VS2/M (the owner's reference drawings, 2026-12-17: a 75 × 75 × 3 screen pressed into a 40 × 15 × 12 base with a round boss in the middle, M4 in the bottom). The screen is the owner's own card (300 g/m² paper glued on a rigid board, ≈ 3 mm), so OptSys makes only the holder: the card is pressed into a slot and held by printed crush ribs, and changing it means pulling one out and pushing another in.
 
