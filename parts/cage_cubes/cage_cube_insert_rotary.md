@@ -6,7 +6,7 @@
 
 The first insert for the cage cube. It drops into the cube's top opening (a **QM39** receptor) and turns about the vertical axis to set the angle of the optic, then locks. The optic hangs from it on an interchangeable **carrier**; the first carrier holds a **round microscope coverslip as a plate beamsplitter**, its reflecting face on the rotation axis, so the reflection point does not move when it turns. Design note: [`docs/design/cage_cube_rotary_insert.md`](../../docs/design/cage_cube_rotary_insert.md) (read "Found while implementing" for what changed from the first estimates).
 
-![Section through the rotor lock: ring with the PTFE tube in its seat and the lock set screw, rotor with its V on the tube and the two carrier nuts, carrier with the coverslip](../../docs/cage_cube_insert_rotary_section.png)
+![Section through the rotor lock: ring with the PTFE tube in its seat and the lock set screw, rotor with its V on the tube and the two carrier nuts, carrier with the coverslip (the first carrier; the v2 carrier is shown below)](../../docs/cage_cube_insert_rotary_section.png)
 
 ## How it works
 
@@ -20,7 +20,10 @@ The first insert for the cage cube. It drops into the cube's top opening (a **QM
 - **Play:** the seat and the rotor leave the tube room to slide in (0.2 in the seat, 0.3 at the V). The rotor lock takes it out: the set screw pushes the tube 0.62 into the rotor, the rotor moves over and seats on the tube on the far side, like a QM lock. Loose, the rotor has ≈ 0.6 of radial play.
 
 ![Plan section of the ring at the tube height: the tube (red) in its seat, the loading hole leaving tangentially under the lock set screw (grey) to the outer face](../../docs/cage_cube_insert_rotary_ring.png)
-- **Carrier:** a plate under the rotor (Ø30 × 2.5) and a frame hanging from it, in the vertical plane through the axis. The coverslip (`cs_d` 25 × 0.17) slides in from the top through a slot in the plate, rests on the bottom of its pocket (centered on the beam axis) and on **three pads** on the front (30°, 150°, 270°), pressed by **three printed leaf springs** in the back wall, directly opposite the pads (the glass is not bent). Screwing the carrier to the rotor closes the slot. Two M3 screws from below, on the line perpendicular to the glass, beside the frame. Clear aperture Ø22.6; both walls are flared at 45° where the beams cross them, so a beam at 45° gets Ø16.
+- **Carrier (v2, 2026-12-18):** a plate under the rotor (Ø30 × 2.5) and a frame hanging from it, in the vertical plane through the axis. The coverslip (`cs_d` 25 × 0.17) slides in from the top through a slot in the plate and rests on the bottom of its pocket (centered on the beam axis). Its reflecting face lies on **two ridges** along the vertical at its sides, outside the window, and **two side springs** behind it press it there: thin bars held at both ends (the plate above, a block on the frame below), each with a rounded bump opposite its ridge. No back wall. The window is the footprint of a Ø16 beam at 45° (an ellipse 22.6 × 16), flared at 45° to the sides. Two M3 screws from below, on the line perpendicular to the glass, beside the frame. The carrier **prints on its side**, so the coverslip's tilt about the horizontal axis (the one the rotor cannot correct) is set within the layers. Why and what changed: "Carrier v2" in the design note.
+
+![The v2 carrier: front (reflecting face, elliptical window, the ridges at the sides), back (the two side springs, no back wall) and as printed, on its side on the flat foot](../../docs/cage_cube_insert_rotary_carrier.png)
+
 - The carrier fits under the stem (r 15) and passes the PTFE tube: the rotor comes out of the ring with its carrier on.
 
 The console gives the sizes, the screw lengths, the PTFE length and how to load it, and the clearances to the cube. `part = assembly` shows the cube body, the insert, the tube, the coverslip, the screws and the beams; `section` cuts it through the rotor lock and the carrier screws, or through the cube's lock.
@@ -41,7 +44,7 @@ Single material (PLA or PETG).
 
 - **Ring** (`part = ring`): top face on the bed, spigot up. The PTFE seat is a horizontal groove in the bore wall: check its overhang on the first print. The rotor lock nut slot opens on the bed side.
 - **Rotor** (`part = rotor`): knob on the bed. The V's lower flank is the only 45° overhang (in `groove`, the lip's upper face).
-- **Carrier** (`part = carrier`): plate on the bed (its top face), the frame up. The springs and pads print in the vertical walls.
+- **Carrier** (`part = carrier`): **on its side**, on the flat foot cut through the frame and the plate (the console says so); use a brim, the foot is small. Plain PETG suits the 0.6 springs better than PETG-CF. The springs print as short bridges (16.9 mm); the ridges, the window and the pocket bottom are vertical walls.
 
 Assembly:
 
@@ -66,11 +69,11 @@ To take the tube out: back the screw off 2 turns and hook the tube end through t
 | Standard | `standard` (30 mm) |
 | Rotor seat | `rotor_seat` (v, groove), `v_angle` 90, `tube_play` 0.3 |
 | PTFE tube | `tube_d` 4, `seat_d` 4.4 |
-| Coverslip | `cs_d` 25 (12 to 27), `cs_t` 0.17, `pad_h` 0.4, `spring_preload` 0.2 |
+| Coverslip | `cs_d` 25 (12 to 27), `cs_t` 0.17, `ridge_h` 0.4, `spring_preload` 0.25, `leaf_t` 0.6 |
 | Ring and lock | `boss_r` 25, `boss_w` 9.2, `nut_clearance` 0.2 |
 | Knob | `knob_ribs` 48, `knob_h` 5.5 |
 
-The asserts check the PTFE seat (larger than the tube, opening smaller), the walls around the rotor lock nut (1.32 each side, 1.45 of floor above the cube face, 1.2 to the loading hole), the boss and the ring against the cube's rod and port lock set screws and its QM39 lock nut, the V against the knob, the stock screw lengths, and that the coverslip and its frame stay under the rotor stem.
+The asserts check the PTFE seat (larger than the tube, opening smaller), the walls around the rotor lock nut (1.32 each side, 1.45 of floor above the cube face, 1.2 to the loading hole), the boss and the ring against the cube's rod and port lock set screws and its QM39 lock nut, the V against the knob, the stock screw lengths, that the coverslip and its frame stay under the rotor stem, and that the coverslip leaves room for the side ridges and springs.
 
 ## Limits and to test
 
@@ -78,7 +81,7 @@ The asserts check the PTFE seat (larger than the tube, opening smaller), the wal
 - **Second print (2026-12-04):** the tube went in, but the last 30 mm only with force, and it sat tight. That ring was exported before the seat went to Ø4.4: its Ø4.1 seat and the V left room for a Ø4.09 tube at most, and the current ring with `tube_play` 0.1 only Ø4.11. Now `tube_play` 0.3: the channel takes a Ø4.35 tube (measured on the section of the exported ring and rotor). Reprint both.
 - **Loading and play:** 109 mm of tube pushed around a channel with play; if it still drags, more `tube_play` or `seat_d` (the printed seat comes out smaller: its top is an overhang). Check what play is left when locked. Print the coupon first.
 - **The lock on PTFE:** PTFE is slippery and creeps; check the grip after a few days.
-- **The springs:** 1.2 × 1.0 tongues, 0.2 of preload: enough to hold a 0.17 glass without bending it? To test.
+- **The v2 carrier (not printed yet):** whether the coverslip slides in past the bumps without chipping, the spring force (about 0.9 N each in PETG at 0.25 of preload, console), how the spring bridges print, and the tilt of the reflected beam against the first carrier. The side spring shades the transmitted beam's edge: Ø15.3 transmitted, Ø16 reflected.
 - **Carrier screw heads:** they hang 1.25 into the Ø24 beam outline (at the diagonal, 9.5 to 12.5 above the axis), outside the Ø16 beam the coverslip passes.
 - **Angle by hand:** the knob turns freely; for fine adjustment a tangent arm may come later.
 - Only the coverslip carrier for now; a mirror, a filter or a dichroic on the same interface later. A 1 in beamsplitter cube does not fit the Ø39.2 opening.
