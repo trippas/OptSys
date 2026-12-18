@@ -86,7 +86,7 @@ post_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Rods] */
 // Diametral play of the rods in their seats
-rod_play = 0.1; // [0.05:0.05:1]
+rod_play = 0.15; // [0.05:0.05:1]
 // V seat angle
 rod_v_angle = 100; // [60:1:150]
 // Rod and preload nut slot clearance

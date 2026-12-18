@@ -112,7 +112,7 @@ spring_preload = 8; // [0:0.5:20]
 // Rod bore depth
 rod_depth = 8; // [4:0.5:15]
 // Diametral play of the rod in its seat: how far the set screw travels before it locks
-rod_play = 0.1; // [0.05:0.05:1]
+rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it)
 rod_v_angle = 100; // [60:1:150]
 // Wall between the rod bores of the two faces (apex) and from the bores to the bottom face: sets d

@@ -161,7 +161,7 @@ post_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Rods] */
 // Diametral play of the rod in its seat: how far the set screw travels before it locks
-rod_play = 0.1; // [0.05:0.05:1]
+rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it)
 rod_v_angle = 100; // [60:1:150]
 // Fit of the M3 set screw nuts in their slots
