@@ -167,7 +167,7 @@ z_ball = -t_p - gap / 2;                          // ball centres
 zbf = -t_p - gap;                                 // body front face
 pocket = br + 0.3;                                // ball pocket depth (plate against body)
 t3 = nut_t(adj);  af3 = nut_af(adj) + nut_fit;  ac3 = nut_ac(af3);
-function to_layers(x) = ceil(x / layer_h - 1e-6) * layer_h;
+function to_layers(x) = kin_layers(x, layer_h);
 tz = to_layers(t3 + nut_z_fit);                   // adjuster nut slot thickness, whole layers
 f1 = pocket + wall + tz / 2;                      // nut 1 centre below the body front
 n_min = ceil((tz + wall) / pitch);                // closest nut spacing, in pitches
@@ -194,7 +194,7 @@ post_x = max(0, B[0] + b_reach + wall + af4 / 2);
 post_front = ac4 / 2 + 2;                         // least post axis distance behind the body front
 post_z = max(min(-(t_p + gap + t_b) / 2, zbf - post_front), zbb + wall + ac4 / 2);
 // Slot from z0 to z0 + tz with z0 snapped to the layers of a print on `bed`.
-function slot_z0(zc, bed) = bed + floor((zc - tz / 2 - bed) / layer_h + 1e-6) * layer_h;
+function slot_z0(zc, bed) = kin_slot_z0(zc, tz, bed, layer_h);
 
 // --- spring ---------------------------------------------------------------
 r_s = spring_hole_d / 2;
@@ -216,37 +216,26 @@ kelvin = seats != "cones";
 // contacts at 45 deg as in a 90 deg cone. Each rod slides in from the left
 // edge into a hole that opens toward the ball through a slot narrower than
 // the rod, so the rod is held without glue.
-r_rg = (pin_d + pin_fit) / 2;                     // rod hole radius
-g_half = (br + pin_d / 2) / sqrt(2);              // rod axis from the groove line
-z_rod = z_ball + (br + pin_d / 2) / sqrt(2);      // rod axes
-rod_end = max(B[0] + pin_l / 2, L + pin_l);       // inner end of the rods (centred on B, inside the edge)
 rod_slide = 1.5;                                  // room for the ball to roll along the groove
-// hole opening: where the clearance sphere around the ball cuts the hole
-rod_D = br + pin_d / 2;  rod_R = br + ball_clear;
-rod_a = (rod_D * rod_D + r_rg * r_rg - rod_R * rod_R) / (2 * rod_D);
-rod_open = 2 * sqrt(max(0, r_rg * r_rg - rod_a * rod_a));
-// Lead-in (owner, after the first print): the plate over the rods is cut
-// away down to the level where the hole opening, measured from its edge on
-// the ball side, reaches pin_d - rod_keep. The rod tops are then exposed and
-// a ball landing off the groove rolls into it on a rod; a 45 deg chamfer
-// takes the mouth up to the back face. Angles in the YZ plane from the rod
-// axis, 225 deg pointing at the ball (z toward the back face is negative).
 rod_keep = 0.4;                                   // the rod stays held by this much
-rod_th_in = 225 - asin(rod_open / (2 * r_rg));    // hole opening edge on the ball side
-rod_th_out = rod_th_in + 2 * asin(max(rod_open, pin_d - rod_keep) / (2 * r_rg));
-lead_y = g_half + r_rg * cos(rod_th_out);         // lead-in bottom edge, from the groove line
-lead_z = z_rod + r_rg * sin(rod_th_out);          // its level
-lead_w = lead_y + (lead_z + t_p);                 // mouth half width at the back face
-lead_x = rod_slide + sqrt(rod_R * rod_R - pow(z_ball + t_p, 2));   // half length: the pocket mouth
+rod_end = max(B[0] + pin_l / 2, L + pin_l);       // inner end of the rods (centred on B, inside the edge)
+// Lead-in (owner, after the first print): the plate over the rods is cut
+// away so the rod tops are exposed and a ball landing off the groove rolls
+// into it on a rod (lib/kinematics.scad, kin_groove).
+kg = kin_groove(bd, pin_d, pin_fit, ball_clear, rod_keep, gap / 2, rod_slide);
+r_rg = kg[0];                                     // rod hole radius
+g_half = kg[1];                                   // rod axis from the groove line
+z_rod = z_ball + kg[2];                           // rod axes
+rod_open = kg[3];                                 // hole opening toward the ball
+lead_w = kg[6];                                   // mouth half width at the back face
 // A (Kelvin): square of slide glass, the ball touching its face at z_ball + br.
 flat_p = flat_w + flat_fit;                       // glass pocket side
 Af = A - max(0, flat_p / 2 + wall - c) * [1, 1];  // pocket centre, in from the corner
 z_flat = z_ball + br;                             // glass face toward the ball
 // Ball centre above the screw tip face: on a flat tip one radius; in the
 // tip cone, the ball touches the cone wall inside its mouth.
-tip_al = tip_cone_a / 2;
-tip_rc = br * cos(tip_al);                        // contact ring radius in the tip cone
-tip_h = seats == "kelvin_tip" ? br * sin(tip_al) - (tip_cone_d / 2 - tip_rc) / tan(tip_al) : br;
+tip_rc = br * cos(tip_cone_a / 2);                  // contact ring radius in the tip cone
+tip_h = kin_tip_ball_h(bd, seats == "kelvin_tip", tip_cone_a, tip_cone_d);
 
 // --- screws -----------------------------------------------------------------
 l_adj0 = (z_ball - tip_h) - zbb;                  // back face to the screw tip (nominal)
@@ -334,31 +323,10 @@ module plate2d()
 // --- cutters --------------------------------------------------------------------
 // Groove shaped like the pin, along `ang`, sunk below the face at z_face.
 // up = true: open toward +Z (plate front); false: toward -Z (body back).
-module pin_groove(c, ang, z_face, up) {
-    g = pin_l + 0.4;
-    translate([c[0], c[1], z_face]) rotate(ang) mirror([0, 0, up ? 0 : 1]) {
-        translate([-g / 2, 0, -r_g - coil_w]) rotate([0, 90, 0]) cylinder(r = r_g, h = g, $fn = 24);
-        translate([-g / 2, -r_g, -r_g - coil_w]) cube([g, 2 * r_g, r_g + coil_w + 1]);
-    }
-}
+module pin_groove(c, ang, z_face, up) kin_pin_groove(c, ang, z_face, up, pin_l, r_g, coil_w);
 
-// Slot for a nut with its axis along Z at c = [x, y], a corner toward dir,
-// open toward dir (a unit 2D vector), from z0 to z0 + t: the opening is as
-// wide as the flats and the nut centres itself in the V at the closed end.
-// Its ceiling gets the two bridging layers of the screw hole (printed with
-// +Z up): layer 1 spans the slot from side wall to side wall and leaves a
-// strip across it as wide as the hole, layer 2 leaves a square.
-module nut_slot_t(c, dir, z0, t = tz) {
-    a = atan2(dir[1], dir[0]);
-    translate([c[0], c[1], z0]) {
-        linear_extrude(t) nut_slot2d(a);
-        translate([0, 0, t - eps]) rotate(a + 90) bridge_layers(clearance_d(adj), layer_h) rotate(-a - 90) nut_slot2d(a);
-    }
-}
-module nut_slot2d(a) hull() {
-    rotate(a) circle(d = ac3, $fn = 6);
-    rotate(a) translate([S, 0]) circle(d = ac3, $fn = 6);
-}
+// Corner-first nut slot of the adjusters (lib/kinematics.scad).
+module nut_slot_t(c, dir, z0, t = tz) kin_nut_slot(c, dir, z0, t, ac3, clearance_d(adj), layer_h, S, eps);
 
 // --- parts ------------------------------------------------------------------------
 module body() {
@@ -393,18 +361,8 @@ module plate() {
         // P: pivot cone; with seats = cones, A and B too (balls glued)
         for (p = kelvin ? [P] : [A, B, P]) translate([p[0], p[1], z_ball]) ball_cone_cut(bd, gap / 2 + 1);
         if (kelvin) {
-            // B: V groove toward P. Two rod holes from the left edge, opened
-            // toward the ball by the clearance around it (narrower than the
-            // rods, which stay held), the ball free to roll along the groove.
-            for (s = [-1, 1]) translate([L - 1, B[1] + s * g_half, z_rod]) rotate([0, 90, 0])
-                cylinder(r = r_rg, h = rod_end + 0.2 - (L - 1), $fn = 32);
-            hull() for (x = [-rod_slide, rod_slide], z = [z_ball, z_ball - 2])
-                translate([B[0] + x, B[1], z]) sphere(r = br + ball_clear, $fn = 48);
-            // lead-in over the rods, 45 deg chamfer to the back face
-            hull() {
-                translate([B[0] - lead_x, B[1] - lead_y, lead_z]) cube([2 * lead_x, 2 * lead_y, eps]);
-                translate([B[0] - lead_x, B[1] - lead_w - 1, -t_p - 1]) cube([2 * lead_x, 2 * (lead_w + 1), eps]);
-            }
+            // B: V groove of two rods toward P, slid in from the left edge, with its lead-in
+            kin_groove_cut([B[0], B[1], z_ball], bd, pin_d, pin_fit, ball_clear, rod_keep, gap / 2, rod_slide, L, rod_end, eps);
             // A: pocket for the glass flat, open on the back
             translate([Af[0], Af[1], -t_p - 1]) linear_extrude(z_flat + flat_t + t_p + 1) square(flat_p, center = true);
         }
