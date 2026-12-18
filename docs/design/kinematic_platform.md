@@ -1,6 +1,6 @@
 # Design: kinematic platform (`kinematic_platform`)
 
-Status: **agreed with the owner in chat (2026-12-18); not implemented yet.** Next: the part in VS Code (`parts/stages/kinematic_platform.scad`), the nut coupon for M4 first.
+Status: **agreed with the owner in chat (2026-12-18); implemented in `parts/stages/kinematic_platform.scad` (from a claude.ai chat, 2026-12-18), not printed yet.** Print the nut coupon for M4 first. Read "Found while implementing" at the end: it overrides the numbers above where they differ.
 
 A tip/tilt platform on a post, to level something that sits on top of it: first the owner's beamsplitter cubes salvaged from projectors (X-cubes and some PBS, about 20 to 50 mm), later the 30 mm cage cube. It is the [compact kinematic mount](mirror_mount_kinematic.md) ("the small one", printed and working) laid flat and made larger, with everything that mount taught. Reference: Thorlabs KM100B / KM200B kinematic platform mounts (48.8 mm square, ±4°, M4 tapped holes in the platform).
 
@@ -58,7 +58,7 @@ The cube is placed against the pads by hand and the bridge holds it by friction;
 
 ## Implementation notes
 
-- **Shared code goes to a library** (`lib/kinematic.scad`): the corner-first nut slot with its bridging layers, the pin groove, the Kelvin B groove (rod holes, lead-in) and A pocket, the tip-cone ball height, the screw length and resolution echoes. The compact kinematic mount is changed to use it: compare its CSG before and after for every preset (identical).
+- **Shared code goes to a library** (`lib/kinematics.scad`): the corner-first nut slot with its bridging layers, the pin groove, the Kelvin B groove (rod holes, lead-in) and A pocket, the tip-cone ball height, the screw length and resolution echoes. The compact kinematic mount is changed to use it: compare its CSG before and after for every preset (identical).
 - The nut coupon (`part = nut_coupon`) takes `adjuster`, so M4 is tested before the platform is printed.
 - Print orientation: body on its bottom face (screw holes vertical, nut slots horizontal with bridged roofs, as the small one); plate **on its top face** (the flattest face is the platform; Kelvin seats open upward); cube adapter on its floor, the bridge flat.
 - Asserts: seats, nut stacks and spring channel `wall` from each other, from the post nut and from the grid nuts; grid counterbores clear of the pads; posts clear of the cube corners; gap against the cones.
@@ -66,3 +66,15 @@ The cube is placed against the pads by hand and the bridge holds it by friction;
 ## Customizer groups (by use)
 
 Output (`part`: `assembly`, `body`, `plate`, `cube_holder`, `nut_coupon`; `section`; `show_dims`), Platform (`size`), Adjusters (`adjuster`, `seats`, `ball`, `nut_z_fit`, `nut_fit`, `knob_l`, `flat_w`, `flat_t`), Cube (`cube_size`, `pad_h`, `felt_t`, `felt_squeeze`), Spring (`pin_d`, `pin_l`, `spring_hole_d`, `spring_preload`), Body and plate (`gap`, `corner_r`, `edge_chamfer`), Quality (`layer_h`).
+
+## Found while implementing (2026-12-18)
+
+- **Gap 1.6, not 2.3.** With 3/16 in balls the B rod holes sit 2.39 above the ball centre, so the plate skin between them and the face toward the ball is 1.29 − gap / 2: 2.3 left 0.14, less than two layers; 1.6 leaves 0.49, three layers at 0.16 (the compact mount, gap 1.5, has 0.54). Down tilt −1.9° (up +8.6° with M4 × 25 under a 4 mm knob): enough to level on a post. The P cone limit (2.37) no longer decides.
+- **Cube holder floor 6, not 4:** the M4 cap screw heads (4) are counterbored in it with 1.7 under them; the cube sits over the counterbores (from `cube_size` 25 up).
+- **Pads at ±0.35 of the cube side** (the single pad on the −Y face at +0.35, not at the centre), so no pad stands on a grid counterbore for cubes from 15 up (assert).
+- **Felt bosses at 0.6 of the half diagonal** of the cube top, Ø8, 1 high; the bar clears the cube top by the boss plus the squeezed felt (1.7).
+- **Grid nuts** centred 3.5 below the top face (the nut rule; slot 1.92 to 5.28, whole layers), blind holes 8.8 deep (1.2 of plate under them), so an adapter screw can't reach the body: M4 × 10 from the 6 floor. Bridge screws M4 × 14 into nuts 3.5 under the post tops.
+- **Shared code** in `lib/kinematics.scad` (the existing kinematics library, not a new file): `kin_layers`, `kin_slot_z0`, `kin_tip_ball_h`, `kin_nut_slot` / `kin_nut_slot2d`, `kin_pin_groove`, `kin_groove` / `kin_groove_cut`. The compact mount uses them: its CSG is identical before and after (every `part` × `optic` × `seats`, plus Ø25.4 / 5/32 in, Ø20 / pin 1.5 / gap 1 and the 40 open variants).
+- **Cube holder floor:** `max(S, cube_size + 2 * (pad_t + 1))` square, plus lobes under the two posts (not `cube_size + 2 * post_w`); the bridge is its own part (`part = bridge`), printed on its top face.
+- **The nut coupon** uses the body's nut spacing as the slots land on the layers (7.04 with M4 at 0.16).
+- Defaults: `cube_size` 30 (20 to 60), `body_t` 16 (13.6 at least with M4, 11.7 with M3), `plate_t` 10 (9.5 at least for the grid nuts). Height 27.6; a 30 cube's centre is 48.6 above the post top.
