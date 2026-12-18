@@ -2,6 +2,8 @@
 
 *Part of [OptSys](../../README.md).*
 
+Also in this folder: the [kinematic platform](kinematic_platform.md), a tip/tilt platform on a post for a beamsplitter cube.
+
 ![Rotation stage: base with the fine screw tower, table with the white scale, collar with the clutch knob and the tangent arm](../../docs/rotation_stage.png)
 
 A small manual rotation stage for the breadboard, to turn a prism or a diffraction grating about a vertical axis. A post, a post holder or another part goes on top. Modelled on the OptoSigma KSP-406FP (a Ø40 brass table: 360° by hand, a clutch, then ±5° fine with a screw); this one has a Ø50 table, set by the Ø42 thrust bearing, and stands 39 high. Design note: [`docs/design/rotation_stage.md`](../../docs/design/rotation_stage.md).

@@ -52,7 +52,7 @@ panel_h = 14; // [11.5:0.5:22]
 
 /* [Snap seats] */
 // Diametral play of the rod in the V roof (as the closed V seats of the plates)
-rod_play = 0.1; // [0.05:0.05:1]
+rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V roof
 rod_v_angle = 100; // [60:1:150]
 // Diametral clearance of the round seat under the rod
