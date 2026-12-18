@@ -16,7 +16,7 @@ An adjustable iris in a 30 mm cage plate (Thorlabs CP20S style): clear aperture 
 - **Stator:** a fixed ring (1.28 thick) on a shoulder above the rotor, with ten pivot holes and ten windows, no chamfers. It stands one layer (0.16) above the plate ledge around it. Its **tab** fills the notch above the arm, out to the top face: it keeps the stator from turning and closes the notch above the arm.
 - **Retaining ring:** M34 × 1.5, screwed down onto the stator rim (r 14.78 to 15.9): it clamps the stator, never the leaves, the rotor or the plate. The rotor turns free between the plate floor and the stator (0.16), the leaves have a 2.72 gap (5 × 0.48 + 0.3, up to whole layers). Spanner slots on its front face.
 - **Layers:** the stack lands on `layer_h` (0.16): floor 1.6, rotor 2.4, gap 0.16, stator 1.28, leaves 2.72, ring wall 1.44; the ring's front face is 0.4 below the plate's.
-- **Rods:** closed 100° V seats with `rod_play` 0.1, M3 set screws through captive nuts from the side faces, as on the small plates.
+- **Rods:** closed 100° V seats with `rod_play` 0.15, M3 set screws through captive nuts from the side faces, as on the small plates.
 - **Post:** captive M4 nut 3.5 from the base, the axis 24 above the base (the nut keeps 1.5 to the ring thread). Plate 44 × 46 × 10.
 
 The console gives every size and wall. `part = assembly` shows everything at `aperture` (0 open, 1 at the stop); `section` cuts it through the axis.

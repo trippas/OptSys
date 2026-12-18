@@ -49,8 +49,8 @@ bore_d = 0; // [0:0.1:80]
 bore_chamfer = 0.5; // [0:0.1:2]
 
 /* [Rod clamp] */
-// Diametral play of the rod in its seat (0.1: slides in by hand without play, rod_hole_test)
-rod_play = 0.1; // [0.05:0.05:1]
+// Diametral play of the rod in its seat (0.15: 0.1 jammed in printed parts, owner 2026-12-18)
+rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it)
 rod_v_angle = 100; // [60:1:150]
 // Fit of the M3 set screw nuts in their slots: clearance added to across-flats, across-corners and thickness. Lower it if the nuts are loose (0.1, 0.05), raise it if they don't go in

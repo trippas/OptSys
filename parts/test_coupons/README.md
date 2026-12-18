@@ -38,7 +38,7 @@ A bar of closed rod holes, the plates' own seat (100° closed V, as in `lens_cag
 
 - Defaults: 6 holes, `rod_play` 0 to 0.25 in steps of 0.05 (`play_min`, `play_step`, `count`). Presets: `Ø6 rods (30 / 50 / 60 mm cages)`, `Ø8 rods (OptSys 100)`.
 - **Print:** flat, 10 mm thick (`block_t`, the plate thickness), same material, layer height (0.16) and settings as the plates. No hardware.
-- **Test:** slide a rod through each hole by hand. Keep the `rod_play` whose hole slides without play and without forcing; check that the rod still goes in at an angle of a few degrees (the plates go on four rods that are not perfectly parallel). That value becomes the plates' default: the owner chose **0.1** (PETG, 0.16 layers, 2026-12-12), now the default `rod_play` of every closed V rod seat.
+- **Test:** slide a rod through each hole by hand. Keep the `rod_play` whose hole slides without play and without forcing; check that the rod still goes in at an angle of a few degrees (the plates go on four rods that are not perfectly parallel). That value becomes the plates' default: the owner chose **0.1** (PETG, 0.16 layers, 2026-12-12), then moved to **0.15** (2026-12-18: 0.1 jams in printed parts), now the default `rod_play` of every closed V rod seat.
 
 ## Thread test rings (`thread_ring_test.scad`)
 

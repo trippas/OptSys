@@ -58,7 +58,7 @@ Assembly: drop the nuts into their slots from the front (rods, adjusters, plunge
 | Adjusters | `adjuster` (M4, M4 × 0.5, M3), `adjuster_angle` 110, `ball`, `pusher_d` 6, `pusher_l` 5, `pusher_fit` 0.2, `ball_fit` 0, `adj_nut_clearance` 0.2 |
 | Plunger | `spring_d` 4, `spring_free_l` 8, `spring_preload` 2 (compression with the carrier centered; it varies ±`travel`) |
 | Post mount | `post_h` 23.5, `post_nut_depth` 3.5, `post_hole_d`, `post_nut_clearance` |
-| Rods | `rod_play` 0.1, `rod_v_angle` 100, `rod_nut_clearance` 0.2 |
+| Rods | `rod_play` 0.15, `rod_v_angle` 100, `rod_nut_clearance` 0.2 |
 | Plate | `corner_r`, `edge_chamfer` |
 
 The asserts check the skirt overlap at full travel (≥ 0.5), the walls between every cut (rod bores, set screws and nuts, pusher bores, adjuster and plunger nuts, post nut: ≥ 1.2), the pocket to the rods and the post nut, the pusher guidance, where the ball touches the cone, the carrier wall around the center bore, the spring length and the stock screw lengths. For the defaults the thinnest wall is 2.13, between the lower rod bore and the adjuster nut.
