@@ -69,10 +69,12 @@ seat_d = 4.4; // [3:0.05:6.5]
 cs_d = 25; // [12:0.5:27]
 // Thickness of the coverslip (#1.5: 0.17)
 cs_t = 0.17; // [0.08:0.01:1]
-// Height of the three pads that hold the reflecting face (the front wall stands off by this)
-pad_h = 0.4; // [0.2:0.05:1]
-// The leaf springs press the coverslip onto the pads with this deflection
-spring_preload = 0.2; // [0:0.05:0.6]
+// Height of the two reference ridges that hold the reflecting face at its sides (the front wall stands off by this)
+ridge_h = 0.4; // [0.2:0.05:0.9]
+// The two side springs press the coverslip onto the ridges with this deflection
+spring_preload = 0.25; // [0:0.05:0.8]
+// Thickness of the side springs (stiffness goes with its cube)
+leaf_t = 0.6; // [0.4:0.05:1.2]
 
 /* [Ring and lock] */
 // Outer face of the rotor lock boss, from the axis (it sits on a cube diagonal; the port lock set screws stay reachable)
@@ -181,25 +183,39 @@ cscrew_len = screw_len(plate_t + 3.5 + nt / 2);
 chole_top  = stem_z + cscrew_len - plate_t + 0.5;
 
 // carrier (local: coverslip plane = YZ, reflecting face at x = 0 facing +X,
-// coverslip center on the beam axis z = 0)
+// coverslip center on the beam axis z = 0). Printed on its side (+Y up, on a
+// flat foot at y = foot_y): the coverslip's tilt about Y, the one the rotor
+// cannot correct, is then set within the layers, not by the Z axis.
 pocket_d = cs_d + 0.4;
-ap_d     = cs_d - 2.4;                           // clear aperture
-pad_d    = 1;
-pad_r    = (ap_d / 2 + cs_d / 2) / 2;            // pads and springs: on the coverslip rim, outside the aperture
-pad_a    = [30, 150, 270];
-front_t  = 1.2;
-back_t   = 1;
-back_gap = 0.4;
-frame_wall = 1.2;
 zp       = (pocket_d - cs_d) / 2;                // pocket center: the coverslip rests on its bottom, centered on z = 0
-xf0 = pad_h;  xf1 = pad_h + front_t;              // front wall
-xb1 = -(cs_t + back_gap);  xb0 = xb1 - back_t;    // back wall
-rf  = pocket_d / 2 + frame_wall;
-zp0 = stem_z - plate_t;                          // plate bottom
-slot_w  = 0.5;                                   // leaf spring cut
-tongue_free = 6;                                 // deg from the pad to the free end
-tongue_len  = 28;                                // deg from the pad to the root
-bump_h  = back_gap + spring_preload;
+frame_wall = 1.2;
+rf       = pocket_d / 2 + frame_wall;
+zp0      = stem_z - plate_t;                     // plate bottom
+ap_y     = (cs_d - 2.4) / 2;                     // window: half width along the coverslip (horizontal)
+ap_z     = ap_y * cos(45);                       // and half height: the footprint of a beam at 45 deg
+ap_tip   = sqrt(ap_y * ap_y + ap_z * ap_z);      // 45 deg point of the window toward +Y (the print's top)
+ap_flat  = pocket_d / 2 - 0.5;                   // the point stops here
+ridge_y  = cs_d / 2 - 0.5;                       // reference ridges: lines along Z at the coverslip's sides, outside the window
+ridge_r  = 0.5;
+ridge_half = sqrt(pow(cs_d / 2, 2) - pow(ridge_y, 2)) - 0.8;
+front_t  = 1.6;
+xf0 = ridge_h;  xf1 = ridge_h + front_t;         // front wall
+xr  = -(cs_t + 0.15);                            // back face of the frame: the pocket edge behind the coverslip
+// side springs: bars along Z behind the coverslip, opposite the ridges,
+// held at both ends (the plate above, a block on the frame below); printed
+// on the side they are short bridges and bend within the layers
+leaf_gap = 0.5;                                  // spring face to the coverslip's back face (the bump spans it)
+leaf_x1  = -(cs_t + leaf_gap);  leaf_x0 = leaf_x1 - leaf_t;
+spring_w = 1.2;                                  // along Y
+spring_y0 = ridge_y - spring_w / 2;
+anchor_z1 = zp - sqrt(pow(pocket_d / 2, 2) - pow(spring_y0, 2)) + 1;   // top of the lower anchor block
+anchor_z0 = zp - sqrt(pow(rf, 2) - pow(spring_y0, 2)) + 0.6;            // its bottom, on the frame's outer edge
+foot_y   = -(pocket_d / 2 + 0.8);
+// stiffness at the bump (z = 0) of a bar held at both ends, PETG (E about 2 GPa)
+spring_a = -anchor_z1;  spring_b = zp0;  spring_L = spring_a + spring_b;
+spring_k = 3 * 2000 * (spring_w * pow(leaf_t, 3) / 12) * pow(spring_L, 3) / (pow(spring_a, 3) * pow(spring_b, 3));
+// transmitted beam: a ray leaving the back face at 45 deg toward a spring passes its far edge from here on
+trans_y  = spring_y0 - (leaf_gap + leaf_t);
 
 // cube interfaces for the checks (plan view)
 rod_screws  = cage_cube_info("rod_screws");
@@ -218,8 +234,8 @@ gap_cube_nut = min(min([for (p = lock_nut) norm(p)]) - ring_R, convex_dist(boss_
 // the carrier screw heads (ISO 4762 M3: Ø5.5 x 3) to the Ø24 beams
 head_gap = let(c = cn_r * cos(45), zb = zp0 - 3) norm([c - 5.5 / 2, zb]) - beam_d / 2;
 // usable beam at 45 deg through the clear aperture (both walls flared where the beam meets them)
-beam_front = ap_d * cos(45);
-beam_back  = ap_d * cos(45);
+beam_use = 2 * ap_z;
+beam_trans = (ap_y + trans_y) * cos(45);
 
 // ---------------------------------------------------------------------
 // Checks
@@ -240,14 +256,15 @@ assert(load_wall >= min_wall, str("The loading hole comes ", fmt2(load_wall), " 
 assert(rotor_seat != "v" || seat_zc + (rotor_rb - v_apex(v_angle)) * tan(v_angle / 2) < kz0 - 0.5, "The V's upper flank reaches the knob: increase v_angle");
 assert(rf <= stem_r, str("cs_d ", cs_d, " too large: the frame (r ", fmt2(rf), ") must stay under the rotor stem (r ", stem_r, "): up to ", 2 * (stem_r - frame_wall) - 0.4));
 assert(cs_d / 2 + (pocket_d - cs_d) <= stem_z, str("cs_d ", cs_d, " too large: the coverslip must stay below the rotor stem"));
-assert(ap_d / 2 + pad_d / 2 <= cs_d / 2 + 0.1 && cs_d >= 12, "cs_d too small for the pads");
+assert(ridge_half >= 2 && anchor_z1 < -1, "cs_d too small for the side ridges and springs");
+assert(ridge_h <= 2 * ridge_r - 0.1, "ridge_h too large for the ridges (radius 0.5)");
 
 // ---------------------------------------------------------------------
 // Summary
 // ---------------------------------------------------------------------
 echo(str(standard, " cage cube rotary insert (QM39): ring Ø", 2 * ring_R, " x ", ring_h, " above the cube face (boss to r ", boss_r, "), rotor seat ",
          rotor_seat == "v" ? str("V ", v_angle, " deg (knob ", knob_gap, " over the ring)") : "groove (knob on the ring)", ", knob Ø", 2 * ring_R, " x ", knob_h,
-         ", top ", fmt1(kz1 - zf), " above the cube face; carrier for a Ø", cs_d, " x ", cs_t, " coverslip (clear aperture Ø", fmt1(ap_d), ")"));
+         ", top ", fmt1(kz1 - zf), " above the cube face; carrier for a Ø", cs_d, " x ", cs_t, " coverslip (window ", fmt1(2 * ap_y), " x ", fmt1(2 * ap_z), ")"));
 echo(str("PTFE tube Ø", tube_d, ": cut ", fmt1(tube_len), " mm (centerline Ø", fmt1(2 * seat_rc), "). Load it after the rotor, through the tangential hole Ø", load_d,
          " (", fmt1(load_len), " from the ring's outer face to the channel), the lock screw backed off 2 turns; push its end in ", fmt1(load_len), " so the ends butt",
          ". Hole tangent ", load_a, " deg ahead of the lock screw. Play: the lock pushes the tube ", fmt2(lock_travel), " into the rotor. Turn the rotor with the lock screw backed off less than ",
@@ -256,8 +273,11 @@ echo(str("Hardware: ring 1x M3 x ", rlock_len, " set screw + nut (rotor lock, on
          " cap screw into the rotor nuts; ", fmt1(tube_len), " mm of Ø", tube_d, " PTFE tube; the cube's QM39 lock (M3 x ", cage_cube_info("lock_len"), " set screw + nut)"));
 echo(str("Checks: boss to the cube's rod set screw holes ", fmt2(gap_rod), " (hex key ", fmt2(gap_key), "), ring to the port lock screw holes ", fmt2(gap_port),
          ", to the cube's QM39 lock nut ", fmt2(gap_cube_nut), "; rotor lock nut floor ", fmt2(rn_floor), " above the face, side walls ", fmt2((boss_w - rn_w) / 2),
-         "; carrier screw heads ", head_gap >= 0 ? str(fmt2(head_gap), " off") : str(fmt2(-head_gap), " into"), " the Ø", beam_d, " beams; beam at 45 deg through the coverslip Ø",
-         fmt1(beam_front), " (reflected) / ", fmt1(beam_back), " (transmitted)"));
+         "; carrier screw heads ", head_gap >= 0 ? str(fmt2(head_gap), " off") : str(fmt2(-head_gap), " into"), " the Ø", beam_d, " beams; beam at 45 deg through the window Ø",
+         fmt1(beam_use), " reflected, Ø", fmt1(beam_trans), " transmitted (one side spring shades its edge)"));
+echo(str("Carrier: print it on its side (part = carrier), on the flat foot. Reference ridges at y ±", fmt2(ridge_y), " (lines along Z, ", fmt1(2 * ridge_half),
+         " long); side springs ", leaf_t, " x ", spring_w, ", held at z ", fmt1(anchor_z1), " and ", fmt1(zp0), ": about ", fmt1(spring_k), " N/mm, ",
+         fmt1(spring_k * spring_preload), " N each at ", spring_preload, " of preload (PETG; stiffer in PETG-CF)"));
 
 // ---------------------------------------------------------------------
 // Ring
@@ -370,46 +390,52 @@ module pocket2d() {
         translate([-pocket_d / 2, zp]) square([pocket_d, stem_z + 1 - zp]);
     }
 }
-// leaf spring at angle a: an arc of the back wall between the aperture and
-// the coverslip rim, free at a - tongue_free, root at a + tongue_len
-module tongue_cut2d(a) {
-    sa = slot_w / (cs_d / 2) * 180 / PI;
-    annular_sector2d(cs_d / 2, cs_d / 2 + slot_w, a - tongue_free - sa, a + tongue_len);
-    annular_sector2d(ap_d / 2 - 1, cs_d / 2 + slot_w, a - tongue_free - sa, a - tongue_free);
+// window: the footprint of a beam at 45 deg, with a 45 deg point toward +Y
+// (the top of the print) so it needs no bridge there
+module window2d() intersection() {
+    hull() { scale([ap_y, ap_z]) circle(1, $fn = 120); translate([ap_tip, 0]) circle(0.01, $fn = 4); }
+    translate([-50, -50]) square([50 + ap_flat, 100]);
+}
+
+// side spring at y = t * ridge_y: a bar along Z from the lower anchor block to
+// the plate, with a rounded bump toward the coverslip at z = 0
+module side_spring(t) mirror([0, t > 0 ? 0 : 1, 0]) {
+    translate([leaf_x0, spring_y0, anchor_z0]) cube([leaf_t, spring_w, zp0 - anchor_z0 + 0.5]);
+    translate([leaf_x0, spring_y0, anchor_z0]) cube([xr - leaf_x0 + eps, spring_w, anchor_z1 - anchor_z0]);
+    hull() {
+        translate([leaf_x1 - 0.1, spring_y0 + 0.1, -0.8]) cube([0.1, spring_w - 0.2, 1.6]);
+        translate([-cs_t + spring_preload - 0.5, ridge_y, 0]) rotate([90, 0, 0]) cylinder(r = 0.5, h = spring_w - 0.2, center = true, $fn = 24);
+    }
 }
 
 module carrier() {
-    render(convexity = 6) union() {
-        difference() {
-            union() {
-                translate([0, 0, zp0]) chamfered_extrude(plate_t, edge_ch, chamfer_steps, eps) circle(r = stem_r);
-                translate([xb0, 0, 0]) multmatrix([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
-                    chamfered_extrude(xf1 - xb0, 0.3, chamfer_steps, eps) frame2d();
+    render(convexity = 6) difference() {
+        union() {
+            difference() {
+                union() {
+                    translate([0, 0, zp0]) chamfered_extrude(plate_t, edge_ch, chamfer_steps, eps) circle(r = stem_r);
+                    translate([xr, 0, 0]) multmatrix([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
+                        chamfered_extrude(xf1 - xr, 0.3, chamfer_steps, eps) frame2d();
+                }
+                // pocket (the frame has no back wall) and the slot through the plate (the coverslip slides in from the top)
+                yz_ext(xr - eps, xf0 - xr + eps) pocket2d();
+                // window, flared at 45 deg toward +-Y (the plane of incidence)
+                intersection() {
+                    hull() {
+                        yz_ext(xf0 - eps, eps) window2d();
+                        yz_ext(xf1, 2 * eps) for (t = [-1, 1]) translate([t * (front_t + eps), 0]) window2d();
+                    }
+                    yz_ext(xf0 - 1, front_t + 2) translate([-50, -50]) square([50 + ap_flat, 100]);
+                }
+                // the two M3 screws, on the line perpendicular to the coverslip
+                for (t = [-1, 1]) translate([t * cn_r, 0, zp0 - 1]) cylinder(d = plate_hole_d, h = plate_t + 2, $fn = 32);
             }
-            // pocket and the slot through the plate (the coverslip slides in from the top)
-            yz_ext(xb1, xf0 - xb1) pocket2d();
-            // clear aperture, flared at 45 deg so the walls do not clip a beam
-            // at 45 deg: the front all around, the back at the sides (the
-            // plane of incidence), between the springs
-            translate([xf0 - eps, 0, 0]) rotate([0, 90, 0]) cylinder(r1 = ap_d / 2, r2 = ap_d / 2 + front_t + 2 * eps, h = front_t + 2 * eps, $fn = 180);
-            translate([xb0 - 1, 0, 0]) rotate([0, 90, 0]) cylinder(d = ap_d, h = back_t + 1 + eps, $fn = 180);
-            intersection() {
-                translate([xb0 - eps, 0, 0]) rotate([0, 90, 0]) cylinder(r1 = ap_d / 2 + back_t + 2 * eps, r2 = ap_d / 2, h = back_t + 2 * eps, $fn = 180);
-                yz_ext(xb0 - 1, back_t + 2) for (a = [0, 180]) sector2d(rf + 1, a - 15, a + 15);
-            }
-            // leaf springs in the back wall (the 150 deg one mirrors the 30 deg one)
-            yz_ext(xb0 - 1, back_t + 1 + eps) { tongue_cut2d(30); mirror([1, 0]) tongue_cut2d(30); tongue_cut2d(270); }
-            // the two M3 screws, on the line perpendicular to the coverslip
-            for (s = [-1, 1]) translate([s * cn_r, 0, zp0 - 1]) cylinder(d = plate_hole_d, h = plate_t + 2, $fn = 32);
+            // reference ridges (lines along Z at the sides) and the side springs
+            for (t = [-1, 1]) translate([ridge_r, t * ridge_y, 0]) cylinder(r = ridge_r, h = 2 * ridge_half, center = true, $fn = 24);
+            for (t = [-1, 1]) side_spring(t);
         }
-        // pads on the front, bumps on the springs (toward the coverslip)
-        for (a = pad_a) let(p = pad_r * [cos(a), sin(a)]) {
-            translate([0, p[0], p[1]]) rotate([0, 90, 0]) cylinder(d = pad_d, h = pad_h + eps, $fn = 24);
-            translate([xb1 - eps, p[0], p[1]]) rotate([0, 90, 0]) hull() {
-                cylinder(d = pad_d, h = eps, $fn = 24);
-                translate([0, 0, bump_h - pad_d / 2 + eps]) sphere(d = pad_d, $fn = 24);
-            }
-        }
+        // flat foot for printing on the side
+        translate([-50, foot_y - 100, -50]) cube(100);
     }
 }
 
@@ -454,7 +480,7 @@ module insert_dims(zt) {
     note_block([str("Rotary insert, QM39: ", rotor_seat == "v" ? str("V ", v_angle, " deg seat") : "groove seat"),
                 str("Tube loading hole ", fmt1(load_len), " deep"),
                 str("PTFE tube Ø", tube_d, " x ", fmt1(tube_len)),
-                str("Coverslip Ø", cs_d, " x ", cs_t, ", aperture Ø", fmt1(ap_d)),
+                str("Coverslip Ø", cs_d, " x ", cs_t, ", window ", fmt1(2 * ap_y), " x ", fmt1(2 * ap_z)),
                 str("Lock boss to rod screws ", fmt2(gap_rod))],
                [L / 2 + 10, L / 2], dim_size, zt);
 }
@@ -477,7 +503,7 @@ if (part == "assembly") {
 } else if (part == "rotor") {
     translate([0, 0, kz1]) rotate([180, 0, 0]) rotor();
 } else if (part == "carrier") {
-    translate([0, 0, stem_z]) rotate([180, 0, 0]) carrier();
+    translate([0, 0, -foot_y]) rotate([90, 0, 0]) carrier();
 } else if (part == "coupon") {
     for (i = [0, 1]) let(seat = i == 0 ? "v" : "groove") translate([0, (i - 0.5) * 52, 0]) {
         translate([-26, 0, zf + ring_h]) rotate([180, 0, 0]) ring(coupon = true);

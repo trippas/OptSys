@@ -1,6 +1,6 @@
 # Design: rotary insert for the cage cube, coverslip beamsplitter (`cage_cube_insert_rotary`)
 
-Status: **agreed with the owner (2026-12-02), implemented in `parts/cage_cubes/cage_cube_insert_rotary.scad` (README `parts/cage_cubes/cage_cube_insert_rotary.md`) and in the cube body. First print (2026-12-03): the rotor would not snap past the tube and broke; the tube now goes in after the rotor, through a tangential loading hole (agreed with the owner 2026-12-03). Second print (2026-12-04): the tube loaded but dragged in the last 30 mm; `tube_play` is now 0.3. Third print (2026-12-15): works; on hold.** Read "Found while implementing" and "First print: the tube is loaded after the rotor" at the end: they override the numbers below where they differ (lock at 17.3°, no register boss on the carrier, no snap-in, a few "≈" values).
+Status: **agreed with the owner (2026-12-02), implemented in `parts/cage_cubes/cage_cube_insert_rotary.scad` (README `parts/cage_cubes/cage_cube_insert_rotary.md`) and in the cube body. First print (2026-12-03): the rotor would not snap past the tube and broke; the tube now goes in after the rotor, through a tangential loading hole (agreed with the owner 2026-12-03). Second print (2026-12-04): the tube loaded but dragged in the last 30 mm; `tube_play` is now 0.3. Third print (2026-12-15): works; on hold. Carrier redesigned to print on its side (agreed with the owner 2026-12-18, not printed yet): see "Carrier v2" at the end, which replaces the carrier section below.** Read "Found while implementing" and "First print: the tube is loaded after the rotor" at the end: they override the numbers below where they differ (lock at 17.3°, no register boss on the carrier, no snap-in, a few "≈" values).
 
 **Print result (owner, 2026-12-15): the last version works. The insert is on hold for now.**
 
@@ -59,6 +59,8 @@ Section geometry (cube top face at z = 26; r from the axis):
 - Print with the knob on the bed (flat top, the V's lower flank is the only 45° overhang).
 
 ## Carrier: coverslip beamsplitter
+
+*Superseded by "Carrier v2: printed on its side" at the end (2026-12-18). Kept for the history.*
 
 - **Coverslip:** round, diameter **`cs_d` variable** (default 25, assert against the frame and the rotor: the top edge sits in the plate slot, the frame stays inside the bore), thickness **0.17** fixed (`cs_t`).
 - **Plate** under the rotor (r ≤ 16), 2.5 thick, Ø11.6 × 1.5 register boss into the rotor hollow, 2 M3 screws from below at r 11, **on the line perpendicular to the coverslip**, so their heads sit beside the frame, off the beams.
@@ -167,3 +169,32 @@ The owner printed the ring and the rotor and loaded the tube: it went in, but th
 - **Loading tip:** if the last part drags, turn the knob counterclockwise while pushing: the V carries the tube along.
 
 **To test (coupon first):** the force to push 109 mm of tube around the channel (if it drags, more `tube_play` or `seat_d`: the printed seat comes out small, its top is an overhang), the play left when locked, the drag, and whether the tube creeps with the rotor when the lock is loose.
+
+## Carrier v2: printed on its side (2026-12-18)
+
+**Why (owner, 2026-12-18):** the first carrier printed with the plate on the bed and the coverslip frame standing on it. Looked at as printed:
+
+- The tilt that matters is the coverslip's tilt about the horizontal axis in its plane (the reflected beam goes up or down): the rotor corrects the turn about the vertical axis, not this one. Printed upright, it depended on a 1–1.2 wall 28 tall coming out exactly vertical and not wobbling: the Z axis and a thin wall set it.
+- The pocket bottom, where the coverslip rests, and the 270° pad were the top of the print, over the arc of the Ø22.6 window: an unsupported overhang in 1 mm walls.
+- The pads (Ø1 × 0.4 on a vertical wall) were one extrusion line wide and 6 layers tall, and they set the coverslip's plane.
+- The 30° and 150° tongues ran diagonally across the layers: bending them pulls the layers apart, worse in PETG-CF.
+
+**Agreed:** print the carrier **on its side**, the coverslip's horizontal axis (local Y) vertical on the printer, on a flat foot cut at `foot_y`. The rotor, the interface (plate Ø30 × 2.5, two M3 × 8 on the line perpendicular to the coverslip), the reflecting face on the axis and loading the coverslip from the top through the plate slot do not change.
+
+- **The critical tilt lies in the layers:** it is set by X–Z geometry within each layer. What the Z axis still sets is a turn about the vertical axis, which the rotor corrects.
+- **Reference: two ridges** (Ø1, `ridge_h` 0.4 proud of the front wall) along Z at the coverslip's sides, `ridge_y` = ±(`cs_d` / 2 − 0.5), 5.4 long, outside the window. Printed on the side they lie flat in the layers. Two parallel lines define the plane without bending the glass.
+- **Two side springs** behind the coverslip, opposite the ridges: bars along Z, `leaf_t` 0.6 (along X) × 1.2 (along Y), held at both ends, by the plate above and by a block on the back of the frame below (z −7.2 to −4.4), with a rounded bump at z = 0 that reaches `spring_preload` 0.25 past the coverslip's back face. Printed on the side they are short bridges (16.9 mm) and bend within the layers. About 3.8 N/mm in PETG, 0.9 N each (stiffer in PETG-CF), echoed by the console.
+- **No back wall:** the frame stops 0.15 behind the coverslip; the springs are 0.35 clear of it.
+- **Window:** the footprint of a Ø16 beam at 45°, an ellipse 22.6 (along the coverslip) × 16 (vertical), instead of a Ø22.6 circle. Toward +Y (the top of the print) it ends in a 45° point cut flat at `pocket_d` / 2 − 0.5, so it needs no bridge. Flared at 45° toward ±Y in the front wall (1.6 thick, was 1.2).
+- **Pocket bottom:** a vertical wall on the printer, so the coverslip rests on a clean surface.
+- **The glass slot in the plate** is now only as wide as the pocket (0.72), so the springs' tops are held by the plate.
+
+**Considered and dropped:**
+
+- Leaves above and below the window, rooted in hairpins (the upper one rising into the rotor's Ø12 hollow): printed on the side they hang in the air, and the hollow leaves no room to give them a 45° underside.
+- A flat-printed cell on a separate hanger: a perfect coverslip seat, but the right angle to the plate would come from a screwed joint with a short base, worse than the upright wall.
+
+**Costs:** one side spring shades the edge of the transmitted beam (Ø15.3 instead of Ø16; the reflected one keeps Ø16). Small foot (use a brim). The carrier screw holes are horizontal on the printer (round, as lesson 7).
+
+**To test:** whether the coverslip slides in past the bumps without chipping, the spring force (`leaf_t`, `spring_preload`), how the 16.9 mm spring bridges print, and the coverslip's tilt about Y (the beam reflected up or down) against the first carrier.
+
