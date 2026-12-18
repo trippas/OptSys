@@ -39,4 +39,4 @@ Ream the Ø1 hole with a 1 mm drill.
 
 ## Status
 
-Not printed yet. To test: the snap and the hold while sliding by hand along the cage, the centring (swap end for end), the lines in the slicer and the hole after reaming.
+Printed and working (owner, 2026-12-18).

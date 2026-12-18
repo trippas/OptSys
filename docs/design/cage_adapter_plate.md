@@ -1,6 +1,8 @@
 # Design: cage adapter plate (`cage_adapter_plate`)
 
-Status: **agreed with the owner (2026-12-17), implemented in `parts/cage_plates/cage_adapter_plate.scad` (README `parts/cage_plates/cage_adapter_plate.md`), not printed yet.** Read "Found while implementing" at the end.
+Status: **agreed with the owner (2026-12-17), implemented in `parts/cage_plates/cage_adapter_plate.scad` (README `parts/cage_plates/cage_adapter_plate.md`), printed and working.** Read "Found while implementing" at the end.
+
+**Print result (owner, 2026-12-18): works.**
 
 A plate that joins two cages of different standards on one optical axis, like Thorlabs LCP33/M (30 ↔ 60 mm) or SP05/M (16 ↔ 30 mm). It carries both rod patterns in one printed part, so the two cages are coaxial by construction. It fills the "adapter plates between the OptSys standards (50 / 60 / 70 / 100) and to Thorlabs 30 mm" entry of the pending ideas.
 
