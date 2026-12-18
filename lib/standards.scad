@@ -153,6 +153,13 @@ function opm_base_y(name) = _opm(name)[3];
 OPTSYS_POST_D = 12.7;
 OPTSYS_POST_TOP_THREAD = "M4";
 OPTSYS_POST_BOTTOM_THREAD = "M6";
+// Post diameters a part can grip (cross clamp): [name, diameter]. "post10"
+// are the owner's posts; "post12_7" the metric standard above.
+OPTSYS_POSTS = [
+    ["post10",   10],
+    ["post12_7", OPTSYS_POST_D],
+];
+function post_d(name) = OPTSYS_POSTS[search([str(name)], OPTSYS_POSTS)[0]][1];
 // Metric breadboard: M6 holes on a 25 mm grid.
 OPTSYS_BREADBOARD_PITCH = 25;
 OPTSYS_BREADBOARD_THREAD = "M6";

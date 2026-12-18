@@ -1,6 +1,6 @@
 # Design: cross clamp (`cross_clamp`)
 
-Status: **agreed with the owner (2026-12-18), not implemented yet.**
+Status: **agreed with the owner (2026-12-18), implemented in `parts/clamps/cross_clamp.scad` (README `parts/clamps/README.md`), not printed yet.** Read "Found while implementing" at the end: the axis offsets and block sizes are smaller than the table below.
 
 A one-piece block that holds two rods or posts at 90° to each other, like Newport [M-MCA-1](https://www.newport.com/p/M-MCA-1) (right-angle post clamp for Ø8 posts, M4 clamping screws, tightened by hand). OptSys makes it with its own rod grip instead of split bores: each bore is a closed V seat and a screw through a captive nut pushes the rod or post into it. Typical uses: a Ø6 rod hung from a Ø10 post, two posts crossed, a rod crossing a rod. New family `parts/clamps/`.
 
@@ -54,3 +54,13 @@ Bore A vertical (its V lies in the print plane and comes out exact): put the lar
 ## Open
 
 - Nothing blocking. `rod_play` 0.15 was tested on Ø6 rods; check it on the Ø10 post in the first print.
+
+## Found while implementing (2026-12-18)
+
+- **The web lies between the two hole circles, not between the V apexes.** The closed V seat is the V inside the hole circle (`rod_seat_v_closed2d`): toward the apex it reaches only the hole radius (d / 2 + `rod_play` / 2), since the apex itself is outside the circle. So the axis offset is hole radius A + `web` + hole radius B, smaller than in the table above: **10.15** for post10 × rod6 (block 16 × 28.6 × 16), 12.15 for post10 × post10 (32.6), 8.15 for rod6 × rod6 (24.6), 11.5 for post12_7 × rod6 (17 × 31.3 × 17: the Ø12.7 bore needs 17), 9.15 for rod8 × rod6 (26.6). All 25 pairs compile. (Block widths below with `nut_wall` 2, see the next points: 30.2 for post10 × rod6.)
+- `lib/standards.scad` has a new `OPTSYS_POSTS` table with `post_d("post10")` = 10 and `post_d("post12_7")` = `OPTSYS_POST_D`.
+- Nuts: M4 slots open on the top face, flats toward ±Z (`captive_nut_slot_flat`), `rod_gap` = 0.6 + `rod_play` / 2, so 0.6 of wall to the bore; `rod_nut_clearance` 0.2 (the plates' value for slots open on the top face).
+- **`nut_wall` 2, not 1.2** (review): the wall between each nut and the face carries the thumbscrew load, a Ø16 knob on M4 rather than an M3 set screw turned with a key (the plates' 1.2); the OPM32 M4 knob nut has 3.5. The block grows 1.6 across (30.2 for post10 × rod6). It stays a parameter.
+- **Bore B: 0.2 more clearance above and below the rod** (hidden `b_z_play` 0.4 diametral; review). With the closed V circle alone (`rod_play` / 2 = 0.075 radial), the horizontal hole sliced at 0.16 leaves ~0.04 at the floor and the bridged roof, and any droop of the arc would jam the rod. The circle is stretched along Z and clipped by the same V: the rod is located by the two flanks and the screw, so its position does not change. Bore A (vertical) keeps the tested 0.15.
+- Bore A's top chamfer is limited to keep 0.4 of the wall to nut slot A (0.2 instead of 0.5).
+- Screws: flush **M4 × 6** set screws for every pair; thumbscrew shank at least **6.6** past the face (to the rod + 0.5).
