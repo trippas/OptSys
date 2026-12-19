@@ -44,7 +44,7 @@ use <../../lib/optsys.scad>
 // What to generate (pieces in their print orientation: cage face on the bed). Print the piece 4 times
 part = "assembly"; // [assembly:Assembly (view), piece:Piece (print 4), coupon:Coupon - corner band of a piece (print 1: two blocks that fit each other), jig:Assembly jig]
 // Assembly cut by a plane: checks the walls between the rods, their set screws, the port locks and the corner screws
-section = "none"; // [none:No section, ports:Through the +-X ports (y = 0), rods:Through the +-X face rods (y = s/2), lock:Through the QM39 lock screws (17.3 deg), joint:Through the joints (z = 0, the cones), screws:Through the upper corner screws]
+section = "none"; // [none:No section, ports:Through the +-X ports (y = 0), rods:Through the +-X face rods (y = s/2), lock:Through the QM39 lock screws (17.3 deg), joint:Through the joints (z = 0\, the cones), screws:Through the upper corner screws]
 // Show dimensions and key data in the preview (F5) only: never rendered or exported
 show_dims = true;
 

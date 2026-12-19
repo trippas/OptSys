@@ -19,7 +19,7 @@ use <../../lib/optsys.scad>
 
 /* [Output] */
 // What to generate (the collar is in its print orientation in both)
-part = "assembly"; // [assembly:Assembly (view, with ghost post and screw), collar:Collar]
+part = "assembly"; // [assembly:Assembly (view\, with ghost post and screw), collar:Collar]
 // Show dimensions and key data in the preview (F5) only: never rendered or exported
 show_dims = true;
 

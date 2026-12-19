@@ -18,7 +18,7 @@ use <../../lib/optsys.scad>
 
 /* [Output] */
 // What to generate (the clip is in its print orientation in both)
-part = "assembly"; // [assembly:Assembly (view, with ghost rod and cables), clip:Clip]
+part = "assembly"; // [assembly:Assembly (view\, with ghost rod and cables), clip:Clip]
 // Show dimensions and key data in the preview (F5) only: never rendered or exported
 show_dims = true;
 

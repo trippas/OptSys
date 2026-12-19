@@ -22,7 +22,7 @@ use <../../lib/optsys.scad>
 
 /* [Output] */
 // What to generate (the holder is placed in its print orientation)
-part = "assembly"; // [assembly:Assembly (view, with ghost card and post), holder:Holder]
+part = "assembly"; // [assembly:Assembly (view\, with ghost card and post), holder:Holder]
 // Show dimensions and key data in the preview (F5) only: never rendered or exported
 show_dims = true;
 
