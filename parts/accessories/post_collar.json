@@ -1,0 +1,19 @@
+{
+    "fileFormatVersion": "1",
+    "parameterSets": {
+        "M3, collar 10 high (Ø10 post)": {
+            "$fn": 96,
+            "bore_clearance": 0.3,
+            "chamfer_steps": 5,
+            "clamp_screw": "M3",
+            "collar_h": 10,
+            "edge_chamfer": 0.2,
+            "nut_clearance": 0.2,
+            "part": "assembly",
+            "post_d": 10,
+            "ring_wall": 4,
+            "show_dims": "true",
+            "slit_w": 1.5
+        }
+    }
+}
