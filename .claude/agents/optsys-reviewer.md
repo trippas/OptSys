@@ -19,8 +19,8 @@ section of `README.md` first; they are the source of the rules below.
 ## Checklist
 
 Owner preferences:
-- Rod seats are V seats (`rod_v_angle` 100). Round seats only in the cage post mount
-  and the slot filter holder (approved exceptions).
+- Rod seats are V seats (`rod_v_angle` 100). Round seats only in the cage post mount,
+  the slot filter holder and the cage bridge (approved exceptions, `split_clamp`).
 - Captive nuts (nut 3.5 mm from the edge), never heat-set inserts; no dowel pins.
 - `edge_chamfer` defaults to 0.2; lead-ins (bores, rod seats, threads) keep their own
   chamfer, not `edge_chamfer`.
