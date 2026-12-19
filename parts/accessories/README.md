@@ -10,10 +10,10 @@ Small utility parts for the bench: a post collar, a cable clip and a V clamp for
 
 A split ring clamped on a post (Thorlabs R2 style). It rests on the top of the post holder, so the post goes back in at the same height every time. Design note: [`docs/design/post_collar.md`](../../docs/design/post_collar.md).
 
-- **Clamp:** one tangential screw across a 1.5 mm slit, a captive nut on the other side; the ring closes round the post without marking it. Put an [OptSys thumbscrew](../thumbscrews/README.md) knob on the screw to set it by hand.
+- **Clamp:** one tangential socket head cap screw across a 1.5 mm slit, its head flush in a seat, a captive nut on the other side; the ring closes round the post without marking it. Tighten it with a hex key.
 - **Post:** `post_d` 10 (the owner's posts) or any other diameter (12.7 for metric optical posts), `bore_clearance` 0.3.
-- **Hardware:** 1× M4 × 18 cap screw (or M3 × 16 with `clamp_screw = M3`), 1× M4 nut. The console prints the length for other sizes.
-- **Printing:** flat on its bottom face (the face that rests on the holder), no supports. Drop the nut into its slot from the top before putting the screw in; the slot keeps 3.5 mm of wall to the outer faces and 2.5 to the bore.
+- **Hardware:** 1× M4 × 10 socket head cap screw (or M3 × 10 with `clamp_screw = M3`), 1× M4 nut. The console prints the length for other sizes.
+- **Printing:** flat on its bottom face (the face that rests on the holder), no supports. Drop the nut into its slot from the top before putting the screw in; the slot keeps 3.5 mm of wall to the outer faces and 2.5 to the bore. The head seat (Ø8 × 4 for M4) is a horizontal hole and prints without supports.
 
 ## Cable clip
 
