@@ -12,8 +12,8 @@ A split ring clamped on a post (Thorlabs R2 style). It rests on the top of the p
 
 - **Clamp:** one tangential screw across a 1.5 mm slit, a captive nut on the other side; the ring closes round the post without marking it. Put an [OptSys thumbscrew](../thumbscrews/README.md) knob on the screw to set it by hand.
 - **Post:** `post_d` 10 (the owner's posts) or any other diameter (12.7 for metric optical posts), `bore_clearance` 0.3.
-- **Hardware:** 1× M4 × 14 cap screw (or M3 × 12 with `clamp_screw = M3`), 1× M4 nut. The console prints the length for other sizes.
-- **Printing:** flat on its bottom face (the face that rests on the holder), no supports. Drop the nut into its slot from the top before putting the screw in.
+- **Hardware:** 1× M4 × 18 cap screw (or M3 × 16 with `clamp_screw = M3`), 1× M4 nut. The console prints the length for other sizes.
+- **Printing:** flat on its bottom face (the face that rests on the holder), no supports. Drop the nut into its slot from the top before putting the screw in; the slot keeps 3.5 mm of wall to the outer faces and 2.5 to the bore.
 
 ## Cable clip
 

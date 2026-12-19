@@ -38,8 +38,8 @@ slit_w = 1.5; // [0.8:0.1:3]
 nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Shape] */
-// Collar height (the nut needs about its across-flats + 2)
-collar_h = 10; // [6:0.5:20]
+// Collar height (the nut slot needs its across-flats + nut_clearance + 2 x 2 of floor and top)
+collar_h = 12; // [8:0.5:20]
 // Ring wall around the bore
 ring_wall = 4; // [2:0.5:10]
 // Edge chamfer of the top and bottom faces, bore included (0 = none)
@@ -52,10 +52,10 @@ chamfer_steps = 5;
 
 /* [Hidden] */
 eps = 0.01;
-wall     = 1.2;                         // minimum wall
 bore_wall = 1.5;                        // screw hole to the bore
-nut_in    = 1.5;                        // slit face to the nut slot
-nut_out   = 2;                          // nut slot to the outer face (carries the pull)
+nut_in    = 2;                          // slit face to the nut slot
+nut_out   = 3.5;                        // nut slot to the outer face (carries the pull) and to the lug end (OptSys: nut 3.5 from the edge)
+nut_wall  = 2.5;                        // nut slot to the bore
 hole_d   = clearance_d(clamp_screw);
 n_af     = nut_af(clamp_screw);
 n_t      = nut_t(clamp_screw);
@@ -66,15 +66,19 @@ n_ac     = nut_ac(n_af);
 // ---------------------------------------------------------------------
 r_in   = (post_d + bore_clearance) / 2;
 r_out  = r_in + ring_wall;
-ys     = r_in + bore_wall + hole_d / 2;                 // screw axis (y)
 zs     = collar_h / 2;                                  // screw axis (z)
 slot_w = n_ac + nut_clearance;                          // nut slot extent along Y
 slot_d = n_t + nut_clearance;                           // nut slot extent along X
 nx0    = slit_w / 2 + nut_in;                           // nut slot, slit side
 nx1    = nx0 + slot_d;                                  // nut slot, outer side (bearing face)
+// screw axis (y): the hole keeps bore_wall to the bore, and the nut slot corner
+// nearest the axis (nx0, ys - slot_w / 2) keeps nut_wall to it
+ys     = max(r_in + bore_wall + hole_d / 2,
+             slot_w / 2 + sqrt(max(0, pow(r_in + nut_wall, 2) - nx0 * nx0)));
 lug_hw = nx1 + nut_out;                                 // lug half width (both sides)
-lug_y  = ys + max(slot_w, hole_d + 2 * wall) / 2 + wall; // lug outer face
+lug_y  = ys + slot_w / 2 + nut_out;                     // lug outer face
 nut_floor = zs - (n_af + nut_clearance) / 2;            // under the nut slot
+wall_nut_bore = norm([nx0, ys - slot_w / 2]) - r_in;    // nut slot corner to the bore
 // screw: from under the head (outer face, -X) through the nut and 0.5 past it; no longer than the lug
 screw_min = lug_hw + nx1 + 0.5;
 screw_l   = screw_len_fit(screw_min, 2 * lug_hw);
@@ -83,7 +87,7 @@ close_gap = slit_w - PI * bore_clearance;               // slit left when the bo
 // ---------------------------------------------------------------------
 // Checks
 // ---------------------------------------------------------------------
-assert(nut_floor >= 0.8, str("collar_h is too small for the ", clamp_screw, " nut: it needs ", fmt1(n_af + nut_clearance + 1.6), " (or use M3)"));
+assert(nut_floor >= 2, str("collar_h is too small for the ", clamp_screw, " nut: it needs ", fmt1(n_af + nut_clearance + 4), " (or use M3)"));
 assert(lug_y > r_out, "The lug does not reach out of the ring: increase ring_wall");
 assert(close_gap >= 0.3, str("The slit closes before the bore grips the post (", fmt2(close_gap), " left): increase slit_w or reduce bore_clearance"));
 assert(screw_l != undef, str("No stock ", clamp_screw, " length between ", fmt1(screw_min), " and ", fmt1(2 * lug_hw), ": change the screw size"));
@@ -95,6 +99,7 @@ echo(str("Post collar: bore Ø", fmt2(2 * r_in), " for a Ø", post_d, " post, Ø
          "; lug ", fmt1(2 * lug_hw), " wide, reaching ", fmt1(lug_y), " from the axis"));
 echo(str("Clamp: ", clamp_screw, " x ", screw_l, " cap screw (OptSys thumbscrew knob or plain head) across the ", slit_w,
          " slit, ", fmt1(ys), " from the axis, captive ", clamp_screw, " nut (drops in from the top face); slit left when closed on the post ", fmt2(close_gap)));
+echo(str("Nut slot walls: outer face ", nut_out, ", lug end ", nut_out, ", bore ", fmt2(wall_nut_bore), ", slit ", nut_in, ", floor ", fmt2(nut_floor)));
 
 // ---------------------------------------------------------------------
 // Collar (print frame = use frame)
