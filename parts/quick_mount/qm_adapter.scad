@@ -30,13 +30,13 @@ use <../../lib/optsys.scad>
 
 /* [Output] */
 // adapter, or the TPU spring ring of a bayonet (BQ) adapter
-part = "adapter"; // [adapter:Adapter, spring:Bayonet spring ring (TPU, BQ only)]
+part = "adapter"; // [adapter:Adapter, spring:Bayonet spring ring (TPU\, BQ only)]
 
 /* [Lens thread] */
 // female: lens (or tube) screws in; male: the adapter screws into a bellows / helicoid; sleeve: a plain tube pushed in (section Tube sleeve)
 mode = "female"; // [female:Female (lens or tube screws in), male:Male (screws into a bellows / helicoid), sleeve:Sleeve (plain tube pushed in)]
 // Thread (from lib/standards.scad)
-thread = "L39"; // [L39:L39 - 39 mm x 26 TPI (enlarger lenses), M39x1:M39 x 1, M42x1:M42 x 1 (Pentax screw mount), T2:T2 - M42 x 0.75, RMS:RMS - 0.8 in x 36 TPI (objectives), M25x0.75:M25 x 0.75 (Leica / Nikon objectives), M27x0.75:M27 x 0.75 (Zeiss objectives), M26x36TPI:M26 x 36 TPI (Mitutoyo objectives), M30x1.5:M30 x 1.5 (OptSys tube, 30 mm cage)]
+thread = "L39"; // [L39:L39 - 39 mm x 26 TPI (enlarger lenses), M39x1:M39 x 1, M42x1:M42 x 1 (Pentax screw mount), T2:T2 - M42 x 0.75, RMS:RMS - 0.8 in x 36 TPI (objectives), M25x0.75:M25 x 0.75 (Leica / Nikon objectives), M27x0.75:M27 x 0.75 (Zeiss objectives), M26x36TPI:M26 x 36 TPI (Mitutoyo objectives), M30x1.5:M30 x 1.5 (OptSys tube\, 30 mm cage)]
 // Diametral thread clearance (calibrate with parts/test_coupons/thread_ring_test). Keep it small: a large value leaves the lens thread so shallowly engaged that it can start one turn ahead on one side and seat tilted
 thread_clearance = 0.15; // [0:0.01:1]
 // Axial thread clearance: play along Z between the flanks, without loosening the radial engagement. Printed flat, the flanks are 30 deg from the bed (layer steps, sag): raise this one, not thread_clearance, if the lens is hard to screw in. Max = pitch / 2

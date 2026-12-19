@@ -31,7 +31,7 @@ show_dims = true;
 
 /* [Standard] */
 // System size. Every parameter marked "0 = from standard" takes the preset value; any number you enter overrides it.
-standard = "100mm"; // [100mm:100 mm - Ø8 rods at 85 mm (original), 70mm:70 mm - Ø6 rods at 70 mm (OptSys, room for the BQ42 bayonet), 60mm:60 mm - Ø6 rods at 60 mm (Thorlabs 60 mm compatible), 50mm:50 mm - Ø6 rods at 50 mm (OptSys, QM42 quick mount)]
+standard = "100mm"; // [100mm:100 mm - Ø8 rods at 85 mm (original), 70mm:70 mm - Ø6 rods at 70 mm (OptSys\, room for the BQ42 bayonet), 60mm:60 mm - Ø6 rods at 60 mm (Thorlabs 60 mm compatible), 50mm:50 mm - Ø6 rods at 50 mm (OptSys\, QM42 quick mount)]
 
 /* [Lens mount] */
 // thread: lens + retaining ring (section below). qm: quick-mount receptor with lock screw; bayonet: push-and-turn receptor (BQ42, experimental) for lens adapters (parts/quick_mount)

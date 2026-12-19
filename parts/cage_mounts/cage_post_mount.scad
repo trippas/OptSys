@@ -27,7 +27,7 @@ use <../../lib/optsys.scad>
 
 /* [Output] */
 // What to generate
-part = "mount"; // [mount:Mount, assembly:Assembly (view, with ghost rods, plate and post)]
+part = "mount"; // [mount:Mount, assembly:Assembly (view\, with ghost rods\, plate and post)]
 // Show dimensions and key data in the preview (F5) only: never rendered or exported
 show_dims = true;
 

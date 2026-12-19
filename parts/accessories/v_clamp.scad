@@ -26,7 +26,7 @@ use <../../lib/optsys.scad>
 
 /* [Output] */
 // What to generate (printable pieces are placed in their print orientation)
-part = "assembly"; // [assembly:Assembly (view, with ghost cylinder and post), base:Base, bar:Clamp bar, both:Base and bar]
+part = "assembly"; // [assembly:Assembly (view\, with ghost cylinder and post), base:Base, bar:Clamp bar, both:Base and bar]
 // Show dimensions and key data in the preview (F5) only: never rendered or exported
 show_dims = true;
 

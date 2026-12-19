@@ -23,7 +23,7 @@ use <../../lib/optsys.scad>
 
 /* [Output] */
 // What to generate (the block is placed in its print orientation)
-part = "assembly"; // [assembly:Assembly (view, with ghost rods and knobs), body:Body]
+part = "assembly"; // [assembly:Assembly (view\, with ghost rods and knobs), body:Body]
 // Assembly cut in half through both screws (the plane x = 0): shows the V seats, the web and the nuts
 section = false;
 // Show dimensions and key data in the preview (F5) only: never rendered or exported
