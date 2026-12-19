@@ -77,7 +77,7 @@ Clear circle with the 4 mm grip and the largest filter: Ø15 on 30 mm, Ø35 on 5
 
 ## Shared code
 
-Move the cage post mount's clamp (seats, lips, splits, jaws, clamp screw and nut cuts, base rule) to `lib/rod_clamps.scad` and use it from both parts. Then **compare the cage post mount's CSG before and after** for every preset (`show_dims = false`): it must be identical.
+The cage post mount's clamp is in `lib/rod_seats.scad` since the cage bridge (2026-12-19): `split_clamp` (geometry: seats, lips, split, jaws, clamp screw, nut slot, base rule) and `split_clamp_profile2d` (the 2D profile). The screw, counterbore and nut cuts stay in each part (`hardware_cuts` in the cage post mount, `side_cuts` in the cage bridge). If this part moves more of the clamp into the library, **compare the cage post mount's CSG before and after** for every preset (`show_dims = false`): it must be identical.
 
 ## Parameters (Customizer groups, by use)
 
@@ -86,7 +86,7 @@ Move the cage post mount's clamp (seats, lips, splits, jaws, clamp screw and nut
 - **Filter:** `filter_w` 20, `filter_t_max` 1.8, `filter_t_min` 0.5, `grip` 4.
 - **Pusher:** `tongue_t` 1.5, `foot_l` 7, pusher clearance.
 - **Post screw:** `post_slot_travel` 2, `post_cb_d` 8, `post_floor` 4 (as on the cage post mount).
-- **Clamp:** the cage post mount's (from `lib/rod_clamps.scad`).
+- **Clamp:** the cage post mount's (`split_clamp` in `lib/rod_seats.scad`).
 - **Fit and shape:** `slot_clearance` 0.4, `pocket_clearance` 0.3, `cheek_w` 2, nut clearance, chamfers.
 - **Quality.**
 
@@ -109,4 +109,4 @@ Print a 30 mm holder with `filter_w` 23:
 
 ## Checklist
 
-`parts/filter_holders/filter_holder_slot.scad` + `.json` + `README.md`, image in `docs/`, row in the root README parts table, `lib/rod_clamps.scad` with the cage post mount's CSG unchanged, `tools/check.sh` green. Update the round-seat exception in `CLAUDE.md`.
+`parts/filter_holders/filter_holder_slot.scad` + `.json` + `README.md`, image in `docs/`, row in the root README parts table, the clamp from `lib/rod_seats.scad` (the cage post mount's CSG unchanged if the library changes), `tools/check.sh` green. Update the round-seat exception in `CLAUDE.md`.

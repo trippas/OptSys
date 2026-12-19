@@ -108,3 +108,95 @@ module rod_seat_snap2d(rod_d, angle, clearance, seat_clearance, grip, lip_h, lip
     translate([slot_x0, slot_leg_y - slot_w / 2]) square([slot_w, slot_top - slot_leg_y]);
     translate([slot_x0 + slot_w / 2, slot_top - slot_w / 2]) circle(d = slot_w, $fn = 32);
 }
+
+// Split seat clamp (cage post mount, cage bridge): holds a cage by a pair
+// of rods without locating it (an exception to the V seat rule: the plates
+// align the cage). Frame of the cage: axis at the origin, the rods at
+// (+-s/2, -s/2), the clamp below them down to its base. Each rod snaps into
+// a round seat whose lips rise lip_h above the rod center (45 deg lead-in
+// lip_chamfer above the mouth, a flat land lip_land on the inner lip); a
+// vertical split through the rod center runs down to a hinge hinge_t above
+// the base; a pull screw (hole_d, cap head Ø head_d, counterbore cb_depth
+// deep in the outer face) enters from the outer face, passes free through
+// the jaw and threads into a captive nut (nut_af x nut_t + nut_clearance)
+// just inboard of the split, `wall` from the split and the seat. A concave
+// top between the inner lips, lowest at y = -(s/2 + arc_drop).
+// Returns [key, value] pairs, read with split_clamp_get(g, key). base_need:
+// the lowest y the clamp needs (nut + 1, head counterbore + wall, split 1
+// below the hole + hinge); the part rounds it into its base.
+function split_clamp(s, rod_d, seat_clearance, lip_h, lip_chamfer, lip_land, split_w, hinge_t, jaw_w,
+                     arc_drop, hole_d, head_d, cb_depth, nut_af, nut_t, nut_clearance, wall) =
+    let(sx = s / 2, sy = -s / 2,
+        r_s = (rod_d + seat_clearance) / 2,
+        mouth_y = sy + lip_h,                         // narrowest point of the mouth
+        top_y = mouth_y + lip_chamfer,                // lip tops = top of the jaws
+        mouth_h = sqrt(r_s * r_s - lip_h * lip_h),    // half mouth
+        snap = rod_d - 2 * mouth_h,                   // interference when snapping in
+        x_out = sx + rod_d / 2 + jaw_w,               // outer face of the jaws
+        // concave top: circle through both inner lip tips, lowest at y = arc_y0
+        arc_y0 = -(s / 2 + arc_drop),
+        lip_x = sx - mouth_h - lip_chamfer - lip_land,   // inner lip: end of its flat land
+        arc_R = (lip_x * lip_x + (top_y - arc_y0) * (top_y - arc_y0)) / (2 * (top_y - arc_y0)),
+        arc_c = arc_y0 + arc_R,
+        // clamp screw along X, 1 mm of wall below the seat, low enough for the
+        // head counterbore to keep `wall` from the seat
+        ccb_r = (head_d + 1) / 2,
+        x_head = x_out - cb_depth,                    // head seat
+        dx_ccb = max(0, x_head - sx),
+        y_ccb = dx_ccb >= r_s + wall ? 0 : sy - sqrt((r_s + wall) * (r_s + wall) - dx_ccb * dx_ccb) - ccb_r,
+        clamp_y = min(sy - r_s - 1 - hole_d / 2, y_ccb),
+        // nut slot: flats toward +-Y, along X between nut_x0 and nut_x1
+        slot_hw = (nut_af + nut_clearance) / 2,
+        slot_d = nut_t + nut_clearance,
+        slot_top = clamp_y + slot_hw,
+        slot_bot = clamp_y - slot_hw,
+        dyc = sy - slot_top,
+        x_slot_seat = dyc >= r_s + wall ? 1e9 : sx - sqrt((r_s + wall) * (r_s + wall) - dyc * dyc),
+        nut_x1 = min(sx - split_w / 2 - wall, x_slot_seat),
+        nut_x0 = nut_x1 - slot_d,
+        split_bot_max = clamp_y - hole_d / 2 - 1)     // split 1 mm below the clamp hole
+    [["sx", sx], ["sy", sy], ["r_s", r_s], ["mouth_y", mouth_y], ["top_y", top_y], ["mouth_h", mouth_h],
+     ["snap", snap], ["x_out", x_out], ["arc_y0", arc_y0], ["lip_x", lip_x], ["arc_R", arc_R], ["arc_c", arc_c],
+     ["ccb_r", ccb_r], ["x_head", x_head], ["clamp_y", clamp_y], ["slot_hw", slot_hw], ["slot_d", slot_d],
+     ["slot_top", slot_top], ["slot_bot", slot_bot], ["nut_x0", nut_x0], ["nut_x1", nut_x1],
+     ["split_bot_max", split_bot_max], ["split_w", split_w], ["hinge_t", hinge_t], ["lip_chamfer", lip_chamfer],
+     ["base_need", min(slot_bot - 1, clamp_y - ccb_r - wall, split_bot_max - hinge_t)]];
+
+function split_clamp_get(g, key) = let(i = search([key], g)[0])
+    assert(i != [], str("split_clamp_get: unknown key ", key)) g[i][1];
+// y of the concave top at x
+function split_clamp_arc_y(g, x) = let(R = split_clamp_get(g, "arc_R")) split_clamp_get(g, "arc_c") - sqrt(R * R - x * x);
+
+// Profile of the clamp from its base (y = base_y) up to the lip tops: the
+// outer block (top outer corners chamfered by jaw_chamfer) minus both seats,
+// splits (round end, corners with the seat rounded by seat_fillet), lead-ins
+// and the concave top. Extrude it along the rods.
+module split_clamp_profile2d(g, base_y, jaw_chamfer, seat_fillet) {
+    sx = split_clamp_get(g, "sx");
+    sy = split_clamp_get(g, "sy");
+    r_s = split_clamp_get(g, "r_s");
+    mouth_y = split_clamp_get(g, "mouth_y");
+    top_y = split_clamp_get(g, "top_y");
+    mouth_h = split_clamp_get(g, "mouth_h");
+    x_out = split_clamp_get(g, "x_out");
+    split_w = split_clamp_get(g, "split_w");
+    lip_chamfer = split_clamp_get(g, "lip_chamfer");
+    split_bot = base_y + split_clamp_get(g, "hinge_t");   // lowest point of the round end
+    c = jaw_chamfer;
+    difference() {
+        polygon([[-x_out, base_y], [x_out, base_y], [x_out, top_y - c], [x_out - c, top_y],
+                 [-x_out + c, top_y], [-x_out, top_y - c]]);
+        for (m = [0, 1]) mirror([m, 0]) {
+            // seat and split, the corners between them rounded
+            closing2d(seat_fillet) {
+                translate([sx, sy]) circle(r_s);
+                translate([sx - split_w / 2, split_bot + split_w / 2]) square([split_w, sy - split_bot - split_w / 2]);
+                translate([sx, split_bot + split_w / 2]) circle(split_w / 2, $fn = 32);
+            }
+            // lead-in chamfer above the mouth
+            polygon([[sx - mouth_h, mouth_y], [sx + mouth_h, mouth_y], [sx + mouth_h + lip_chamfer, top_y],
+                     [sx + mouth_h + lip_chamfer, top_y + 1], [sx - mouth_h - lip_chamfer, top_y + 1], [sx - mouth_h - lip_chamfer, top_y]]);
+        }
+        translate([0, split_clamp_get(g, "arc_c")]) circle(split_clamp_get(g, "arc_R"), $fn = 360);
+    }
+}
