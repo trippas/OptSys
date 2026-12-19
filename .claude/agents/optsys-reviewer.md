@@ -22,6 +22,9 @@ Owner preferences:
 - Rod seats are V seats (`rod_v_angle` 100). Round seats only in the cage post mount
   and the slot filter holder (approved exceptions).
 - Captive nuts (nut 3.5 mm from the edge), never heat-set inserts; no dowel pins.
+- Nut slots dropped in from a face go corner first (`kin_nut_slot2d`: as wide as the
+  flats + 0.2, a V at the closed end); a flat slot only where corner first makes the part
+  noticeably bigger, with the reason stated.
 - Captive nuts beside a rod or bore are fully enclosed (solid wall between the slot and
   the hole) wherever there is room; a slot opening into the hole only where there is not.
 - Post mount at the bottom by default; magnets in blind holes by default.

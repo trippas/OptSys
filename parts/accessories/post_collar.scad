@@ -34,11 +34,11 @@ bore_clearance = 0.3; // [0:0.05:1]
 clamp_screw = "M4"; // [M3:M3, M4:M4]
 // Slit width (the screw closes it by about pi x bore_clearance)
 slit_w = 1.5; // [0.8:0.1:3]
-// Fit of the clamp nut in its slot: clearance added to across-flats, across-corners and thickness
+// Fit of the clamp nut in its corner-down slot: clearance added to across-flats and thickness
 nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Shape] */
-// Collar height (the nut slot needs its across-flats + nut_clearance + 2 x 2 of floor and top)
+// Collar height (the screw axis rises above mid-height if the nut slot needs it: 2 of floor under its corner)
 collar_h = 12; // [8:0.5:20]
 // Ring wall around the bore
 ring_wall = 4; // [2:0.5:10]
@@ -56,6 +56,7 @@ bore_wall = 1.5;                        // screw hole to the bore
 nut_in    = 2;                          // slit face to the nut slot (the nut is pulled against it)
 nut_out   = 3.5;                        // nut slot to the outer face and to the lug end (OptSys: nut 3.5 from the edge)
 nut_wall  = 2.5;                        // nut slot to the bore
+nut_floor_min = 2;                      // under the corner of the nut slot
 head_wall = 2;                          // slit face to the head seat (the head bears on it)
 lug_r     = 2;                          // rounded outer corners of the lug
 hole_d   = clearance_d(clamp_screw);
@@ -70,8 +71,11 @@ head_k   = cap_head_k(clamp_screw);
 // ---------------------------------------------------------------------
 r_in   = (post_d + bore_clearance) / 2;
 r_out  = r_in + ring_wall;
-zs     = collar_h / 2;                                  // screw axis (z)
-slot_w = n_ac + nut_clearance;                          // nut slot extent along Y
+// nut slot: corner down (the nut drops in from the top face and wedges in the V
+// of its two lower faces), as wide as the flats along Y
+slot_w  = n_af + nut_clearance;                         // nut slot extent along Y
+slot_ac = nut_ac(slot_w);                               // nut slot extent along Z (corner to corner)
+zs     = max(collar_h / 2, nut_floor_min + slot_ac / 2); // screw axis (z)
 slot_d = n_t + nut_clearance;                           // nut slot extent along X
 nx0    = slit_w / 2 + nut_in;                           // nut slot, slit side
 nx1    = nx0 + slot_d;                                  // nut slot, outer side
@@ -84,9 +88,9 @@ cb_r   = (head_d + 1) / 2;                              // head seat (counterbor
 lug_x0 = -(hx + head_k);                                // lug face on the head side: the head sits flush
 lug_x1 = nx1 + nut_out;                                 // lug face on the nut side
 lug_y  = ys + slot_w / 2 + nut_out;                     // lug outer face
-nut_floor = zs - (n_af + nut_clearance) / 2;            // under the nut slot
+nut_floor = zs - slot_ac / 2;                           // under the corner of the nut slot
 wall_nut_bore = norm([nx0, ys - slot_w / 2]) - r_in;    // nut slot corner to the bore
-wall_cb_face  = zs - cb_r;                              // head seat to the top and bottom faces
+wall_cb_face  = min(zs, collar_h - zs) - cb_r;         // head seat to the top or bottom face
 wall_cb_end   = lug_y - ys - cb_r;                      // head seat to the lug end
 wall_cb_bore  = norm([hx, ys - cb_r]) - r_in;           // head seat edge to the bore
 close_gap = slit_w - PI * bore_clearance;               // slit left when the bore closes on the post
@@ -99,7 +103,7 @@ screw_l   = screw_len_fit(screw_min, screw_max);
 // ---------------------------------------------------------------------
 // Checks
 // ---------------------------------------------------------------------
-assert(nut_floor >= 2, str("collar_h is too small for the ", clamp_screw, " nut: it needs ", fmt1(n_af + nut_clearance + 4), " (or use M3)"));
+assert(wall_cb_face >= 1.5, str("The head seat comes ", fmt2(wall_cb_face), " from the top face: increase collar_h (or use M3)"));
 assert(lug_y > r_out, "The lug does not reach out of the ring: increase ring_wall");
 assert(close_gap >= 0.3, str("The slit closes before the bore grips the post (", fmt2(close_gap), " left): increase slit_w or reduce bore_clearance"));
 assert(screw_l != undef, str("No stock ", clamp_screw, " length between ", fmt1(screw_min), " and ", fmt1(screw_max), ": change the screw size"));
@@ -111,9 +115,9 @@ echo(str("Post collar: bore Ø", fmt2(2 * r_in), " for a Ø", post_d, " post, Ø
          "; lug ", fmt1(lug_x1 - lug_x0), " wide (", fmt1(-lug_x0), " head side, ", fmt1(lug_x1), " nut side), reaching ", fmt1(lug_y), " from the axis"));
 echo(str("Clamp: ", clamp_screw, " x ", screw_l, " socket head cap screw across the ", slit_w,
          " slit, ", fmt1(ys), " from the axis, head flush in a Ø", fmt1(2 * cb_r), " x ", head_k, " seat, captive ", clamp_screw,
-         " nut (drops in from the top face); slit left when closed on the post ", fmt2(close_gap)));
+         " nut (drops in from the top face, corner down); slit left when closed on the post ", fmt2(close_gap)));
 echo(str("Nut slot walls: outer face ", nut_out, ", lug end ", nut_out, ", bore ", fmt2(wall_nut_bore), ", slit ", nut_in, ", floor ", fmt2(nut_floor)));
-echo(str("Head seat walls: slit ", head_wall, ", top and bottom ", fmt2(wall_cb_face), ", lug end ", fmt2(wall_cb_end), ", bore ", fmt2(wall_cb_bore)));
+echo(str("Head seat walls: slit ", head_wall, ", top or bottom face ", fmt2(wall_cb_face), ", lug end ", fmt2(wall_cb_end), ", bore ", fmt2(wall_cb_bore)));
 
 // ---------------------------------------------------------------------
 // Collar (print frame = use frame)
@@ -140,8 +144,9 @@ module post_collar() {
         translate([lug_x0 - 1, ys, zs]) rotate([0, 90, 0]) cylinder(d = hole_d, h = lug_x1 - lug_x0 + 2, $fn = 48);
         // head seat, from the head-side face down to -hx; carried out past the ring so the key gets in
         translate([-r_out - 1, ys, zs]) rotate([0, 90, 0]) cylinder(r = cb_r, h = r_out + 1 - hx, $fn = 48);
-        // captive nut, dropped in from the top face, flats up and down
-        captive_nut_slot_flat([(nx0 + nx1) / 2, ys, zs], "x", n_af, n_t, collar_h, nut_clearance);
+        // captive nut, dropped in from the top face corner down: it wedges in the V
+        // at the bottom of the slot, which is as wide as its flats
+        translate([nx0, ys, zs]) rotate([0, 90, 0]) linear_extrude(slot_d) kin_nut_slot2d(slot_ac, 180, collar_h);
     }
 }
 
