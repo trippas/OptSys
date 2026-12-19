@@ -2,7 +2,7 @@
 
 *Part of [OptSys](../../README.md).*
 
-Also in this folder: the [kinematic platform](kinematic_platform.md), a tip/tilt platform on a post for a beamsplitter cube.
+Also in this folder: the [kinematic platform](kinematic_platform.md), a tip/tilt platform on a post (M6 and M4 captive nuts on top).
 
 ![Rotation stage: base with the fine screw tower, table with the white scale, collar with the clutch knob and the tangent arm](../../docs/rotation_stage.png)
 
