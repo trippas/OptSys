@@ -50,11 +50,11 @@ neck = 1; // [0:0.5:10]
 // Lead-in chamfer at the mouths
 mouth_chamfer = 0.6; // [0:0.1:1.5]
 // Edge chamfer of the top and bottom faces (0 = none)
-edge_chamfer = 0.4; // [0:0.1:1]
+edge_chamfer = 0.2; // [0:0.1:1]
 
 /* [Quality] */
 $fn = 96;
-// Steps of the edge chamfer (5 -> 0.1 mm)
+// Steps of the edge chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
 
 /* [Hidden] */

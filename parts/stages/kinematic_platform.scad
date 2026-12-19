@@ -82,13 +82,13 @@ gap = 1.6; // [0.5:0.1:3]
 // Radius of the outer vertical corners
 corner_r = 1; // [0:0.1:3]
 // 45 deg chamfer on every outline edge
-edge_chamfer = 0.5; // [0:0.1:1.5]
+edge_chamfer = 0.2; // [0:0.1:1.5]
 
 /* [Quality] */
 $fn = 96;
 // Layer height of the print: the nut slots are snapped to it
 layer_h = 0.16; // [0.08:0.04:0.32]
-// Steps of the edge chamfer (5 -> 0.1 mm)
+// Steps of the edge chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
 
 /* [Hidden] */

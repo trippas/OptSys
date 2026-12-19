@@ -158,7 +158,7 @@ plate_t_set = 0; // [0:0.5:30]
 // Corner radius of the outline
 corner_r = 2; // [0:0.1:6]
 // Outline edge chamfer (0 = none)
-edge_chamfer = 0.5; // [0:0.1:2]
+edge_chamfer = 0.2; // [0:0.1:2]
 
 /* [Quality] */
 $fn = 96;
@@ -166,7 +166,7 @@ $fn = 96;
 thread_fn = 180;
 // Thread samples per pitch along Z
 thread_zres = 16;
-// Steps of the outline chamfer (5 -> 0.1 mm)
+// Steps of the outline chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
 
 /* [Hidden] */

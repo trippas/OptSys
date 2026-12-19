@@ -72,13 +72,13 @@ flex_h = 9; // [3:0.5:14]
 // Corner radius of the outline
 corner_r = 2; // [0:0.1:6]
 // Outline edge chamfer (0 = none)
-edge_chamfer = 0.5; // [0:0.1:1.5]
+edge_chamfer = 0.2; // [0:0.1:1.5]
 // Printed layer height (the inlay depth snaps to it)
 layer_h = 0.16; // [0.08:0.04:0.32]
 
 /* [Quality] */
 $fn = 96; // [24:4:192]
-// Steps of the outline chamfer (5 -> 0.1 mm)
+// Steps of the outline chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5; // [1:1:10]
 
 /* [Hidden] */

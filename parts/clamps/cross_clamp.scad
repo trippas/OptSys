@@ -51,13 +51,13 @@ nut_wall = 2; // [1:0.1:4]
 // Grip length of both bores: the block height (bore A) and length (bore B). 0 = automatic: 16, or more for the larger bore
 clamp_len = 0; // [0:0.5:60]
 // 45 deg chamfer of the block edges (0 = none)
-edge_chamfer = 0.5; // [0:0.1:1.5]
+edge_chamfer = 0.2; // [0:0.1:1.5]
 // 45 deg chamfer on both ends of each bore
 bore_chamfer = 0.5; // [0:0.1:1.5]
 
 /* [Quality] */
 $fn = 96; // [24:4:192]
-// Steps of the edge chamfer (5 -> 0.1 mm)
+// Steps of the edge chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5; // [1:1:10]
 
 /* [Hidden] */

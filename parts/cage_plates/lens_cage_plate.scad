@@ -148,7 +148,7 @@ magnet_depth = 3; // [0.5:0.1:10]
 plate_w_set = 0; // [0:0.5:300]
 plate_t = 10; // [2:0.5:40]
 // Outline edge chamfer (0 = none)
-edge_chamfer = 0.5; // [0:0.1:3]
+edge_chamfer = 0.2; // [0:0.1:3]
 
 /* [Rods] */
 // Radial wall of the arm around the rod (sets the automatic plate width)

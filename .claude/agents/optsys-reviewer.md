@@ -22,6 +22,8 @@ Owner preferences:
 - Rod seats are V seats (`rod_v_angle` 100). Round seats only in the cage post mount
   and the slot filter holder (approved exceptions).
 - Captive nuts (nut 3.5 mm from the edge), never heat-set inserts; no dowel pins.
+- `edge_chamfer` defaults to 0.2; lead-ins (bores, rod seats, threads) keep their own
+  chamfer, not `edge_chamfer`.
 - Nut slots dropped in from a face go corner first (`kin_nut_slot2d`: as wide as the
   flats + 0.2, a V at the closed end); a flat slot only where corner first makes the part
   noticeably bigger, with the reason stated.

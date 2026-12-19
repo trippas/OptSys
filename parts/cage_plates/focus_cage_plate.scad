@@ -98,13 +98,13 @@ plate_t = 20; // [14:0.5:20]
 // Corner radius of the plate outline
 corner_r = 2; // [0:0.1:6]
 // Edge chamfer of the plate and carrier
-edge_chamfer = 0.5; // [0:0.1:2]
+edge_chamfer = 0.2; // [0:0.1:2]
 
 /* [Quality] */
 // Printed layer height: the M6 and M4 nut slot roofs land on a layer, with two bridging layers over the screw hole
 layer_h = 0.16; // [0.08:0.04:0.32]
 $fn = 96; // [24:8:192]
-// Steps of the edge chamfer (5 -> 0.1 mm)
+// Steps of the edge chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5; // [1:1:10]
 // Thread segments per turn
 thread_fn = 180; // [36:12:360]

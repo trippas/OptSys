@@ -123,7 +123,7 @@ wall = 1.2; // [0.8:0.1:3]
 // Table top skin over the nuts
 top_skin = 2.08; // [1.28:0.16:4.16]
 // Edge chamfer
-edge_chamfer = 0.5; // [0:0.1:1.5]
+edge_chamfer = 0.2; // [0:0.1:1.5]
 // Wall around the bearing bore in the coupon rings
 coupon_wall = 3; // [1.5:0.1:6]
 // Hub length beyond the bearing in the coupon (lead-in)
@@ -141,7 +141,7 @@ coupon_hub_plays = [0, 0.05, 0.1, 0.15];
 $fn = 144; // [48:8:256]
 // Printed layer height (nut slots and inlays snap to it)
 layer_h = 0.16; // [0.08:0.04:0.32]
-// Steps of the edge chamfer (5 -> 0.1 mm)
+// Steps of the edge chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5; // [1:1:10]
 
 /* [Hidden] */

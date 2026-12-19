@@ -43,7 +43,7 @@ body_w = 40; // [30:0.5:120]
 body_h = 30; // [10:0.5:120]
 // Distance from the bottom face up to the profile axis
 skirt = 1.65; // [0:0.05:10]
-edge_chamfer = 0.4; // [0:0.1:2]
+edge_chamfer = 0.2; // [0:0.1:2]
 
 /* [PTFE tubes] */
 // Outer diameter of the PTFE tubes
