@@ -133,7 +133,7 @@ base_w = 14; // [8:0.5:40]
 // Distance from the optical axis to the base face (0 = from standard: 44 for OPM32)
 base_y_set = 0; // [0:0.5:100]
 // Outline edge chamfer (0 = none)
-edge_chamfer = 0.5; // [0:0.1:2]
+edge_chamfer = 0.2; // [0:0.1:2]
 // Corner radius of the knob ear
 ear_corner_r = 1; // [0:0.1:3]
 
@@ -147,7 +147,7 @@ $fn = 96;
 thread_fn = 180;
 // Thread samples per pitch along Z
 thread_zres = 16;
-// Steps of the outline chamfer (5 -> 0.1 mm)
+// Steps of the outline chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
 
 /* [Hidden] */

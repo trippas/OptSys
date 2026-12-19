@@ -156,7 +156,7 @@ washer_t = 1; // [0.5:0.1:3]
 
 /* [Quality] */
 $fn = 64;
-// Steps of the edge chamfers (5 -> 0.1 mm)
+// Steps of the edge chamfers (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
 
 /* [Hidden] */
@@ -169,7 +169,8 @@ lip_rim = 1;            // lip kept around the window, inside the optic
 pad_d = 2;              // front pads
 pad_inset = 1.5;        // front pad centers from the optic edges
 min_wall = 1.2;
-edge_chamfer = 0.5;
+edge_chamfer = 0.2;
+entry_chamfer = 0.5;    // lead-in of the rod seats
 post_d = 12.7;          // metric post (OPTSYS_POST_D, lib/standards.scad)
 
 // ---------------------------------------------------------------------
@@ -447,7 +448,7 @@ module body() {
                 rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, rod_nut_clearance,
                                   -rod_depth, 0, -rod_depth / 2, 0, W / 2 - sx + 1, g[0] - rod_d / 2);
                 // entry chamfer of the rod seat (guides the rod in)
-                translate([0, 0, -edge_chamfer]) drafted_convex(edge_chamfer, edge_chamfer, eps) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_play / 2);
+                translate([0, 0, -entry_chamfer]) drafted_convex(entry_chamfer, entry_chamfer, eps) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_play / 2);
             }
         }
         for (k = KIN) translate([k[0], k[1], z_c]) ball_cone_cut(bd, z_c - z_b + 1);

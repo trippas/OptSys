@@ -22,7 +22,7 @@ Coordinates: rod axis +Z through the origin.
 | Cable seats | Ø(`cable_d` + `cable_clearance`), wall `snap_wall`, mouth `cable_d` − 2 · `cable_snap`, pitch seat Ø + wall | Ø4.2, mouth 3.2 |
 | Neck | web as wide as the rod snap (or the row of seats, if narrower), gap `neck` between the snaps | 1 |
 | Width | `clip_w` along the rod | 6 |
-| Edges | `edge_chamfer` on top and bottom, `mouth_chamfer` at the mouths | 0.4, 0.6 |
+| Edges | `edge_chamfer` on top and bottom, `mouth_chamfer` at the mouths | 0.2, 0.6 |
 
 Default clip: 9.1 × 17.5 × 6.
 

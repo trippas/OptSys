@@ -43,11 +43,11 @@ collar_h = 12; // [8:0.5:20]
 // Ring wall around the bore
 ring_wall = 4; // [2:0.5:10]
 // Edge chamfer of the top and bottom faces, bore included (0 = none)
-edge_chamfer = 0.5; // [0:0.1:1.5]
+edge_chamfer = 0.2; // [0:0.1:1.5]
 
 /* [Quality] */
 $fn = 96;
-// Steps of the edge chamfer (5 -> 0.1 mm)
+// Steps of the edge chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
 
 /* [Hidden] */

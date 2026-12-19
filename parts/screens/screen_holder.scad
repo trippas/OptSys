@@ -68,11 +68,11 @@ boss_d = 18; // [0:0.5:40]
 // Fillet between the boss and the base
 boss_fillet = 3; // [0:0.5:10]
 // Edge chamfer of the top and bottom faces (0 = none)
-edge_chamfer = 0.5; // [0:0.1:1.5]
+edge_chamfer = 0.2; // [0:0.1:1.5]
 
 /* [Quality] */
 $fn = 96;
-// Steps of the edge chamfer (5 -> 0.1 mm)
+// Steps of the edge chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
 
 /* [Hidden] */

@@ -50,7 +50,7 @@ block_l = 20; // [10:1:80]
 // Clamp bar thickness above its V apex
 bar_t = 4; // [2.5:0.5:10]
 // Edge chamfer (0 = none)
-edge_chamfer = 0.5; // [0:0.1:1.5]
+edge_chamfer = 0.2; // [0:0.1:1.5]
 
 /* [Post] */
 // Captive M4 nut at the bottom, for an M4 stud into a post
@@ -60,7 +60,7 @@ post_hole_d = 4.5; // [3:0.05:6]
 
 /* [Quality] */
 $fn = 96;
-// Steps of the edge chamfer (5 -> 0.1 mm)
+// Steps of the edge chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
 
 /* [Hidden] */

@@ -171,11 +171,11 @@ rod_nut_clearance = 0.2; // [0:0.05:0.5]
 // Corner radius of the outline
 corner_r = 2; // [0:0.1:6]
 // Outline edge chamfer
-edge_chamfer = 0.5; // [0:0.1:2]
+edge_chamfer = 0.2; // [0:0.1:2]
 
 /* [Quality] */
 $fn = 96;
-// Steps of the outline chamfer (5 -> 0.1 mm)
+// Steps of the outline chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
 // Center thread segments per turn
 thread_fn = 180;

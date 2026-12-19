@@ -23,7 +23,7 @@
             "$fn": 96,
             "chamfer_steps": 5,
             "corner_r": 2,
-            "edge_chamfer": 0.5,
+            "edge_chamfer": 0.2,
             "lens_center_t": 5,
             "lens_d_set": 0,
             "lens_edge_t": 3,

@@ -138,7 +138,7 @@ layer_h = 0.16; // [0.08:0.04:0.32]
 // Corner radius of the outline
 corner_r = 2; // [0:0.1:6]
 // Outline edge chamfer
-edge_chamfer = 0.5; // [0:0.1:1.5]
+edge_chamfer = 0.2; // [0:0.1:1.5]
 
 /* [Quality] */
 $fn = 96; // [24:4:192]
@@ -148,7 +148,7 @@ thread_fn = 180; // [36:12:360]
 thread_zres = 16; // [4:1:32]
 // Samples along each pin path (slots, windows)
 path_steps = 40; // [10:1:120]
-// Steps of the outline chamfer (5 -> 0.1 mm)
+// Steps of the outline chamfer (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5; // [1:1:10]
 
 /* [Hidden] */

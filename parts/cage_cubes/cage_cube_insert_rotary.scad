@@ -92,7 +92,7 @@ knob_h = 5.5; // [4:0.5:10]
 
 /* [Quality] */
 $fn = 96;
-// Steps of the edge chamfers (5 -> 0.1 mm)
+// Steps of the edge chamfers (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
 
 /* [Hidden] */

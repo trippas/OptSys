@@ -17,7 +17,7 @@
             "ear_r": 35,
             "ear_slot": 2,
             "ear_t": 6,
-            "edge_chamfer": 0.5,
+            "edge_chamfer": 0.2,
             "engrave": 0.6,
             "fine_range": 5,
             "head_margin": 0.5,

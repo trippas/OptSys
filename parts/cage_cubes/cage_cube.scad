@@ -90,7 +90,7 @@ cone_clearance = 0.1; // [0:0.05:0.4]
 // Printed layer height: the QM39 lock nut slot roofs are flat bridges on a layer, with two bridging layers over the screw hole
 layer_h = 0.16; // [0.08:0.04:0.32]
 $fn = 64;
-// Steps of the edge chamfers (5 -> 0.1 mm)
+// Steps of the edge chamfers (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
 
 /* [Hidden] */
@@ -98,7 +98,8 @@ eps = 0.01;
 r2 = sqrt(2);
 rod_screw = "M3";
 min_wall = 1.2;
-edge_chamfer = 0.5;
+edge_chamfer = 0.2;
+entry_chamfer = 0.5;    // lead-in of the rod seats and the QM39 bore
 beam_d = 24;            // ghost beam in the assembly
 corner_screw = "M3";    // countersunk, ISO 10642
 csk_head_d = 6;         // ISO 10642 M3 head (90 deg)
@@ -394,7 +395,7 @@ module body() {
         // the middle), 0.5 entry chamfers, lock screw and captive nut
         for (sz = [0, 1]) mirror([0, 0, sz])
             qm_receptor_cut(tq, H / 2, top_edge_d, top_lock_a, qm_bore_clearance, top_nut_depth, H / 2, rod_nut_clearance,
-                            entry_chamfer = edge_chamfer, z_bottom = -1, $fn = 180);
+                            entry_chamfer = entry_chamfer, z_bottom = -1, $fn = 180);
         lock_roof();
         for (k = [0:3]) rotate(90 * k) face() {
             // QM30 receptor bored to the axis, through the cavity (entry chamfer,
@@ -406,7 +407,7 @@ module body() {
                 rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, rod_nut_clearance,
                                   -rod_depth, 0, -rod_depth / 2, 0, H / 2 - sx + 1, g[0] - rod_d / 2);
                 // entry chamfer of the rod seat (guides the rod in)
-                translate([0, 0, -edge_chamfer]) drafted_convex(edge_chamfer, edge_chamfer, eps) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_play / 2);
+                translate([0, 0, -entry_chamfer]) drafted_convex(entry_chamfer, entry_chamfer, eps) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_play / 2);
             }
         }
     }
