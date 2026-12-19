@@ -18,12 +18,14 @@ Coordinates: post axis +Z, bottom face at z = 0; slit and lug toward +Y, screw a
 | Feature | Rule | Default |
 |---|---|---|
 | Bore | `post_d` + `bore_clearance` (diametral), chamfered at both ends by `edge_chamfer` (lead-in) | Ø10.3 |
-| Ring | wall `ring_wall`, height `collar_h` | 4, 10 → Ø18.3 × 10 |
+| Ring | wall `ring_wall`, height `collar_h` (the nut slot needs its across-flats + `nut_clearance` + 2 × 2) | 4, 12 → Ø18.3 × 12 |
 | Slit | `slit_w` from the bore out through the lug; when the bore closes on the post the slit keeps slit_w − π · clearance (assert ≥ 0.3) | 1.5 (0.56 left) |
-| Screw | along X at mid-height, 1.5 of wall from the bore: y = bore radius + 1.5 + hole/2; round horizontal hole | M4, y 8.9 |
-| Nut | flat slot dropped in from the top face, 1.5 from the slit face, 2 of wall outside it (that wall carries the pull) | M4, clearance 0.2 |
-| Lug | same half width on both sides of the slit (slit/2 + 1.5 + nut slot + 2) | 15.2 wide, 14.2 from the axis |
-| Screw length | longest stock length through the nut that does not stick out of the lug | M4 × 14 |
+| Screw | along X at mid-height; y set so the hole keeps 1.5 to the bore and the nut slot corner nearest the axis keeps 2.5 to it; round horizontal hole | M4, y 11.2 |
+| Nut | flat slot dropped in from the top face, 2 from the slit face; 3.5 of wall to the outer face (it carries the pull) and to the lug end (the OptSys nut rule), 2.5 to the bore; floor 2.45 | M4, clearance 0.2 |
+| Lug | same half width on both sides of the slit (slit/2 + 2 + nut slot + 3.5) | 19.2 wide, 18.8 from the axis |
+| Screw length | longest stock length through the nut that does not stick out of the lug | M4 × 18 |
+
+The first version (collar 10 high, 1.5 / 2 / 1.2 of wall round the nut) left the nut slot 0.17 from the bore and 1.2 from the lug end: the owner found the nut too close to the edges (2026-12-19), so the walls above.
 
 ## To test
 
