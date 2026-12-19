@@ -109,7 +109,7 @@ module rod_seat_snap2d(rod_d, angle, clearance, seat_clearance, grip, lip_h, lip
     translate([slot_x0 + slot_w / 2, slot_top - slot_w / 2]) circle(d = slot_w, $fn = 32);
 }
 
-// Split seat clamp (cage post mount, cage bridge): holds a cage by a pair
+// Split seat clamp (cage post mount, slot filter holder): holds a cage by a pair
 // of rods without locating it (an exception to the V seat rule: the plates
 // align the cage). Frame of the cage: axis at the origin, the rods at
 // (+-s/2, -s/2), the clamp below them down to its base. Each rod snaps into

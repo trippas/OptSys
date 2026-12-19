@@ -4,50 +4,49 @@
 
 ![Cage bridge joining two 30 mm cages](../../docs/cage_bridge.png)
 
-Joins two cages side by side with their axes parallel: two 30 mm cages, or two different standards (a 30 mm cage with a 60 mm one, for example). It is the [cage post mount](README.md)'s clamp twice, base to base, without the post screw. It clamps two rods of each cage anywhere along both cages, without taking anything apart. Upright it stacks one cage over the other; turned 90° it joins them side by side. Design note: [`docs/design/cage_bridge.md`](../../docs/design/cage_bridge.md).
+Joins two cages side by side with their axes parallel and their **plates 1 mm apart** (`plate_gap`). The cages can be two 30 mm ones, or two different standards, such as a 30 mm cage with a 60 mm one. It snaps onto two rods of each cage, along the rods between the plates, without taking anything apart. Upright it stacks one cage over the other; turned 90° it joins them side by side. Design note: [`docs/design/cage_bridge.md`](../../docs/design/cage_bridge.md).
 
-Standards: any two of 16 mm and 30 mm (Thorlabs), OptSys 50, 60 mm (Thorlabs), OptSys 70 and OptSys 100 (`standard_a`, `standard_b`). Rod spacing and rod diameter come from [`lib/standards.scad`](../../lib/standards.scad).
+Standards: any two of 16 mm and 30 mm (Thorlabs), OptSys 50, 60 mm (Thorlabs), OptSys 70 and OptSys 100 (`standard_a`, `standard_b`). Rod spacing, rod diameter and plate width come from [`lib/standards.scad`](../../lib/standards.scad).
 
 ## How it works
 
-- **Each side is the cage post mount's clamp**, from [`lib/rod_seats.scad`](../../lib/rod_seats.scad) (`split_clamp`). Each rod snaps into a round seat (Ø rod + 0.1) whose lips rise 1 mm above the rod center, so the bridge hangs on one cage while you bring the other in. A vertical split through each rod center runs down to a hinge. An M4 cap screw (M3 on 16 mm) goes in from the outer face, its head flush in a counterbore. It passes free through the jaw and threads into a captive nut inside the split, closing the seat.
-- **Relief slot** between the two halves (`split_w` wide, from the outer faces in to under the seats): each jaw gets its own hinge with a free face under it, as on the cage post mount. Without the slot, the two jaws of a side would be one piece pivoting in the middle, and closing one seat would open the other.
-- **Nuts corner first:** the slots are as wide as the nut's flats + `nut_clearance` (0.2) and end in a V where the nut wedges and cannot turn. All four nut slots open on the top face of the print.
-- **Round seats, not V seats**, as on the cage post mount: the bridge only holds the cages, their plates align them.
+- **Snap on:** each rod comes in straight from its cage. The seat's mouth is narrower than the rod. A snap jaw on the outer side gives way: a strip that hangs from a tower beside the rod, as on the [snap seats of the small lens plate](../cage_plates/lens_cage_plate_small.md). The jaw keeps 0.15 of preload, so the bridge stays where you put it.
+- **V seats** (100°), tilted 30° toward the bridge's middle, so that the lip pushes the rod onto both flanks. The bridge locates one cage against the other.
+- **Lock:** an M3 set screw, flush, through a captive nut in each tower's outer wall, pushes the jaw onto the rod. To take the bridge off, back the four screws off half a turn and pull.
 
-The **axis distance** is the smallest the two clamps allow; the console prints it.
-
-| Cages | Axes apart | Width | Clamp screws |
+| Cages | Plates apart | Axes apart | Width × height |
 |---|---|---|---|
-| 16 + 16 mm | 39 | 26 | 4× M3 × 8 |
-| 30 + 30 mm | 57 | 42 | 4× M4 × 8 |
-| 60 + 60 mm | 87 | 72 | 4× M4 × 8 |
-| 30 + 60 mm | 72 | 72 | 4× M4 × 8 |
+| 30 + 30 mm | 1 | 45 | 53.2 × 36.6 |
+| 16 + 16 mm | 1 | 29 | 37.2 × 34.6 |
+| 30 + 60 mm | 1 | 58.55 | 83.2 × 35.1 |
 
-For a long cage, or where the joint has to be stiff, use two bridges along the cages (or a longer `length`).
+The towers stand beside the cages, outside the rods, so the bridge is wider than the plates. For a long cage use two bridges along it.
 
 ## Hardware
 
-- 4× cap screw (ISO 4762), M4 (M3 on a 16 mm side), length from the console (M4 × 8 on 30 to 70 mm, M4 × 10 on 100 mm, M3 × 8 on 16 mm).
-- 4× nut of the same size.
+- 4× M3 × 6 set screw (flat or cup point), flush with the outer faces.
+- 4× M3 nut.
 
 ## Printing
 
-Lying on its front face (the profile on the bed), single material (PLA / PETG). Seats, splits, hinges and the relief slot are printed in-plane. Drop the nuts into the slots on the top face, corner first, before inserting the screws.
+Lying on its front face (the profile on the bed), single material, **PETG** for the snap jaws. Drop the nuts into the slots on the top face, corner first, before inserting the set screws.
 
 ## Parameters
 
 | Group | Parameters |
 |---|---|
 | Output | `part` (bridge, assembly with ghost rods and plates of both cages), `show_dims` |
-| Standard | `standard_a`, `standard_b` |
-| Clamp | `seat_clearance` 0.1, `lip_h` 1.0, `lip_chamfer` 0.4, `lip_land` 1, `split_w` 1.0 (also the relief slot), `hinge_t` 2, `jaw_w` 3, `clamp_hole_d` (0 = clearance of the screw), `clamp_cb_depth` (0 = head height, flush), `nut_clearance` 0.2 |
-| Shape | `length` 12, `arc_drop` 2, `jaw_chamfer` 1, `edge_chamfer` 0.2 |
+| Standard | `standard_a`, `standard_b`, `plate_gap` 1 |
+| Seats | `rod_v_angle` 100, `rod_play` 0.15, `v_tilt` 30, `seat_clearance` 0.1, `lip_h` 1, `lip_chamfer` 0.4, `lip_land` 1 |
+| Snap jaw | `snap_grip` 0.15, `jaw_w` 2.2, `flex_h` 8.4, `slot_w` 0.8, `strip_gap` 0.4 |
+| Lock screws | `nut_clearance` 0.2, `screw_y` 1.5 |
+| Shape | `length` 12, `arc_drop` 2, `tower_chamfer` 1, `edge_chamfer` 0.2 |
 
 ## To test
 
 Not printed yet. Print the 30 + 30 mm version first and check:
 
-- that the corner-first nut slots hold the M4 nuts (the cage post mount's are flat-bottomed);
-- that each seat closes on its own when its screw is tightened, and the snap onto the rods;
-- how rigid one 12 mm bridge is between two cages. With a 16 mm side the halves are joined across only 10.9 mm: a heavy 60 or 100 mm cage hanging off a 16 mm one bends that neck.
+- the snap force on and off with the screws backed off (if it is too hard: `jaw_w` 1.8 or `flex_h` 10, before lowering `lip_h`);
+- that the cages sit parallel with their plates 1 mm apart once the screws are tightened;
+- that the corner-first slots hold the M3 nuts;
+- how stiff one 12 mm bridge is between two cages.
