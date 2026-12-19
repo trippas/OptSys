@@ -110,10 +110,10 @@ post_nut_depth = 3.5; // [3:0.1:20]
 post_hole_d = 4.5; // [2:0.05:8]
 
 /* [Magnetic bellows recess] */
-// Bellows recess on the front face (thread side)
-recess_front = true;
-// Bellows recess on the back face
-recess_back = true;
+// Bellows recess on the front face (thread side). auto = from standard: only the 100 mm plate has it
+recess_front = "auto"; // [auto:From standard - 100 mm yes - 70 / 60 / 50 mm no, true:Yes, false:No]
+// Bellows recess on the back face. auto = from standard: only the 100 mm plate has it
+recess_back = "auto"; // [auto:From standard - 100 mm yes - 70 / 60 / 50 mm no, true:Yes, false:No]
 // Side of the recess floor square (0 = from standard)
 recess_sq_set = 0; // [0:0.5:250]
 // 45 deg chamfer of the square corners
@@ -236,6 +236,10 @@ lobe_reach    = pick(lobe_reach_set,    45,   31.5, 26,   36.5);
 lobe_r        = pick(lobe_r_set,        3,    2.5,  2,    2.5);
 magnet_d      = pick(magnet_d_set,      6,    5,    4,    5);
 magnet_offset = pick(magnet_offset_set, 26.5, 18.3, 14,   23.3);
+// bellows recesses: "auto" = only on the 100 mm plate (also accepts true / false from older presets or -D)
+function recess_on(v) = str(v) == "auto" ? std(true, false, false, false) : v == true || str(v) == "true";
+rec_front     = recess_on(recess_front);
+rec_back      = recess_on(recess_back);
 
 // ---------------------------------------------------------------------
 // Derived values
@@ -260,10 +264,10 @@ chan_x0  = rod_c - screw_end;
 nut_x    = rod_c - nut_x_off;
 nut_ac   = nut_af / cos(30);
 nut_z0   = screw_z - nut_ac / 2;
-any_recess = recess_front || recess_back;
+any_recess = rec_front || rec_back;
 magnets_on = magnet_enable && any_recess;
-z_fb     = recess_back  ? recess_depth : 0;                  // back recess floor (or back face)
-z_ft     = recess_front ? plate_t - recess_depth : plate_t;  // front recess floor (or front face)
+z_fb     = rec_back  ? recess_depth : 0;                  // back recess floor (or back face)
+z_ft     = rec_front ? plate_t - recess_depth : plate_t;  // front recess floor (or front face)
 z_ledge  = z_fb + seat_floor;                          // flat ledge the lens rests on
 lens_sg  = lens_sags(lens_shape, lens_edge_t, lens_center_t, lens_flat_down);   // [top, bottom] face sags
 z_rim    = z_ledge + lens_rim_lift(lens_d, aperture_d, lens_sg[1]);   // a convex back face lifts the rim off the ledge
@@ -308,9 +312,9 @@ magnet_clear = magnet_offset * sqrt(2) - magnet_d / 2 - center_r;
 assert(aperture_d < lens_d, "The aperture must be smaller than the lens");
 assert(!thread_on || thread_D1 > pilot_d + 1, str("The lens does not fit through the thread: the minor diameter (", thread_D1, ") must exceed lens_d + lens_fit + 1. Increase thread_margin or thread_d_set"));
 assert(!magnets_on || bq_on || magnet_clear >= 1, str("Thread M", thread_d, " cuts into the magnet holes (wall ", magnet_clear, " mm). Max lens with these magnets ~", floor(2 * (magnet_offset * sqrt(2) - magnet_d / 2 - 1) - thread_clearance) - 2 * thread_margin, " mm: move magnet_offset or use a smaller lens"));
-assert(!thread_on || !thread_enable || z_ft - ring_z >= thread_pitch, str("The lens is too thick for this plate: the ring engages ", z_ft - ring_z, " mm of thread (less than one turn). Increase plate_t, reduce seat_floor or disable recess_front"));
+assert(!thread_on || !thread_enable || z_ft - ring_z >= thread_pitch, str("The lens is too thick for this plate: the ring engages ", z_ft - ring_z, " mm of thread (less than one turn). Increase plate_t, reduce seat_floor or set recess_front = false"));
 if (thread_on && thread_enable && ring_z + ring_h > z_ft + 1e-6)
-    echo(str("Note: the retaining ring sticks out ", fmt2(ring_z + ring_h - z_ft), " mm above the ", recess_front ? "front recess floor" : "front face", " (lens edge ", lens_edge_t, " mm). Use a lower ring_h or a thinner seat_floor if that is in the way"));
+    echo(str("Note: the retaining ring sticks out ", fmt2(ring_z + ring_h - z_ft), " mm above the ", rec_front ? "front recess floor" : "front face", " (lens edge ", lens_edge_t, " mm). Use a lower ring_h or a thinner seat_floor if that is in the way"));
 assert(!thread_on || ring_id < lens_d - 0.5, "The ring does not overlap the lens: increase ring_overlap");
 assert(!thread_on || thread_z_clearance <= thread_pitch / 2 + 1e-9, str("thread_z_clearance is larger than half the pitch (", thread_pitch / 2, ")"));
 assert(!thread_on || 2 * ring_chamfer < ring_h, "ring_chamfer is too large for ring_h");
@@ -333,7 +337,7 @@ hinge_reach = notch_w / 2;
 recess_top_half = recess_sq / 2 + recess_draft;
 nut_in_x = nut_x - (nut_t + nut_clearance) / 2;
 nut_in_y = screw_y - (nut_af + nut_clearance) / 2;
-echo(str("Standard ", standard, ": plate ", plate_w, " mm, Ø", rod_d, " rods at ", 2 * rod_c, " mm, ", magnets_on ? str("Ø", magnet_d, " magnets at ±", magnet_offset) : "no magnets", ", recess ", recess_front && recess_back ? "on both faces" : recess_front ? "front only" : recess_back ? "back only" : "none"));
+echo(str("Standard ", standard, ": plate ", plate_w, " mm, Ø", rod_d, " rods at ", 2 * rod_c, " mm, ", magnets_on ? str("Ø", magnet_d, " magnets at ±", magnet_offset) : "no magnets", ", recess ", rec_front && rec_back ? "on both faces" : rec_front ? "front only" : rec_back ? "back only" : "none"));
 assert(!any_recess || nut_in_x - recess_top_half >= 0.2, str("The nut slot touches the recess: reduce recess_sq or nut_x_off (margin ", nut_in_x - recess_top_half, ")"));
 assert(!any_recess || (nut_in_x + nut_in_y - (recess_sq - recess_chamfer + recess_draft * sqrt(2))) / sqrt(2) >= 0.5, "The recess corner touches the nut slot: increase recess_chamfer or reduce recess_sq");
 assert(nut_x + nut_t / 2 + 0.8 <= rod_c - slot_w / 2, "The nut is too close to the clamp slot: increase nut_x_off");
@@ -342,10 +346,10 @@ clamp_clear = min(norm([nut_in_x, nut_in_y]), norm([chan_x0, screw_y - screw_hol
                   norm([rod_c - slot_w / 2, hinge_y - slot_w / 2]), norm([rod_c, hinge_y - hinge_reach]))
               - center_r;
 assert(!post_on || post_slot_in - center_r >= 1.5, str("The post nut is too close to the thread / QM bore: reduce post_nut_depth (wall ", post_slot_in - center_r, " mm)"));
-assert(!post_on || !recess_front || post_slot_in - recess_top_half >= 0.5, "The post nut slot touches the front recess: reduce post_nut_depth");
+assert(!post_on || !rec_front || post_slot_in - recess_top_half >= 0.5, "The post nut slot touches the front recess: reduce post_nut_depth");
 assert(!post_on || plate_t / 2 - post_nut_ac / 2 - 0.1 >= 0.6, "The plate is too thin for the post nut");
 assert(clamp_clear >= 1.5, str(qm_on ? str("The ", qm, " bore") : bq_on ? str("The ", bq, " groove") : str("Thread M", thread_d), " is too close to the clamp (wall ", clamp_clear, " mm): use a smaller lens"));
-assert(!thread_on || !recess_front || thread_d / 2 + thread_clearance / 2 + 1 <= recess_sq / 2, str("The M", thread_d, " ring does not fit through the recess floor (", recess_sq, "): use a smaller lens or a larger recess_sq"));
+assert(!thread_on || !rec_front || thread_d / 2 + thread_clearance / 2 + 1 <= recess_sq / 2, str("The M", thread_d, " ring does not fit through the recess floor (", recess_sq, "): use a smaller lens or a larger recess_sq"));
 assert(!magnets_on || magnet_offset + magnet_d / 2 + 0.5 <= recess_sq / 2 && (recess_sq - recess_chamfer - 2 * magnet_offset) / sqrt(2) >= magnet_d / 2 + 0.5, "The magnets fall outside the recess floor: check magnet_offset / magnet_d");
 assert(!any_recess || hinge_y - hinge_reach - 1 >= lobe_w / 2 + recess_draft, "The side recess notches touch the hinge: reduce lobe_w or increase hinge_y");
 assert(hinge_y + hinge_reach + 1 <= screw_y - screw_hole / 2, "The hinge is too close to the screw: reduce hinge_y");
@@ -358,18 +362,18 @@ assert(thread_on || part != "ring", "There is no retaining ring in QM / bayonet 
 // bayonet receptor
 assert(!bq_on || !magnets_on || magnet_offset * sqrt(2) - magnet_d / 2 - center_r >= 0.6,
        str("The bayonet groove (Ø", 2 * center_r, ") comes too close to the magnets (wall ", magnet_offset * sqrt(2) - magnet_d / 2 - center_r,
-           " mm): use smaller magnets (Ø4 on the 60 mm plate), move magnet_offset or use the 70 mm standard"));
-assert(!bq_on || !recess_front || bq_spring_od / 2 + 0.3 <= recess_sq / 2,
-       str("The bayonet spring ring (Ø", bq_spring_od, ") does not fit on the front recess floor (", recess_sq, "): use the 70 mm standard or disable recess_front"));
+           " mm): on the 60 mm plate leave the recesses off (auto) or use Ø4 magnets, move magnet_offset or use the 70 mm standard"));
+assert(!bq_on || !rec_front || bq_spring_od / 2 + 0.3 <= recess_sq / 2,
+       str("The bayonet spring ring (Ø", bq_spring_od, ") does not fit on the front recess floor (", recess_sq, "): use the 70 mm standard or set recess_front = false"));
 assert(!bq_on || bq_seat_z - bay_floor_depth(BQ, bq_detent) >= z_fb + 0.8,
-       "The bayonet groove is too deep for this plate: increase plate_t or disable recess_back");
-assert(!qm_on || !recess_front || qm_flange_d(qm) <= recess_sq - 1, str("The ", qm, " flange (Ø", qm_flange_d(qm), ") does not fit on the front recess floor (", recess_sq, "): disable recess_front or enlarge recess_sq"));
+       "The bayonet groove is too deep for this plate: increase plate_t or set recess_back = false");
+assert(!qm_on || !rec_front || qm_flange_d(qm) <= recess_sq - 1, str("The ", qm, " flange (Ø", qm_flange_d(qm), ") does not fit on the front recess floor (", recess_sq, "): set recess_front = false or enlarge recess_sq"));
 assert(!qm_on || !post_on || post_angle != qm_angle, "The QM lock screw and the post mount are on the same side: change qm_screw_side or post_mount");
 assert(!qm_on || qm_zs - nut_ac(nut_af(qm_screw(qm))) / 2 - 0.1 >= 0.6, "The plate is too thin below the lock screw for the QM nut: increase plate_t");
 qm_nut_in = plate_w / 2 - qm_nut_depth - (nut_t(qm_screw(qm)) + 0.2) / 2;   // inner face of the QM nut slot (from the center)
 assert(!qm_on || qm_nut_depth - (nut_t(qm_screw(qm)) + 0.2) / 2 >= 1.2, "The QM nut is too close to the edge: increase qm_nut_depth");
 assert(!qm_on || qm_nut_in - center_r >= 1.5, str("The QM nut is too close to the bore: reduce qm_nut_depth (wall ", qm_nut_in - center_r, " mm)"));
-assert(!qm_on || !recess_front || qm_nut_in - recess_top_half >= 0.5, "The QM nut slot touches the front recess: reduce qm_nut_depth");
+assert(!qm_on || !rec_front || qm_nut_in - recess_top_half >= 0.5, "The QM nut slot touches the front recess: reduce qm_nut_depth");
 assert(!qm_on || !qm_pocket || qm_nut_in - qm_pocket_r >= 1, "The QM nut slot touches the flange pocket: reduce qm_nut_depth");
 assert(!qm_on || qm_zs + qm_screw_hole_d / 2 <= z_ft - 0.6 && qm_zs - qm_screw_hole_d / 2 >= z_fb + 0.6 - 1e-6,
        "The QM lock screw hole breaks into a bellows recess: use plate_t = 10 with 1.5 mm recesses (QM42) or no recesses and plate_t = 10 (QM42-EPI)");
@@ -378,7 +382,7 @@ qm_pocket_clear = min(norm([nut_in_x, nut_in_y]), norm([rod_c - slot_w / 2, hing
                       post_on ? post_slot_in : 1e9) - qm_pocket_r;
 assert(!qm_pocket || qm_pocket_clear >= 1, str("The ", qm, " flange pocket (Ø", 2 * qm_pocket_r, ") is too close to the clamp nuts / slots (wall ", qm_pocket_clear,
        " mm): this plate is too small for a recessed flange, use qm = QM42-EPI with plate_t = 10 and no front recess"));
-assert(!qm_on || !magnets_on || !recess_front || magnet_offset * sqrt(2) - magnet_d / 2 >= qm_flange_d(qm) / 2 + 0.3, "The magnets fall under the QM flange: move magnet_offset");
+assert(!qm_on || !magnets_on || !rec_front || magnet_offset * sqrt(2) - magnet_d / 2 >= qm_flange_d(qm) / 2 + 0.3, "The magnets fall under the QM flange: move magnet_offset");
 
 // ---------------------------------------------------------------------
 // 2D plate outline (+x,+y quadrant; mirrored to all 4)
@@ -509,8 +513,8 @@ module outline_body() {
 module central_cuts() {
     // recess(es)
     // render(): the recess is hundreds of hull()s; without it the F5 preview gives up
-    if (recess_front) render(convexity = 4) recess_top_cut();
-    if (recess_back) translate([0, 0, plate_t / 2]) mirror([0, 0, 1]) translate([0, 0, -plate_t / 2]) render(convexity = 4) recess_top_cut();
+    if (rec_front) render(convexity = 4) recess_top_cut();
+    if (rec_back) translate([0, 0, plate_t / 2]) mirror([0, 0, 1]) translate([0, 0, -plate_t / 2]) render(convexity = 4) recess_top_cut();
     if (qm_on)
     {
         qm_receptor_cut(qm, qm_seat_z, plate_w / 2, qm_angle, bore_clearance = qm_bc, nut_depth = qm_nut_depth, nut_top = plate_t, screw_hole_d = qm_screw_hole_d);
@@ -525,10 +529,10 @@ module central_cuts() {
 
     // magnets
     if (magnets_on) for (sx = [-1, 1], sy = [-1, 1]) translate([sx * magnet_offset, sy * magnet_offset, 0]) {
-        if (magnet_through && recess_front && recess_back) translate([0, 0, z_fb - eps]) cylinder(d = magnet_d, h = z_ft - z_fb + 2 * eps);
+        if (magnet_through && rec_front && rec_back) translate([0, 0, z_fb - eps]) cylinder(d = magnet_d, h = z_ft - z_fb + 2 * eps);
         else {
-            if (recess_front) translate([0, 0, z_ft - magnet_depth]) cylinder(d = magnet_d, h = magnet_depth + eps);
-            if (recess_back) translate([0, 0, z_fb - eps]) cylinder(d = magnet_d, h = magnet_depth + eps);
+            if (rec_front) translate([0, 0, z_ft - magnet_depth]) cylinder(d = magnet_d, h = magnet_depth + eps);
+            if (rec_back) translate([0, 0, z_fb - eps]) cylinder(d = magnet_d, h = magnet_depth + eps);
         }
     }
 }
@@ -547,7 +551,7 @@ module plate() { difference() { render(convexity = 4) outline_body(); central_cu
 dim_size = max(2, plate_w / 25);
 dim_z    = (part == "ring" ? ring_h : plate_t) + 0.5;
 plate_notes = [str("Plate ", fmt1(plate_w), " x ", fmt1(plate_t), " mm, rods Ø", rod_d, " at ", fmt1(2 * rod_c), " mm"),
-               str("Recess ", recess_front && recess_back ? "both faces" : recess_front ? "front" : recess_back ? "back" : "none",
+               str("Recess ", rec_front && rec_back ? "both faces" : rec_front ? "front" : rec_back ? "back" : "none",
                    post_on ? str(", post mount ", post_mount) : "")];
 qm_notes    = [str(qm, " receptor: bore Ø", fmt2(2 * center_r), " (clearance ", fmt2(qm_bc), ")"),
                str("Lock screw ", qm_screw(qm), " x ", ceil(qm_screw_len(qm, plate_w / 2) / 2) * 2, " (", qm_screw_side, "), hole Ø", fmt2(qm_screw_hole_d)),
