@@ -47,7 +47,7 @@
             "bq_detent": 0.5,
             "chamfer_steps": 5,
             "ear_corner_r": 1,
-            "edge_chamfer": 0.5,
+            "edge_chamfer": 0.2,
             "entry_chamfer": 0.6,
             "knob_ear_h": 11.4,
             "knob_ear_x": 11.8,

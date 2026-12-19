@@ -25,7 +25,7 @@
             "chamfer_steps": 5,
             "clamp_cb_depth": 0,
             "clamp_hole_d": 0,
-            "edge_chamfer": 0.5,
+            "edge_chamfer": 0.2,
             "hinge_t": 2,
             "jaw_chamfer": 1,
             "jaw_w": 3,
