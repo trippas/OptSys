@@ -103,7 +103,7 @@ Rules while writing it (see CLAUDE.md for the reasons):
   READMEs (e.g. `parts/mirror_mounts/README.md`).
 - Image in `docs/<part>.png` rendered from the assembly.
 - Row in the root `README.md` parts table, Status *Not printed yet*.
-- `CLAUDE.md` "Pending ideas": update the entry for this part (implemented, not printed).
+- `ROADMAP.md`: update the entry for this part (implemented, not printed).
 
 ## 6. Review and hand over
 
