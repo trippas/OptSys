@@ -8,17 +8,19 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 - Parts can be implemented in VS Code or **from a claude.ai chat** (browser, no access to the owner's computer, 2026-12-18): there the session works in a cloud clone, installs OpenSCAD with `apt-get install -y openscad xvfb` (2021.01: `tools/check.sh` runs, renders with `xvfb-run openscad -o x.png`; lesson 14 applies) and opens the PR itself. Not needed: the owner's VS Code. The hooks in `.claude/settings.json` don't run there, so run `tools/check.sh` by hand before committing.
 - Windows clone at `C:\Users\T14S GEN 2\OptSys`, edited in VS Code; terminal is PowerShell or Git Bash. OpenSCAD **nightly** with the **Manifold** backend, open next to VS Code with *Automatic Reload and Preview* and the editor hidden.
 - Printer: Snapmaker U1 (toolchanger), sliced in Snapmaker Orca, almost always at **0.16 mm** layers (`layer_h` defaults to it; layer-snapped features must land on it). Lately the owner prints almost everything in **PETG-CF** (2026-12-15). Plates print in a **single material**; TPU 95A only where a part needs it (bayonet spring ring, printed bellows). Filaments on hand: PLA, PETG HS black, PETG-CF, TPU 95A.
-- The owner tests parts physically and reports back; tested values become defaults. Tested so far:
-  - QM receptor bore: `qm_bore_clearance` **0.4** fits perfectly (60 mm plate + M39 adapter). The plate default is still 0.3: ask before changing it.
-  - BQ42 bayonet: `bq_detent` 0.5; TPU spring ring lip 0.9, base 0.7, preload 0.6 (PR #6, now the defaults).
-  - Kinematic mount adjuster nut slots (M3, PETG, 0.16 layers): `nut_z_fit` **0.26**, corner first with `nut_fit` **0.2** (coupon, 2026-12-10; now the defaults).
-  - Rotation stage 608 seat (PETG, 0.16 layers): `bore_play` **0.1** holds the outer ring without play, `hub_play` **0.1** slides the inner ring onto the printed Ø8 hub by hand without play (coupon, 2026-12-13; now the defaults).
-  - Rotation stage, whole stage (PETG white, 0.16 layers, `scale_marks` off, the owner's preset: preload spring 8.5 long at 18 N/mm, extension spring Ø5): works perfectly (2026-12-14; now the defaults). Then the table again with the two-colour scale (white inlay on black PETG, single-line marks and digits `mark_w` 0.45, no M4): printed and assembled with a post holder on the breadboard (photo, 2026-12-14).
-  - Whole parts reported working (2026-12-15): XY centering cage plate (several, with LED, pinhole and objective carriers), compact kinematic mount, optics organizer bins, thumbscrews (several), cage post mount on 30 mm (several in use), small lens cage plate on 30 mm (several, PETG-CF: lens + retaining ring, `cylinder` for Ø20 and Ø25, `snap` lower rods), cage cube rotary insert (last version; on hold). OPM32: not printed yet.
-  - Cage cube, four pieces with the V tongue (2026-12-15): better than the one-piece body, but the pieces slid inward along the joints when the corner screws were tightened (screws at 45° to the joint, only the key's inner end held the slide). Replaced by butt joints: printed, the cube works very well (2026-12-16), but the rods went in too tight with `rod_play` 0.1 and the M3 nuts were a little loose with `rod_nut_clearance` 0.2 (slots opening on the bed face): now 0.15 and 0.1 in the cube; reprinted with them, works (2026-12-18).
-  - Whole parts reported working (2026-12-18): screen holder (perfect, `card_t` 3, `rib_interference` 0.3), cage adapter plate, alignment target, the last cage cube.
-  - Cage bridge (owner, 2026-12-20): works, printed from the owner's preset `30mm cage ` (`lip_h` 1.5, `lip_round` 0, `arc_drop` 4, `seat_clearance` 0: snap 0.80 on Ø6); now the defaults, with `lip_h` given for Ø6 rods and scaled with the rod (16 and 100 mm not printed).
-  - Rod holes (closed V seats, Ø6, PETG, 0.16 layers): `rod_play` **0.15** (owner, 2026-12-18: 0.1 jams in printed parts, 0.15 works better; it was 0.1 from the `rod_hole_test` coupon, 2026-12-12, and the cage cube moved first, see above). Now the default of every closed V rod seat (small, XY, focus, iris and adapter plates, alignment target, right-angle mirror mount, cage cube) and of the owner's presets. OPM32 `rod_clearance` 0.05, radial (= 0.1 diametral), not changed: not printed yet. 0.2–0.3 print true to size on the U1 and are loose.
+- The owner tests parts physically and reports back; tested values become defaults. Tested so far: only fits to reuse in new parts (PETG, 0.16 layers unless noted). Which parts work is in the README parts table, the history of each value in the design notes and `parts/test_coupons/README.md`.
+
+  | Fit | Value | Notes |
+  |---|---|---|
+  | Rod in a closed V seat, Ø6 | `rod_play` **0.15** | 0.1 jams in printed parts, 0.2–0.3 is loose. OPM32 still has `rod_clearance` 0.05, radial (= 0.1 diametral): not printed yet |
+  | Rod in an open round snap seat, Ø6 | `seat_clearance` **0**, `lip_h` **1.5** (snap 0.80) | cage bridge; 16 and 100 mm rods not printed |
+  | M3 nut slot, corner first (adjusters) | `nut_fit` **0.2**, `nut_z_fit` **0.26** | M4 not tested: print the coupon |
+  | M3 nut slot opening on the bed face | `rod_nut_clearance` **0.1** | cage cube; 0.2 was a little loose there. The plates keep 0.2 |
+  | QM receptor bore | `qm_bore_clearance` **0.4** | the `lens_cage_plate` default is still 0.3: ask before changing it |
+  | BQ42 bayonet | `bq_detent` **0.5**; TPU ring lip 0.9, base 0.7, preload 0.6 | |
+  | 608 bearing | `bore_play` **0.1**, `hub_play` **0.1** | outer ring held without play, inner ring slides on by hand |
+  | Two-colour marks and digits | `mark_w` **0.45** | single extrusion lines |
+  | Card slot | `card_t` **3**, `rib_interference` **0.3** | screen holder |
 
 ## Status and test results: the repo is the source of truth
 
@@ -26,7 +28,7 @@ Design work also happens in claude.ai chats outside VS Code; they read this repo
 
 - The agreed design: its note in `docs/design/`.
 - Its print status: the **Status** column of the root README parts table (*Works*, *Printed, to improve*, *On hold*, *Not printed yet*, *Not recorded*) and the `Status:` line of its design note.
-- **When the owner reports a print result**, record it in the same change: the Status column, a dated `Print result (owner, date): ...` paragraph under the note's `Status:` line (and the part README if it says "not printed"), and, when it fixes a value, a line in "Tested so far" above and the new default. Several results can go in one small PR.
+- **When the owner reports a print result**, record it in the same change: the Status column, a dated `Print result (owner, date): ...` paragraph under the note's `Status:` line (and the part README if it says "not printed"), and, when it fixes a value, the new default. Only a fit that other parts will reuse also goes in the "Tested so far" table above (change its row, don't add history); "this part works" does not. Several results can go in one small PR.
 
 ## Owner preferences (apply to every part)
 
