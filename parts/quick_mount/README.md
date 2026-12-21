@@ -36,6 +36,7 @@ Three interfaces with the same groove profile, **not interchangeable**:
 | `M25 x 0.75 objective (QM42)` | female | M25 × 0.75 | Leica / Nikon objectives |
 | `M42 x 1 male - Pentax bellows / helicoid (QM42)` | male | M42 × 1 | Screws into an M42 bellows, helicoid or extension tube |
 | `T2 male - M42 x 0.75 (QM42)` | male | M42 × 0.75 | T2 accessories |
+| `C-mount camera (BQ42 bayonet)` | male | 1" × 32 TPI | A C-mount camera on the bayonet, see [below](#c-mount-camera-on-the-bayonet) |
 | `M30 x 1.5 OptSys tube (QM30)` | female | M30 × 1.5 | Printed tube between the mirror mount and other cage parts; the same thread as the 1 in retaining ring of the small lens plate. Clear bore Ø23.8 |
 | `Tube sleeve Ø25 (QM30)` | sleeve | – | A Ø25 tube pushed in 10 mm onto a 45° shoulder (`tube_d`, `tube_fit` 0.2, `sleeve_l`) |
 
@@ -71,3 +72,16 @@ Receptor options (section *Lens mount*): `qm_bore_clearance` (diametral clearanc
 Same Ø42 spigot and Ø46 × 3 flange, with 3 lugs at the end of the spigot (45° faces) instead of the lock-screw groove. Push the adapter into a bayonet receptor (`lens_cage_plate` with `lens_mount = bayonet`), turn it 45° clockwise (seen from the front) until it clicks; push in and turn back to release. It rides 1.8 mm above the seat face on a TPU spring ring: print one per adapter with `part = spring` (defaults = the tested ring: lip `spring_t` 0.9, base `spring_base_h` 0.7, `spring_preload` 0.6), base ring down, and slip it onto the spigot against the flange.
 
 Without the groove, female threads can go down into the spigot: an L39 lens rests on the flange top (register 4.8 mm above the receptor seat face). Clocking: 3 positions (one per lug). Presets: `L39 enlarger lens (BQ42 bayonet)`, `BQ42 spring ring (TPU)`.
+
+### C-mount camera on the bayonet
+
+![C-mount male thread on the BQ42 bayonet adapter](../../docs/qm_adapter_cmount.png)
+
+Preset `C-mount camera (BQ42 bayonet)`. Not printed yet. The male 1" × 32 TPI thread (pitch 0.794) screws into the camera, whose front face seats on a Ø30 shoulder; a 0.8 relief under the thread lets it seat fully. The rim is a **knurled grip** (the straight knurl of the [thumbscrews](../thumbscrews/README.md)) to turn the bayonet, and a **cone** carries the camera away from the plate. It needs the TPU spring ring above.
+
+- **Stand-off:** `hub_h` 10 raises the camera over the flange: 14.8 mm from the receptor seat face, grip 6 mm high, 45° cone. More `hub_h` makes the grip taller; under 7 the cone gets flatter, 0 leaves the camera on the knurled flange.
+- **Sensor position:** 32.3 mm above the receptor seat face (3 flange + 1.8 bayonet gap + `hub_h` 10 + 17.526 flange focal distance of C-mount). For a CS-mount camera (12.526) it is 27.3. Clear bore Ø21.4 at the thread, opening at 45° to Ø38.8 at the spigot.
+- **Thread depth:** the thread enters the camera 4 mm. Check that the camera has that much free in front of its filter or sensor before screwing it in; shorten `thread_l` if not.
+- **Print:** `spigot_down`, 0.08 mm layers (the pitch is only 5 layers at 0.16). If it does not screw in, raise `thread_z_clearance` (up to 0.35) before `thread_clearance`.
+- **Use:** screw the adapter into the camera by hand, then lock the bayonet clockwise, which also tightens the thread. To take it out, turn it by the knurled grip, not by the camera: turning the camera back could unscrew it instead.
+- **Camera rotation:** where the thread stops sets the angle of the image; the bayonet locks in 3 positions, 120° apart. To correct it, put a thin shim between the camera and its shoulder: 0.1 mm turns the camera about 45°.

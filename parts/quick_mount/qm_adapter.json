@@ -50,6 +50,17 @@
             "thread_l": 5,
             "thread_z_clearance": 0.2
         },
+        "C-mount camera (BQ42 bayonet)": {
+            "entry_chamfer": 0.5,
+            "hub_h": 10,
+            "mode": "male",
+            "part": "adapter",
+            "qm": "BQ42",
+            "thread": "C-mount",
+            "thread_clearance": 0.15,
+            "thread_l": 4,
+            "thread_z_clearance": 0.2
+        },
         "BQ42 spring ring (TPU)": {
             "part": "spring",
             "qm": "BQ42",

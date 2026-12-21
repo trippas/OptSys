@@ -15,7 +15,7 @@
 //             objectives: RMS, M25, ...). The lens flange or objective
 //             shoulder rests on the top face.
 //    male   - the adapter screws into something (M42 x 1 Pentax bellows
-//             or helicoid, T2, ...).
+//             or helicoid, T2, a C-mount camera, ...).
 //    sleeve - a plain sleeve for a tube (light-tight path between cage
 //             parts): the tube is pushed in to a shoulder.
 //  QM30 is the small interface of the 30 mm cage (ports of the right-angle
@@ -36,14 +36,14 @@ part = "adapter"; // [adapter:Adapter, spring:Bayonet spring ring (TPU\, BQ only
 // female: lens (or tube) screws in; male: the adapter screws into a bellows / helicoid; sleeve: a plain tube pushed in (section Tube sleeve)
 mode = "female"; // [female:Female (lens or tube screws in), male:Male (screws into a bellows / helicoid), sleeve:Sleeve (plain tube pushed in)]
 // Thread (from lib/standards.scad)
-thread = "L39"; // [L39:L39 - 39 mm x 26 TPI (enlarger lenses), M39x1:M39 x 1, M42x1:M42 x 1 (Pentax screw mount), T2:T2 - M42 x 0.75, RMS:RMS - 0.8 in x 36 TPI (objectives), M25x0.75:M25 x 0.75 (Leica / Nikon objectives), M27x0.75:M27 x 0.75 (Zeiss objectives), M26x36TPI:M26 x 36 TPI (Mitutoyo objectives), M30x1.5:M30 x 1.5 (OptSys tube\, 30 mm cage)]
+thread = "L39"; // [L39:L39 - 39 mm x 26 TPI (enlarger lenses), M39x1:M39 x 1, M42x1:M42 x 1 (Pentax screw mount), T2:T2 - M42 x 0.75, C-mount:C-mount - 1 in x 32 TPI (cameras\, use male), RMS:RMS - 0.8 in x 36 TPI (objectives), M25x0.75:M25 x 0.75 (Leica / Nikon objectives), M27x0.75:M27 x 0.75 (Zeiss objectives), M26x36TPI:M26 x 36 TPI (Mitutoyo objectives), M30x1.5:M30 x 1.5 (OptSys tube\, 30 mm cage)]
 // Diametral thread clearance (calibrate with parts/test_coupons/thread_ring_test). Keep it small: a large value leaves the lens thread so shallowly engaged that it can start one turn ahead on one side and seat tilted
 thread_clearance = 0.15; // [0:0.01:1]
 // Axial thread clearance: play along Z between the flanks, without loosening the radial engagement. Printed flat, the flanks are 30 deg from the bed (layer steps, sag): raise this one, not thread_clearance, if the lens is hard to screw in. Max = pitch / 2
 thread_z_clearance = 0.2; // [0:0.01:0.5]
 // Thread length
 thread_l = 5; // [2:0.5:20]
-// Extra height above the flange: raises the lens register (objective parfocal spacer). Raised automatically if the thread needs it
+// Extra height above the flange: raises the lens register (objective parfocal spacer). Raised automatically if the thread needs it. C-mount male: how far the camera stands off the flange, on a knurled grip and a cone
 hub_h = 0; // [0:0.5:60]
 // Radial wall around a female thread in the hub. 0 = no hub: the lens rests on the flange top (the thread is shortened if it does not fit in the spigot + flange)
 hub_wall = 2.5; // [0:0.1:8]
@@ -101,6 +101,20 @@ gd = bq ? 0 : qm_groove_depth(qm);
 seat_off = bq ? bay_gap(S) : 0;          // flange underside above the receptor seat face
 max_bore = bq ? 2 * R - 2 * 1.6 : qm_max_bore(qm);
 min_wall = 1;
+// C-mount: the camera's front face must seat on the flange, so the thread stops
+// short of it (a relief at the minor diameter, as on metal C-mount lenses)
+cmount = !sleeve && thread == "C-mount";
+cmount_ffd = 17.526;                     // flange focal distance: seat to sensor
+cam = cmount && mode == "male";
+relief_l = cam ? 0.8 : 0;
+// camera body: knurled grip (the thumbscrews' straight knurl) as wide as the
+// flange, then a cone (45 deg if hub_h allows) up to the shoulder of the camera
+cam_knurl_pitch = 1.6;
+cam_knurl_depth = 0.8;
+cam_shoulder_r = 15;                     // seat of the camera's front ring
+cam_cone_r = F - cam_knurl_depth - 0.2;  // cone foot, just inside the knurl roots
+cam_cone_h = min(hub_h, cam_cone_r - cam_shoulder_r);
+cam_grip_h = ft + hub_h - cam_cone_h;
 
 // female thread radii (enlarged by the clearance) / male (reduced)
 f_rmaj = (d + c) / 2;
@@ -124,13 +138,17 @@ z_thr   = female ? z_top - tl : ft + hub_h;           // thread start
 hub_od  = female ? min(2 * F, 2 * f_rmaj + 2 * hub_wall) : 0;
 bore_auto = female ? min(2 * f_rmin - 1, max_bore) : min(2 * m_rmin - 3, max_bore);
 bore_d  = bore_d_set > 0 ? bore_d_set : bore_auto;
+// camera: the bore opens at 45 deg from 1 mm under the shoulder down to the
+// widest the spigot allows, so the longer body does not vignette
+cam_open_z = z_thr - 1;
+tip_d = cam ? min(max_bore, bore_d + 2 * (cam_open_z + l)) : bore_d;
 
 assert(f_bottom_min < 1e8, str("The ", sleeve ? "sleeve" : str(thread, " thread"), " (Ø", d, ") is too large for the ", qm, " flange (Ø", 2 * F, ")"));
 assert(female || m_rmaj <= F, str("The male thread is larger than the flange"));
 assert(bore_d <= (female ? 2 * f_rmin : 2 * m_rmin - 2), "bore_d_set cuts into the thread");
 assert(bore_d <= max_bore, str("bore_d_set too large for the spigot walls (max Ø", max_bore, ")"));
 assert(bq || part != "spring", "The spring ring is only for bayonet (BQ) adapters: set qm = BQ42");
-assert(sleeve || thread_l >= 2 * P, "thread_l too short: at least two turns");
+assert(sleeve || thread_l - relief_l >= 2 * P, "thread_l too short: at least two turns");
 assert(sleeve || thread_z_clearance <= P / 2 + 1e-9, str("thread_z_clearance is larger than half the pitch (", P / 2, ")"));
 assert(!no_hub || hub_h == 0, "hub_wall = 0 (no hub) cannot raise the lens register: set hub_h = 0 or give the hub a wall");
 assert(sleeve || tl >= 2 * P, str("Without a hub only ", tl, " mm of thread fits in the spigot + flange (less than two turns): give the hub a wall (hub_wall > 0)"));
@@ -143,12 +161,18 @@ else echo(str("QM adapter ", qm, " ", mode, " ", thread, " (Ø", d, " x ", P, ",
                   str("thread from ", z_thr + seat_off, " to ", z_top + seat_off, " mm above the receptor seat face"),
          ", clear bore Ø", bore_d, female && hub_eff > hub_h ? str(" (hub raised to ", hub_eff, " mm for the thread)") : ""));
 
+if (cam) echo(str("C-mount camera: sensor plane ", z_thr + cmount_ffd + seat_off, " mm above the receptor seat face (flange focal distance ", cmount_ffd, "); the thread enters the camera ", thread_l, " mm: check that it has that depth free in front of its filter or sensor"));
+
 module adapter() {
     difference() {
         union() {
+            if (cam) {
+                knurled_body(2 * F, cam_grip_h, "straight", cam_knurl_pitch, cam_knurl_depth, c = 0.6);
+                if (hub_h > 0) translate([0, 0, cam_grip_h - eps]) cylinder(r1 = cam_cone_r, r2 = cam_shoulder_r, h = cam_cone_h + eps);
+            }
             if (bq) {
                 translate([0, 0, -l]) cylinder(r = R, h = l + eps);
-                rotate_extrude(convexity = 4) polygon([[0, 0], [F - 0.4, 0], [F, 0.4], [F, ft - 0.4], [F - 0.4, ft], [0, ft]]);
+                if (!cam) rotate_extrude(convexity = 4) polygon([[0, 0], [F - 0.4, 0], [F, 0.4], [F, ft - 0.4], [F - 0.4, ft], [0, ft]]);
                 bayonet_lugs(S);
             }
             else qm_spigot_flange(qm);
@@ -165,8 +189,19 @@ module adapter() {
                 }
             }
         }
+        // relief under a male C-mount thread, 45 deg up to the first turn
+        if (cam) translate([0, 0, z_thr]) difference() {
+            cylinder(r = m_rmaj + 1, h = relief_l);
+            translate([0, 0, -eps]) cylinder(r = m_rmin, h = relief_l + 2 * eps);
+            translate([0, 0, relief_l - (m_rmaj - m_rmin)]) cylinder(r1 = m_rmin, r2 = m_rmaj + eps, h = m_rmaj - m_rmin + eps);
+        }
         // clear bore
         translate([0, 0, -l - 1]) cylinder(d = bore_d, h = z_top + l + 2);
+        if (cam) {
+            ch = (tip_d - bore_d) / 2;
+            translate([0, 0, cam_open_z - ch]) cylinder(r1 = tip_d / 2, r2 = bore_d / 2 - eps, h = ch);
+            if (cam_open_z - ch > -l) translate([0, 0, -l - 1]) cylinder(d = tip_d, h = cam_open_z - ch + l + 1 + eps);
+        }
         if (female) {
             if (sleeve) translate([0, 0, z_thr]) cylinder(r = f_rmaj, h = tl + 1);
             else translate([0, 0, z_thr]) internal_thread_cutter(d, P, tl + 1, c, thread_n, thread_zres, thread_z_clearance);
@@ -179,7 +214,7 @@ module adapter() {
                 cylinder(r1 = f_rmin - eps, r2 = f_rmaj + entry_chamfer, h = f_rmaj + entry_chamfer - f_rmin + eps);
         }
         // small chamfer on the bore at the spigot tip
-        translate([0, 0, -l - eps]) cylinder(r1 = bore_d / 2 + 0.4, r2 = bore_d / 2 - eps, h = 0.4 + eps);
+        translate([0, 0, -l - eps]) cylinder(r1 = tip_d / 2 + 0.4, r2 = tip_d / 2 - eps, h = 0.4 + eps);
     }
 }
 
