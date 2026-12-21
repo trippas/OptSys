@@ -1,0 +1,22 @@
+{
+    "fileFormatVersion": "1",
+    "parameterSets": {
+        "30mm cage ": {
+            "$fn": 96,
+            "arc_drop": 4,
+            "chamfer_steps": 5,
+            "edge_chamfer": 0.2,
+            "end_wall": 1.5,
+            "land": 1.5,
+            "length": 10,
+            "lip_h": 1.5,
+            "lip_round": 0,
+            "part": "bridge",
+            "plate_gap": 1,
+            "seat_clearance": 0,
+            "show_dims": "true",
+            "standard_a": "30mm",
+            "standard_b": "30mm"
+        }
+    }
+}

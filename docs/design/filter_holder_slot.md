@@ -77,7 +77,7 @@ Clear circle with the 4 mm grip and the largest filter: Ø15 on 30 mm, Ø35 on 5
 
 ## Shared code
 
-The cage post mount's clamp is in `lib/rod_seats.scad` since the cage bridge (2026-12-19): `split_clamp` (geometry: seats, lips, split, jaws, clamp screw, nut slot, base rule) and `split_clamp_profile2d` (the 2D profile). The screw, counterbore and nut cuts stay in each part (`hardware_cuts` in the cage post mount, `side_cuts` in the cage bridge). If this part moves more of the clamp into the library, **compare the cage post mount's CSG before and after** for every preset (`show_dims = false`): it must be identical.
+The cage post mount's clamp is in `lib/rod_seats.scad` since 2026-12-19: `split_clamp` (geometry: seats, lips, split, jaws, clamp screw, nut slot, base rule) and `split_clamp_profile2d` (the 2D profile). The screw, counterbore and nut cuts stay in each part (`hardware_cuts` in the cage post mount). If this part moves more of the clamp into the library, **compare the cage post mount's CSG before and after** for every preset (`show_dims = false`): it must be identical.
 
 ## Parameters (Customizer groups, by use)
 

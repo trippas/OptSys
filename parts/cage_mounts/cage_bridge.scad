@@ -1,26 +1,23 @@
 // =====================================================================
 //  OptSys - cage bridge (any two cage standards)
 //
-//  Joins two cages side by side with parallel axes: the cage post mount's
-//  clamp twice, base to base, without the post screw. Two rods of cage A
-//  snap into the round split seats on one side, two rods of cage B into
-//  those on the other; an M4 pull screw per rod (M3 on 16 mm) enters from
-//  the outer face, its head flush in a counterbore, passes free through the
-//  jaw and threads into a captive nut inside the split, closing the seat.
-//  Round seats, not V seats: the bridge only holds the cages, their plates
-//  align them. A relief slot between the two halves, from the outer faces
-//  to under the seats, gives each jaw its own hinge: without it the two
-//  jaws of a side would be one piece, and closing one seat would open the
-//  other. Upright it stacks cage A over cage B; turned 90 deg it joins
-//  them side by side. Design note: docs/design/cage_bridge.md.
+//  Joins two cages side by side with parallel axes, their plates
+//  plate_gap (1 mm) apart: a rigid bar that snaps onto two rods of cage A
+//  on one side and two rods of cage B on the other, along the rods between
+//  the plates, as the owner's EPI separator (EPI2_Corrected_separador).
+//  Each rod snaps into an open round seat (Ø rod + seat_clearance, 0: a
+//  rigid fit) whose mouth is on the face, lip_h from the rod center (given for
+//  Ø6 rods, scaled with the rod), so the mouth is narrower than the rod. No screws, no
+//  flexures: the bar holds by the snap. The long faces are concave between
+//  the seats, out of each cage's optical path.
+//  Design note: docs/design/cage_bridge.md.
 //
-//  Printed lying on its front face in a single material (PLA / PETG):
-//  z = 0 on the bed, the four nut slots open on the top face (z = length),
-//  the nuts dropped in corner first.
+//  Printed lying on its front face in a single material (PETG): z = 0 on
+//  the bed.
 //
 //  Coordinates: cage A as the cage plates (axis = Z through the origin, its
-//  rods at (+-s_a/2, -s_a/2)); the relief slot below them from y = base_a
-//  down; cage B mirrored below it, axis at y = -axis_distance.
+//  held rods at (+-s_a/2, -s_a/2)); cage B below it, axis at
+//  y = -axis_dist, its upper rods held by the bar.
 // =====================================================================
 
 use <../../lib/optsys.scad>
@@ -32,40 +29,31 @@ part = "bridge"; // [bridge:Bridge, assembly:Assembly (view\, with ghost rods an
 show_dims = true;
 
 /* [Standard] */
-// Cage A (upper side): standard (lib/standards.scad). 16 mm uses M3 clamp screws
+// Cage A (upper side): standard (lib/standards.scad)
 standard_a = "30mm"; // [16mm:16 mm (Thorlabs) - Ø4 rods, 30mm:30 mm (Thorlabs) - Ø6 rods, 50mm:OptSys 50 - Ø6 rods, 60mm:60 mm (Thorlabs) - Ø6 rods, 70mm:OptSys 70 - Ø6 rods, 100mm:OptSys 100 - Ø8 rods at 85]
 // Cage B (lower side): standard
 standard_b = "30mm"; // [16mm:16 mm (Thorlabs) - Ø4 rods, 30mm:30 mm (Thorlabs) - Ø6 rods, 50mm:OptSys 50 - Ø6 rods, 60mm:60 mm (Thorlabs) - Ø6 rods, 70mm:OptSys 70 - Ø6 rods, 100mm:OptSys 100 - Ø8 rods at 85]
+// Gap between the plates of the two cages (OptSys plate widths): sets the axis distance
+plate_gap = 1; // [0:0.5:30]
 
-/* [Clamp] */
-// Diametral clearance of the round seat around the rod
-seat_clearance = 0.1; // [0:0.05:0.5]
-// Height of the lip tops above the rod center: sets the snap (mouth = 2 * sqrt(r^2 - lip_h^2))
-lip_h = 1.0; // [0:0.1:2.5]
-// 45 deg lead-in chamfer above the mouth: the lips grow by this much, the mouth (snap) stays the same
-lip_chamfer = 0.4; // [0:0.05:1.5]
-// Flat land on top of the inner lip before the concave top starts, so the lip has no knife edge
-lip_land = 1; // [0:0.1:3]
-// Width of the vertical split through the rod center (round end at the hinge), and of the relief slot between the two halves
-split_w = 1.0; // [0.5:0.1:2]
-// Hinge: material left between the bottom of the split and the relief slot
-hinge_t = 2; // [1:0.1:5]
-// Jaw: wall outside the seat (outer face at s/2 + d/2 + jaw_w)
-jaw_w = 3; // [2:0.1:8]
-// Clamp screw hole (0 = clearance of the clamp screw: M4 4.5, M3 3.4 on 16 mm)
-clamp_hole_d = 0; // [0:0.05:6]
-// Depth of the counterbore for the clamp screw head in the outer faces (0 = head height, head flush: M4 4, M3 3)
-clamp_cb_depth = 0; // [0:0.1:6]
-// Fit of the clamp nuts in their corner-first slots: clearance added to across-flats and thickness
-nut_clearance = 0.2; // [0:0.05:0.5]
+/* [Seats] */
+// Diametral clearance of the seats (0: a rigid fit, printed and working)
+seat_clearance = 0; // [-0.2:0.05:0.5]
+// Rod center to the face where the mouth opens, for Ø6 rods, scaled with the rod (Ø4: x 4/6, Ø8: x 8/6):
+// sets the snap (mouth = 2 * sqrt(r^2 - lip^2)); 1.5 printed and working: snap 0.80 on Ø6
+lip_h = 1.5; // [0.3:0.1:2.5]
+// Radius of the rounded lips (0: square lips, printed and working; EPI separator: 0.3); it widens the mouth
+lip_round = 0; // [0:0.05:1]
+// Wall around the seats at the ends of the bar
+end_wall = 1.5; // [1:0.1:4]
 
 /* [Shape] */
 // Length along the rods
-length = 12; // [8:0.5:30]
-// Lowest point of each concave top, below its rods' tops: y = -(s/2 + arc_drop) from its axis
-arc_drop = 2; // [0:0.5:10]
-// Chamfer of the top outer corner of the jaws
-jaw_chamfer = 1; // [0:0.1:3]
+length = 10; // [5:0.5:30]
+// Flat face beside each seat before the concave face starts
+land = 1.5; // [0:0.1:5]
+// Lowest point of each concave face, below its rods' tops: y = -(s/2 + arc_drop) from its axis
+arc_drop = 4; // [0:0.5:10]
 // Edge chamfer of the front and back faces (0 = none)
 edge_chamfer = 0.2; // [0:0.1:1.5]
 
@@ -76,148 +64,111 @@ chamfer_steps = 5; // [1:1:10]
 
 /* [Hidden] */
 eps = 0.01;
-wall = 1.2;        // minimum wall between cuts
-seat_fillet = 0.5; // rounds the corners where the split meets the seat
 L = length;
-clamp_z = L / 2;   // clamp screws, centered in the length
 
 // ---------------------------------------------------------------------
-// Derived values, per side: the clamp of lib/rod_seats.scad (in the
-// frame of its cage: axis at the origin, rods at (+-s/2, -s/2)) and the
-// bridge's own values, as [key, value] pairs
+// Derived values
 // ---------------------------------------------------------------------
-function side(std) =
-    let(screw = std == "16mm" ? "M3" : "M4",
-        s = cage_rod_spacing(std), rod_d = cage_rod_d(std),
-        n_af = nut_af(screw), n_t = nut_t(screw),
-        hole_d = clamp_hole_d > 0 ? clamp_hole_d : clearance_d(screw),
-        cb_depth = clamp_cb_depth > 0 ? clamp_cb_depth : cap_head_k(screw),
-        g = split_clamp(s, rod_d, seat_clearance, lip_h, lip_chamfer, lip_land, split_w, hinge_t, jaw_w,
-                        arc_drop, hole_d, cap_head_d(screw), cb_depth, n_af, n_t, nut_clearance, wall),
-        get = function(k) split_clamp_get(g, k),
-        base_y = floor(get("base_need") * 2) / 2,             // its face of the relief slot, 0.5 mm steps
-        // the hole continues 2 mm past the nut
-        hole_end = max(get("nut_x0") - 2, wall / 2),
-        // from the head seat, 80 % of the nut engaged, to the end of the hole
-        len_min = get("x_head") - get("nut_x1") + 0.8 * n_t,
-        len_max = get("x_head") - hole_end,
-        slot_ac = nut_ac(n_af + nut_clearance))                // corner-first slot, corner to corner
-    concat(g, [["std", std], ["s", s], ["rod_d", rod_d], ["screw", screw], ["hole_d", hole_d],
-               ["cb_depth", cb_depth], ["base_y", base_y], ["h", -base_y], ["hole_end", hole_end],
-               ["len_min", len_min], ["len_max", len_max], ["len", screw_len_fit(len_min, len_max)],
-               ["slot_ac", slot_ac], ["optic_r", cage_optic_d(std) / 2]]);
-
-A = side(standard_a);
-B = side(standard_b);
-function a(k) = split_clamp_get(A, k);
-function b(k) = split_clamp_get(B, k);
-
-gap       = split_w;                        // relief slot between the halves
-axis_dist = a("h") + gap + b("h");          // axis to axis
-mid_y     = a("base_y") - gap / 2;          // middle of the relief slot
-axis_b_y  = -axis_dist;                     // cage B axis
-w_out     = max(a("x_out"), b("x_out"));    // half width
-// the relief slot runs in from the outer faces to under the inner edge of the
-// narrower side's seats, so each hinge has a free face under it, as the cage
-// post mount's base
-x_relief  = min(a("sx") - a("r_s"), b("sx") - b("r_s"));
-
-// cage B's frame into the bridge: mirrored about its own base, which lands on the lower face of the relief slot
-module to_b() translate([0, a("base_y") - gap + b("base_y"), 0]) mirror([0, 1, 0]) children();
+s_a = cage_rod_spacing(standard_a); d_a = cage_rod_d(standard_a);
+s_b = cage_rod_spacing(standard_b); d_b = cage_rod_d(standard_b);
+axis_dist = (cage_plate_w(standard_a) + cage_plate_w(standard_b)) / 2 + plate_gap;
+axis_b_y  = -axis_dist;
+row_a = -s_a / 2;                     // cage A's held rods
+row_b = axis_b_y + s_b / 2;           // cage B's held rods
+face_a = row_a + lip(d_a);               // face toward cage A (the mouths of its seats)
+face_b = row_b - lip(d_b);               // face toward cage B
+function seat_r(d) = (d + seat_clearance) / 2;
+function lip(d) = lip_h * d / 6;      // lip_h is given for Ø6 rods
+function mouth(d) = 2 * sqrt(seat_r(d) * seat_r(d) - lip(d) * lip(d));
+// the real mouth: the narrowest gap between the rounded lips, at the height of their centers
+function mouth_r(d) = let(r = seat_r(d), f = lip_round) 2 * (sqrt((r + f) * (r + f) - (lip(d) - f) * (lip(d) - f)) - f);
+snap_a = d_a - mouth_r(d_a);
+snap_b = d_b - mouth_r(d_b);
+// concave faces: lowest at -(s/2 + arc_drop) from each axis, through the end of the land beside each seat
+dip_a = -(s_a / 2 + arc_drop);
+dip_b = axis_b_y + s_b / 2 + arc_drop;
+x_land_a = s_a / 2 - mouth(d_a) / 2 - land;
+x_land_b = s_b / 2 - mouth(d_b) / 2 - land;
+function arc_R(x, depth) = (x * x + depth * depth) / (2 * depth);
+R_a = arc_R(x_land_a, face_a - dip_a);
+R_b = arc_R(x_land_b, dip_b - face_b);
+web   = dip_a - dip_b;                                 // bar at its middle
+web_s = (row_a - seat_r(d_a)) - (row_b + seat_r(d_b)); // between facing seats
+half_w = max(s_a / 2 + seat_r(d_a), s_b / 2 + seat_r(d_b)) + end_wall;
+optic_a = cage_optic_d(standard_a) / 2;
+optic_b = cage_optic_d(standard_b) / 2;
 
 // ---------------------------------------------------------------------
-// Checks (per side)
+// Checks
 // ---------------------------------------------------------------------
-module check_side(S, name) {
-    function g(k) = split_clamp_get(S, k);
-    wall_nut_arc   = split_clamp_arc_y(S, min(g("nut_x0"), g("lip_x"))) - g("slot_top");
-    wall_head_split = g("x_head") - (g("sx") + split_w / 2);
-    nut_floor      = clamp_z - g("slot_ac") / 2;
-    wall_ccb_faces = clamp_z - g("ccb_r");
-    assert(lip_h < g("r_s") - 0.5, str(name, ": lip_h is too high, the mouth closes. Reduce lip_h"));
-    assert(g("arc_y0") < g("top_y") - 0.5, str(name, ": arc_drop is too small for the concave top"));
-    assert(g("lip_x") > 1, str(name, ": lip_land is too wide, the inner lips meet. Reduce lip_land"));
-    assert(-g("arc_y0") > g("optic_r") + 1, str(name, ": the concave top (", -g("arc_y0"), " mm from the axis) reaches into the ",
-                                                cage_thread(g("std")), " optic (r ", g("optic_r"), "): increase arc_drop"));
-    assert(wall_nut_arc >= wall, str(name, ": the clamp nut slot comes too close to the concave top (wall ", fmt2(wall_nut_arc), " mm): increase arc_drop"));
-    assert(wall_head_split >= wall, str(name, ": the clamp head counterbore comes too close to the split (wall ", fmt2(wall_head_split), " mm): reduce clamp_cb_depth or increase jaw_w"));
-    assert(nut_floor >= 1, str(name, ": the bridge is too short for the clamp nuts (", fmt2(nut_floor), " under their corner): increase length"));
-    assert(wall_ccb_faces >= wall, str(name, ": the bridge is too short for the clamp head counterbores: increase length"));
-    assert(g("len") != undef, str(name, ": no stock ", g("screw"), " length between ", fmt1(g("len_min")), " (through the nut) and ",
-                                  fmt1(g("len_max")), " mm (end of the hole): change clamp_cb_depth"));
-    echo(str("Cage ", name, " (", g("std"), "): rods Ø", g("rod_d"), " at ", g("s"), ", ", fmt1(g("h") - g("s") / 2), " from the relief slot; seats Ø", fmt2(2 * g("r_s")),
-             ", mouth ", fmt2(2 * g("mouth_h")), " (snap ", fmt2(g("snap")), "); 2x ", g("screw"), " x ", g("len"), " cap screw (", fmt1(g("len_min")), " to ", fmt1(g("len_max")),
-             " mm), head in a Ø", 2 * g("ccb_r"), " x ", g("cb_depth"), " counterbore; walls: head to split ", fmt2(wall_head_split), ", nut to top ", fmt2(wall_nut_arc),
-             ", under the nut corner ", fmt2(nut_floor), "; concave top ", -g("arc_y0"), " from the axis (optic r ", fmt2(g("optic_r")), ")"));
+assert(lip(d_a) < seat_r(d_a) - 0.5 && lip(d_b) < seat_r(d_b) - 0.5, "lip_h is too high: the mouth closes. Reduce lip_h");
+assert(lip_round < lip(min(d_a, d_b)), "lip_round must be smaller than lip_h: reduce lip_round");
+assert(snap_a > 0.05 && snap_b > 0.05, "The mouths are not narrower than the rods: the bar does not snap. Increase lip_h or reduce seat_clearance or lip_round");
+assert(x_land_a > 1 && x_land_b > 1, "land is too wide: the concave face has no room. Reduce land");
+assert(-dip_a > optic_a + 1, str("The face toward cage A (", -dip_a, " from its axis) reaches into its optic (r ", fmt2(optic_a), "): increase arc_drop"));
+assert(dip_b - axis_b_y > optic_b + 1, str("The face toward cage B reaches into its optic (r ", fmt2(optic_b), "): increase arc_drop"));
+assert(web_s >= 2, str("The seats of the two cages come ", fmt2(web_s), " mm apart: increase plate_gap"));
+assert(web >= 3, str("The bar is only ", fmt2(web), " thick at its middle: reduce arc_drop or increase plate_gap"));
+
+// ---------------------------------------------------------------------
+// Summary
+// ---------------------------------------------------------------------
+echo(str(standard_a, " + ", standard_b, " cage bridge: plates ", plate_gap, " mm apart, axes ", fmt2(axis_dist), " mm apart; bar ",
+         fmt1(2 * half_w), " x ", fmt1(face_a - face_b), " x ", L, ", ", fmt2(web), " thick at the middle, ", fmt2(web_s), " between facing seats. No hardware"));
+echo(str("Seats: Ø", fmt2(2 * seat_r(d_a)), " (A, Ø", d_a, " rods at ", s_a, "), Ø", fmt2(2 * seat_r(d_b)), " (B, Ø", d_b, " at ", s_b,
+         "); mouths ", fmt2(lip(d_a)), " / ", fmt2(lip(d_b)), " from the rod centers, lips rounded r ", lip_round, ": ", fmt2(mouth_r(d_a)), " / ", fmt2(mouth_r(d_b)), " wide, snap ", fmt2(snap_a), " / ", fmt2(snap_b),
+         "; concave faces ", fmt2(-dip_a), " / ", fmt2(dip_b - axis_b_y), " from the axes (optics r ", fmt2(optic_a), " / ", fmt2(optic_b), ")"));
+
+// ---------------------------------------------------------------------
+// Bar
+// ---------------------------------------------------------------------
+// rounding of the two lips of a seat (rod center at the origin, face at y = lip(d)): the corner
+// between the face and the seat circle, outside a circle of radius lip_round tangent to both
+module lip_round_cut2d(d) {
+    r = seat_r(d); f = lip_round; h = lip(d);
+    xc = sqrt((r + f) * (r + f) - (h - f) * (h - f));    // fillet center at (xc, h - f)
+    tc = [xc, h - f] * r / (r + f);                      // tangent point on the seat
+    xk = sqrt(r * r - h * h);                            // sharp corner on the face
+    if (f > 0) for (m = [0, 1]) mirror([m, 0]) difference() {
+        // reaching a little into the seat and past the face: no coincident edges, no slivers
+        polygon([[xc, h - f], tc * 0.98, [xk, h] * 0.98, [xk * 0.98, h + 0.5], [xc, h + 0.5]]);
+        translate([xc, h - f]) circle(f, $fn = 48);
+    }
 }
 
-check_side(A, "A");
-check_side(B, "B");
-echo(str(standard_a, " + ", standard_b, " cage bridge: axes ", fmt1(axis_dist), " mm apart (", fmt1(a("h")), " + ", gap, " relief slot + ", fmt1(b("h")),
-         "), the halves joined across ", fmt1(2 * x_relief - gap), ", ", fmt1(2 * w_out), " wide, ", L, " long. Hardware: 2x ", a("screw"), " x ", a("len"), " + 2x ", b("screw"), " x ", b("len"),
-         " cap screws, 2x ", a("screw"), " + 2x ", b("screw"), " nuts (corner first, from the top face)"));
-
-// ---------------------------------------------------------------------
-// Body
-// ---------------------------------------------------------------------
 module profile2d() {
-    w_in = min(a("x_out"), b("x_out"));
     difference() {
-        union() {
-            split_clamp_profile2d(A, a("base_y"), jaw_chamfer, seat_fillet);
-            to_b() split_clamp_profile2d(B, b("base_y"), jaw_chamfer, seat_fillet);
-            // across the relief slot (overlapping both halves)
-            translate([-w_in, a("base_y") - gap - eps]) square([2 * w_in, gap + 2 * eps]);
+        intersection() {
+            hull() for (x = [-1, 1]) {
+                translate([x * s_a / 2, row_a]) circle(seat_r(d_a) + end_wall);
+                translate([x * s_b / 2, row_b]) circle(seat_r(d_b) + end_wall);
+            }
+            translate([-half_w - 1, face_b]) square([2 * half_w + 2, face_a - face_b]);
         }
-        // relief slot, round end under the seats
-        for (m = [0, 1]) mirror([m, 0]) {
-            translate([x_relief, a("base_y") - gap]) square([w_out + 1 - x_relief, gap]);
-            translate([x_relief, mid_y]) circle(d = gap, $fn = 32);
+        for (x = [-1, 1]) {
+            translate([x * s_a / 2, row_a]) { circle(seat_r(d_a)); lip_round_cut2d(d_a); }
+            translate([x * s_b / 2, row_b]) mirror([0, 1]) { circle(seat_r(d_b)); lip_round_cut2d(d_b); }
         }
+        translate([0, dip_a + R_a]) circle(R_a, $fn = 360);
+        translate([0, dip_b - R_b]) circle(R_b, $fn = 360);
     }
 }
 
-// clamp screw holes, head counterbores and nut slots of one side, in its frame
-module side_cuts(S) {
-    function g(k) = split_clamp_get(S, k);
-    for (m = [0, 1]) mirror([m, 0, 0]) {
-        // clamp screw: round hole along X, from the outer face through the nut
-        translate([g("hole_end"), g("clamp_y"), clamp_z]) rotate([0, 90, 0])
-            cylinder(d = g("hole_d"), h = g("x_out") - g("hole_end") + 1, $fn = 48);
-        // head counterbore
-        translate([g("x_head"), g("clamp_y"), clamp_z]) rotate([0, 90, 0]) cylinder(r = g("ccb_r"), h = g("cb_depth") + 1);
-        // captive nut, dropped in from the top face corner first: it wedges in the V
-        // at the bottom of the slot, which is as wide as its flats
-        translate([g("nut_x0"), g("clamp_y"), clamp_z]) rotate([0, 90, 0])
-            linear_extrude(g("slot_d")) kin_nut_slot2d(g("slot_ac"), 180, L);
-    }
-}
-
-module cage_bridge() {
-    difference() {
-        render(convexity = 4) chamfered_extrude(L, edge_chamfer, chamfer_steps, eps) profile2d();
-        side_cuts(A);
-        to_b() side_cuts(B);
-    }
-}
+module cage_bridge() render(convexity = 4) chamfered_extrude(L, edge_chamfer, chamfer_steps, eps) profile2d();
 
 // ---------------------------------------------------------------------
 // Preview-only dimensions (% modifier: F5 only, not in the render / STL)
 // ---------------------------------------------------------------------
-dim_size = max(a("s"), b("s")) >= 60 ? 3 : 2;
+dim_size = max(s_a, s_b) >= 60 ? 3 : 2;
 dim_z    = L + 0.5;
 module dims() {
-    xr = w_out + 3;
-    dim_linear([xr, 0], [xr, axis_b_y], fmt1(axis_dist), dim_size, dim_z);
-    dim_linear([-w_out, a("top_y") + 2 * dim_size], [w_out, a("top_y") + 2 * dim_size], fmt1(2 * w_out), dim_size, dim_z);
-    dim_linear([-a("sx"), a("sy") + 0.5], [a("sx"), a("sy") + 0.5], fmt1(a("s")), dim_size, dim_z);
-    dim_linear([-b("sx"), axis_b_y - b("sy") - 0.5], [b("sx"), axis_b_y - b("sy") - 0.5], fmt1(b("s")), dim_size, dim_z);
+    xr = half_w + 3;
+    dim_linear([xr, 0], [xr, axis_b_y], fmt2(axis_dist), dim_size, dim_z);
+    dim_linear([-half_w, face_a + 2 * dim_size], [half_w, face_a + 2 * dim_size], fmt1(2 * half_w), dim_size, dim_z);
     note_block([str(standard_a, " + ", standard_b, " cage bridge, ", L, " long"),
-                str("Axes ", fmt1(axis_dist), " apart"),
-                str("A: snap ", fmt2(a("snap")), ", 2x ", a("screw"), " x ", a("len")),
-                str("B: snap ", fmt2(b("snap")), ", 2x ", b("screw"), " x ", b("len"))],
+                str("Plates ", plate_gap, " apart, axes ", fmt2(axis_dist)),
+                str("Snap ", fmt2(snap_a), " / ", fmt2(snap_b), ", no hardware")],
                [xr + 4 * dim_size, 0], dim_size, dim_z);
-    dim_vertical([-w_out - 2, mid_y], L, fmt1(L), dim_size);
 }
 
 // ---------------------------------------------------------------------
@@ -225,15 +176,14 @@ module dims() {
 // ---------------------------------------------------------------------
 if (show_dims) %dims();
 
-module ghost_cage(S, y0) {
-    function g(k) = split_clamp_get(S, k);
-    for (x = [-1, 1], y = [-1, 1]) %translate([x * g("sx"), y0 + y * g("s") / 2, -40]) cylinder(d = g("rod_d"), h = L + 80);
-    pw = cage_plate_w(g("std"));
+module ghost_cage(std, y0) {
+    s = cage_rod_spacing(std); pw = cage_plate_w(std);
+    for (x = [-1, 1], y = [-1, 1]) %translate([x * s / 2, y0 + y * s / 2, -40]) cylinder(d = cage_rod_d(std), h = L + 80);
     %translate([-pw / 2, y0 - pw / 2, L + 25]) cube([pw, pw, 10]);
 }
 
 if (part == "assembly") {
     color("SteelBlue") cage_bridge();
-    ghost_cage(A, 0);
-    ghost_cage(B, axis_b_y);
+    ghost_cage(standard_a, 0);
+    ghost_cage(standard_b, axis_b_y);
 } else cage_bridge();

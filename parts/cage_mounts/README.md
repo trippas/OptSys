@@ -6,7 +6,7 @@
 
 Holds an assembled cage on a post by its **two lower rods**, anywhere along the cage, without taking anything apart. Modelled on Thorlabs CPMA3 / CPMA4: the screws *close* the clamp, so a printed part does not lose its grip to creep. Design note: [`docs/design/cage_post_mount.md`](../../docs/design/cage_post_mount.md).
 
-The same clamp on both sides joins two cages: the [cage bridge](cage_bridge.md). The clamp lives in [`lib/rod_seats.scad`](../../lib/rod_seats.scad) (`split_clamp`).
+The clamp lives in [`lib/rod_seats.scad`](../../lib/rod_seats.scad) (`split_clamp`). To join two cages with their plates 1 mm apart, see the [cage bridge](cage_bridge.md).
 
 Standards: 16 mm and 30 mm (Thorlabs), OptSys 50, 60 mm (Thorlabs), OptSys 70 and OptSys 100. Rod spacing and rod diameter come from [`lib/standards.scad`](../../lib/standards.scad).
 
