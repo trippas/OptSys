@@ -69,6 +69,7 @@ Geometry and printability (use judgement, cite numbers):
 Repository:
 - New or changed part: README updated, image in `docs/`, row in the root README table with its Status (*Not printed yet* for a new part).
 - Print results the owner reported: recorded in the Status column, the design note (`Print result (owner, date)`) and, for tested values, "Tested so far" in `CLAUDE.md`.
+- `ROADMAP.md`: the entry of the part updated when it was agreed, implemented or printed.
 - No STL / 3MF / G-code / `.presets_backup/` staged. English in code and docs.
 
 ## How to check

@@ -240,6 +240,7 @@ parts/<family>/          one folder per part family
   README.md              what it is, how to print, hardware
 docs/                    images
   scenes/                gallery scenes that combine parts or variants (render.sh)
+ROADMAP.md               pending ideas and the state of each one
 tools/check.sh           compiles every part and preset, fails on errors
 tools/iris_check.py      checks the iris leaf geometry (Python + shapely): light leaks, roundness, stack
 ```
