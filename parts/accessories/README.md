@@ -49,4 +49,4 @@ Holds a laser pointer, a laser diode module or any cylinder on a post (Thorlabs 
 
 ## To test
 
-Not printed yet. First prints: the collar on a Ø10 post (does it slide on freely and lock firmly?), a cable clip on a Ø6 and a Ø4 rod (snap force, does it stay put?), the V clamp with a laser pointer.
+The post collar is printed and works (owner, 2026-12-21, preset `M3, collar 10 high (Ø10 post)`). The other two are not printed yet. First prints: a cable clip on a Ø6 and a Ø4 rod (snap force, does it stay put?), the V clamp with a laser pointer.

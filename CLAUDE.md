@@ -14,7 +14,7 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
   |---|---|---|
   | Rod in a closed V seat, Ø6 | `rod_play` **0.15** | 0.1 jams in printed parts, 0.2–0.3 is loose. OPM32 still has `rod_clearance` 0.05, radial (= 0.1 diametral): not printed yet |
   | Rod in an open round snap seat, Ø6 | `seat_clearance` **0**, `lip_h` **1.5** (snap 0.80) | cage bridge; 16 and 100 mm rods not printed |
-  | M3 nut slot, corner first (adjusters) | `nut_fit` **0.2**, `nut_z_fit` **0.26** | M4 not tested: print the coupon |
+  | M3 and M4 nut slots, corner first (adjusters) | `nut_fit` **0.2**, `nut_z_fit` **0.26** | |
   | M3 nut slot opening on the bed face | `rod_nut_clearance` **0.1** | cage cube; 0.2 was a little loose there. The plates keep 0.2 |
   | QM receptor bore | `qm_bore_clearance` **0.4** | the `lens_cage_plate` default is still 0.3: ask before changing it |
   | BQ42 bayonet | `bq_detent` **0.5**; TPU ring lip 0.9, base 0.7, preload 0.6 | |

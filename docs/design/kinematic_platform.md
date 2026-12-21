@@ -1,6 +1,8 @@
 # Design: kinematic platform (`kinematic_platform`)
 
-Status: **agreed with the owner in chat (2026-12-18); implemented in `parts/stages/kinematic_platform.scad` (from a claude.ai chat, 2026-12-18), not printed yet.** Print the nut coupon for M4 first. Read "Found while implementing" at the end: it overrides the numbers above where they differ.
+Status: **agreed with the owner in chat (2026-12-18); implemented in `parts/stages/kinematic_platform.scad` (from a claude.ai chat, 2026-12-18), not printed yet.** The M4 nut coupon is printed and works. Read "Found while implementing" at the end: it overrides the numbers above where they differ.
+
+Print result (owner, 2026-12-21): the M4 nut coupon works well (which station was not reported); `nut_z_fit` 0.26 and `nut_fit` 0.2 stay as the defaults.
 
 A tip/tilt platform on a post, to level something screwed on top of it: first the owner's beamsplitter cubes salvaged from projectors (X-cubes and some PBS, about 20 to 50 mm), held by a system of the owner's, later the 30 mm cage cube. It is the [compact kinematic mount](mirror_mount_kinematic.md) ("the small one", printed and working) laid flat and made larger, with everything that mount taught. Reference: Thorlabs KM100B / KM200B kinematic platform mounts (48.8 mm square, ±4°, M4 tapped holes in the platform).
 
