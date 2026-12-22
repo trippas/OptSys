@@ -46,8 +46,6 @@ floor_t = 2.5; // [1:0.1:6]
 gap = 1; // [0.3:0.1:4]
 // Material on each side of the captive nut in the bridge
 bridge_wall = 1.5; // [0.8:0.1:4]
-// Extra clearance of the nut slot
-nut_clearance = 0.2; // [0:0.05:1]
 // Edge chamfer (also opens the hole entries)
 chamfer = 0.4; // [0:0.1:1.5]
 
@@ -64,6 +62,7 @@ engrave = 0.6; // [0.2:0.1:1.5]
 show_rods = true;
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 $fn = 96;
 eps = 0.01;
 screw = "M3";
@@ -80,13 +79,13 @@ n = len(cells);
 function has_screw(c) = c[0] != "hole";
 function half_cut(c) = c[0] == "v" ? rod_seat_v_halfwidth(rod_d, c[1]) : r + c[1] / 2;
 function depth(c) = c[0] == "v" ? rod_seat_v_depth(rod_d, c[1]) : r + c[1] / 2;
-function cell_w(c) = 2 * max(half_cut(c), has_screw(c) ? nut_af(screw) / 2 + nut_clearance / 2 + 0.8 : 0) + 2 * wall;
+function cell_w(c) = 2 * max(half_cut(c), has_screw(c) ? nut_af(screw) / 2 + nut_fit / 2 + 0.8 : 0) + 2 * wall;
 function x0(i) = i == 0 ? 0 : x0(i - 1) + cell_w(cells[i - 1]);
 function cx(i) = x0(i) + cell_w(cells[i]) / 2;
 function label(c) = c[0] == "round" ? str("R", c[1]) : c[0] == "v" ? str("V", c[1]) : str(c[1]);
 
 total_l  = x0(n);
-bridge_t = nut_t(screw) + nut_clearance + 2 * bridge_wall;
+bridge_t = nut_t(screw) + nut_fit + 2 * bridge_wall;
 y_cav    = r + gap;                       // bottom of the screw bridge
 y_top    = y_cav + bridge_t;
 y_nut    = y_cav + bridge_t / 2;
@@ -126,7 +125,7 @@ module coupon() {
             // screw hole along Y (round, horizontal)
             translate([cx(i), y_cav - 1, block_t / 2]) rotate([-90, 0, 0])
                 cylinder(d = clearance_d(screw), h = bridge_t + 2);
-            captive_nut_slot_y([cx(i), y_nut, block_t / 2], nut_af(screw), nut_t(screw), block_t, nut_clearance);
+            captive_nut_slot_y([cx(i), y_nut, block_t / 2], nut_af(screw), nut_t(screw), block_t, nut_fit);
         }
         if (label_h > 0) for (i = [0:n - 1]) {
             s = label(cells[i]);

@@ -54,8 +54,6 @@ jaw_w = 3; // [2:0.1:8]
 clamp_hole_d = 0; // [0:0.05:6]
 // Depth of the counterbore for the clamp screw head in the outer faces (0 = head height, head flush: M4 4, M3 3)
 clamp_cb_depth = 0; // [0:0.1:6]
-// Clearance added to across-flats and thickness of the clamp nut slots
-nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Post screw] */
 // Travel of the post screw slot to each side, along X
@@ -83,6 +81,7 @@ $fn = 96;
 chamfer_steps = 5;
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 screw = standard == "16mm" ? "M3" : "M4";   // clamp screws
 post_screw = "M4";                           // into the post's M4 top
@@ -104,7 +103,7 @@ ccb_depth = clamp_cb_depth > 0 ? clamp_cb_depth : clamp_head[1];
 // clamp screw (along X, 1 mm of wall below the seat) and nut slot (nut
 // standing on a corner, flats toward +-Y, open on the top face)
 clamp = split_clamp(s, rod_d, seat_clearance, lip_h, lip_chamfer, lip_land, split_w, hinge_t, jaw_w,
-                    arc_drop, hole_d, clamp_head[0], ccb_depth, n_af, n_t, nut_clearance, wall);
+                    arc_drop, hole_d, clamp_head[0], ccb_depth, n_af, n_t, nut_fit, wall);
 function cl(key) = split_clamp_get(clamp, key);
 sx      = cl("sx");                  // rod axis x (right rod; left is mirrored)
 sy      = cl("sy");                  // rod axis y

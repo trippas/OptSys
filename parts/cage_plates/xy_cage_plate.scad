@@ -138,8 +138,6 @@ pusher_l = 5; // [3:0.1:12]
 pusher_fit = 0.2; // [0:0.05:0.6]
 // Ball socket in the pusher tip: diameter = ball + this (0: printed holes come out small, so the ball presses in; or glue it)
 ball_fit = 0; // [-0.3:0.05:0.3]
-// Fit of the M4 / adjuster nuts in their slots (added to across-flats, across-corners and thickness)
-adj_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Plunger] */
 // Compression spring outer diameter (it sits in a hole in the back of the pusher)
@@ -156,16 +154,12 @@ post_h = 23.5; // [15:0.01:40]
 post_nut_depth = 3.5; // [2:0.1:10]
 // Stud hole (M4: 4.5 = clearance)
 post_hole_d = 4.5; // [3:0.05:6]
-// Fit of the M4 post nut in its slot
-post_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Rods] */
 // Diametral play of the rod in its seat: how far the set screw travels before it locks
 rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it)
 rod_v_angle = 100; // [60:1:150]
-// Fit of the M3 set screw nuts in their slots
-rod_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Plate] */
 // Corner radius of the outline
@@ -183,6 +177,7 @@ thread_fn = 180;
 thread_zres = 16;
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 T = 10;                     // plate thickness
 min_wall = 1.2;             // between cuts, around the nuts
@@ -297,8 +292,8 @@ r_sh     = z_sh + k_sh;
 ap      = adjuster_size(adjuster);
 pitch   = adjuster_pitch(adjuster);
 A_ANG   = [90 + adjuster_angle, 90 - adjuster_angle + 360];   // 200, 340
-a_w     = nut_ac(nut_af(ap)) + adj_nut_clearance;
-a_t     = nut_t(ap) + adj_nut_clearance;
+a_w     = nut_ac(nut_af(ap)) + nut_fit;
+a_t     = nut_t(ap) + nut_fit;
 a_in    = r_be;
 a_out   = a_in + a_t;
 a_end   = a_out + nut_end_wall;
@@ -312,8 +307,8 @@ per_turn = pitch / sin(axes_angle);
 force_adj = 1 / (2 * cos(180 - adjuster_angle));  // adjuster force / spring force
 
 // plunger (90 deg): spring from the pusher hole floor to the cap screw tip
-p_w      = nut_ac(nut_af(plunger_screw)) + adj_nut_clearance;
-p_t      = nut_t(plunger_screw) + adj_nut_clearance;
+p_w      = nut_ac(nut_af(plunger_screw)) + nut_fit;
+p_t      = nut_t(plunger_screw) + nut_fit;
 seat_c   = back_c - spring_hole_h;                // spring seat, carrier centered
 tip_c    = seat_c + spring_free_l - spring_preload;
 pl_len   = screw_len(backout_min + p_t + nut_end_wall);
@@ -333,14 +328,14 @@ W_boss = 2 * max(W / 2, a_end * cos(A_ANG[1]) - boss_w / 2 * sin(A_ANG[1]));   /
 function rod_u(q) = q[1] > 0 ? [q[0], 0] : [0, -1];
 function rod_a(q) = atan2(rod_u(q)[1], rod_u(q)[0]);
 function rod_face(q) = q[1] > 0 ? W / 2 - sx : post_h - sx;   // rod axis to the face it enters
-g = rod_grub_slot(rod_d, rod_play, rod_screw, rod_nut_clearance);
-grub_min = g[1] - rod_nut_clearance / 2 - rod_d / 2;
+g = rod_grub_slot(rod_d, rod_play, rod_screw, nut_fit);
+grub_min = g[1] - nut_fit / 2 - rod_d / 2;
 grub_side = screw_len_fit(grub_min, rod_face([1, 1]) - rod_d / 2, set_screw_lengths());
 grub_base = screw_len_fit(grub_min, rod_face([1, -1]) - rod_d / 2, set_screw_lengths());
 
 // post mount
-pp_w     = nut_ac(nut_af(post_nut)) + post_nut_clearance;
-pp_d     = nut_t(post_nut) + post_nut_clearance;
+pp_w     = nut_ac(nut_af(post_nut)) + nut_fit;
+pp_d     = nut_t(post_nut) + nut_fit;
 post_ny  = -post_h + post_nut_depth;
 post_top = post_ny + pp_d / 2;                    // slot face toward the axis
 post_hole_end = post_ny;                          // the hole stops at the nut: a set screw bottoms on the wall behind it
@@ -382,7 +377,7 @@ wall_post_pocket = -post_top - pocket_r;
 wall_rod_nut_side = W / 2 - (sx + g[1]);
 wall_rod_nut_base = post_h - (sx + g[1]);
 wall_rod_base     = post_h - sx - hole_r;
-wall_nut_floor = min(z_b - (nut_af(ap) + adj_nut_clearance) / 2, z_b - (nut_af(plunger_screw) + adj_nut_clearance) / 2);
+wall_nut_floor = min(z_b - (nut_af(ap) + nut_fit) / 2, z_b - (nut_af(plunger_screw) + nut_fit) / 2);
 wall_center   = r_neck - center_r;
 
 // ---------------------------------------------------------------------
@@ -475,9 +470,9 @@ module plate2d() {
 module channel(n_in, size, end, spring) {
     translate([pocket_r - 1, 0, z_b]) rotate([0, 90, 0]) cylinder(d = bore_d, h = r_be - pocket_r + 1, $fn = 48);
     if (spring) translate([r_be - eps, 0, z_b]) rotate([0, 90, 0]) cylinder(d = spring_hole_d, h = n_in - r_be + 2 * eps, $fn = 32);
-    nc = n_in + (nut_t(size) + adj_nut_clearance) / 2;
+    nc = n_in + (nut_t(size) + nut_fit) / 2;
     translate([nc, 0, z_b]) rotate([0, 90, 0]) cylinder(d = clearance_d(size), h = end - nc + 1, $fn = 32);
-    captive_nut_slot_flat([nc, 0, z_b], "x", nut_af(size), nut_t(size), T, adj_nut_clearance);
+    captive_nut_slot_flat([nc, 0, z_b], "x", nut_af(size), nut_t(size), T, nut_fit);
 }
 
 module plate() {
@@ -488,13 +483,13 @@ module plate() {
         translate([0, 0, -1]) cylinder(r = lip_r, h = T + 2, $fn = 180);
         // rods: V seat, set screw, captive nut open on the front face
         for (q = QUADS) translate(sx * q) rotate(rod_a(q) - 90)
-            rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, rod_nut_clearance, -1, T, T / 2, T, rod_face(q) + 1);
+            rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, nut_fit, -1, T, T / 2, T, rod_face(q) + 1);
         // plunger and adjusters
         rotate(90) channel(pl_in, plunger_screw, pl_end, true);
         for (a = A_ANG) rotate(a) channel(a_in, ap, a_end, false);
         // post: stud hole and captive nut
         translate([0, -post_h - 1, T / 2]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_hole_end + post_h + 1, $fn = 48);
-        captive_nut_slot_flat([0, post_ny, T / 2], "y", nut_af(post_nut), nut_t(post_nut), T, post_nut_clearance);
+        captive_nut_slot_flat([0, post_ny, T / 2], "y", nut_af(post_nut), nut_t(post_nut), T, nut_fit);
     }
 }
 

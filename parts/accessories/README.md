@@ -43,9 +43,9 @@ Holds a laser pointer, a laser diode module or any cylinder on a post (Thorlabs 
 
 | Part | Groups |
 |---|---|
-| Post collar | Output (`part`, `show_dims`) → Post (`post_d`, `bore_clearance`) → Clamp (`clamp_screw`, `slit_w`, `nut_clearance`) → Shape (`collar_h`, `ring_wall`, `edge_chamfer`) |
+| Post collar | Output (`part`, `show_dims`) → Post (`post_d`, `bore_clearance`) → Clamp (`clamp_screw`, `slit_w`) → Shape (`collar_h`, `ring_wall`, `edge_chamfer`) |
 | Cable clip | Output → Rod (`rod_d`, `rod_grip`, `rod_snap`) → Cables (`cable_d`, `cables`, `cable_clearance`, `cable_snap`) → Shape (`clip_w`, `snap_wall`, `neck`, `mouth_chamfer`, `edge_chamfer`) |
-| V clamp | Output (`part`: assembly, base, bar, both) → Cylinder (`cyl_min`, `cyl_max`, `cyl_d`) → Clamp (`clamp_screw`, `nut_clearance`) → Shape (`block_l`, `bar_t`, `edge_chamfer`) → Post (`post_mount`, `post_hole_d`) |
+| V clamp | Output (`part`: assembly, base, bar, both) → Cylinder (`cyl_min`, `cyl_max`, `cyl_d`) → Clamp (`clamp_screw`) → Shape (`block_l`, `bar_t`, `edge_chamfer`) → Post (`post_mount`, `post_hole_d`) |
 
 ## To test
 

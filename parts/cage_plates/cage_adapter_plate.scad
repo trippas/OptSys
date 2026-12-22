@@ -53,8 +53,6 @@ bore_chamfer = 0.5; // [0:0.1:2]
 rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it)
 rod_v_angle = 100; // [60:1:150]
-// Fit of the M3 set screw nuts in their slots: clearance added to across-flats, across-corners and thickness. Lower it if the nuts are loose (0.1, 0.05), raise it if they don't go in
-rod_nut_clearance = 0.2; // [0:0.05:0.5]
 // Wall between a nut and the arm's flank: the wall that carries the screw load (the nut slot is open toward the rod). Not below 1
 nut_wall = 1.2; // [1:0.1:3]
 
@@ -65,8 +63,6 @@ post_mount = "none"; // [none:None, bottom:Tab at the bottom (M4 nut)]
 post_h = 0; // [0:0.5:80]
 // Stud hole (M4: 4.5 = clearance)
 post_hole_d = 4.5; // [3:0.05:6]
-// Fit of the M4 post nut in its slot: clearance added to across-flats, across-corners and thickness
-post_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Outline] */
 // Plate thickness (0 = 10 when the rods go through, 16 when they are blind: 8 mm of seat for each cage)
@@ -86,6 +82,7 @@ $fn = 96; // [24:4:192]
 chamfer_steps = 5; // [1:1:10]
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 wall = 0.8;                 // minimum wall between cuts
 min_wall = 2;               // rod holes closer than this: blind rods
@@ -117,7 +114,7 @@ hub_r   = bore / 2 + hub_wall;
 n_af = nut_af(rod_screw);
 // nut slot along the screw, from the rod centre: [rod side, face side, width
 // across the screw (across corners), height (across flats), half slit]
-G     = [for (d = RD) rod_grub_slot(d, rod_play, rod_screw, rod_nut_clearance, rod_gap, sliver)];
+G     = [for (d = RD) rod_grub_slot(d, rod_play, rod_screw, nut_fit, rod_gap, sliver)];
 slot_w = G[0][2];
 
 // Arms: hull of a circle of radius R1 on the axis and R2 around the outer
@@ -156,7 +153,7 @@ ZS = through ? [T / 2, T / 2] : [T / 4, 3 * T / 4];
 
 // set screws: flush with the flank (measured at the screw axis), at least through the nut
 GRUB_MAX = [for (i = [0:1]) arm_hw(R[i]) - RD[i] / 2];
-GRUB_MIN = [for (i = [0:1]) G[i][1] - rod_nut_clearance / 2 - RD[i] / 2];
+GRUB_MIN = [for (i = [0:1]) G[i][1] - nut_fit / 2 - RD[i] / 2];
 GRUB     = [for (i = [0:1]) screw_len_fit(GRUB_MIN[i], GRUB_MAX[i], set_screw_lengths())];
 // walls: nut to the flank (at the slot's outer corner, where the arm is narrowest), to the bore
 WALL_FLANK = [for (i = [0:1]) arm_hw(R[i] + slot_w / 2) - G[i][1]];
@@ -176,8 +173,8 @@ function world_poly(a, P) = [for (p = P) arm_pt(a, p)];
 // post mount: tab under the hub, M4 nut 3.5 from the base face
 post = post_mount == "bottom";
 p_af = nut_af(post_nut); p_t = nut_t(post_nut);
-post_w = nut_ac(p_af) + post_nut_clearance;
-post_d = p_t + post_nut_clearance;
+post_w = nut_ac(p_af) + nut_fit;
+post_d = p_t + nut_fit;
 // the tab carries the whole post face
 tab_hw = max(post_w / 2 + 2.5, post_dia / 2 + 0.5);
 // post nut slot and stud hole (2D, for the wall checks), base face at y = -h
@@ -205,7 +202,7 @@ POST_W = post ? post_walls(ph) : [1e9, 1e9];
 // ---------------------------------------------------------------------
 assert(standard_a != standard_b, "standard_a and standard_b are the same standard: pick two different ones");
 // nut slot floor: 0.6 under the nut (through: nut at T / 2; blind: at T / 4 from each face)
-t_min_nut = (through ? 1 : 2) * (n_af + rod_nut_clearance + 1.2);
+t_min_nut = (through ? 1 : 2) * (n_af + nut_fit + 1.2);
 assert(T >= t_min_nut, str("plate_t_set is too thin for the rod screw nuts: use at least ", ceil(t_min_nut * 2) / 2));
 assert(through || T / 2 >= 6, "plate_t_set is too thin for blind rods: each cage needs 6 mm of seat (plate_t_set >= 12)");
 assert(wall_bore >= wall, str("The bore comes too close to the inner rods (wall ", fmt2(wall_bore), " mm, needs ", wall, "): reduce bore_d"));
@@ -217,7 +214,7 @@ assert(!post || post_h_auto != undef || post_h > 0, "No post_h keeps the post nu
 assert(!post || ph >= post_h_min - eps, str("post_h is too small: the base face must stay below the bore, the post nut and the lower arms. Use post_h >= ", post_h_auto, " (or 0)"));
 assert(!post || POST_W[0] >= post_bore_wall, str("post_h is too small: the post nut comes ", fmt2(POST_W[0]), " mm from the bore (needs ", post_bore_wall, "). Use post_h >= ", post_h_auto));
 assert(!post || POST_W[1] >= post_wall, str("The post nut or stud hole comes ", fmt2(POST_W[1]), " mm from the rod seats or set screw holes of the lower arms (needs ", post_wall, "): use post_h = 0 (", post_h_auto, ")"));
-assert(!post || T / 2 - (p_af + post_nut_clearance) / 2 >= 0.6, "The plate is too thin for the post nut: increase plate_t_set");
+assert(!post || T / 2 - (p_af + nut_fit) / 2 >= 0.6, "The plate is too thin for the post nut: increase plate_t_set");
 
 // ---------------------------------------------------------------------
 // Summary
@@ -260,9 +257,9 @@ module seat_cut(i) {
     reach = screw_reach(i);
     translate([R[i], 0]) rotate(SIG[i] > 0 ? 0 : 180)
         if (through || i == 1)
-            rod_grub_seat_cut(RD[i], rod_v_angle, rod_play, rod_screw, rod_nut_clearance, Z0[i], Z1[i], ZS[i], T, reach, rod_gap, sliver, eps);
+            rod_grub_seat_cut(RD[i], rod_v_angle, rod_play, rod_screw, nut_fit, Z0[i], Z1[i], ZS[i], T, reach, rod_gap, sliver, eps);
         else // blind, back set: the slots open on the back face (z = 0)
-            mirror([0, 0, 1]) rod_grub_seat_cut(RD[i], rod_v_angle, rod_play, rod_screw, rod_nut_clearance, -Z1[i], 0, -ZS[i], 0, reach, rod_gap, sliver, eps);
+            mirror([0, 0, 1]) rod_grub_seat_cut(RD[i], rod_v_angle, rod_play, rod_screw, nut_fit, -Z1[i], 0, -ZS[i], 0, reach, rod_gap, sliver, eps);
 }
 
 module bore_cut() {
@@ -273,7 +270,7 @@ module bore_cut() {
 
 module post_cut() {
     translate([0, base_y - 1, T / 2]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_ny - base_y + 1, $fn = 48);
-    captive_nut_slot_flat([0, post_ny, T / 2], "y", p_af, p_t, T, post_nut_clearance);
+    captive_nut_slot_flat([0, post_ny, T / 2], "y", p_af, p_t, T, nut_fit);
 }
 
 module adapter_plate() {

@@ -8,7 +8,6 @@
             "clamp_screw": "M3",
             "collar_h": 10,
             "edge_chamfer": 0.2,
-            "nut_clearance": 0.2,
             "part": "assembly",
             "post_d": 10,
             "ring_wall": 4,

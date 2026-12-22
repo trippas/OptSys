@@ -81,16 +81,12 @@ post_h = 22; // [18:0.01:30]
 post_nut_depth = 3.5; // [2:0.1:10]
 // Stud hole diameter
 post_hole_d = 4.5; // [3:0.05:6]
-// Post nut slot clearance (across flats and thickness)
-post_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Rods] */
 // Diametral play of the rods in their seats
 rod_play = 0.15; // [0.05:0.05:1]
 // V seat angle
 rod_v_angle = 100; // [60:1:150]
-// Rod and preload nut slot clearance
-rod_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Plate] */
 // Plate thickness along the axis (the carrier length comes from the drive: the plate must stay behind the carrier front face)
@@ -112,6 +108,7 @@ thread_fn = 180; // [36:12:360]
 thread_zres = 16; // [4:1:32]
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 T = plate_t;
 min_wall = 1.2;             // between cuts, around the nuts
@@ -164,12 +161,12 @@ dv     = vd - gc;                                 // V depth in the carrier
 k6 = coarse_P / (coarse_P - fine_P);              // screw travel / carrier travel (in the plate)
 k4 = fine_P / (coarse_P - fine_P);                // screw travel / carrier travel (in the carrier)
 per_turn = coarse_P - fine_P;
-t6  = nut_t(coarse) + post_nut_clearance;         // nut slots, along Z
-t4  = nut_t(fine) + post_nut_clearance;
-af6 = nut_af(coarse) + post_nut_clearance;
-af4 = nut_af(fine) + post_nut_clearance;
-ac6 = nut_ac(nut_af(coarse)) + post_nut_clearance;
-ac4 = nut_ac(nut_af(fine)) + post_nut_clearance;
+t6  = nut_t(coarse) + nut_fit;         // nut slots, along Z
+t4  = nut_t(fine) + nut_fit;
+af6 = nut_af(coarse) + nut_fit;
+af4 = nut_af(fine) + nut_fit;
+ac6 = nut_ac(nut_af(coarse)) + nut_fit;
+ac4 = nut_ac(nut_af(fine)) + nut_fit;
 guide6_d = screw_d(coarse) + 0.2;                 // M6 guide holes in the plate walls
 // rotation stop: real nut corners (ISO 4032 e min ~ 0.96 x the sharp hexagon) below the slot floor
 m4_bite = 0.96 * nut_ac(nut_af(fine)) / 2 - af4 / 2;
@@ -215,15 +212,15 @@ z_g0  = z_cb + end_wall + dv;
 tube_l = floor((z_g1 - z_g0 - 0.3) * 2) / 2;
 
 // flexure on the right: V block on two blades, slot behind, M3 set screw
-g = rod_grub_slot(rod_d, rod_play, rod_screw, rod_nut_clearance);
+g = rod_grub_slot(rod_d, rod_play, rod_screw, nut_fit);
 rod_reach = max(hole_r, g[2] / 2);                // rod cuts toward the X axis
 Lb    = floor((sx - rod_reach - min_wall) * 2) / 2;  // blades end (|y|)
 yb    = vh + 0.5;                                 // block half height
 x_in  = tube_x + gc;                              // pocket edge at the tubes
 xb    = tube_x + flexure_gap + vd + block_back;   // block back face
 blade_l = Lb - yb;
-t3    = nut_t(flex_screw) + rod_nut_clearance;
-ac3   = nut_ac(nut_af(flex_screw)) + rod_nut_clearance;
+t3    = nut_t(flex_screw) + nut_fit;
+ac3   = nut_ac(nut_af(flex_screw)) + nut_fit;
 x_n3  = xb + slot_w;                              // M3 nut slot, open into the slot behind the block
 x_r   = x_n3 + t3 + 1.5;                          // right face of the bulge
 bulge_hw = ceil((ac3 / 2 + min_wall) * 2) / 2;
@@ -233,12 +230,12 @@ strain = 3 * flex_t * (flexure_gap + 0.1) / (blade_l * blade_l);   // fixed-guid
 // rods: set screws through captive nuts from the side faces
 function rod_a(q) = q[0] > 0 ? 0 : 180;
 rod_face = W / 2 - sx;
-grub_min = g[1] - rod_nut_clearance / 2 - rod_d / 2;
+grub_min = g[1] - nut_fit / 2 - rod_d / 2;
 grub_len = screw_len_fit(grub_min, rod_face - rod_d / 2, set_screw_lengths());
 
 // post mount
-pp_w     = nut_ac(nut_af(post_nut)) + post_nut_clearance;
-pp_d     = nut_t(post_nut) + post_nut_clearance;
+pp_w     = nut_ac(nut_af(post_nut)) + nut_fit;
+pp_d     = nut_t(post_nut) + nut_fit;
 post_ny  = -post_h + post_nut_depth;
 post_top = post_ny + pp_d / 2;
 post_stop = post_top + post_h;                    // base face to the wall behind the nut
@@ -268,7 +265,7 @@ assert(s_hi >= s_lo, str("The screw step cannot stay between the M6 nut and the 
 assert(z_g1 - z_g0 >= 8, "The tube grooves are too short: use a longer spring");
 assert(z_cf - travel >= T + 0.5, str("The carrier front face goes ", fmt2(T + 0.5 - (z_cf - travel)), " mm too deep into the plate at the back end of the travel (the objective shoulder must stay outside): reduce plate_t or use a longer spring"));
 assert(m6_front_wall >= 2 * layer_h + 0.5 && tongue_wall >= 2 * layer_h + 0.5, "The walls over the nut slots are too thin for the two bridging layers: reduce layer_h");
-assert(m4_bite >= 0.25, str("The M4 nut slot floor stops its corners only ", fmt2(m4_bite), " mm (needs 0.25): reduce post_nut_clearance"));
+assert(m4_bite >= 0.25, str("The M4 nut slot floor stops its corners only ", fmt2(m4_bite), " mm (needs 0.25)"));
 assert(wall_m6_pocket >= min_wall - eps, "The M6 nut comes too close to the carrier pocket");
 assert(wall_blade_rod >= min_wall - eps, "The flexure blades come too close to the rod seats");
 assert(post_h >= post_h_min - eps, str("post_h ", post_h, " is too small: the post nut comes ", fmt2(wall_post_pocket), " mm from the carrier pocket (needs ", min_wall, "). Smallest post_h ", fmt2(post_h_min)));
@@ -338,7 +335,7 @@ module plate() {
         translate([xb, -Lb, -1]) cube([slot_w, 2 * Lb, T + 2]);
         // preload set screw and its captive nut (open on the front face)
         translate([xb - eps, 0, T / 2]) rotate([0, 90, 0]) cylinder(d = clearance_d(flex_screw), h = x_r - xb + 1, $fn = 32);
-        captive_nut_slot_flat([x_n3 + t3 / 2 - eps, 0, T / 2], "x", nut_af(flex_screw), nut_t(flex_screw), T, rod_nut_clearance);
+        captive_nut_slot_flat([x_n3 + t3 / 2 - eps, 0, T / 2], "x", nut_af(flex_screw), nut_t(flex_screw), T, nut_fit);
         // M6 nut: flats toward +-Y, slot open to the top of the boss; screw hole
         translate([-ac6 / 2, screw_y - m6_floor, z_n6]) cube([ac6, boss_top, t6]);
         // its roof (the face the nut bears on) bridges across X: two bridging layers of the guide hole
@@ -347,10 +344,10 @@ module plate() {
         translate([0, screw_y, -1]) cylinder(d = guide6_d, h = z_w + 2, $fn = 48);
         // rods: V seat, set screw from the side face, captive nut open on the front face
         for (q = QUADS) translate(sx * q) rotate(rod_a(q) - 90)
-            rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, rod_nut_clearance, -1, T, T / 2, T, rod_face + 1);
+            rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, nut_fit, -1, T, T / 2, T, rod_face + 1);
         // post: stud hole (stops at the nut) and captive nut
         translate([0, -post_h - 1, T / 2]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_ny + post_h + 1, $fn = 48);
-        captive_nut_slot_flat([0, post_ny, T / 2], "y", nut_af(post_nut), nut_t(post_nut), T, post_nut_clearance);
+        captive_nut_slot_flat([0, post_ny, T / 2], "y", nut_af(post_nut), nut_t(post_nut), T, nut_fit);
     }
 }
 

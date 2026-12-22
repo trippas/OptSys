@@ -70,7 +70,7 @@ To take the tube out: back the screw off 2 turns and hook the tube end through t
 | Rotor seat | `rotor_seat` (v, groove), `v_angle` 90, `tube_play` 0.3 |
 | PTFE tube | `tube_d` 4, `seat_d` 4.4 |
 | Coverslip | `cs_d` 25 (12 to 27), `cs_t` 0.17, `ridge_h` 0.4, `spring_preload` 0.25, `leaf_t` 0.6 |
-| Ring and lock | `boss_r` 25, `boss_w` 9.2, `nut_clearance` 0.2 |
+| Ring and lock | `boss_r` 25, `boss_w` 9.2 |
 | Knob | `knob_ribs` 48, `knob_h` 5.5 |
 
 The asserts check the PTFE seat (larger than the tube, opening smaller), the walls around the rotor lock nut (1.32 each side, 1.45 of floor above the cube face, 1.2 to the loading hole), the boss and the ring against the cube's rod and port lock set screws and its QM39 lock nut, the V against the knob, the stock screw lengths, that the coverslip and its frame stay under the rotor stem, and that the coverslip leaves room for the side ridges and springs.

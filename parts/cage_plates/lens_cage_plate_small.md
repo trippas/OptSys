@@ -86,7 +86,7 @@ The ring thread's entry chamfer at the front face is 0.6, reduced where the wall
 
 Flat, back face (lens seat) on the bed, single material (PLA / PETG). Drop the nuts into their slots from the front face before inserting the screws.
 
-Nut fit: `rod_nut_clearance` (M3 set screw nuts, group Rod clamp) and `post_nut_clearance` (M4 post nut, group Post mount), 0.2 by default, added to the nut's across-flats, across-corners and thickness. If the nuts are loose, try 0.1 or 0.05; raise it if they don't go in.
+Nut fit: the OptSys one, `nut_fit()` (0.2) in `lib/hardware.scad`, for the M3 set screw nuts and the M4 post nut; added to the nut's across-flats, across-corners and thickness.
 
 ## Presets
 

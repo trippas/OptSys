@@ -54,7 +54,7 @@ For the defaults (`adjuster` M4; the console prints the lengths for the current 
 
 - **Output:** `part` (`assembly`, `body`, `plate`, `nut_coupon`), `section` (through B and P, or through the post axis), `show_dims`.
 - **Platform:** `size` (56; 40 to 80).
-- **Adjusters:** `adjuster` (`M4`, `M3`), `seats`, `ball`, `nut_z_fit`, `nut_fit`, `knob_l`, `flat_w`, `flat_t`.
+- **Adjusters:** `adjuster` (`M4`, `M3`), `seats`, `ball`, `nut_z_fit`, `knob_l`, `flat_w`, `flat_t`.
 - **Spring:** `pin_d`, `pin_l`, `spring_hole_d`, `spring_preload`.
 - **Body and plate:** `body_t` (13, the least for M4; 11.4 with M3; the console gives it), `plate_t` (10, the least for the M6 nut on top), `gap` (1.6: three layers of plate under the B rod holes; more thins that skin), `corner_r`, `edge_chamfer`.
 - **Quality:** `layer_h` (the nut slots are snapped to it).

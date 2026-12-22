@@ -41,8 +41,6 @@ cyl_d = 15; // [3:0.5:80]
 /* [Clamp] */
 // Clamp screws (stock cap screws, with OptSys thumbscrew knobs or plain heads)
 clamp_screw = "M4"; // [M3:M3, M4:M4]
-// Fit of the nuts (clamp and post) in their slots: clearance added to across-flats, across-corners and thickness
-nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Shape] */
 // Block length along the cylinder
@@ -64,6 +62,7 @@ $fn = 96;
 chamfer_steps = 5;
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 v_angle  = 100;                 // OptSys V (rod_v_angle)
 gap_min  = 0.5;                 // base to bar at cyl_min
@@ -89,10 +88,10 @@ gap   = function(d) k * d - 2 * h;                  // base face to bar face
 hole_d = clearance_d(clamp_screw);
 n_af  = nut_af(clamp_screw); n_t = nut_t(clamp_screw); n_ac = nut_ac(n_af);
 xs    = max(vhw + hole_d / 2 + wall, cyl_max / 2 + cyl_gap + screw_d(clamp_screw) / 2);   // clamp screws at +-xs
-nslot_w = n_ac + nut_clearance; nslot_t = n_t + nut_clearance;
+nslot_w = n_ac + nut_fit; nslot_t = n_t + nut_fit;
 W2    = xs + nslot_w / 2 + side_wall;               // half width of both pieces
 p_af  = nut_af(post_nut); p_t = nut_t(post_nut);
-pslot_t = p_t + nut_clearance;
+pslot_t = p_t + nut_fit;
 below = post_mount ? post_nut_depth + pslot_t / 2 + 1.5 : 3;    // base under the V apex
 // heights (y), use frame: cylinder of cyl_d centred at the origin
 y_apex = -k * cyl_d / 2;                            // base V apex
@@ -104,7 +103,7 @@ bar_h  = h + bar_t;
 nut_y  = y_face - nut_top - nslot_t / 2;            // clamp nut centres (y)
 // walls
 wall_nut_v = let(d = y_face - (nut_y + nslot_t / 2)) (xs - nslot_w / 2) - (vhw - d * tan(ha)); // nut slot to V flank
-wall_nut_floor = block_l / 2 - (n_af + nut_clearance) / 2;
+wall_nut_floor = block_l / 2 - (n_af + nut_fit) / 2;
 // screws: head on the bar top, through the nut and 1 past it at cyl_max
 screw_min = bar_h + gap(cyl_max) + nut_top + nslot_t + 1;
 screw_l   = screw_len(screw_min);
@@ -167,11 +166,11 @@ module base_piece() {
         for (x = [-xs, xs]) {
             // clamp screw hole, through the base (long screws pass at small diameters)
             translate([x, y_bot - 1, block_l / 2]) rotate([-90, 0, 0]) cylinder(d = hole_d, h = base_h + 2, $fn = 48);
-            captive_nut_slot_flat([x, nut_y, block_l / 2], "y", n_af, n_t, block_l, nut_clearance);
+            captive_nut_slot_flat([x, nut_y, block_l / 2], "y", n_af, n_t, block_l, nut_fit);
         }
         if (post_mount) {
             translate([0, y_bot - 1, block_l / 2]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_nut_depth + 1, $fn = 48);
-            captive_nut_slot_flat([0, y_bot + post_nut_depth, block_l / 2], "y", p_af, p_t, block_l, nut_clearance);
+            captive_nut_slot_flat([0, y_bot + post_nut_depth, block_l / 2], "y", p_af, p_t, block_l, nut_fit);
         }
     }
 }

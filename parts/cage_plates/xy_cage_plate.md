@@ -55,10 +55,10 @@ Assembly: drop the nuts into their slots from the front (rods, adjusters, plunge
 | Travel | `travel` 1 (pocket, carrier, skirt and lip follow from it), `carrier_clear` 0.2 |
 | Carrier | `center` (bore, RMS, custom, lens), `center_d` 18, `custom_thread_d` 20, `custom_thread_pitch` 0.75, `thread_clearance` 0.15, `thread_z_clearance` 0.2, `thread_chamfer` 0.5, `cone_angle` 22, `lip_t` 1.5, `skirt_t` 1.5, `skirt_gap` 0.25 |
 | Lens and retaining ring | `lens_d` 12.7, `lens_edge_t` 3, `lens_shape`, `lens_center_t`, `lens_flat_down`, `lens_fit` 0.2, `lens_ledge` 1.5, `seat_floor` 2, `lens_play` 0.5, `thread_margin` 1.5, `ring_thread_d_set`, `ring_thread_pitch` 1, `ring_thread_clearance` 0.2, `ring_thread_z_clearance` 0.25, `ring_h` 3, `ring_overlap` 1.5, `custom_ring_id` 0, `ring_slot_w`, `ring_slot_d`, `ring_chamfer` 0.5 |
-| Adjusters | `adjuster` (M4, M4 × 0.5, M3), `adjuster_angle` 110, `ball`, `pusher_d` 6, `pusher_l` 5, `pusher_fit` 0.2, `ball_fit` 0, `adj_nut_clearance` 0.2 |
+| Adjusters | `adjuster` (M4, M4 × 0.5, M3), `adjuster_angle` 110, `ball`, `pusher_d` 6, `pusher_l` 5, `pusher_fit` 0.2, `ball_fit` 0 |
 | Plunger | `spring_d` 4, `spring_free_l` 8, `spring_preload` 2 (compression with the carrier centered; it varies ±`travel`) |
-| Post mount | `post_h` 23.5, `post_nut_depth` 3.5, `post_hole_d`, `post_nut_clearance` |
-| Rods | `rod_play` 0.15, `rod_v_angle` 100, `rod_nut_clearance` 0.2 |
+| Post mount | `post_h` 23.5, `post_nut_depth` 3.5, `post_hole_d` |
+| Rods | `rod_play` 0.15, `rod_v_angle` 100 |
 | Plate | `corner_r`, `edge_chamfer` |
 
 The asserts check the skirt overlap at full travel (≥ 0.5), the walls between every cut (rod bores, set screws and nuts, pusher bores, adjuster and plunger nuts, post nut: ≥ 1.2), the pocket to the rods and the post nut, the pusher guidance, where the ball touches the cone, the carrier wall around the center bore, the spring length and the stock screw lengths. For the defaults the thinnest wall is 2.13, between the lower rod bore and the adjuster nut.

@@ -34,8 +34,6 @@ bore_clearance = 0.3; // [0:0.05:1]
 clamp_screw = "M4"; // [M3:M3, M4:M4]
 // Slit width (the screw closes it by about pi x bore_clearance)
 slit_w = 1.5; // [0.8:0.1:3]
-// Fit of the clamp nut in its corner-down slot: clearance added to across-flats and thickness
-nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Shape] */
 // Collar height (the screw axis rises above mid-height if the nut slot needs it: 2 of floor under its corner)
@@ -51,6 +49,7 @@ $fn = 96;
 chamfer_steps = 5;
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 bore_wall = 1.5;                        // screw hole to the bore
 nut_in    = 2;                          // slit face to the nut slot (the nut is pulled against it)
@@ -73,10 +72,10 @@ r_in   = (post_d + bore_clearance) / 2;
 r_out  = r_in + ring_wall;
 // nut slot: corner down (the nut drops in from the top face and wedges in the V
 // of its two lower faces), as wide as the flats along Y
-slot_w  = n_af + nut_clearance;                         // nut slot extent along Y
+slot_w  = n_af + nut_fit;                         // nut slot extent along Y
 slot_ac = nut_ac(slot_w);                               // nut slot extent along Z (corner to corner)
 zs     = max(collar_h / 2, nut_floor_min + slot_ac / 2); // screw axis (z)
-slot_d = n_t + nut_clearance;                           // nut slot extent along X
+slot_d = n_t + nut_fit;                           // nut slot extent along X
 nx0    = slit_w / 2 + nut_in;                           // nut slot, slit side
 nx1    = nx0 + slot_d;                                  // nut slot, outer side
 // screw axis (y): the hole keeps bore_wall to the bore, and the nut slot corner

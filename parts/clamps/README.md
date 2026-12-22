@@ -37,9 +37,9 @@ Assembly: drop the nuts into their slots, start the screws (or thumbscrews) a co
 |---|---|
 | Output | `part` (assembly, body), `section`, `show_dims` |
 | Bores | `bore_a`, `bore_b` |
-| Grip | `rod_play` 0.15, `rod_v_angle` 100, `web` 2, `rod_nut_clearance` 0.2, `nut_wall` 2 |
+| Grip | `rod_play` 0.15, `rod_v_angle` 100, `web` 2, `nut_wall` 2 |
 | Block | `clamp_len` (0 = automatic: 16, 17 with a Ø12.7 bore), `edge_chamfer` 0.5, `bore_chamfer` 0.5 |
 
 ## To test
 
-Not printed yet. `rod_play` 0.15 is the value tested on Ø6 rods; check that the Ø10 post slides in by hand and locks without play. Check that the M4 nuts stay in their slots (`rod_nut_clearance`) and that the rod slides through the horizontal bore B (0.2 more clearance above and below).
+Not printed yet. `rod_play` 0.15 is the value tested on Ø6 rods; check that the Ø10 post slides in by hand and locks without play. Check that the M4 nuts stay in their slots (`nut_fit()`, 0.2) and that the rod slides through the horizontal bore B (0.2 more clearance above and below).

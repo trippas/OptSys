@@ -77,10 +77,10 @@ When cutting first-surface glass, score from the glass side so the coating isn't
 | Standard | `standard` (30 mm) |
 | Ports (QM30) | `qm_bore_clearance` 0.4 (the value that fitted the owner's QM42 adapters; the port bore prints at 45°: check it) |
 | Optic | `optic_shape`, `optic_w_set`, `optic_l_set`, `optic_d_set`, `optic_t` 1, `optic_fit` 0.4, `pad_t` 1, `pad_compression` 0.3, `front_pad_h` 0.3 |
-| Adjusters | `adjuster` M4, `ball`, `kin_x` 24, `kin_y` 21, `tilt_range` 4, `adj_nut_clearance` 0.2, `bushing_d` / `bushing_l` (M6 kit, not measured), `knob_d` 14, `knob_h` 8, `knob_ridges` 18 |
+| Adjusters | `adjuster` M4, `ball`, `kin_x` 24, `kin_y` 21, `tilt_range` 4, `bushing_d` / `bushing_l` (M6 kit, not measured), `knob_d` 14, `knob_h` 8, `knob_ridges` 18 |
 | Springs | `spring_x` −10, `spring_y` 22, `spring_channel_d` 5, `spring_pin_d` 1.5, `spring_pin_z` 22, `spring_preload` 8 |
-| Rods | `rod_depth` 8, `rod_play` 0.15, `rod_v_angle` 100, `rod_wall` 1.5, `rod_nut_clearance` 0.2 |
-| Post mount | `post_mount`, `post_z` 16, `post_nut_depth` 3.5, `post_hole_d` 4.5, `post_nut_clearance` 0.2 |
+| Rods | `rod_depth` 8, `rod_play` 0.15, `rod_v_angle` 100, `rod_wall` 1.5 |
+| Post mount | `post_mount`, `post_z` 16, `post_nut_depth` 3.5, `post_hole_d` 4.5 |
 | Body / Plate | `body_w` 52, `gap` 1.5, `lip_t` 1, `beam_d` 24, `adj_floor` 2, `plate_wall` 1.2, `corner_r` 3 (body edges and plate; above ~3.5 the bottom rounds reach the lower rod nut slots, an assert stops it), `block_fit` 0.2, `washer_d` 12, `washer_t` 1 |
 
 The asserts check every wall between the rod bores and set screws, the ball cones, the spring channels and pins, the post nut and the port lock screws (`min_wall` 1.2), and print the thinnest ones on the console.

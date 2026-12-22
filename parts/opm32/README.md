@@ -77,7 +77,7 @@ To check the fit before printing, set `part = assembly` and `section = true`: th
 ## Hardware
 
 - Knob: M4 screw (in a printed knob, or a thumb screw) with at least 9.3 mm of thread past the ear face, and one M4 nut.
-- Post (optional, `post_mount`): one M4 nut and an M4 × 10 set screw as the stud: it bottoms on the wall behind the nut, 5.1 mm from the base face, and leaves 4.9 mm for the post.
+- Post (optional, `post_mount`): one M4 nut and an M4 × 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 mm for the post.
 - Lens + retaining ring: no hardware; the printed ring holds the lens.
 - QM42 receptor only: M4 × 10 setscrew and one M4 nut for the lock screw.
 
@@ -89,4 +89,4 @@ Flat, z = 0 face on the bed (nut slots open upward), single material (PLA, PETG)
 
 ## Parameters
 
-The Customizer groups go from what you change most to fine geometry: Output, Standard, Optic, Lens and retaining ring, Rod and knob, Post mount, Body, Nut slots, Quality. The asserts say which parameter to change when walls get too thin (nut slots, rod hole, ring, ear).
+The Customizer groups go from what you change most to fine geometry: Output, Standard, Optic, Lens and retaining ring, Rod and knob, Post mount, Body, Quality. The asserts say which parameter to change when walls get too thin (nut slots, rod hole, ring, ear).

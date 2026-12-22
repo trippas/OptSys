@@ -33,7 +33,6 @@
             "lip_chamfer": 0.4,
             "lip_h": 1.5,
             "lip_land": 1,
-            "nut_clearance": 0,
             "part": "mount",
             "post_cb_d": 8,
             "post_floor": 4,

@@ -82,8 +82,6 @@ kin_x = 24; // [15:0.5:35]
 kin_y = 21; // [15:0.5:30]
 // Tilt range each way (sets the screw length and the knob gap)
 tilt_range = 4; // [1:0.5:8]
-// Fit of the adjuster nuts in their pockets (added to across-flats, across-corners and thickness)
-adj_nut_clearance = 0.2; // [0:0.05:0.5]
 // M6x0.25 kit only: bore for the brass bushing (not measured yet: measure it)
 bushing_d = 8; // [3:0.05:16]
 // M6x0.25 kit only: bushing length
@@ -117,8 +115,6 @@ rod_play = 0.15; // [0.05:0.05:1]
 rod_v_angle = 100; // [60:1:150]
 // Wall between the rod bores of the two faces (apex) and from the bores to the bottom face: sets d
 rod_wall = 1.5; // [1:0.1:4]
-// Fit of the M3 set screw nuts in their slots
-rod_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Post mount] */
 // Captive M4 nut in the -Y end face, for an M4 stud into a post
@@ -129,8 +125,6 @@ post_z = 16; // [5:0.5:40]
 post_nut_depth = 3.5; // [2:0.1:10]
 // Stud hole (M4: 4.5 = clearance)
 post_hole_d = 4.5; // [3:0.05:6]
-// Fit of the M4 post nut in its slot
-post_nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Body / Plate] */
 // Body length along Y (the plate is as wide)
@@ -160,6 +154,7 @@ $fn = 64;
 chamfer_steps = 5;
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 r2 = sqrt(2);
 rod_screw = "M3";
@@ -195,8 +190,8 @@ cone_r    = z_c + cone_apex - z_b;                 // body cone radius at the bo
 // Set screw nuts centered between the rod hole and the end face: the rod
 // hole stays closed, and the outer wall (it carries the screw load: the
 // screw pushes the nut outward) is as thick as the inner one.
-rod_nut_wall = ((W / 2 - sx) - hole_r - (nut_t(rod_screw) + rod_nut_clearance)) / 2;
-g        = rod_grub_slot(rod_d, rod_play, rod_screw, rod_nut_clearance, hole_r + rod_nut_wall - rod_d / 2);
+rod_nut_wall = ((W / 2 - sx) - hole_r - (nut_t(rod_screw) + nut_fit)) / 2;
+g        = rod_grub_slot(rod_d, rod_play, rod_screw, nut_fit, hole_r + rod_nut_wall - rod_d / 2);
 dep_slot = rod_depth / 2 + g[3] / 2;
 rod_reach = max(rod_depth + hole_r, dep_slot + g[2] / 2);   // depth + in-plane extent, worst cut
 
@@ -236,9 +231,9 @@ pitch  = adjuster_pitch(adjuster);
 bushed = adjuster_held(adjuster) == "bushing";
 res_A  = adjuster_mrad(pitch, lever_A);
 res_B  = adjuster_mrad(pitch, lever_B);
-a_af = nut_af(ap) + adj_nut_clearance;
-a_ac = nut_ac(nut_af(ap)) + adj_nut_clearance;
-a_t  = nut_t(ap) + adj_nut_clearance;
+a_af = nut_af(ap) + nut_fit;
+a_ac = nut_ac(nut_af(ap)) + nut_fit;
+a_t  = nut_t(ap) + nut_fit;
 z_tip = z_c - br;                                  // adjuster tip on its ball
 z_nt  = z_tip - gap - 0.5;                         // nut (bushing) top: the ball never reaches it
 z_nb  = z_nt - a_t;
@@ -261,9 +256,9 @@ function in_window(p, grow) = optic_in_window(p, win, z_pf, grow);
 
 // block screws (M3 into captive nuts open toward the front, flats toward X):
 // their washers reach over the ends of the backing block
-c_af = nut_af(cover_screw) + adj_nut_clearance;
-c_ac = nut_ac(nut_af(cover_screw)) + adj_nut_clearance;
-c_t  = nut_t(cover_screw) + adj_nut_clearance;
+c_af = nut_af(cover_screw) + nut_fit;
+c_ac = nut_ac(nut_af(cover_screw)) + nut_fit;
+c_t  = nut_t(cover_screw) + nut_fit;
 cover_x = ox + optic_fit / 2 + plate_wall + c_af / 2;
 z_cnb = z_back + adj_floor;                        // block screw nut bottom
 cover_len = screw_len(washer_t + adj_floor + c_t + 0.5);
@@ -299,13 +294,13 @@ tilt_in_B = atan(gap / (W / 2 + kin_y));
 
 // rod set screws: flush with the end face, at least through the nut
 grub_max = W / 2 - sx - rod_d / 2;
-grub_min = g[1] - rod_nut_clearance / 2 - rod_d / 2;
+grub_min = g[1] - nut_fit / 2 - rod_d / 2;
 grub_len = screw_len_fit(grub_min, grub_max, set_screw_lengths());
 
 // post
-p_w  = nut_ac(nut_af(post_nut)) + post_nut_clearance;
-p_af = nut_af(post_nut) + post_nut_clearance;
-p_t  = nut_t(post_nut) + post_nut_clearance;
+p_w  = nut_ac(nut_af(post_nut)) + nut_fit;
+p_af = nut_af(post_nut) + nut_fit;
+p_t  = nut_t(post_nut) + nut_fit;
 post_ny  = -W / 2 + post_nut_depth;
 post_end = post_ny;                  // the hole stops at the nut: a set screw bottoms on the wall behind it
 post_stop = post_nut_depth + p_t / 2; // end face to the wall behind the nut
@@ -334,7 +329,7 @@ BASE_FEATURES = concat(
 // port lock screws: channel and nut slot (as cut by qm_receptor_cut; the slot opens on the cage face)
 PORT_FEATURES =
     [for (sd = [1, -1]) let(n = str("port ", sd > 0 ? "+X" : "-X"), ny = W / 2 - port_nut_depth,
-                             naf = nut_af(lock_screw) + rod_nut_clearance, nt = nut_t(lock_screw) + rod_nut_clearance) each [
+                             naf = nut_af(lock_screw) + nut_fit, nt = nut_t(lock_screw) + nut_fit) each [
         [n, [rect_xz(sd, -cl3 / 2, cl3 / 2, port_zs - cl3 / 2, port_zs + cl3 / 2), [port_R - 1, W / 2]]],
         [n, [rect_xz(sd, -naf / 2, naf / 2, port_zs - nut_ac(nut_af(lock_screw)) / 2 - 0.1, 0), [ny - nt / 2, ny + nt / 2]]]]];
 FEATURES = concat(BASE_FEATURES, PORT_FEATURES);
@@ -442,10 +437,10 @@ module body() {
         for (sd = [1, -1]) face(sd) {
             translate([0, 0, -d - 2]) cylinder(d = beam_d, h = d + 3, $fn = 96);
             // QM30 receptor: bore with its entry chamfer, lock set screw from the +Y end face, captive nut
-            qm_receptor_cut(qm, 0, W / 2, 90, qm_bore_clearance, port_nut_depth, undef, rod_nut_clearance,
+            qm_receptor_cut(qm, 0, W / 2, 90, qm_bore_clearance, port_nut_depth, undef, nut_fit,
                             z_bottom = -port_depth, $fn = 96);
             for (qx = [-1, 1], qy = [-1, 1]) translate([qx * sx, qy * sx, 0]) mirror([0, qy < 0 ? 1 : 0, 0]) {
-                rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, rod_nut_clearance,
+                rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, nut_fit,
                                   -rod_depth, 0, -rod_depth / 2, 0, W / 2 - sx + 1, g[0] - rod_d / 2);
                 // entry chamfer of the rod seat (guides the rod in)
                 translate([0, 0, -entry_chamfer]) drafted_convex(entry_chamfer, entry_chamfer, eps) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_play / 2);
@@ -460,7 +455,7 @@ module body() {
             translate([0, -W / 2 - 1, post_z]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_end + W / 2 + 1, $fn = 48);
             // nut slot open toward the bottom face (drop the nut in before fitting the plate)
             translate([0, post_ny, post_z]) mirror([0, 0, 1])
-                captive_nut_slot_flat([0, 0, 0], "y", nut_af(post_nut), nut_t(post_nut), post_z - z_b, post_nut_clearance);
+                captive_nut_slot_flat([0, 0, 0], "y", nut_af(post_nut), nut_t(post_nut), post_z - z_b, nut_fit);
         }
     }
 }
