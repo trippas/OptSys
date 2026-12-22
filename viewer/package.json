@@ -1,0 +1,18 @@
+{
+  "name": "optsys-viewer",
+  "private": true,
+  "type": "module",
+  "description": "Web viewer: an OptSys part assembled with its hardware",
+  "license": "CERN-OHL-P-2.0",
+  "scripts": {
+    "build": "node build.mjs && node thumbs.mjs",
+    "serve": "node serve.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0",
+    "openscad-wasm": "0.0.4",
+    "playwright-core": "1.50.1",
+    "three": "0.170.0",
+    "three-mesh-bvh": "0.9.0"
+  }
+}

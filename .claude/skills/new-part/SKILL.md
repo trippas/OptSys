@@ -93,6 +93,10 @@ Rules while writing it (see CLAUDE.md for the reasons):
 - Render PNGs from a few angles (and a section if useful) to the scratchpad with the
   OpenSCAD CLI (`--render --imgsize=1200,900 --camera=... --colorscheme=Tomorrow`,
   `-D 'part="assembly"'`) and **look at them** with Read before showing the owner.
+- Part viewer: in `viewer/`, `npm ci`, then `node build.mjs <part> && node thumbs.mjs`
+  prints what it finds (nuts without room, screws through plastic or short of their
+  nut). Hardware the assembly does not draw goes in `viewer_hardware` at the end of
+  the part (`viewer/README.md`).
 - Multimaterial parts: zero-volume intersection between the STLs of each material.
 
 ## 5. Document

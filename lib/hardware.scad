@@ -143,3 +143,14 @@ function _adjuster(name) = OPTSYS_ADJUSTERS[search([str(name)], OPTSYS_ADJUSTERS
 function adjuster_size(name)  = _adjuster(name)[1];
 function adjuster_pitch(name) = _adjuster(name)[2];
 function adjuster_held(name)  = _adjuster(name)[3];
+
+// Hardware of an assembly for the part viewer (viewer/): what the assembly
+// view does not draw. It prints nothing and adds no geometry in OpenSCAD: the
+// viewer sets $viewer and reads the echo. Call it at the end of the part,
+// under `if (part == "assembly")`, in assembly coordinates. Each item is
+// [kind, d, l, point, direction, extra]; kinds and conventions in
+// viewer/README.md. Nuts in hexagonal pockets and what the assembly draws
+// (screws, rods, balls, springs) are found by the viewer: list only what is
+// missing or drawn cut short; an item listed here wins over a drawn one on the
+// same axis.
+module viewer_hardware(items) if (!is_undef($viewer)) echo(HW = items);

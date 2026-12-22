@@ -601,3 +601,10 @@ else {
         bayonet_lugs(BQ);
     }
 }
+
+// Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
+if (part == "assembly") viewer_hardware([
+    for (q = compliant_quads) ["cap", 3, screw_len(screw_len), [q[0] * head_x, q[1] * screw_y, screw_z], [-q[0], 0, 0]],
+    if (magnets_on) for (x = [-1, 1], y = [-1, 1]) each [["mag", magnet_d, magnet_depth, [x * magnet_offset, y * magnet_offset, z_ft - magnet_depth], [0, 0, 1]], ["mag", magnet_d, magnet_depth, [x * magnet_offset, y * magnet_offset, z_fb], [0, 0, 1]]],
+    if (qm_on) ["grub", 4, ceil(qm_screw_len(qm, edge_dist(qm_angle)) / 2) * 2, [0, qm_d(qm) / 2 - qm_groove_depth(qm) + 0.6, qm_zs], [0, 1, 0]]
+]);

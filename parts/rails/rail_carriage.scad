@@ -514,3 +514,8 @@ else {
         }
     }
 }
+
+// Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
+if (part == "assembly") viewer_hardware([
+    for (c = [top_tube, side_tube, v_tube], m = [-1, 1]) ["tube", 4, L, [-L / 2, m * c[0], pz + c[1]], [1, 0, 0]]
+]);

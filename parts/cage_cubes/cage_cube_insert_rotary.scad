@@ -512,3 +512,8 @@ if (part == "assembly") {
     }
     echo("Coupon: left the rings (the same for both seats), right the rotors: V (front, y < 0) and groove (back, y > 0)");
 }
+
+// Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
+if (part == "assembly") viewer_hardware([
+    ["torus", tube_d, tube_rc, [0, 0, seat_zc], [0, 0, 1]]
+]);

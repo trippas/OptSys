@@ -2,6 +2,8 @@
 
 A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, organized like a catalog (in the spirit of Thorlabs, Edmund Optics or Standa). Parts share interface standards (rod spacing, rod diameter, threads, posts, fasteners), so they fit together and, where possible, with commercial components.
 
+**[Open the part viewer](https://trippas.github.io/OptSys/)**: every part assembled with its hardware, in the browser, with nothing to install. It also opens your own `.scad` files. How it works: [`viewer/`](viewer/README.md).
+
 ## Gallery
 
 <table>
@@ -248,6 +250,7 @@ parts/<family>/          one folder per part family
   <part>.json            Customizer presets (same base name)
   README.md              what it is, how to print, hardware
 docs/                    images
+viewer/                  web viewer: a part assembled with its hardware (GitHub Pages)
   scenes/                gallery scenes that combine parts or variants (render.sh)
 ROADMAP.md               pending ideas and the state of each one
 tools/check.sh           compiles every part and preset, fails on errors
@@ -273,6 +276,7 @@ Open parts from their folder inside the repository: they load the library throug
    - A `part` selector (`assembly` for the view, then each printable part).
    - One `echo` summary line (standard, key dimensions, hardware) and `assert()` checks with messages that say which parameter to change.
    - Wrap heavy subtrees in `render()` so the F5 preview keeps working.
+   - The assembly draws its hardware at real length (`%` ghosts or a metal `color()`), so the [part viewer](viewer/README.md) shows and checks it; what it does not draw goes in `viewer_hardware([...])` at the end of the part.
 4. Add a `README.md` and an image, list the part in the table above (Status *Not printed yet*), and run `tools/check.sh`.
 
 ## Editing with VS Code
