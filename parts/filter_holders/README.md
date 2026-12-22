@@ -51,7 +51,7 @@ On the larger cages the rods are far below the axis: use a higher filter or `rai
 | Filter | `filter_w` 23, `filter_h` 23, `filter_t` 1.8, `raise` 0 |
 | Fit | `rib_interference` 0.2 (rounded to layers), `rib_x` 7, `slot_min` 2, `slot_clearance` 0.3 |
 | Clamp | `seat_clearance` 0.1, `lip_h` 1.0, `split_w` 1.0, `hinge_t` 2, `jaw_w` 3 |
-| Shape | `length` 10, `grip` 3.6, `post_hole_d` 4.5, `slot_chamfer` 0.5, `jaw_chamfer` 1, `edge_chamfer` 0.2 |
+| Shape | `length` 10, `grip` 3.6, `post_hole_d` 4.5, `slot_chamfer` 0.5, `jaw_chamfer` 1, `edge_chamfer` 0.2; bottom outer edges rounded r 1 (fixed, `split_clamp_profile2d`) |
 | Quality | `layer_h` 0.16 |
 
 ## Status
