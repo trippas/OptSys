@@ -35,7 +35,7 @@ Flat, **back face (`standard_a`) on the bed**, no supports, 0.16 layers, PETG-CF
 
 ## Customizer
 
-- *Standards:* `standard_a` (back face) and `standard_b` (front face). Presets: `30 mm to 50 mm (EPI cage)`, `30 mm to 60 mm (LCP33)`, `30 mm to 70 mm`.
+- *Standards:* `standard_a` (back face) and `standard_b` (front face). Presets: `30 mm to 50 mm`, `30 mm to 60 mm (LCP33)`, `30 mm to 70 mm`.
 - *Bore:* `bore_d` (0 = from the standards), `bore_chamfer`.
 - *Rod clamp:* `rod_play`, `rod_v_angle`, `rod_nut_clearance` (0.2, as on the small plate; lower it if the nuts are loose), `nut_wall`.
 - *Post mount:* `post_mount`, `post_h`, `post_hole_d`, `post_nut_clearance`.

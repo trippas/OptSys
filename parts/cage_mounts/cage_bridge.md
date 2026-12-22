@@ -4,7 +4,7 @@
 
 ![Cage bridge joining two 30 mm cages](../../docs/cage_bridge.png)
 
-Joins two cages side by side with their axes parallel and their **plates 1 mm apart** (`plate_gap`). The cages can be two 30 mm ones, or two different standards, such as a 30 mm cage with a 60 mm one. It is a rigid bar that snaps onto two rods of each cage, along the rods between the plates, like the owner's EPI separator. Upright it stacks one cage over the other; turned 90° it joins them side by side. Design note: [`docs/design/cage_bridge.md`](../../docs/design/cage_bridge.md).
+Joins two cages side by side with their axes parallel and their **plates 1 mm apart** (`plate_gap`). The cages can be two 30 mm ones, or two different standards, such as a 30 mm cage with a 60 mm one. It is a rigid bar that snaps onto two rods of each cage, along the rods between the plates, like the owner's separator. Upright it stacks one cage over the other; turned 90° it joins them side by side. Design note: [`docs/design/cage_bridge.md`](../../docs/design/cage_bridge.md).
 
 Standards: any two of 16 mm and 30 mm (Thorlabs), OptSys 50, 60 mm (Thorlabs), OptSys 70 and OptSys 100 (`standard_a`, `standard_b`). Rod spacing, rod diameter and plate width come from [`lib/standards.scad`](../../lib/standards.scad).
 

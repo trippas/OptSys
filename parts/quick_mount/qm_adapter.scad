@@ -8,7 +8,7 @@
 //
 //  The interface (spigot, groove, flange) comes from OPTSYS_QUICKMOUNTS
 //  in lib/standards.scad: QM42 for OptSys plates (10 mm with 1.5 mm
-//  bellows recesses), QM42-EPI for the user's tested EPI plates, BQ42 for
+//  bellows recesses), QM42L for plates without recesses, BQ42 for
 //  the bayonet receptor (experimental: push in, turn 45 deg clockwise; it
 //  rides on a printed TPU spring ring, part = spring).
 //    female - the lens screws into the adapter (enlarger lenses: L39;
@@ -62,7 +62,7 @@ sleeve_l = 10; // [3:0.5:40]
 
 /* [Interface] */
 // Quick-mount interface
-qm = "QM42"; // [QM42:QM42 - Ø42 x 7 spigot, Ø46 flange (OptSys plates), QM30:QM30 - Ø30 x 7 spigot, Ø34 flange (30 mm cage: mirror mount ports), QM42-EPI:QM42-EPI - Ø42 x 10 spigot, Ø50 flange (EPI plates), BQ42:BQ42 - bayonet, Ø42 spigot with 3 lugs, Ø46 flange (experimental)]
+qm = "QM42"; // [QM42:QM42 - Ø42 x 7 spigot, Ø46 flange (OptSys plates), QM30:QM30 - Ø30 x 7 spigot, Ø34 flange (30 mm cage: mirror mount ports), QM42L:QM42L - Ø42 x 10 spigot, Ø50 flange (long spigot, plates without recess), BQ42:BQ42 - bayonet, Ø42 spigot with 3 lugs, Ø46 flange (experimental)]
 
 /* [Bayonet spring ring (BQ only)] */
 // Lip thickness of the TPU spring ring (sets the force; 0.9 = tested with parts/test_coupons/bayonet_test)

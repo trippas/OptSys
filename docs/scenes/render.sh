@@ -36,8 +36,8 @@ osc -o docs/mirror_mount_kinematic_kelvin.png $img --camera=0,0,0,230,0,-160,0 \
     -D 'part="none"' -D 'comp="kelvin"' docs/scenes/kinematic_parts.scad
 
 # --- quick-mount adapters ----------------------------------------------------------
-osc -o "$build/qm_plate.stl" -p parts/cage_plates/lens_cage_plate.json -P "70 mm QM42 receptor, V rod seats" \
-    -D 'part="plate"' parts/cage_plates/lens_cage_plate.scad
+osc -o "$build/qm_plate.stl" -p parts/cage_plates/lens_cage_plate.json -P "70 mm - BQ42 bayonet" \
+    -D 'part="plate"' -D 'lens_mount="qm"' parts/cage_plates/lens_cage_plate.scad
 i=0
 for preset in "L39 enlarger lens (QM42)" "RMS objective (QM42)" "M42 x 1 male - Pentax bellows / helicoid (QM42)" \
               "L39 enlarger lens (BQ42 bayonet)" "M30 x 1.5 OptSys tube (QM30)" "Tube sleeve Ø25 (QM30)"; do

@@ -8,9 +8,9 @@ One small adapter per lens, one receptor per cage position. The adapter carries 
 
 ## How the QM interface works
 
-Taken from the user's tested quick mount (epi-illuminator cage, Pentax bellows):
+Taken from the user's tested quick mount (50 mm cage, Pentax bellows):
 
-- The adapter has a **Ø42 spigot** and a **Ø46 × 3 flange** (Ø50 on QM42-EPI). The spigot goes into a Ø42 bore in the receptor; the flange underside rests on the receptor seat face.
+- The adapter has a **Ø42 spigot** and a **Ø46 × 3 flange** (Ø50 on QM42L). The spigot goes into a Ø42 bore in the receptor; the flange underside rests on the receptor seat face.
 - Around the spigot runs a **groove** with a flat step on top and a **conical flank** below.
 - A radial **M4 lock screw** in the receptor (captive nut) presses on the conical flank. Part of its force pulls the flange onto the seat face (about 1.4 × the screw force with the 55° flank): the seat face sets the axial position and the tilt. The rest pushes the spigot against the opposite bore wall: that sets the centering.
 - The groove runs all around, so the lens can be clocked freely (aperture scale where you want it).
@@ -19,7 +19,7 @@ All dimensions live in `OPTSYS_QUICKMOUNTS` (`lib/standards.scad`); the geometry
 
 Three interfaces with the same groove profile, **not interchangeable**:
 
-| | `QM42` (OptSys) | `QM42-EPI` (tested EPI plates) | `QM30` (OptSys, 30 mm cage) |
+| | `QM42` (OptSys) | `QM42L` (long spigot) | `QM30` (OptSys, 30 mm cage) |
 |---|---|---|---|
 | Receptor | 10 mm plate with 1.5 mm bellows recesses on both faces: flange on the front recess floor, spigot fills the 7 mm web | 10 mm plate without recesses | ports of the [right-angle mirror mount](../mirror_mounts/README.md) |
 | Spigot | Ø42 × 7 mm | Ø42 × 10 mm | Ø30 × 7 mm |
@@ -56,11 +56,11 @@ Parameters:
 
 Use `parts/cage_plates/lens_cage_plate.scad` with one of the QM presets:
 
-- `50 mm QM42 receptor, V rod seats` (uses `QM42-EPI`, for the EPI plates and adapters; set `qm = QM42` for OptSys adapters: the flange then sits in a Ø46.6 × 1.5 pocket)
-- `60 mm QM42 receptor, V rod seats` (flange seats on the front recess floor; the bellows frame must clear the Ø46 flange)
-- `100 mm QM42 receptor, V rod seats` (flange seats on the front recess floor)
+- `50 mm - QM42L receptor` (set `qm = QM42` for the adapters with the 7 mm spigot: the flange then sits in a Ø46.6 × 1.5 pocket)
+- For QM42 on the 60 / 70 mm plates: their preset with `lens_mount = qm` (the flange sits in a Ø46.6 × 1.5 pocket)
+- `100 mm - QM42 receptor` (flange seats on the front recess floor)
 
-Receptor options (section *Lens mount*): `qm_bore_clearance` (diametral clearance of the Ø42 bore, default 0.3; the tested EPI plate had 0.04 in PLA), `qm_screw_side`, `qm_screw_hole_d` (lock screw hole, default 4.5 = M4 clearance), `qm_nut_depth` (captive M4 nut 5 mm from the edge, slot open on the front face, like the post mount). The bore diameter is engraved on the plate (`label`). The console prints the lock screw length (M4 setscrew).
+Receptor options (section *Lens mount*): `qm_bore_clearance` (diametral clearance of the Ø42 bore, default 0.3; the first tested plate had 0.04 in PLA), `qm_screw_side`, `qm_screw_hole_d` (lock screw hole, default 4.5 = M4 clearance). The captive M4 nut sits 3.5 mm from the edge, slot open on the front face, like the post mount. The console prints the lock screw length (M4 setscrew).
 
 ## Hardware
 

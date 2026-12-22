@@ -1,0 +1,29 @@
+# Design: lens cage plate update (`lens_cage_plate`)
+
+Status: **requested by the owner (2026-12-21), implemented in `parts/cage_plates/lens_cage_plate.scad`; the changes below are not printed yet.** The plate itself works (60 mm QM receptor, compliant clamps). README: `parts/cage_plates/README.md`.
+
+## Agreed (owner, 2026-12-21)
+
+- **Magnetic bellows by default only on the 100 mm standard.** The parameters already did this (`recess_front` / `recess_back` = `auto`), but the two 70 mm presets forced `true`: they are `auto` now.
+- **Captive nuts corner first, V floor**, as on the newer parts: clamp, post and QM lock screw nuts.
+- **Choice of rod mount** (`rod_mount`): rods through closed seats, or two through and two with the plate's own compliant clamps, so a section can be put in and taken out of a cage.
+- **Lens and retaining ring as on the small plate**, with the lens simulation and its seat. Already there since `lib/lens_seat.scad` (both plates call the same modules): checked, nothing changed.
+- **Fewer options** (owner, later the same day): nut positions and sizes are settled, so they left the Customizer, and with them the overrides nobody used (rod spacing and diameter, plate width, thread and ring diameters, recess and notch geometry, clamp screw, through magnets). About 40 parameters remain, the settled values are constants in `[Hidden]`. The clamp geometry the owner's presets change (`hinge_y_set`, `notch_w`, `tip_ang`) stays.
+- **Preset names say what they make**, `<standard> - <mount>`. The "QM42 receptor" presets of 60 and 70 mm had been saved with the bayonet: renamed, values kept.
+- **Rounded corners** (r 4, `corner_r`) around the closed seats: the largest whole radius that keeps the set screw nut 1.28 from the corner.
+- **One nut fit for OptSys:** `nut_fit()` in `lib/hardware.scad` (0.2). This plate is the first to use it; the other parts are in the roadmap.
+
+## Decisions while implementing
+
+- **`compliant` stays, as the default**: it is the printed and working version and what every preset uses.
+- **`mixed`: the lower rods are the compliant ones**, as `lower_rods = snap` on the small plate. Their clamps open at the bottom, so the plate goes down onto the two lower rods with the upper ones out.
+- **Closed seats** as on the small plate: V 100° with its apex toward the axis, `rod_play` 0.15, M3 set screw at the rod height from the side face, flush (M3 × 4).
+- **The nut slot opens into the rod hole** through a slit narrower than the nut (`rod_gap` 0.2): there is no room for a wall. From the rod to the side face there are 3.5 mm; the slot (2.5), the gap and the outer wall (`nut_wall` 1.2) take 3.9.
+- **The plate grows 1 mm in width only** for that wall (64 / 74 / 84 / 101). The height stays, so every version puts the axis at the same height on a post at the bottom. The clamp screw heads of `mixed` sit 0.5 deeper, so the screw is the same as on the compliant plate.
+- **Nut fit 0.2 in every slot:** the clamp slots had 0 before, the post nut of the 50 mm presets 0.1 (and its nut 3.6 from the edge in one of them, now 3.5).
+- **Library:** `captive_nut_slot_v` (`lib/hardware.scad`), and `nut_v` in `qm_receptor_cut`, off by default so the other parts that use the receptor do not change.
+
+## To test
+
+- The set screw nut in its slot, and whether the 1.3 mm outer wall holds when tightened.
+- `mixed`: putting the plate on and off the two lower rods with the clamp screws loose.

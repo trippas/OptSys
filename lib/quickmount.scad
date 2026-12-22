@@ -41,10 +41,11 @@ function qm_screw_len(name, edge_d) = edge_d - (qm_d(name) / 2 - qm_groove_depth
 //   nut_depth  captive nut of the lock screw, nut_depth from the edge (like
 //              a post-mount nut); its slot is open up to nut_top (pass the
 //              front face z; default: the seat face)
+//   nut_v      nut slot with a V floor (corner first) instead of a flat one
 //   screw_hole_d  diameter of the lock screw channel (default: clearance hole)
 module qm_receptor_cut(name, seat_z, edge_d, screw_a = 90, bore_clearance = 0.3,
-                       nut_depth = 5, nut_top = undef, nut_clearance = 0.2, screw_hole_d = undef,
-                       entry_chamfer = 0.4, z_bottom = -1) {
+                       nut_depth = 5, nut_top = undef, nut_clearance = nut_fit(), screw_hole_d = undef,
+                       entry_chamfer = 0.4, z_bottom = -1, nut_v = false) {
     R  = qm_d(name) / 2;
     rb = R + bore_clearance / 2;
     zs = seat_z - qm_screw_depth(name);
@@ -56,6 +57,7 @@ module qm_receptor_cut(name, seat_z, edge_d, screw_a = 90, bore_clearance = 0.3,
         // screw channel along +Y (round: it is horizontal when printed)
         translate([0, R - 1, zs]) rotate([-90, 0, 0]) cylinder(d = is_undef(screw_hole_d) ? clearance_d(s) : screw_hole_d, h = edge_d - R + 2, $fn = 48);
         // captive nut
-        captive_nut_slot_y([0, edge_d - nut_depth, zs], nut_af(s), nut_t(s), is_undef(nut_top) ? seat_z : nut_top, nut_clearance);
+        if (nut_v) captive_nut_slot_v([0, edge_d - nut_depth, zs], "y", nut_af(s), nut_t(s), is_undef(nut_top) ? seat_z : nut_top, nut_clearance);
+        else captive_nut_slot_y([0, edge_d - nut_depth, zs], nut_af(s), nut_t(s), is_undef(nut_top) ? seat_z : nut_top, nut_clearance);
     }
 }
