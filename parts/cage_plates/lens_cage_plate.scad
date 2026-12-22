@@ -495,10 +495,7 @@ module set_screw_features() {
         rotate([0, 90, 0]) cylinder(d = clearance_d(rod_screw), h = plate_w / 2 - rod_c + 1, $fn = 48);
         captive_nut_slot_v([(grub[0] + grub[1]) / 2, 0, 0], "x", nut_af(rod_screw), nut_t(rod_screw), plate_t - screw_z, nut_fit);
         // slit into the rod hole: the slot's own profile, narrower than the nut
-        if (grub[4] > 0) intersection() {
-            captive_nut_slot_v([grub[0] / 2, 0, 0], "x", nut_af(rod_screw), grub[0] + 2 * eps - nut_fit, plate_t - screw_z, nut_fit);
-            translate([-1, -grub[4], -plate_t]) cube([grub[0] + 2, 2 * grub[4], 3 * plate_t]);
-        }
+        rotate(-90) rod_grub_slit(grub[0], grub[4], nut_af(rod_screw), plate_t - screw_z, nut_fit, eps);
     }
 }
 
@@ -519,7 +516,7 @@ module central_cuts() {
     if (rec_back) translate([0, 0, plate_t / 2]) mirror([0, 0, 1]) translate([0, 0, -plate_t / 2]) render(convexity = 4) recess_top_cut();
     if (qm_on)
     {
-        qm_receptor_cut(qm, qm_seat_z, edge_dist(qm_angle), qm_angle, bore_clearance = qm_bc, nut_depth = nut_depth, nut_top = plate_t, screw_hole_d = qm_screw_hole_d, nut_v = true);
+        qm_receptor_cut(qm, qm_seat_z, edge_dist(qm_angle), qm_angle, bore_clearance = qm_bc, nut_depth = nut_depth, nut_top = plate_t, screw_hole_d = qm_screw_hole_d);
         // round pocket for the flange, so the seat face (and the screw) can sit below a face without recess
         if (qm_pocket) {
             translate([0, 0, qm_seat_z]) cylinder(r = qm_pocket_r, h = plate_t - qm_seat_z + 1);

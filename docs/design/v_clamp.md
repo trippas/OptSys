@@ -2,6 +2,8 @@
 
 Status: **implemented in `parts/accessories/v_clamp.scad` (2026-12-18), not printed yet.** Asked for by the owner from a list of bench accessories (2026-12-18); the details below were Claude's defaults, to confirm with the first print.
 
+**Nut slots (owner, 2026-12-21):** corner first with a V floor; the slots are narrower, so the pieces are 35.1 wide instead of 36.2.
+
 Holds a cylinder (laser pointer, laser diode module, a tube, a pen light) on a post, like Thorlabs VC1 or a V-block clamp. Meant for the owner's spatial filter and alignment work, where the source is a cylinder.
 
 ## Decisions

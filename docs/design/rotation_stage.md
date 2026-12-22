@@ -2,6 +2,8 @@
 
 Status: **agreed with the owner (2026-12-13), implemented in `parts/stages/rotation_stage.scad` (README `parts/stages/README.md`), printed by the owner in white PETG without the scale (`scale_marks` off): works perfectly (2026-12-14); then the table with the two-colour scale (single-line marks and digits, no M4), assembled with a post holder on the breadboard.** Read "Found while implementing" at the end: it overrides the proposals above where they differ (base printed upright, the stack, the spring cut to 8.5). A concept sketch (proportions only) was shown to the owner before agreeing.
 
+**Nut slots (owner, 2026-12-21):** the clutch nut goes in corner first too: 0.77 of floor under the corner instead of 1.2 (flat).
+
 A small manual rotation stage screwed to the breadboard, turning about a vertical axis, to carry a post holder, a post or another part on top: for a prism or a diffraction grating. Size and function modelled on the OptoSigma KSP-406FP (Ø40 brass table on a lapped sliding surface, 360° coarse by hand, a clutch screw, then ±5° fine with a 0.25 pitch screw; 20 µm wobble, M3 holes). Its precision comes from a large flat bearing surface, not from a ball bearing: here a needle thrust bearing plays that role.
 
 ## Agreed decisions (owner, 2026-12-13)

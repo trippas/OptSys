@@ -198,7 +198,7 @@ head_back = [s0 - k6 * travel - L6, s0 + k6 * travel - L6];   // head underside,
 turns = 2 * travel / per_turn;
 
 // screw axis and tongue
-m6_floor = af6 / 2;                               // nut flats toward +-Y, slot open to +Y
+m6_floor = af6 / 2;                               // flat slot (flats toward +-Y), open to +Y: corner first would raise the screw and the boss 1 mm
 screw_y = ceil((rc + clear + min_wall + m6_floor) * 2) / 2;
 tongue_w = ceil(max(cb_d, ac4 + 2 * nut_float) + 2 * tongue_wall);
 tongue_top = screw_y + cb_d / 2 + tongue_wall;
@@ -220,10 +220,10 @@ x_in  = tube_x + gc;                              // pocket edge at the tubes
 xb    = tube_x + flexure_gap + vd + block_back;   // block back face
 blade_l = Lb - yb;
 t3    = nut_t(flex_screw) + nut_fit;
-ac3   = nut_ac(nut_af(flex_screw)) + nut_fit;
+af3   = nut_af(flex_screw) + nut_fit;
 x_n3  = xb + slot_w;                              // M3 nut slot, open into the slot behind the block
 x_r   = x_n3 + t3 + 1.5;                          // right face of the bulge
-bulge_hw = ceil((ac3 / 2 + min_wall) * 2) / 2;
+bulge_hw = ceil((af3 / 2 + min_wall) * 2) / 2;
 flex_len = screw_len_fit(x_n3 + t3 - xb + 0.5, x_r - xb, set_screw_lengths());
 strain = 3 * flex_t * (flexure_gap + 0.1) / (blade_l * blade_l);   // fixed-guided blade, screw pushed 0.1 past contact
 
@@ -234,7 +234,7 @@ grub_min = g[1] - nut_fit / 2 - rod_d / 2;
 grub_len = screw_len_fit(grub_min, rod_face - rod_d / 2, set_screw_lengths());
 
 // post mount
-pp_w     = nut_ac(nut_af(post_nut)) + nut_fit;
+pp_w     = nut_af(post_nut) + nut_fit;
 pp_d     = nut_t(post_nut) + nut_fit;
 post_ny  = -post_h + post_nut_depth;
 post_top = post_ny + pp_d / 2;
@@ -335,7 +335,7 @@ module plate() {
         translate([xb, -Lb, -1]) cube([slot_w, 2 * Lb, T + 2]);
         // preload set screw and its captive nut (open on the front face)
         translate([xb - eps, 0, T / 2]) rotate([0, 90, 0]) cylinder(d = clearance_d(flex_screw), h = x_r - xb + 1, $fn = 32);
-        captive_nut_slot_flat([x_n3 + t3 / 2 - eps, 0, T / 2], "x", nut_af(flex_screw), nut_t(flex_screw), T, nut_fit);
+        captive_nut_slot_v([x_n3 + t3 / 2 - eps, 0, T / 2], "x", nut_af(flex_screw), nut_t(flex_screw), T, nut_fit);
         // M6 nut: flats toward +-Y, slot open to the top of the boss; screw hole
         translate([-ac6 / 2, screw_y - m6_floor, z_n6]) cube([ac6, boss_top, t6]);
         // its roof (the face the nut bears on) bridges across X: two bridging layers of the guide hole
@@ -347,7 +347,7 @@ module plate() {
             rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, nut_fit, -1, T, T / 2, T, rod_face + 1);
         // post: stud hole (stops at the nut) and captive nut
         translate([0, -post_h - 1, T / 2]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_ny + post_h + 1, $fn = 48);
-        captive_nut_slot_flat([0, post_ny, T / 2], "y", nut_af(post_nut), nut_t(post_nut), T, nut_fit);
+        captive_nut_slot_v([0, post_ny, T / 2], "y", nut_af(post_nut), nut_t(post_nut), T, nut_fit);
     }
 }
 

@@ -14,7 +14,7 @@
 //  parts/quick_mount/qm_adapter.scad with qm = QM30). The QM39 locks are
 //  horizontal M3 set screws at 17.3 deg from the +X face normal, the only
 //  free path between that face's port lock nut and its upper (lower) rod
-//  set screw nut; captive nuts on edge, slots open on the top (bottom) face.
+//  set screw nut; captive nuts corner first, slots open on the top (bottom) face.
 //
 //  Printed as four identical pieces: the body cut along its diagonals and
 //  the butt faces below, each piece with its cage face on the bed, so the
@@ -163,7 +163,7 @@ gap_flange_rod = sx * r2 - rod_d / 2 - qm_flange_d(qm) / 2;
 cav_lim = min(norm([L2 - rod_depth, sx - hole_r]) - rod_wall,
               norm([L2 - dep_slot, sx - g[2] / 2]) - min_wall,
               norm([L2 - rod_depth / 2, sx]) - cl3 / 2 - min_wall,
-              L2 - qsd - nut_ac(nut_af(lock_screw)) / 2 - 0.1 - min_wall);
+              L2 - qsd - nut_slot_drop(nut_af(lock_screw), nut_fit) - min_wall);
 tq  = "QM39";
 ch  = qm_d(tq) / 2 + qm_bore_clearance / 2;
 // QM39 lock: horizontal M3 set screw at top_lock_a from the +X face normal
@@ -201,7 +201,7 @@ function to_diag(p)  = ((p[1] - p[0]) - jgo) / r2;   // from a point in the +Y p
 // corner screws: two per vertical edge, at z = +-cz. Seen from the +X piece:
 // each enters the +X face at y = cy along -x, crosses the butt face at 90
 // deg and takes a nut in the +Y piece, nut_wall inside the butt face, flats
-// facing +-y. The screw pulls the nut toward the butt face: that wall carries
+// facing +-y (flat slot: corner first would leave 1.0 to the diagonal joint). The screw pulls the nut toward the butt face: that wall carries
 // the load; the nut's other side is near the +Y port bore (port_nut_min_wall).
 // The nut slot opens on the +Y cage face: the nut goes in from the face.
 cy     = corner_screw_y;
@@ -247,7 +247,7 @@ lr_u  = [cos(top_lock_a), sin(top_lock_a)];
 lr_p  = [-sin(top_lock_a), cos(top_lock_a)];
 lr_w  = nut_af(top_lock_screw) + nut_fit;
 lr_ri = top_nut_r - (nut_t(top_lock_screw) + nut_fit) / 2;   // the slot's inner face
-lr_z0 = top_lock_z - nut_ac(nut_af(top_lock_screw)) / 2 - 0.1;        // the slot's bottom (captive_nut_slot_y)
+lr_z0 = top_lock_z - nut_slot_drop(nut_af(top_lock_screw), nut_fit);   // the bottom of the slot's V
 LR_LO = lr_ri * lr_u - lr_w / 2 * lr_p;                                // lower corner of the roof in print
 LR_HI = lr_ri * lr_u + lr_w / 2 * lr_p;                                // upper corner
 lr_x  = L2 - ceil((L2 - LR_HI[0]) / layer_h - 1e-6) * layer_h;         // the bridge, on a layer
@@ -276,14 +276,14 @@ ROD_X = [  // the upper rod of the +X face at y = +s/2: bore, set screw, nut slo
     ["rod nut",        [box_xy(L2 - dep_slot, L2, sx - g[2] / 2, sx + g[2] / 2), [sx + g[0], sx + g[1]]]]];
 PORT_X = let(naf = nut_af(lock_screw) + nut_fit, nt = nut_t(lock_screw) + nut_fit) [
     ["port lock screw", [circ_xy([L2 - qsd, 0], cl3 / 2), [port_R - 1, H / 2]]],
-    ["port lock nut",   [box_xy(L2 - qsd - nut_ac(nut_af(lock_screw)) / 2 - 0.1, L2, -naf / 2, naf / 2),
+    ["port lock nut",   [box_xy(L2 - qsd - nut_slot_drop(nut_af(lock_screw), nut_fit), L2, -naf / 2, naf / 2),
                          [H / 2 - port_nut_depth - nt / 2, H / 2 - port_nut_depth + nt / 2]]]];
 // box along the direction a: radial r0..r1, width w
 function rbox_xy(a, r0, r1, w) = [for (p = box_xy(r0, r1, -w / 2, w / 2)) [p[0] * cos(a) - p[1] * sin(a), p[0] * sin(a) + p[1] * cos(a)]];
 LOCK_TOP = let(naf = nut_af(top_lock_screw) + nut_fit, nt = nut_t(top_lock_screw) + nut_fit) [  // the QM39 lock of the top face (it opens into the bore)
     ["QM39 lock screw", [rbox_xy(top_lock_a, ch, top_edge_d + 1, cl3), [top_lock_z - cl3 / 2, top_lock_z + cl3 / 2]]],
     ["QM39 lock nut",   [rbox_xy(top_lock_a, top_nut_r - nt / 2, top_nut_r + nt / 2, naf),
-                         [top_lock_z - nut_ac(nut_af(top_lock_screw)) / 2 - 0.1, H / 2]]],
+                         [lr_z0, H / 2]]],
     ["QM39 lock roof",  [LR_XY, [lr_z0, H / 2]]],
     ["QM39 lock bridge layers", [box_xy(lr_x - 2 * layer_h, lr_x, LR_Q[1], LR_R[1]), [top_lock_z - cl3 / 2, top_lock_z + cl3 / 2]]]];
 JOINT = [  // the upper corner screw of this edge in the +Y piece (it crosses the butt face), its nut slot (open on the +Y face), the cone's socket

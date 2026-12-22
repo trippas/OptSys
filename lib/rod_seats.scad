@@ -42,29 +42,38 @@ module rod_seat_v_closed2d(rod_d, angle = 100, clearance = 0.4) {
 // outer face carries load. Rod axis on Z through the origin, the screw along
 // +Y. Distances along +Y from the rod axis:
 //   [slot face toward the rod, slot face toward the outside, slot width
-//    (across corners + clearance, along X), slot height (across flats +
-//    clearance, along Z), half width of the slit that opens the slot into
-//    the rod hole]
+//    (across flats + clearance, along X), nut height in the slot (corner to
+//    corner, along Z: half of it is the depth below the screw), half width
+//    of the slit that opens the slot into the rod hole]
 // rod_gap: slot face outside the rod surface; material thinner than
 // `sliver` between the slot and the rod hole is cut away (a slit narrower
 // than the nut, so the nut cannot fall into the hole).
 function rod_grub_slot(rod_d, play, screw, nut_clearance, rod_gap = 0.2, sliver = 0.6) =
     let(s_in = rod_d / 2 + rod_gap, s_out = s_in + nut_t(screw) + nut_clearance,
         hole_r = rod_d / 2 + play / 2)
-    [s_in, s_out, nut_ac(nut_af(screw)) + nut_clearance, nut_af(screw) + nut_clearance,
+    [s_in, s_out, nut_af(screw) + nut_clearance, 2 * nut_slot_drop(nut_af(screw), nut_clearance),
      sqrt(max(0, hole_r * hole_r - (s_in - sliver) * (s_in - sliver)))];
 
 // Cutter: closed V seat (apex -Y, `play` diametral) from z0 to z1 (+1 above
 // for a clean cut), the round screw hole along +Y at z = zs up to y = reach,
-// and the nut slot (flats toward +-Z) open toward +Z up to `top`.
+// and the nut slot (corner first, captive_nut_slot_v) open toward +Z up to `top`.
 module rod_grub_seat_cut(rod_d, angle, play, screw, nut_clearance, z0, z1, zs, top, reach,
                          rod_gap = 0.2, sliver = 0.6, eps = 0.01) {
     g = rod_grub_slot(rod_d, play, screw, nut_clearance, rod_gap, sliver);
     translate([0, 0, z0]) linear_extrude(z1 - z0 + 1) rod_seat_v_closed2d(rod_d, angle, play / 2);
     translate([0, 0, zs]) rotate([-90, 0, 0]) cylinder(d = clearance_d(screw), h = reach, $fn = 48);
-    captive_nut_slot_flat([0, (g[0] + g[1]) / 2, zs], "y", nut_af(screw), nut_t(screw), top, nut_clearance);
-    if (g[4] > 0) translate([-g[4], 0, zs - g[3] / 2]) cube([2 * g[4], g[0] + eps, top - zs + g[3] / 2 + 1]);
+    captive_nut_slot_v([0, (g[0] + g[1]) / 2, zs], "y", nut_af(screw), nut_t(screw), top, nut_clearance);
+    translate([0, 0, zs]) rod_grub_slit(g[0], g[4], nut_af(screw), top - zs, nut_clearance, eps);
 }
+
+// The slit from the rod hole to a nut slot whose face is s_in from the rod
+// axis, 2 * hw wide (narrower than the nut), with the floor of the slot's
+// own V. Screw along +Y at z = 0, open toward +Z up to `top`.
+module rod_grub_slit(s_in, hw, af, top, nut_clearance, eps = 0.01)
+    if (hw > 0) intersection() {
+        captive_nut_slot_v([0, s_in / 2, 0], "y", af, s_in + 2 * eps - nut_clearance, top, nut_clearance);
+        translate([-hw, -1, -af]) cube([2 * hw, s_in + 2, top + 2 * af + 1]);
+    }
 
 // Snap seat: the part snaps down onto a rod from above (as on Thorlabs
 // CP45). 2D, rod axis at the origin, the flexing jaw on +X, the mouth

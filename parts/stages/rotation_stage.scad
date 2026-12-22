@@ -214,8 +214,8 @@ x_cl = -(r_co + 5.5);                                 // the clamp knob (Ø12) c
 clamp_wall = 2;                                         // clamp nut to the slit: carries the clamp force
 y_cn = -(slit / 2 + clamp_wall + ty3 / 2);             // clamp nut centre
 clamp_len = screw_len_fit(knob_l + lug_w + slit / 2 + (slit / 2 + clamp_wall + ty3), knob_l + 2 * lug_w + slit);
-clamp_floor = collar_h / 2 - (nut_af("M3") + nut_fit) / 2;   // flat nut slot floor
-lug_out = (nut_ac(nut_af("M3")) + nut_fit) / 2 + 1.5;  // lug beyond the clamp screw: 1.5 outside the nut slot
+clamp_floor = collar_h / 2 - nut_slot_drop(nut_af("M3"), nut_fit);   // under the corner of the nut slot
+lug_out = (nut_af("M3") + nut_fit) / 2 + 1.5;  // lug beyond the clamp screw: 1.5 outside the nut slot
 // square plinth with the 2 M6 slots on its diagonal; index on the tower top, pointing at the axis
 ear_a   = 45;
 plinth_h = floor((z_s - 6 - 1.5) / layer_h) * layer_h;   // plinth top 1.5 under the Ø12 knobs of the fine and clutch screws
@@ -240,7 +240,7 @@ assert(pl_len != undef && fine_len != undef && clamp_len != undef, "No stock scr
 assert(arm_top <= z_top, "spring_wall / xspring_d: the arm rises above the table top");
 assert(z_top - (z_sp + (xspring_d + 0.6) / 2) >= 2, "xspring_d: the tower needs 2 over the spring tunnel");
 assert(slit >= PI * collar_play + 0.5, "collar_play: the collar slit cannot close enough to grip the table");
-assert(clamp_floor >= 0.8, "collar_h: the clutch nut slot needs 0.8 of floor");
+assert(clamp_floor >= 0.6, "collar_h: the clutch nut slot needs 0.6 of floor");
 assert(hub_bot + 5 <= z_608 + b_w, "The hub engages the 608 by less than 5");
 
 // ---------- shared cuts ----------
@@ -395,7 +395,7 @@ module collar() {
         // slit and clamp screw
         translate([x_cl - 10, -slit / 2, z_bt - 1]) cube([(-r_ci + 1) - (x_cl - 10), slit, collar_h + 2]);   // slit through the lugs into the bore
         translate([x_cl, -lug_w - slit / 2 - 1, z_s]) rotate([-90, 0, 0]) cylinder(d = clearance_d("M3"), h = 2 * lug_w + slit + 2, $fn = 32);
-        captive_nut_slot_flat([x_cl, y_cn, z_s], "y", nut_af("M3"), nut_t("M3"), z_bt + collar_h, nut_fit);   // flats on the floor: more floor than on edge
+        captive_nut_slot_v([x_cl, y_cn, z_s], "y", nut_af("M3"), nut_t("M3"), z_bt + collar_h, nut_fit);
         // ball pocket on the -Y face of the arm
         translate([arm_r, -arm_w / 2 - 1, z_s]) rotate([-90, 0, 0]) cylinder(d = ball + 0.1, h = ball - ball_out + 1, $fn = 32);
         // spring channel and pin

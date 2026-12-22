@@ -125,13 +125,13 @@ tube_rc  = seat_rc + (seat_d - tube_d) / 2;      // the tube against the outside
 tube_ri  = tube_rc - tube_d / 2;                 // inner edge of the tube
 tube_ro  = tube_rc + tube_d / 2;
 tube_len = PI * 2 * seat_rc;                     // centerline
-// rotor lock: radial M3 set screw at the tube height, nut flat (flats +-Z)
+// rotor lock: radial M3 set screw at the tube height, nut corner first,
 // min_wall from the boss face (away from the loading hole), slot open to
 // the top face
 rn_t     = nt + nut_fit;
 rn_r     = boss_r - min_wall - rn_t / 2;
-rn_w     = nut_ac(naf) + nut_fit;
-rn_floor = seat_zc - (naf + nut_fit) / 2 - zf;
+rn_w     = naf + nut_fit;
+rn_floor = seat_zc - nut_slot_drop(naf, nut_fit) - zf;
 rlock_min = rn_r + rn_t / 2 - tube_ro;           // through the nut onto the tube
 rlock_max = boss_r - tube_ro;                    // flush with the boss face
 rlock_len = screw_len_fit(rlock_min, rlock_max, set_screw_lengths());
@@ -247,7 +247,7 @@ assert(rlock_len != undef, str("No stock M3 set screw between ", fmt2(rlock_min)
 assert((boss_w - rn_w) / 2 >= min_wall, str("The rotor lock nut leaves ", fmt2((boss_w - rn_w) / 2), " each side in the boss (needs ", min_wall, "): increase boss_w"));
 assert(rn_r - rn_t / 2 - (seat_rc + seat_d / 2) >= min_wall && boss_r - rn_r - rn_t / 2 >= min_wall - 1e-6,
        str("The rotor lock nut leaves ", fmt2(rn_r - rn_t / 2 - (seat_rc + seat_d / 2)), " to the tube seat and ", fmt2(boss_r - rn_r - rn_t / 2), " to the boss face (needs ", min_wall, "): increase boss_r"));
-assert(rn_floor >= min_wall, str("The rotor lock nut slot leaves ", fmt2(rn_floor), " above the cube face (needs ", min_wall, ")"));
+assert(rn_floor >= 1, str("The rotor lock nut slot leaves ", fmt2(rn_floor), " above the cube face (needs 1)"));
 assert(gap_rod >= 0.5, str("The rotor lock boss comes ", fmt2(gap_rod), " from the cube's rod set screws: reduce boss_r or boss_w"));
 assert(gap_port >= 0.5, str("The ring comes ", fmt2(gap_port), " from the cube's port lock set screws"));
 assert(gap_cube_nut >= 0.5, str("The ring covers the cube's QM39 lock nut (", fmt2(gap_cube_nut), ")"));
@@ -307,7 +307,7 @@ module ring(coupon = false) {
         rotate_extrude(convexity = 4, $fn = 180) translate([seat_rc, seat_zc]) circle(d = seat_d, $fn = 48);
         // rotor lock: set screw onto the tube, nut flat, slot open to the top face
         translate([seat_rc, 0, seat_zc]) rotate([0, 90, 0]) cylinder(d = cl3, h = boss_r - seat_rc + 1, $fn = 32);
-        captive_nut_slot_flat([rn_r, 0, seat_zc], "x", naf, nt, zf + ring_h, nut_fit);
+        captive_nut_slot_v([rn_r, 0, seat_zc], "x", naf, nt, zf + ring_h, nut_fit);
         // tangential loading hole for the tube, from the tangent point out
         translate([load_t[0], load_t[1], seat_zc]) rotate(atan2(load_dir[1], load_dir[0])) rotate([0, 90, 0])
             cylinder(d = load_d, h = load_len + 1, $fn = 32);

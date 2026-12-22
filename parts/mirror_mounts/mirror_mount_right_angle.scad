@@ -298,8 +298,8 @@ grub_min = g[1] - nut_fit / 2 - rod_d / 2;
 grub_len = screw_len_fit(grub_min, grub_max, set_screw_lengths());
 
 // post
-p_w  = nut_ac(nut_af(post_nut)) + nut_fit;
-p_af = nut_af(post_nut) + nut_fit;
+p_w  = nut_af(post_nut) + nut_fit;
+p_dn = nut_slot_drop(nut_af(post_nut), nut_fit);     // nut center to the bottom of the slot's V
 p_t  = nut_t(post_nut) + nut_fit;
 post_ny  = -W / 2 + post_nut_depth;
 post_end = post_ny;                  // the hole stops at the nut: a set screw bottoms on the wall behind it
@@ -324,14 +324,14 @@ BASE_FEATURES = concat(
     [for (sy = [1, -1]) each [
         [str("spring ", sy > 0 ? "+Y" : "-Y"), [box_xz(spring_x - spring_channel_d / 2, spring_x + spring_channel_d / 2, z_b, sc_top), yr(sy * (spring_y - spring_channel_d / 2), sy * (spring_y + spring_channel_d / 2))]],
         [str("spring ", sy > 0 ? "+Y" : "-Y"), [box_xz(spring_x - pin_hole / 2, spring_x + pin_hole / 2, spring_pin_z - pin_hole / 2, spring_pin_z + pin_hole / 2), yr(sy * sy0, sy * W / 2)]]]],
-    post_mount ? [["post", [box_xz(-p_w / 2, p_w / 2, z_b, post_z + p_af / 2), [post_ny - p_t / 2, post_ny + p_t / 2]]],
+    post_mount ? [["post", [box_xz(-p_w / 2, p_w / 2, z_b, post_z + p_dn), [post_ny - p_t / 2, post_ny + p_t / 2]]],
                   ["post", [box_xz(-post_hole_d / 2, post_hole_d / 2, post_z - post_hole_d / 2, post_z + post_hole_d / 2), [-W / 2, post_end]]]] : []);
 // port lock screws: channel and nut slot (as cut by qm_receptor_cut; the slot opens on the cage face)
 PORT_FEATURES =
     [for (sd = [1, -1]) let(n = str("port ", sd > 0 ? "+X" : "-X"), ny = W / 2 - port_nut_depth,
                              naf = nut_af(lock_screw) + nut_fit, nt = nut_t(lock_screw) + nut_fit) each [
         [n, [rect_xz(sd, -cl3 / 2, cl3 / 2, port_zs - cl3 / 2, port_zs + cl3 / 2), [port_R - 1, W / 2]]],
-        [n, [rect_xz(sd, -naf / 2, naf / 2, port_zs - nut_ac(nut_af(lock_screw)) / 2 - 0.1, 0), [ny - nt / 2, ny + nt / 2]]]]];
+        [n, [rect_xz(sd, -naf / 2, naf / 2, port_zs - nut_slot_drop(nut_af(lock_screw), nut_fit), 0), [ny - nt / 2, ny + nt / 2]]]]];
 FEATURES = concat(BASE_FEATURES, PORT_FEATURES);
 // port bore to the rod holes and to the rod set screw nut slots; adapter flange to the rods
 wall_port_rod  = sx * r2 - hole_r - port_rb;
@@ -455,7 +455,7 @@ module body() {
             translate([0, -W / 2 - 1, post_z]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_end + W / 2 + 1, $fn = 48);
             // nut slot open toward the bottom face (drop the nut in before fitting the plate)
             translate([0, post_ny, post_z]) mirror([0, 0, 1])
-                captive_nut_slot_flat([0, 0, 0], "y", nut_af(post_nut), nut_t(post_nut), post_z - z_b, nut_fit);
+                captive_nut_slot_v([0, 0, 0], "y", nut_af(post_nut), nut_t(post_nut), post_z - z_b, nut_fit);
         }
     }
 }

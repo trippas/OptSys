@@ -94,7 +94,7 @@ screw_len = y_top - r + 1;                // from the outer face to 1 mm past th
 
 assert(n > 0, "No cells: set round_clearance > 0 or add v_angles / hole_clearances");
 assert(min([for (a = v_angles) a]) >= 30 && max([for (a = v_angles) a]) <= 150, "V angles must be between 30 and 150 degrees");
-assert(block_t / 2 - nut_ac(nut_af(screw)) / 2 >= 0.6, "block_t too thin for the M3 nut slot: use block_t >= 8");
+assert(block_t / 2 - nut_slot_drop(nut_af(screw), nut_fit) >= 0.6, "block_t too thin for the M3 nut slot: use block_t >= 8");
 
 echo(str("Rod Ø", rod_d, ": ", n, " cells ", [for (c = cells) label(c)], ", bar ", total_l, " x ", y_top - y_bot, " x ", block_t, " mm"));
 echo(str("Screw cells: M3 x ", ceil(screw_len / 2) * 2, " (minimum ", screw_len, " mm) + M3 nut"));
@@ -125,7 +125,7 @@ module coupon() {
             // screw hole along Y (round, horizontal)
             translate([cx(i), y_cav - 1, block_t / 2]) rotate([-90, 0, 0])
                 cylinder(d = clearance_d(screw), h = bridge_t + 2);
-            captive_nut_slot_y([cx(i), y_nut, block_t / 2], nut_af(screw), nut_t(screw), block_t, nut_fit);
+            captive_nut_slot_v([cx(i), y_nut, block_t / 2], "y", nut_af(screw), nut_t(screw), block_t, nut_fit);
         }
         if (label_h > 0) for (i = [0:n - 1]) {
             s = label(cells[i]);

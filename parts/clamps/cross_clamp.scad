@@ -96,7 +96,7 @@ fB = gB[1] + nut_wall;          // bore B axis to the +Y face
 y0 = -fA;
 y1 = D + fB;
 W  = y1 - y0;                   // block across (Y)
-slot_w = gA[2];                 // both slots: M4 across corners + clearance (along X)
+slot_w = gA[2];                 // both slots: M4 across flats + clearance (along X)
 
 S_auto = max(16, max(dA, dB) + 2 * min_wall, slot_w + 2 * min_wall);
 S  = clamp_len > 0 ? clamp_len : ceil(S_auto * 2 - 1e-6) / 2;
@@ -175,7 +175,7 @@ module cross_clamp() {
             translate([0, 0, H]) mirror([0, 0, 1]) bore_end(hrA, chamA_top);
         }
         translate([0, 0, zs]) rotate([90, 0, 0]) cylinder(d = clearance_d(screw), h = fA + 1, $fn = 48);
-        captive_nut_slot_flat([0, -(gA[0] + gA[1]) / 2, zs], "y", nut_af(screw), nut_t(screw), H, nut_fit);
+        captive_nut_slot_v([0, -(gA[0] + gA[1]) / 2, zs], "y", nut_af(screw), nut_t(screw), H, nut_fit);
 
         // bore B: along X at y = D, V apex toward -Y (the web), screw from +Y
         translate([-L / 2 - 1, D, zs]) rotate([0, 90, 0]) linear_extrude(L + 2) bore_b2d();
@@ -184,7 +184,7 @@ module cross_clamp() {
             translate([L / 2, 0, 0]) rotate([0, -90, 0]) bore_end(hrB);
         }
         translate([0, D, zs]) rotate([-90, 0, 0]) cylinder(d = clearance_d(screw), h = fB + 1, $fn = 48);
-        captive_nut_slot_flat([0, D + (gB[0] + gB[1]) / 2, zs], "y", nut_af(screw), nut_t(screw), H, nut_fit);
+        captive_nut_slot_v([0, D + (gB[0] + gB[1]) / 2, zs], "y", nut_af(screw), nut_t(screw), H, nut_fit);
     }
 }
 

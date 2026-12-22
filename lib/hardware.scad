@@ -75,16 +75,6 @@ function thrust_od(name)       = _thrust(name)[2];
 function thrust_cage_t(name)   = _thrust(name)[3];
 function thrust_washer_t(name) = _thrust(name)[4];
 
-// Slot for a hex nut standing on edge, open toward +Z, so the nut drops in
-// from the top face. The nut axis is along Y; the slot is centered on the
-// nut center `c` = [x, y, z]. `top` is the Z of the face it opens on.
-// clearance is added to across-flats and thickness.
-module captive_nut_slot_y(c, af, t, top, clearance = 0, extra_below = 0.1) {
-    w = af + clearance; d = t + clearance;
-    z0 = c[2] - nut_ac(af) / 2 - extra_below;
-    translate([c[0] - w / 2, c[1] - d / 2, z0]) cube([w, d, top - z0 + 1]);
-}
-
 // Slot for a hex nut with two flats facing +-Z (one flat on the slot
 // floor), open toward +Z up to `top`, so the nut drops in from the top
 // face. axis = "x" or "y" is the nut (screw) axis; the slot is centered on
@@ -106,6 +96,9 @@ module captive_nut_slot_flat(c, axis, af, t, top, clearance = 0) {
 // for a horizontal screw; captive_nut_slot_flat only where the corner does
 // not fit below the screw. axis = "x" or "y" is the nut (screw) axis, `c`
 // the nut center. clearance is added to across-flats and thickness.
+// The slot is nut_af + clearance wide; nut_slot_drop is the nut center to
+// the bottom of the V.
+function nut_slot_drop(af, clearance = nut_fit()) = nut_ac(af + clearance) / 2;
 module captive_nut_slot_v(c, axis, af, t, top, clearance = nut_fit()) {
     d = t + clearance;
     assert(axis == "x" || axis == "y", "captive_nut_slot_v: axis must be \"x\" or \"y\"");
