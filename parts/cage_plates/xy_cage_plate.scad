@@ -150,14 +150,10 @@ spring_preload = 2; // [0.5:0.1:10]
 /* [Post mount] */
 // Distance from the optical axis to the base face. Min 21.8 (lower rod set screw nuts 1 from the base; post nut 1.2 from the pocket): the Thorlabs 20.32 does not fit
 post_h = 23.5; // [15:0.01:40]
-// Distance from the base face to the post nut center
-post_nut_depth = 3.5; // [2:0.1:10]
 // Stud hole (M4: 4.5 = clearance)
 post_hole_d = 4.5; // [3:0.05:6]
 
 /* [Rods] */
-// Diametral play of the rod in its seat: how far the set screw travels before it locks
-rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it)
 rod_v_angle = 100; // [60:1:150]
 
@@ -177,6 +173,8 @@ thread_fn = 180;
 thread_zres = 16;
 
 /* [Hidden] */
+rod_play = rod_play(); // tested play of a rod in a closed V seat (lib/rod_seats.scad)
+post_nut_depth = post_nut_depth(); // lib/post_mount.scad
 nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 T = 10;                     // plate thickness
@@ -201,7 +199,6 @@ carrier_back_chamfer = 0.2; // outer edge of the back face (it seats on the lip:
 boss_round = 1;
 rod_screw = "M3";
 plunger_screw = "M4";
-post_nut = "M4";
 QUADS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 
 // ---------------------------------------------------------------------
@@ -334,12 +331,11 @@ grub_side = screw_len_fit(grub_min, rod_face([1, 1]) - rod_d / 2, set_screw_leng
 grub_base = screw_len_fit(grub_min, rod_face([1, -1]) - rod_d / 2, set_screw_lengths());
 
 // post mount
-pp_w     = nut_af(post_nut) + nut_fit;
-pp_d     = nut_t(post_nut) + nut_fit;
+pp_w     = post_slot_w();
+pp_d     = post_slot_t();
 post_ny  = -post_h + post_nut_depth;
 post_top = post_ny + pp_d / 2;                    // slot face toward the axis
 post_hole_end = post_ny;                          // the hole stops at the nut: a set screw bottoms on the wall behind it
-post_stop     = post_top + post_h;                // base face to the wall behind the nut
 // smallest post_h: post nut min_wall from the pocket, lower rod nuts and holes 1 from the base
 post_h_min = max(pocket_r + min_wall + post_nut_depth + pp_d / 2, sx + g[1] + 1, sx + hole_r + 1);
 
@@ -389,7 +385,7 @@ assert(lip_r > 0 && carrier_r - carrier_back_chamfer - travel - lip_r >= lip_ove
 assert(post_h >= post_h_min - eps, str("post_h ", post_h, " is too small: the post nut comes ", fmt2(wall_post_pocket), " mm from the pocket (needs ", min_wall, "), the lower rod nuts ",
                                        fmt2(wall_rod_nut_base), " from the base (needs 1). Smallest post_h ", fmt2(post_h_min), " (the Thorlabs 20.32 does not fit this plate)"));
 assert(w_pocket[0] >= min_wall, str("The pocket comes ", fmt2(w_pocket[0]), " mm from ", w_pocket[1], " (needs ", min_wall, "): reduce travel or increase post_h"));
-assert(post_nut_depth - pp_d / 2 >= wall, "The post nut is too close to the base face: increase post_nut_depth");
+assert(post_nut_depth - pp_d / 2 >= wall, "The post nut is too close to the base face");
 assert(w_cut[0] >= min_wall, str("Wall ", w_cut[1], " is ", fmt2(w_cut[0]), " mm (needs ", min_wall, "): change adjuster_angle or pusher_l"));
 assert(wall_rod_nut_side >= 1, "The rod set screw nuts come too close to the side faces");
 assert(grub_side != undef && grub_base != undef, str("No stock ", rod_screw, " set screw fits the rods (", fmt1(grub_min), " to ", fmt1(rod_face([1, 1]) - rod_d / 2), " / ", fmt1(rod_face([1, -1]) - rod_d / 2), " mm): change post_h"));
@@ -444,8 +440,7 @@ echo(str("Pushers: 3x Ø", pusher_d, " x ", pusher_l, " in Ø", fmt2(bore_d), " 
 echo(str("Plunger: spring Ø", spring_d, " x ", spring_free_l, " free, ", fmt1(spring_l[0]), " to ", fmt1(spring_l[1]), " long over the travel (compression ", fmt1(spring_preload - travel), " to ", fmt1(spring_preload + travel),
          ") with the ", plunger_screw, " x ", pl_len, " cap screw seated; back it out up to ", fmt1(backout), " for less preload. Boss ", fmt1(pl_end - W / 2), " above the plate"));
 echo(str("Rods Ø", rod_d, " at ", s, " in ", rod_v_angle, " deg V seats: 2x ", rod_screw, " x ", grub_side, " set screw from the side faces (upper rods), 2x ", rod_screw, " x ", grub_base,
-         " from the base face (lower rods), + 4 nuts. Post: M4 nut ", post_nut_depth, " from the base (", post_h, " below the axis), ",
-         "M4 x ", floor((post_stop + 6) / 2) * 2, " set screw as the stud: it bottoms on the wall behind the nut, ", fmt1(post_stop), " mm from the base face, and leaves ", fmt1(floor((post_stop + 6) / 2) * 2 - post_stop), " for the post"));
+         " from the base face (lower rods), + 4 nuts. Post (", post_h, " below the axis): ", post_txt()));
 echo(str("Walls: ", w_cut[1], " ", fmt2(w_cut[0]), ", pocket to ", w_pocket[1], " ", fmt2(w_pocket[0]), ", post nut to the pocket ", fmt2(wall_post_pocket), ", lower rod nuts to the base ", fmt2(wall_rod_nut_base),
          "; skirt to the rods at full travel ", fmt2(rod_surf - skirt_r - travel), ", carrier front wall ", fmt2(wall_center), ", pusher tip to the cone ", fmt2(face_cone_clear), ", ball contact z ", fmt2(z_contact), " (cone ", fmt2(lip_t), " to ", fmt2(z_ct), ")"));
 
@@ -488,8 +483,7 @@ module plate() {
         rotate(90) channel(pl_in, plunger_screw, pl_end, true);
         for (a = A_ANG) rotate(a) channel(a_in, ap, a_end, false);
         // post: stud hole and captive nut
-        translate([0, -post_h - 1, T / 2]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_hole_end + post_h + 1, $fn = 48);
-        captive_nut_slot_v([0, post_ny, T / 2], "y", nut_af(post_nut), nut_t(post_nut), T, nut_fit);
+        translate([0, -post_h, T / 2]) post_mount_cut(post_hole_d, T / 2);
     }
 }
 

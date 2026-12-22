@@ -37,7 +37,7 @@ Assembly: drop the nuts into their slots, start the screws (or thumbscrews) a co
 |---|---|
 | Output | `part` (assembly, body), `section`, `show_dims` |
 | Bores | `bore_a`, `bore_b` |
-| Grip | `rod_play` 0.15, `rod_v_angle` 100, `web` 2, `nut_wall` 2 |
+| Grip | `rod_v_angle` 100, `web` 2, `nut_wall` 2 |
 | Block | `clamp_len` (0 = automatic: 16, 17 with a Ø12.7 bore), `edge_chamfer` 0.5, `bore_chamfer` 0.5 |
 
 ## To test

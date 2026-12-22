@@ -55,8 +55,8 @@ Assembly:
 |---|---|
 | Output | `part` (assembly with ghost rods, QM30 adapters, the lock and corner screws and the beams; piece; coupon; jig), `section` (through the ports, the ±X rods, the QM39 locks, the joints at z = 0 or the upper corner screws), `show_dims` |
 | Standard | `standard` (30 mm) |
-| Ports (QM30) and inserts (QM39) | `qm_bore_clearance` 0.4 (the value that fitted the owner's QM42 adapters), for both receptors |
-| Rods | `rod_depth` 8, `rod_play` 0.15 (0.1 was tight in the printed cube), `rod_v_angle` 100, `rod_wall` 1.85 |
+| Ports (QM30) and inserts (QM39) | no parameter: `qm_bore_clearance()` 0.4 (`lib/quickmount.scad`), for both receptors |
+| Rods | `rod_depth` 8, `rod_v_angle` 100, `rod_wall` 1.85 |
 | Nuts | no parameter: `nut_fit_bed()` 0.1 (`lib/hardware.scad`), the OptSys fit of slots that open on the bed face (0.2 was loose here) |
 | Body | `body_h` 52, `corner_chamfer` 0.5 |
 | Joining | `joint_x` 19.5 (the butt faces), `joint_gap` 0.2 (on the diagonals), `corner_screw_y` 23.05, `corner_screw_z` 7.4, `cone_clearance` 0.1 |

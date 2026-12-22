@@ -114,8 +114,6 @@ preload_up = 1.5; // [0:0.5:4]
 hub_hole_d = 3.4; // [0:0.1:5]
 // Lead-in chamfer of the bore and the hub
 lead_c = 0.5; // [0:0.1:1.5]
-// Captive nut slot clearance along the nut axis when it lies along Z (tested: 0.26)
-nut_z_fit = 0.26; // [0:0.01:0.8]
 // Minimum wall
 wall = 1.2; // [0.8:0.1:3]
 // Table top skin over the nuts
@@ -143,6 +141,7 @@ layer_h = 0.16; // [0.08:0.04:0.32]
 chamfer_steps = 5; // [1:1:10]
 
 /* [Hidden] */
+nut_z_fit = nut_z_fit(); // tested fit along a nut axis that prints along Z (lib/hardware.scad)
 nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 function to_layers(x) = ceil(x / layer_h - 1e-6) * layer_h;

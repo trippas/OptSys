@@ -49,8 +49,6 @@ bore_d = 0; // [0:0.1:80]
 bore_chamfer = 0.5; // [0:0.1:2]
 
 /* [Rod clamp] */
-// Diametral play of the rod in its seat (0.15: 0.1 jammed in printed parts, owner 2026-12-18)
-rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it)
 rod_v_angle = 100; // [60:1:150]
 // Wall between a nut and the arm's flank: the wall that carries the screw load (the nut slot is open toward the rod). Not below 1
@@ -82,6 +80,8 @@ $fn = 96; // [24:4:192]
 chamfer_steps = 5; // [1:1:10]
 
 /* [Hidden] */
+rod_play = rod_play(); // tested play of a rod in a closed V seat (lib/rod_seats.scad)
+post_nut_depth = post_nut_depth(); // lib/post_mount.scad
 nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 wall = 0.8;                 // minimum wall between cuts
@@ -91,8 +91,6 @@ post_bore_wall = 1.5;       // post nut to the bore: the wall the stud locks aga
 rod_gap = 0.2;              // nut slot face outside the rod surface
 sliver = 0.6;               // thinner material between nut slot and rod hole is cut away
 rod_screw = "M3";           // set screws on every standard
-post_nut = "M4";
-post_nut_depth = 3.5;       // base face to the post nut centre
 post_tab_r = 2;             // corner radius of the post tab
 post_dia = 12.7;            // metric post (OPTSYS_POST_D, lib/standards.scad)
 ghost_gap = 25;             // assembly: ghost plates this far from the faces
@@ -172,9 +170,8 @@ function world_poly(a, P) = [for (p = P) arm_pt(a, p)];
 
 // post mount: tab under the hub, M4 nut 3.5 from the base face
 post = post_mount == "bottom";
-p_af = nut_af(post_nut); p_t = nut_t(post_nut);
-post_w = p_af + nut_fit;
-post_d = p_t + nut_fit;
+post_w = post_slot_w();
+post_d = post_slot_t();
 // the tab carries the whole post face
 tab_hw = max(post_w / 2 + 2.5, post_dia / 2 + 0.5);
 // post nut slot and stud hole (2D, for the wall checks), base face at y = -h
@@ -192,9 +189,6 @@ post_h_min = max(bore / 2 + bore_chamfer + post_bore_wall + post_d / 2 + post_nu
 post_h_auto = [for (h = [ceil(post_h_min * 2) / 2 : 0.5 : post_h_min + 60]) let(w = post_walls(h)) if (w[0] >= post_bore_wall && w[1] >= post_wall) h][0];
 ph = post_h > 0 ? post_h : post_h_auto;
 base_y = -ph;
-post_ny = base_y + post_nut_depth;
-post_stop = post_ny + post_d / 2 - base_y;            // base face to the wall behind the nut
-post_screw = floor((post_stop + 6) / 2) * 2;          // M4 set screw: to that wall + ~6 into the post
 POST_W = post ? post_walls(ph) : [1e9, 1e9];
 
 // ---------------------------------------------------------------------
@@ -214,7 +208,7 @@ assert(!post || post_h_auto != undef || post_h > 0, "No post_h keeps the post nu
 assert(!post || ph >= post_h_min - eps, str("post_h is too small: the base face must stay below the bore, the post nut and the lower arms. Use post_h >= ", post_h_auto, " (or 0)"));
 assert(!post || POST_W[0] >= post_bore_wall, str("post_h is too small: the post nut comes ", fmt2(POST_W[0]), " mm from the bore (needs ", post_bore_wall, "). Use post_h >= ", post_h_auto));
 assert(!post || POST_W[1] >= post_wall, str("The post nut or stud hole comes ", fmt2(POST_W[1]), " mm from the rod seats or set screw holes of the lower arms (needs ", post_wall, "): use post_h = 0 (", post_h_auto, ")"));
-assert(!post || T / 2 - nut_slot_drop(p_af, nut_fit) >= 0.6, "The plate is too thin for the post nut: increase plate_t_set");
+assert(!post || T / 2 - nut_slot_drop(nut_af(post_nut()), nut_fit) >= 0.6, "The plate is too thin for the post nut: increase plate_t_set");
 
 // ---------------------------------------------------------------------
 // Summary
@@ -224,8 +218,7 @@ echo(str("Cage adapter plate ", std_txt(0), " back face <-> ", std_txt(1), " fro
          ", bore Ø", fmt2(bore), ". Rods ", through ? "through" : "blind, each set from its face to the middle", " (wall between the holes ", fmt2(wall_holes), ")"));
 echo(str("Rod seats: V ", rod_v_angle, " deg, play ", rod_play, ". Set screws: 4x ", rod_screw, " x ", GRUB[0], " (", STDS[0], ") + 4x ", rod_screw, " x ", GRUB[1], " (", STDS[1],
          "), flat or cup point, flush with the arm flank (recessed where a fillet covers it), each with an ", rod_screw, " nut (8 nuts)",
-         post ? str(". Post: M4 nut ", post_nut_depth, " from the base (", fmt1(ph), " below the axis), M4 x ", post_screw, " set screw as the stud: it bottoms on the wall behind the nut, ",
-                    fmt1(post_stop), " from the base face, and leaves ", fmt1(post_screw - post_stop), " for the post") : ". No post mount"));
+         post ? str(". Post (", fmt1(ph), " below the axis): ", post_txt()) : ". No post mount"));
 echo(str("Walls: nut to flank ", fmt2(min(WALL_FLANK)), " (tip ", fmt2(wall_tip), "), bore to inner rod cuts ", fmt2(wall_bore),
          through ? str(", nut slot to the other rod hole ", fmt2(wall_slot_hole)) : "", post ? str(", post nut to bore ", fmt2(POST_W[0]), ", post nut and stud hole to the rod seats and screw holes ", fmt2(POST_W[1])) : ""));
 if (!through) echo(str("Note: the rod holes of ", STDS[0], " and ", STDS[1], " are ", fmt2(wall_holes), " mm apart: the rods are blind, ", fmt1(T / 2), " mm of seat for each cage; the ", STDS[0], " nuts go in from the back face (bed side)"));
@@ -269,8 +262,7 @@ module bore_cut() {
 }
 
 module post_cut() {
-    translate([0, base_y - 1, T / 2]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_ny - base_y + 1, $fn = 48);
-    captive_nut_slot_v([0, post_ny, T / 2], "y", p_af, p_t, T, nut_fit);
+    translate([0, base_y, T / 2]) post_mount_cut(post_hole_d, T / 2);
 }
 
 module adapter_plate() {

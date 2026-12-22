@@ -1,8 +1,7 @@
 {
     "parameterSets": {
         "30 mm": {
-            "standard": "30mm",
-            "qm_bore_clearance": 0.4
+            "standard": "30mm"
         }
     },
     "fileFormatVersion": "1"

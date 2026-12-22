@@ -51,8 +51,6 @@ mark_layers = 3; // [2:1:6]
 panel_h = 14; // [11.5:0.5:22]
 
 /* [Snap seats] */
-// Diametral play of the rod in the V roof (as the closed V seats of the plates)
-rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V roof
 rod_v_angle = 100; // [60:1:150]
 // Diametral clearance of the round seat under the rod
@@ -82,6 +80,7 @@ $fn = 96; // [24:4:192]
 chamfer_steps = 5; // [1:1:10]
 
 /* [Hidden] */
+rod_play = rod_play(); // tested play of a rod in a closed V seat (lib/rod_seats.scad)
 eps = 0.01;
 wall = 0.8;                 // minimum wall between cuts and to the faces
 flex_slot_w = 0.8;          // relief slot beside a snap seat

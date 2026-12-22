@@ -23,7 +23,7 @@ Single material, PETG or PETG-CF. No supports.
 
 - **Body** on its bottom face (`part = body`): screw holes vertical, nut slots horizontal with bridged roofs and the two bridging layers of the screw hole, snapped to `layer_h` (0.16).
 - **Platform** on its **top face** (`part = plate`): the top is the flattest face; the Kelvin seats open upward. The B rod holes run horizontally under the bottom face (run a Ø2.2 drill through if a rod does not slide in). The top nut slots are horizontal, their bridging layers on the side away from the bed, where the screw hole goes on.
-- **Nut coupon** first (`part = nut_coupon`, with the chosen `adjuster`): four double nut stations, slot play 0 / 1 / 2 / 3 layers over the first whole-layer slot (M4: 3.2 / 3.36 / 3.52 / 3.68), 1 to 4 notches, each pair spaced as the body would space it (M4: 4.16, the fourth 4.8), so it also tests the 4-layer web between the nuts. Set `nut_z_fit` to the thinnest station where both nuts go in.
+- **Nut coupon** first (`part = nut_coupon`, with the chosen `adjuster`): four double nut stations, slot play 0 / 1 / 2 / 3 layers over the first whole-layer slot (M4: 3.2 / 3.36 / 3.52 / 3.68), 1 to 4 notches, each pair spaced as the body would space it (M4: 4.16, the fourth 4.8), so it also tests the 4-layer web between the nuts. Set `OPTSYS_NUT_Z_FIT` (`lib/hardware.scad`, one value for every part) to the thinnest station where both nuts go in.
 
 ## Hardware
 
@@ -54,7 +54,7 @@ For the defaults (`adjuster` M4; the console prints the lengths for the current 
 
 - **Output:** `part` (`assembly`, `body`, `plate`, `nut_coupon`), `section` (through B and P, or through the post axis), `show_dims`.
 - **Platform:** `size` (56; 40 to 80).
-- **Adjusters:** `adjuster` (`M4`, `M3`), `seats`, `ball`, `nut_z_fit`, `knob_l`, `flat_w`, `flat_t`.
+- **Adjusters:** `adjuster` (`M4`, `M3`), `seats`, `ball`, `knob_l`, `flat_w`, `flat_t`.
 - **Spring:** `pin_d`, `pin_l`, `spring_hole_d`, `spring_preload`.
 - **Body and plate:** `body_t` (13, the least for M4; 11.4 with M3; the console gives it), `plate_t` (10, the least for the M6 nut on top), `gap` (1.6: three layers of plate under the B rod holes; more thins that skin), `corner_r`, `edge_chamfer`.
 - **Quality:** `layer_h` (the nut slots are snapped to it).

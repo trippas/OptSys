@@ -36,8 +36,6 @@ bore_a = "post10"; // [rod4:Ø4 rod (16 mm cage), rod6:Ø6 rod (30 to 70 mm cage
 bore_b = "rod6"; // [rod4:Ø4 rod (16 mm cage), rod6:Ø6 rod (30 to 70 mm cages), rod8:Ø8 rod (100 mm cage), post10:Ø10 post, post12_7:Ø12.7 post (metric)]
 
 /* [Grip] */
-// Diametral play of the rod or post in its seat: how far the screw travels before it locks. 0.15 (owner, 2026-12-18: 0.1 jams)
-rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V seats (the screws push the rods into them)
 rod_v_angle = 100; // [60:1:150]
 // Wall between the two bores (the V apexes of both seats face it)
@@ -59,6 +57,7 @@ $fn = 96; // [24:4:192]
 chamfer_steps = 5; // [1:1:10]
 
 /* [Hidden] */
+rod_play = rod_play(); // tested play of a rod in a closed V seat (lib/rod_seats.scad)
 nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 screw = "M4";           // owner's preferred thumbscrew size

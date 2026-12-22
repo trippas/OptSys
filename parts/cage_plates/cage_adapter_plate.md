@@ -38,7 +38,7 @@ Flat, **back face (`standard_a`) on the bed**, no supports, 0.16 layers, PETG-CF
 
 - *Standards:* `standard_a` (back face) and `standard_b` (front face). Presets: `30 mm to 50 mm`, `30 mm to 60 mm (LCP33)`, `30 mm to 70 mm`.
 - *Bore:* `bore_d` (0 = from the standards), `bore_chamfer`.
-- *Rod clamp:* `rod_play`, `rod_v_angle`, `nut_wall`.
+- *Rod clamp:* `rod_v_angle`, `nut_wall`.
 - *Post mount:* `post_mount`, `post_h`, `post_hole_d`.
 - *Outline:* `plate_t_set` (0 = 10 through / 16 blind), `hub_wall`, `arm_taper`, `fillet_r`, `edge_chamfer`.
 - `part = assembly` shows ghost rods, the set screws and a ghost plate of each cage. `section` cuts it through the plane of two arms to show the seats, screws and nuts. `show_dims` adds the rod spacings, bore, outline and a note block to the preview (F5) only.

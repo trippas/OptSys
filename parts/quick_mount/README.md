@@ -60,7 +60,7 @@ Use `parts/cage_plates/lens_cage_plate.scad` with one of the QM presets:
 - For QM42 on the 60 / 70 mm plates: their preset with `lens_mount = qm` (the flange sits in a Ø46.6 × 1.5 pocket)
 - `100 mm - QM42 receptor` (flange seats on the front recess floor)
 
-Receptor options (section *Lens mount*): `qm_bore_clearance` (diametral clearance of the Ø42 bore, default 0.3; the first tested plate had 0.04 in PLA), `qm_screw_side`, `qm_screw_hole_d` (lock screw hole, default 4.5 = M4 clearance). The captive M4 nut sits 3.5 mm from the edge, slot open on the front face, like the post mount. The console prints the lock screw length (M4 setscrew).
+The bore is the spigot + `qm_bore_clearance()` (0.4 diametral, tested; one value for every receptor in `lib/quickmount.scad`). Receptor options (section *Lens mount*): `qm_screw_side`, `qm_screw_hole_d` (lock screw hole, default 4.5 = M4 clearance). The captive M4 nut sits 3.5 mm from the edge, slot open on the front face, like the post mount. The console prints the lock screw length (M4 setscrew).
 
 ## Hardware
 

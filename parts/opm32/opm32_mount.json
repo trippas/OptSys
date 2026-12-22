@@ -28,8 +28,7 @@
             "thread_z_clearance": 0.2
         },
         "QM42 receptor": {
-            "mount": "qm",
-            "qm_bore_clearance": 0.4
+            "mount": "qm"
         },
         "Lens Ø25.4 (3 mm edge) + retaining ring": {
             "lens_d": 25.4,
@@ -65,8 +64,6 @@
             "part": "assembly",
             "post_hole_d": 4.5,
             "post_mount": "true",
-            "post_nut_depth": 3.5,
-            "qm_bore_clearance": 0.4,
             "qm_ear_r": 28,
             "qm_ear_w": 12,
             "qm_nut_depth": 3.5,
@@ -81,7 +78,6 @@
             "ring_thread_pitch": 1.5,
             "ring_thread_z_clearance": 0.25,
             "ring_wall": 2,
-            "rod_clearance": 0.05,
             "rod_v_angle": 100,
             "seat_floor": 2,
             "section": "true",

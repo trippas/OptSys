@@ -233,6 +233,7 @@ lib/                     shared code, no output of its own
   rod_seats.scad         V rod seats (no-play plate-to-rod contact), open and closed,
                          a seat locked by a set screw in a captive nut, the snap seat,
                          and the split seat clamp of the cage post mount
+  post_mount.scad        post mount: captive M4 nut, stud hole and set screw length
   kinematics.scad        kinematic mounts: ball cones, adjuster resolution, knurled knob
   knobs.scad             knurled knob rims (straight, diamond, grooves, lobes), bridging
                          layers over a pocket printed on the bed

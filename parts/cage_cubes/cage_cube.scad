@@ -52,15 +52,9 @@ show_dims = true;
 // Cage standard (lib/standards.scad). 16 mm and 60 mm later
 standard = "30mm"; // [30mm:30 mm - Ø6 rods at 30]
 
-/* [Ports (QM30) and inserts (QM39)] */
-// Diametral clearance of the QM receptor bores: Ø30 QM30 on the four cage faces, Ø38.8 QM39 on the top and bottom (0.4 fitted the owner's QM42 adapters). Adapters: parts/quick_mount/qm_adapter.scad with qm = QM30
-qm_bore_clearance = 0.4; // [0:0.05:1]
-
 /* [Rods] */
 // Rod bore depth
 rod_depth = 8; // [4:0.5:15]
-// Diametral play of the rod in its seat: how far the set screw travels before it locks. 0.1 (the plates' value) was tight in the printed cube (2026-12-16)
-rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it, toward z = 0)
 rod_v_angle = 100; // [60:1:150]
 // Wall from the rod bores to the bore, and between the rod bores of two faces near each vertical edge (the diagonal part of the joint, with its gap, splits it in half): sets the width L. 1.85: L 56, min_wall on each side of the joint gap
@@ -92,6 +86,8 @@ $fn = 64;
 chamfer_steps = 5;
 
 /* [Hidden] */
+rod_play = rod_play(); // tested play of a rod in a closed V seat (lib/rod_seats.scad)
+qm_bore_clearance = qm_bore_clearance(); // tested QM receptor bore (lib/quickmount.scad)
 nut_fit = nut_fit_bed(); // OptSys fit of the M3 nuts in slots that open on the bed face (lib/hardware.scad)
 eps = 0.01;
 r2 = sqrt(2);
