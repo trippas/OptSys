@@ -16,12 +16,19 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
     <td width="50%" valign="top">
       <a href="parts/cage_plates/README.md"><img src="docs/cage_plate_standards.png" alt="Cage plates in four standards" width="100%"></a><br>
       <b><a href="parts/cage_plates/README.md">Cage plates in four standards</a></b><br>
-      50, 60 (Thorlabs compatible), 70 and 100 mm, on Ø6 / Ø8 rods with V rod seats and compliant clamps.
+      50, 60 (Thorlabs compatible), 70 and 100 mm, on Ø6 / Ø8 rods with V rod seats; a magnetic bellows recess on the 100 mm plate.
     </td>
     <td width="50%" valign="top">
       <a href="parts/cage_plates/README.md"><img src="docs/cage_plate_mounts.png" alt="Three ways to hold the optic" width="100%"></a><br>
       <b><a href="parts/cage_plates/README.md">Three ways to hold the optic</a></b><br>
       Lens + printed retaining ring, QM42 quick mount (lock screw) or BQ42 bayonet (push and turn, TPU spring ring).
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <a href="parts/cage_plates/README.md"><img src="docs/lens_cage_plate_rods.png" alt="Rod mounts of the cage plates: compliant, through and mixed" width="100%"></a><br>
+      <b><a href="parts/cage_plates/README.md">Three ways to hold the rods</a></b><br>
+      Compliant clamps that snap onto the rods, closed seats with flush set screws, or two of each: with the upper rods out, a section goes on and off the cage from above.
     </td>
   </tr>
   <tr>

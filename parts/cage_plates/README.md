@@ -8,7 +8,7 @@ An OpenSCAD lens mount plate for a rod-based optical cage system. Each plate hol
 
 ![70 mm plates, exploded: lens + retaining ring, QM42 receptor with an L39 adapter, BQ42 bayonet receptor with its TPU spring ring and adapter](../../docs/cage_plate_mounts.png)
 
-*Top: 60 mm standard with a lens thread, and 60 mm QM42 receptor. Bottom: the preview-only dimensions of the threaded plate.*
+*Top: the four standards; only the 100 mm plate has the magnetic bellows recess by default. Bottom: the three lens mounts on the 70 mm plate.*
 
 ## Features
 
@@ -35,7 +35,7 @@ An OpenSCAD lens mount plate for a rod-based optical cage system. Each plate hol
 - **Retaining ring** generated to match the thread.
 - **Interference checks**: when a parameter change makes features collide, OpenSCAD stops with a message saying what to adjust.
 
-![Section view (section = true) of a 60 mm plate with a biconvex lens: the lens in its centering bore on the flat ledge, the retaining ring screwed down onto it, the bellows recesses and the post nut](../../docs/lens_cage_plate_section.png)
+![Section view (section = true) of a 60 mm plate with a biconvex lens: the lens in its centering bore on the flat ledge, the retaining ring screwed down onto it, and the post nut](../../docs/lens_cage_plate_section.png)
 
 ![60 mm plates with rod_mount = compliant, through and mixed](../../docs/lens_cage_plate_rods.png)
 

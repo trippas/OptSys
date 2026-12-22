@@ -2,6 +2,10 @@
 # Renders the gallery images that combine several parts or variants:
 #   docs/mirror_mount_kinematic_family.png  the three plate versions on posts
 #   docs/mirror_mount_kinematic_kelvin.png  back of the plate: Kelvin seats
+#   docs/cage_plate_standards.png           lens cage plate, four standards
+#   docs/cage_plate_mounts.png              lens, QM42 and BQ42 mounts, exploded
+#   docs/lens_cage_plate_rods.png           rod_mount: compliant, through, mixed
+#   docs/lens_cage_plate_section.png        section with a biconvex lens
 #   docs/qm_adapters.png                    QM / BQ receptor and adapters
 #   docs/optics_organizer.png               Gridfinity bins for posts, rods, holders, screws
 #   docs/iris_cage_plate_exploded.png       30 mm iris plate, exploded
@@ -35,16 +39,35 @@ osc -o docs/mirror_mount_kinematic_family.png $img --camera=0,0,0,70,0,28,0 \
 osc -o docs/mirror_mount_kinematic_kelvin.png $img --camera=0,0,0,230,0,-160,0 \
     -D 'part="none"' -D 'comp="kelvin"' docs/scenes/kinematic_parts.scad
 
+# --- lens cage plate -----------------------------------------------------------------
+# binary STL, few chamfer steps: the scenes import them much faster
+plate=parts/cage_plates/lens_cage_plate.scad
+cp_part() { local name=$1; shift; osc --export-format binstl -o "$build/cp_$name.stl" -D 'part="plate"' -D chamfer_steps=2 -D thread_zres=8 "$@" $plate; }
+for std in 50mm 60mm 70mm 100mm; do cp_part $std -D "standard=\"$std\"" & done; wait
+cp_part ring -D 'part="ring"' -D 'standard="70mm"' &
+cp_part qm -D 'standard="70mm"' -D 'lens_mount="qm"' &
+cp_part bq -D 'standard="70mm"' -D 'lens_mount="bayonet"' &
+cp_part through -D 'standard="60mm"' -D 'rod_mount="through"' &
+cp_part mixed -D 'standard="60mm"' -D 'rod_mount="mixed"' &
+wait
+cp "$build/cp_60mm.stl" "$build/cp_compliant.stl"
+osc --export-format binstl -o "$build/cp_spring.stl" -p parts/quick_mount/qm_adapter.json -P "L39 enlarger lens (BQ42 bayonet)" -D 'part="spring"' parts/quick_mount/qm_adapter.scad
+osc -o docs/lens_cage_plate_section.png --imgsize=1600,1000 --colorscheme=Tomorrow --camera=-8,-10,10,62,0,300,175 -D 'part="assembly"' -D 'section=true' \
+    -D 'show_dims=false' -D 'standard="60mm"' -D 'lens_shape="biconvex"' -D 'lens_center_t=6' $plate
+
 # --- quick-mount adapters ----------------------------------------------------------
-osc -o "$build/qm_plate.stl" -p parts/cage_plates/lens_cage_plate.json -P "70 mm - BQ42 bayonet" \
-    -D 'part="plate"' -D 'lens_mount="qm"' parts/cage_plates/lens_cage_plate.scad
+cp "$build/cp_qm.stl" "$build/qm_plate.stl"
 i=0
 for preset in "L39 enlarger lens (QM42)" "RMS objective (QM42)" "M42 x 1 male - Pentax bellows / helicoid (QM42)" \
               "L39 enlarger lens (BQ42 bayonet)" "M30 x 1.5 OptSys tube (QM30)" "Tube sleeve Ø25 (QM30)"; do
-    osc -o "$build/qm_$i.stl" -p parts/quick_mount/qm_adapter.json -P "$preset" -D 'part="adapter"' parts/quick_mount/qm_adapter.scad
+    osc --export-format binstl -o "$build/qm_$i.stl" -p parts/quick_mount/qm_adapter.json -P "$preset" -D 'part="adapter"' parts/quick_mount/qm_adapter.scad
     i=$((i + 1))
 done
 osc -o docs/qm_adapters.png ${img% --autocenter --viewall} --camera=0,-35,0,52,0,12,500 -D "dir=\"$build\"" docs/scenes/qm_adapters.scad
+cages=docs/scenes/cage_plates.scad
+osc -o docs/cage_plate_standards.png --imgsize=2200,800 --colorscheme=Tomorrow --camera=153,-9,0,52,0,0,400 -D "dir=\"$build\"" -D 'scene="standards"' $cages
+osc -o docs/cage_plate_mounts.png --imgsize=2200,920 --colorscheme=Tomorrow --camera=110,-8,14,58,0,0,400 -D "dir=\"$build\"" -D 'scene="mounts"' $cages
+osc -o docs/lens_cage_plate_rods.png --imgsize=2200,880 --colorscheme=Tomorrow --camera=98,-7,0,48,0,0,325 -D "dir=\"$build\"" -D 'scene="rods"' $cages
 
 # --- optics organizer --------------------------------------------------------------
 org=parts/storage/optics_organizer.scad
