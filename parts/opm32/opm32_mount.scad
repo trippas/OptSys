@@ -409,3 +409,9 @@ else {
         }
     }
 }
+
+// Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
+if (part == "assembly") viewer_hardware([
+    ["kcap", 4, 16, [rod_d / 2 + 16, rod_y, nut_z], [-1, 0, 0], 16],
+    if (qm_on) ["grub", 4, ceil(qm_lock_len / 2) * 2, [0, qm_d(qm) / 2 - qm_groove_depth(qm) + 0.6, qm_zs], [0, 1, 0]]
+]);

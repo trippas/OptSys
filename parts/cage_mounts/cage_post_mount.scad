@@ -266,3 +266,9 @@ if (part == "assembly") {
     %translate([-pw / 2, -pw / 2, L + 25]) cube([pw, pw, 10]);
     %translate([0, base_y, post_z]) rotate([90, 0, 0]) cylinder(d = 12.7, h = 50);
 } else cage_post_mount();
+
+// Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
+if (part == "assembly") viewer_hardware([
+    for (m = [-1, 1]) ["cap", str(standard) == "16mm" ? 3 : 4, clamp_len, [m * x_head, clamp_y, clamp_z], [-m, 0, 0]],
+    ["cap", 4, post_len, [0, cb_bot, post_z], [0, -1, 0]]
+]);

@@ -608,3 +608,8 @@ if (part == "body") {
     cut() color("Red", 0.3) beam();
     if (show_dims) %body_dims(section == "none" ? -W / 2 - 3 : y_cut - 0.5);
 }
+
+// Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
+if (part == "assembly") viewer_hardware([
+    for (sy = [1, -1]) ["spring", 4, pin_to_pin, [spring_x, sy * spring_y, z_pin_p], [0, 0, 1], 0.5]
+]);

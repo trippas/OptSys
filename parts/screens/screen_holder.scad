@@ -202,3 +202,8 @@ if (part == "assembly") {
     if (show_dims) %to_print() dims();
     screen_holder();
 }
+
+// Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
+if (part == "assembly") viewer_hardware([
+    ["cap", 4, post_len, [0, y_base + post_floor, -pc], [0, -1, 0]]
+]);

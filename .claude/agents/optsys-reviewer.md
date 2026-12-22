@@ -42,6 +42,8 @@ Owner preferences:
   never engraved or present in the exported part.
 - Customizer groups ordered by use: Output, Standard and the main interface first;
   fine geometry and Quality last; `[Hidden]` at the end.
+- The assembly draws every screw, nut and rod at real length, or lists it with
+  `viewer_hardware` (`lib/hardware.scad`), so the part viewer shows it.
 - No options the owner did not ask for; options they dropped are removed.
 - Presets (`<part>.json`) were not renamed, reordered or changed unless the task asked.
   Numbers numeric, booleans / text / vectors as strings.

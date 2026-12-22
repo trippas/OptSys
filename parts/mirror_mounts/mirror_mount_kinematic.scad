@@ -445,3 +445,12 @@ if (part == "assembly") { cut() assembly(); if (show_dims) %dims(); }
 else if (part == "body") translate([0, 0, -zbb]) body();
 else if (part == "plate") rotate([180, 0, 0]) plate();   // front face on the bed
 else if (part == "nut_coupon") nut_coupon();
+
+// Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
+if (part == "assembly") viewer_hardware([
+    ["rod", pin_d, pin_l, [Sp[0] - pin_l / 2 * cos(45), Sp[1] - pin_l / 2 * sin(45), zbb + r_g + coil_w], [cos(45), sin(45), 0], "pin"],
+    ["rod", pin_d, pin_l, [Sp[0] - pin_l / 2 * cos(45), Sp[1] - pin_l / 2 * sin(45), -(r_g + coil_w)], [cos(45), sin(45), 0], "pin"],
+    ["grub", 4, post_screw_len(), [post_x, Bt + post_stop, post_z], [0, -1, 0]],
+    ["spring", 4, pin_pin, [Sp[0], Sp[1], -(r_g + coil_w)], [0, 0, -1], 0.5],
+    if (optic == "round") ["grub", 3, set_len, [r_bore * cos(135), r_bore * sin(135), z_s], [cos(135), sin(135), 0]]
+]);

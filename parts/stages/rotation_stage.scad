@@ -506,3 +506,15 @@ else if (part == "table_scale") {
     else echo("Note: scale_marks is off: the table top is plain, there is no scale to print");
 }
 else if (part == "collar") translate([0, 0, -z_bt]) render(convexity = 6) collar();
+
+// Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
+if (part == "assembly") viewer_hardware([
+    ["cap", 3, pl_len, [0, 0, z_608 - spring_washer_t - work - head_washer_t], [0, 0, 1]],
+    ["spring", spring_od, work, [0, 0, z_608 - spring_washer_t - work], [0, 0, 1], 1],
+    ["kcap", 3, fine_len, [arm_r, y_tip0 - fine_len, z_s], [0, 1, 0], 12],
+    ["kcap", 3, clamp_len, [x_cl, lug_w + slit / 2 + 0.5 + knob_l, z_s], [0, -1, 0], 12],
+    ["spring", xspring_d, y_pin_a - y_pin_t, [arm_r, y_pin_t, z_sp], [0, 1, 0], 0.6],
+    ["rod", pin_d, pin_len, [arm_r, y_pin_a, pin_z0], [0, 0, 1], "pin"],
+    ["rod", pin_d, z_top - pin_z0, [arm_r, y_pin_t, pin_z0], [0, 0, 1], "pin"],
+    for (s = [0, 180]) ["cap", 6, m6_len, [hole_r * cos(ear_a + s), hole_r * sin(ear_a + s), floor_t], [0, 0, -1]]
+]);

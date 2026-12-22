@@ -89,6 +89,7 @@ Design work also happens in claude.ai chats outside VS Code; they read this repo
 - Threads: check the profile numerically (axial play, radial overlap) and that plate ∩ ring is empty.
 - Multimaterial parts: zero-volume intersection between the STLs of each material.
 - New or changed part: README, image in `docs/`, row in the root README parts table.
+- New or changed part: open it in the part viewer (`viewer/README.md`; `node build.mjs <part> && node thumbs.mjs` in `viewer/` prints its checks). Its hardware must all show: draw it in the assembly at real length, or list it with `viewer_hardware` (`lib/hardware.scad`). A pull request builds the viewer; merging to `main` publishes it.
 
 ## Claude Code tooling (`.claude/`, `tools/claude/`)
 

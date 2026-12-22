@@ -12,3 +12,7 @@
 reference/
 
 __pycache__/
+
+# Part viewer: dependencies and build output
+viewer/node_modules/
+viewer/_site/

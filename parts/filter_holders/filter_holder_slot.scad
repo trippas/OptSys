@@ -268,3 +268,8 @@ if (part == "assembly") {
     for (x = [-sx, sx], y = [-s / 2, s / 2]) %translate([x, y, -30]) cylinder(d = rod_d, h = L + 60);
     %translate([0, base_y, L / 2]) rotate([90, 0, 0]) cylinder(d = 10, h = 40);
 } else if (part == "holder") holder();
+
+// Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
+if (part == "assembly") viewer_hardware([
+    for (m = [-1, 1]) ["cap", screw_d(screw), clamp_len, [m * x_head, clamp_y, L / 2], [-m, 0, 0]]
+]);

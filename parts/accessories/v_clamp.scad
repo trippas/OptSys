@@ -205,3 +205,8 @@ if (part == "assembly") {
     if (part == "base" || part == "both") translate([0, -y_bot, 0]) base_piece();
     if (part == "bar" || part == "both") translate([part == "both" ? 2 * W2 + 5 : 0, 0, 0]) bar_piece(0);
 }
+
+// Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
+if (part == "assembly") viewer_hardware([
+    for (m = [-1, 1]) ["cap", 4, screw_l, [m * xs, y_bar + bar_h, block_l / 2], [0, -1, 0]]
+]);
