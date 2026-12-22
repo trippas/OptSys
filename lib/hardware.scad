@@ -15,6 +15,12 @@ OPTSYS_METRIC = [
     ["M6",  10.0, 5.2, 6.6, 4.0, 6],
 ];
 
+// OptSys fit of the captive nuts, the same for every part: added to
+// across-flats and thickness of a slot for a horizontal screw (tested, PETG,
+// 0.16 layers). Parts are moving to it from their own *_nut_clearance.
+OPTSYS_NUT_FIT = 0.2;
+function nut_fit() = OPTSYS_NUT_FIT;
+
 function _metric(size) = OPTSYS_METRIC[search([size], OPTSYS_METRIC)[0]];
 function nut_af(size)       = _metric(size)[1];   // across flats
 function nut_t(size)        = _metric(size)[2];   // thickness
@@ -89,6 +95,19 @@ module captive_nut_slot_flat(c, axis, af, t, top, clearance = 0) {
     z0 = c[2] - (af + clearance) / 2;
     assert(axis == "x" || axis == "y", "captive_nut_slot_flat: axis must be \"x\" or \"y\"");
     translate([c[0] - s[0] / 2, c[1] - s[1] / 2, z0]) cube([s[0], s[1], top - z0 + 1]);
+}
+
+// Slot for a hex nut dropped in corner first, open toward +Z up to `top`:
+// as wide as the flats, with a V at the bottom where the nut wedges and
+// cannot turn (kin_nut_slot2d, lib/kinematics.scad). The default nut slot
+// for a horizontal screw; captive_nut_slot_flat only where the corner does
+// not fit below the screw. axis = "x" or "y" is the nut (screw) axis, `c`
+// the nut center. clearance is added to across-flats and thickness.
+module captive_nut_slot_v(c, axis, af, t, top, clearance = nut_fit()) {
+    d = t + clearance;
+    assert(axis == "x" || axis == "y", "captive_nut_slot_v: axis must be \"x\" or \"y\"");
+    translate(c) rotate(axis == "x" ? 0 : 90) translate([-d / 2, 0, 0]) rotate([0, 90, 0])
+        linear_extrude(d) kin_nut_slot2d(nut_ac(af + clearance), 180, top - c[2] + af);
 }
 
 // Stock screw lengths (mm): cap screws (ISO 4762) and set screws / grub

@@ -66,7 +66,7 @@ Output · Standards (`standard_a`, `standard_b`) · Bore · Rod clamp (`rod_play
 
 ## Presets (owner, 2026-12-17)
 
-`30 mm to 50 mm (EPI cage)`, `30 mm to 60 mm (LCP33)`, `30 mm to 70 mm`: 30 mm on the back face.
+`30 mm to 50 mm`, `30 mm to 60 mm (LCP33)`, `30 mm to 70 mm`: 30 mm on the back face.
 
 ## To test
 

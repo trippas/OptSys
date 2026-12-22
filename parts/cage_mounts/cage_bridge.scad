@@ -4,7 +4,7 @@
 //  Joins two cages side by side with parallel axes, their plates
 //  plate_gap (1 mm) apart: a rigid bar that snaps onto two rods of cage A
 //  on one side and two rods of cage B on the other, along the rods between
-//  the plates, as the owner's EPI separator (EPI2_Corrected_separador).
+//  the plates, as the owner's own separator.
 //  Each rod snaps into an open round seat (Ø rod + seat_clearance, 0: a
 //  rigid fit) whose mouth is on the face, lip_h from the rod center (given for
 //  Ø6 rods, scaled with the rod), so the mouth is narrower than the rod. No screws, no
@@ -42,7 +42,7 @@ seat_clearance = 0; // [-0.2:0.05:0.5]
 // Rod center to the face where the mouth opens, for Ø6 rods, scaled with the rod (Ø4: x 4/6, Ø8: x 8/6):
 // sets the snap (mouth = 2 * sqrt(r^2 - lip^2)); 1.5 printed and working: snap 0.80 on Ø6
 lip_h = 1.5; // [0.3:0.1:2.5]
-// Radius of the rounded lips (0: square lips, printed and working; EPI separator: 0.3); it widens the mouth
+// Radius of the rounded lips (0: square lips, printed and working; the owner's separator: 0.3); it widens the mouth
 lip_round = 0; // [0:0.05:1]
 // Wall around the seats at the ends of the bar
 end_wall = 1.5; // [1:0.1:4]

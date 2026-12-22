@@ -4,10 +4,9 @@
 //                series thread name, typical plate width]
 // The 16/30/60 mm entries follow the Thorlabs cage standards (rod spacing,
 // rod size and SM thread series); "50mm", "70mm" and "100mm" are OptSys
-// formats ("50mm" comes from the user's epi-illuminator cage, with the
-// QM42-EPI quick mount as its series interface; "70mm" is the 60 mm layout
-// grown 5 mm in radius, with room for the BQ42 bayonet, its spring ring and
-// the bellows recess around lenses up to ~Ø55).
+// formats ("50mm" has the QM42L quick mount as its series interface; "70mm"
+// is the 60 mm layout grown 5 mm in radius, with room for the BQ42 bayonet,
+// its spring ring and the bellows recess around lenses up to ~Ø55).
 // Plate widths of "16mm" / "30mm" are the OptSys sizes (28 / 44, with the
 // nut slot open toward the rod and 1.2 mm outside it): a captive M3 nut does
 // not fit between the rod and the edge of a Thorlabs-size plate (25 / 41,
@@ -17,7 +16,7 @@
 OPTSYS_CAGES = [
     ["16mm",  16, 4, "SM05", 28],
     ["30mm",  30, 6, "SM1",  44],
-    ["50mm",  50, 6, "QM42-EPI", 63],
+    ["50mm",  50, 6, "QM42L", 63],
     ["60mm",  60, 6, "SM2",  71.1],
     ["70mm",  70, 6, "QM42", 83],
     ["100mm", 85, 8, "M64x1.5", 100],
@@ -82,7 +81,7 @@ function thread_spec_pitch(name) = _thread(name)[2];
 //             (parts/cage_cubes, inserts): the QM30 profile on a Ø38.8
 //             spigot, Ø43 flange; with a 0.4 bore clearance the receptor
 //             is Ø39.2.
-//   QM42-EPI  the user's tested EPI quick-mount plate and M39 adapter
+//   QM42L     long spigot: the user's first tested quick-mount plate and M39 adapter
 //             (10 mm plate without recesses, screw at mid thickness).
 //             Same groove, 1.5 mm deeper; not interchangeable with QM42.
 // [name, spigot d, spigot length, flange d, flange t, screw depth,
@@ -92,7 +91,7 @@ function thread_spec_pitch(name) = _thread(name)[2];
 // down to "cone top", conical flank back to r at "cone bottom".
 OPTSYS_QUICKMOUNTS = [
     ["QM42",     42,  7, 46, 3, 3.5, 1.9, 3.7, 4.9, 1.7, "M4"],
-    ["QM42-EPI", 42, 10, 50, 3, 5,   3.4, 5.2, 6.4, 1.7, "M4"],
+    ["QM42L",    42, 10, 50, 3, 5,   3.4, 5.2, 6.4, 1.7, "M4"],
     ["QM30",     30,  7, 34, 3, 3.5, 1.9, 3.7, 4.9, 1.5, "M3"],
     ["QM39",   38.8,  7, 43, 3, 3.5, 1.9, 3.7, 4.9, 1.5, "M3"],
 ];
