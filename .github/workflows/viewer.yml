@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the viewer needs to know which branches are already in main
       - uses: actions/setup-node@v4
         with:
           node-version: 22

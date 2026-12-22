@@ -7,6 +7,7 @@ A web page that shows an OptSys part **assembled with its hardware**: https://tr
 OpenSCAD runs inside the browser (WebAssembly), so nothing is installed and no file leaves the computer. English and Spanish.
 
 - **Parts of the repository**, ready to open. `https://trippas.github.io/OptSys/#xy_cage_plate` opens one directly.
+- **Branches:** the menu above the gallery lists the branches that are not in `main` yet, read from GitHub when the page opens. The parts a branch changes come first, and `#xy_cage_plate@my-branch` links to one. They are computed in the browser, so they take longer to open; the gallery image is still the one of `main`. GitHub allows 60 requests an hour without an account: opening the page takes two or three, each branch two more.
 - **Your own files:** drag a `.scad`, or the whole OptSys folder, into the window. The view updates each time the file is saved. A part that uses `lib/` can be dropped alone: the page has its own copy of `lib/`.
 - Hardware list, exploded view, section, Customizer parameters and presets.
 - **Checks:** a nut without room or without a way in, a screw through plastic, a screw that does not reach its nut, and OpenSCAD's own warnings and errors. They look at the drawn geometry: they do not replace a test print.
@@ -62,6 +63,7 @@ npm run serve      # http://localhost:8123
 | `src/params.js` | Customizer parameters and the files a part uses |
 | `src/geo.js` | hardware shapes and materials |
 | `src/app.js` | opens a part, places everything, runs the checks |
+| `src/branches.js` | reads the branches from GitHub, links |
 | `src/ui.js`, `src/page.html` | scene, panels, dropped files |
 | `src/i18n.js` | texts in both languages, names of bodies and hardware |
 | `build.mjs` | makes `_site/`, with every assembly already computed |

@@ -26,7 +26,7 @@ const parts = {
   ENGINE: read('engine.js'),
   WORKER: read('worker.js'),
   PARAMS: read('params.js'),
-  APP: ['i18n.js', 'geo.js', 'app.js', 'ui.js'].map(read).join('\n'),
+  APP: ['i18n.js', 'geo.js', 'app.js', 'branches.js', 'ui.js'].map(read).join('\n'),
 };
 let html = read('page.html');
 for (const [k, v] of Object.entries(parts)) html = html.replace(`/*${k}*/`, () => v.replaceAll('</script', '<\\/script'));
@@ -97,6 +97,15 @@ for (const p of Object.keys(files).filter(p => /^parts\/.*\.scad$/.test(p) && (!
 }
 
 const repo = { repo: process.env.GITHUB_REPOSITORY || 'trippas/OptSys', commit: git('%h'), date: git('%cs') };
-const rows = [repo, { cache }, ...Object.entries(files).map(([path, text]) => ({ path, text }))];
+// what the branch menu needs: the commits already in main and the git id of every file
+const sh = c => execSync(`git -C "${root}" ${c}`, { maxBuffer: 1e8 }).toString().trim().split('\n');
+const commits = sh('rev-list HEAD').map(c => c.slice(0, 10));
+const blobs = Object.fromEntries(
+  sh('ls-tree -r HEAD lib parts')
+    .map(l => /^\S+ blob (\S+)\t(.*)$/.exec(l))
+    .filter(m => m && files[m[2]] !== undefined)
+    .map(m => [m[2], m[1]]),
+);
+const rows = [repo, { cache }, { commits, blobs }, ...Object.entries(files).map(([path, text]) => ({ path, text }))];
 fs.writeFileSync(repoFile, `[\n${rows.map(r => JSON.stringify(r)).join(',\n')}\n]\n`);
 process.exitCode = failed ? 1 : 0;
