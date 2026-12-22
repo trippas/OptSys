@@ -89,6 +89,8 @@ knob_ribs = 48; // [24:1:72]
 knob_h = 5.5; // [4:0.5:10]
 
 /* [Quality] */
+// Printed layer height: the faces the carrier nuts bear on (roofs as printed) land on a layer, with two bridging layers around the screw hole
+layer_h = 0.16; // [0.08:0.04:0.32]
 $fn = 96;
 // Steps of the edge chamfers (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
@@ -173,12 +175,14 @@ groove_play = 0.9;                               // axial play of the groove sea
 function v_apex(ang) = tube_rc - (tube_d / 2 + tube_play) / sin(ang / 2);
 function v_contact_r(ang) = let(ra = v_apex(ang)) ra + (tube_rc - ra) * pow(cos(ang / 2), 2);
 groove_r = tube_ri - tube_play;
-// carrier interface: 2 captive M3 nuts at r 11, 3.5 above the stem bottom, slots open on the stem side
+// carrier interface: 2 captive M3 nuts at r 11, 3.5 above the stem bottom, slots open on the stem side.
+// The rotor prints knob down: the slot's lower face, which the nut bears on, is a bridged roof, on a layer
 cn_r     = 11;
-cn_z     = stem_z + 3.5;
+cn_t     = kin_layers(nt + nut_z_fit(), layer_h);   // slot thickness, whole layers
+cn_z0    = kz1 - floor((kz1 - (stem_z + 3.5 - cn_t / 2)) / layer_h + 1e-6) * layer_h;   // its lower face
 plate_t  = 2.5;
 plate_hole_d = 3.2;                              // the two screws locate the carrier
-cscrew_len = screw_len(plate_t + 3.5 + nt / 2);
+cscrew_len = screw_len(plate_t + cn_z0 - stem_z + nt);
 chole_top  = stem_z + cscrew_len - plate_t + 0.5;
 
 // carrier (local: coverslip plane = YZ, reflecting face at x = 0 facing +X,
@@ -360,10 +364,8 @@ module rotor(seat = rotor_seat, coupon = false) {
         if (!coupon) translate([0, 0, stem_z - eps]) cylinder(r1 = hollow_r + edge_ch, r2 = hollow_r, h = edge_ch + eps);
         // carrier nuts (slots open on the stem side) and screw holes
         if (!coupon) for (s = [0, 1]) rotate(180 * s) {
-            translate([0, 0, cn_z - (nt + nut_fit) / 2]) linear_extrude(nt + nut_fit) {
-                translate([cn_r, 0]) circle(d = nut_ac(naf + nut_fit), $fn = 6);
-                translate([cn_r, -(naf + nut_fit) / 2]) square([stem_r + 1 - cn_r, naf + nut_fit]);
-            }
+            translate([0, 0, cn_z0 + cn_t]) mirror([0, 0, 1])
+                kin_nut_slot([cn_r, 0], [1, 0], 0, cn_t, nut_ac(naf + nut_fit), cl3, layer_h, stem_r + 1 - cn_r, eps);
             translate([cn_r, 0, stem_z - 1]) cylinder(d = cl3, h = chole_top - stem_z + 1, $fn = 32);
         }
         // coupon: cut below the seat zone

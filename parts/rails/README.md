@@ -14,7 +14,7 @@ A carriage that slides on a 2020 V-slot extrusion on six Ø4 PTFE tubes and is d
 - **Rack and pinion**: module 0.8, 16-tooth pinion (40.2 mm of travel per knob turn), shaft in two 604ZZ bearings. Gears are true involute profiles from `lib/gears.scad`.
 - **Rack** that slides into the top slot of the profile from its end and is locked by M3 set screws pushing it up against the slot lips. Its length is rounded to a whole number of teeth, so several racks can be placed end to end.
 - **Two mounts**:
-  - `top` (XY): four M4 nuts under the top face on a 25 mm square, to stack another stage or fix a part, plus two Ø3.3 tap holes on the +Y half for self-tapping M4 screws.
+  - `top` (XY): four M4 nuts (corner first, `nut_fit()`) under the top face on a 25 mm square, to stack another stage or fix a part, plus two Ø3.3 tap holes on the +Y half for self-tapping M4 screws.
   - `side` (Z): a tower with four counterbored M4 holes on a 25 × 18 mm grid.
 - **Stacking**: the Z tower bolts onto the top of an XY carriage. Its 25 × 18 grid matches the two -Y nut holes plus the two tap holes of the XY carriage (2 screws into nuts, 2 self-tapping).
 - **Drive height** (`drive_offset`): moves the shaft, bearings and pinion up or down; the rack teeth follow so the mesh is kept, and a slot for the rack opens through the carriage when the teeth reach the channel ceiling. At 0 the shaft hole just touches the top tube seats (as in the original design); the console reports the offset that leaves a wall between them (0.85 mm with the defaults). A carriage, its pinion and its racks must be generated with the same `drive_offset`.
@@ -36,7 +36,7 @@ A carriage that slides on a 2020 V-slot extrusion on six Ø4 PTFE tubes and is d
 | `assembly` | Preview with ghost profile, tubes, bearings, shaft and knob | – |
 | `carriage` | Carriage | Standing on an end face (rail axis vertical): tube seats and channel print without overhangs. Z carriage: on the back face of the tower |
 | `pinion` | Pinion | Flat |
-| `knob` | Knob | Nut pocket on the bed |
+| `knob` | Knob | Nut pocket on the bed, its ceiling with two bridging layers around the hole (`layer_h`) |
 | `rack` | Rack (length `rack_len`) | Teeth up |
 
 ## Coordinates

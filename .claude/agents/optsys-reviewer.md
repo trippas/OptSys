@@ -67,6 +67,9 @@ Geometry and printability (use judgement, cite numbers):
 - Minimum walls around rod bores, nuts and screw channels (aim ≥ 1.5 mm unless the
   design note says otherwise); nut slots reachable from an outside face.
 - Print orientation: overhangs beyond 45°, bridges, holes that need support.
+- Roofs (as printed) over a nut, head or bearing pocket with a hole through them:
+  `bridge_layers` / `kin_nut_slot`, the roof on a layer (`layer_h`). Not for blind roofs.
+- Parts turned over for export with `rotate`, never `mirror` (it exports the mirror image).
 - Clearances consistent with the tested values in CLAUDE.md (e.g. QM bore 0.4 tested).
 - Layer-snapped features (`layer_h`, default 0.16: the owner's layer height) and their
   test coupons land on whole layers.

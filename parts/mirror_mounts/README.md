@@ -62,7 +62,7 @@ The console prints the lengths for the current settings; for the defaults:
 Single material, **PETG** preferred (the springs load the plastic all the time). The `part` selector gives each part in its print orientation:
 
 - **Body** on its bottom (hypotenuse) face: the cage faces become 45° roofs, no supports. The ball cones, spring channels and the post nut slot open on the bed face.
-- **Plate** on its front face (the lip with the three pads on the bed); the mirror pocket opens upward.
+- **Plate** on its front face (the lip with the three pads on the bed); the mirror pocket opens upward. The nut pockets open on the bed: their ceilings, and that of the knob's head pocket, are on a layer (`layer_h`) with two bridging layers around the screw hole.
 - **Backing block** flat on either face (a plain slab, no overhangs); **knobs** on the face with the hex pocket.
 
 Assembly: drop the M3 nuts into the slots on the cage faces and start the set screws a couple of turns; drop the post nut in from the bottom face. Glue the balls into the three body cones. Put the adjuster nuts and the two block screw nuts into the plate from its front. Press the screw heads into the knobs. Lay the mirror face down in the plate on the pads, then the felt pad and the backing block, then the two screws with their washers. Hook the springs on the body pins, pass them through the plate and put the plate pins through the last coils into the back grooves. Turn A and B in until the plate sits on the balls with the springs stretched.

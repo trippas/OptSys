@@ -121,8 +121,6 @@ top_grid = 25; // [8:0.5:100]
 top_hole_depth = 10; // [2:0.5:40]
 // Depth of the nut center below the top face
 top_nut_depth = 3.5; // [2:0.1:20]
-// Added to the nut across-flats and thickness
-top_nut_clear = 0; // [0:0.05:1]
 // Blind holes for self-tapping M4 screws (tap drill) on the +Y half. Together with the nut holes on -Y they form
 // the 25 x 18 pattern of the Z tower (tap_y = tower_grid_z - top_grid / 2), so a Z carriage bolts onto an XY one
 tap_holes = true;
@@ -165,7 +163,6 @@ scallop_dist = 17.5; // [5:0.1:40]
 knob_chamfer = 0.8; // [0:0.1:3]
 // Captive nut on the bottom face
 knob_nut = "M4"; // [M3, M4, M5, M6]
-knob_nut_clear = 0.2; // [0:0.05:1]
 knob_nut_depth = 3; // [1:0.1:10]
 knob_bore_d = 5; // [2:0.1:12]
 // Recess on the top face
@@ -191,10 +188,13 @@ setscrew_pitch = 37.5; // [5:0.5:500]
 setscrew_clearance = -0.08; // [-0.3:0.01:0.5]
 
 /* [Quality] */
+// Printed layer height: the roofs over the knob nut and, printed on the bottom face (pocket_style = compact), the top nuts land on a layer, with two bridging layers around the hole
+layer_h = 0.16; // [0.08:0.04:0.32]
 $fn = 64;
 chamfer_steps = 5;
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 
 // ---------------------------------------------------------------------
@@ -258,8 +258,10 @@ top_z   = is_side ? tower_h : H;
 
 // top mount
 tm_pos  = [for (sx = [-1, 1], sy = [-1, 1]) [sx * top_grid / 2, sy * top_grid / 2]];
-tm_af   = nut_af(top_screw) + top_nut_clear;
-tm_t    = nut_t(top_screw) + top_nut_clear;
+tm_af   = nut_af(top_screw) + nut_fit;
+// printed on the bottom face, the nut axis is along Z: whole layers and a bridged roof
+tm_t    = is_gable ? nut_t(top_screw) + nut_fit : kin_layers(nut_t(top_screw) + nut_z_fit(), layer_h);
+tm_z0   = is_gable ? H - top_nut_depth - tm_t / 2 : kin_slot_z0(H - top_nut_depth, tm_t, 0, layer_h);
 tm_ac   = nut_ac(tm_af);
 tm_hole = clearance_d(top_screw);
 
@@ -322,7 +324,7 @@ assert(is_side || top_grid / 2 - tm_hole / 2 >= pinion_slot_w / 2 + 0.5 ||
        "The top holes reach the pinion pocket: increase top_grid or reduce top_hole_depth");
 assert(is_side || H - top_nut_depth - tm_ac / 2 > gz + b_od / 2 + 0.6 || top_grid / 2 - tm_af / 2 > b_od / 2 + 0.6,
        "The top nuts touch the bearing pockets: increase body_h or top_nut_depth");
-assert(is_side || top_nut_depth - tm_t / 2 >= 1, "Less than 1 mm of plastic above the top nuts: increase top_nut_depth");
+assert(is_side || H - tm_z0 - tm_t >= 1, "Less than 1 mm of plastic above the top nuts: increase top_nut_depth");
 assert(is_side || !tap_holes || ((top_grid / 2 - tap_d / 2 - abs(pinion_x) >= pocket_half(H - top_hole_depth) + 0.5 ||
        tap_y - tap_d / 2 >= pinion_slot_w / 2 + 0.5) && top_grid / 2 - tap_y > (tm_hole + tap_d) / 2 + 0.8),
        "The tap holes collide with the pinion pocket or the top holes: adjust tap_y");
@@ -385,11 +387,9 @@ module pinion_pocket2d() {
 module top_mount_cuts() {
     for (p = tm_pos) {
         translate([p[0], p[1], H - top_hole_depth]) cylinder(d = tm_hole, h = top_hole_depth + 1);
-        // nut slot, open on the nearest Y face
-        sy = sign(p[1]);
-        y_in = abs(p[1]) - tm_ac / 2 - 0.05;
-        translate([p[0] - tm_af / 2, sy > 0 ? y_in : -W / 2 - 1, H - top_nut_depth - tm_t / 2])
-            cube([tm_af, W / 2 + 1 - y_in, tm_t]);
+        // nut slot, corner first, open on the nearest Y face
+        if (is_gable) translate([p[0], p[1], tm_z0]) linear_extrude(tm_t) kin_nut_slot2d(tm_ac, 90 * sign(p[1]), W / 2);
+        else kin_nut_slot(p, [0, sign(p[1])], tm_z0, tm_t, tm_ac, tm_hole, layer_h, W / 2, eps);
     }
     if (tap_holes) for (sx = [-1, 1])
         translate([sx * top_grid / 2, tap_y, H - top_hole_depth]) cylinder(d = tap_d, h = top_hole_depth + 1, $fn = 32);
@@ -452,10 +452,12 @@ module knob2d() {
 }
 
 module knob() {
-    k_ac = nut_ac(nut_af(knob_nut) + knob_nut_clear);
+    k_ac = nut_ac(nut_af(knob_nut) + nut_fit);
+    pd = kin_layers(knob_nut_depth, layer_h);   // pocket depth: its ceiling on a layer
     difference() {
         chamfered_extrude(knob_h, knob_chamfer, chamfer_steps) knob2d();
-        translate([0, 0, -1]) cylinder(d = k_ac, h = knob_nut_depth + 1, $fn = 6);
+        translate([0, 0, -1]) cylinder(d = k_ac, h = pd + 1, $fn = 6);
+        translate([0, 0, pd - eps]) bridge_layers(knob_bore_d, layer_h) circle(d = k_ac, $fn = 6);
         translate([0, 0, -eps]) cylinder(d1 = k_ac + 0.8, d2 = k_ac, h = 0.4, $fn = 6);
         translate([0, 0, -1]) cylinder(d = knob_bore_d, h = knob_h + 2, $fn = 32);
         if (knob_recess_d > 0 && knob_recess_h > 0) {
