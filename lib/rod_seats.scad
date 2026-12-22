@@ -183,10 +183,11 @@ function split_clamp_get(g, key) = let(i = search([key], g)[0])
 function split_clamp_arc_y(g, x) = let(R = split_clamp_get(g, "arc_R")) split_clamp_get(g, "arc_c") - sqrt(R * R - x * x);
 
 // Profile of the clamp from its base (y = base_y) up to the lip tops: the
-// outer block (top outer corners chamfered by jaw_chamfer) minus both seats,
+// outer block (top outer corners chamfered by jaw_chamfer, bottom ones
+// rounded by base_r, less than the wall under the head counterbore) minus both seats,
 // splits (round end, corners with the seat rounded by seat_fillet), lead-ins
 // and the concave top. Extrude it along the rods.
-module split_clamp_profile2d(g, base_y, jaw_chamfer, seat_fillet) {
+module split_clamp_profile2d(g, base_y, jaw_chamfer, seat_fillet, base_r = 1) {
     sx = split_clamp_get(g, "sx");
     sy = split_clamp_get(g, "sy");
     r_s = split_clamp_get(g, "r_s");
@@ -199,8 +200,11 @@ module split_clamp_profile2d(g, base_y, jaw_chamfer, seat_fillet) {
     split_bot = base_y + split_clamp_get(g, "hinge_t");   // lowest point of the round end
     c = jaw_chamfer;
     difference() {
-        polygon([[-x_out, base_y], [x_out, base_y], [x_out, top_y - c], [x_out - c, top_y],
-                 [-x_out + c, top_y], [-x_out, top_y - c]]);
+        hull() {
+            for (x = [-1, 1]) translate([x * (x_out - base_r), base_y + base_r]) circle(base_r);
+            polygon([[-x_out, base_y + base_r], [x_out, base_y + base_r], [x_out, top_y - c], [x_out - c, top_y],
+                     [-x_out + c, top_y], [-x_out, top_y - c]]);
+        }
         for (m = [0, 1]) mirror([m, 0]) {
             // seat and split, the corners between them rounded
             closing2d(seat_fillet) {

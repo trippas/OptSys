@@ -52,7 +52,7 @@ Lying on its front face (the profile on the bed), single material (PLA / PETG). 
 | Standard | `standard` |
 | Clamp | `seat_clearance` 0.1, `lip_h` 1.0, `lip_chamfer` 0.4, `lip_land` 1, `split_w` 1.0, `hinge_t` 2, `jaw_w` 3, `clamp_hole_d` (0 = clearance of the screw), `clamp_cb_depth` (0 = head height, flush) |
 | Post screw | `post_slot_travel` 2, `post_hole_d` 4.5, `post_cb_d` 8, `post_floor` 4 |
-| Shape | `length` 12, `arc_drop` 2, `jaw_chamfer` 1, `edge_chamfer` 0.2 |
+| Shape | `length` 12, `arc_drop` 2, `jaw_chamfer` 1, `edge_chamfer` 0.2; bottom outer edges rounded r 1 (fixed, `split_clamp_profile2d`) |
 
 Presets in `cage_post_mount.json`: one per standard.
 
