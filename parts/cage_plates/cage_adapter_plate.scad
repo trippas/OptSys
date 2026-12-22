@@ -113,7 +113,7 @@ hub_r   = bore / 2 + hub_wall;
 
 n_af = nut_af(rod_screw);
 // nut slot along the screw, from the rod centre: [rod side, face side, width
-// across the screw (across corners), height (across flats), half slit]
+// across the screw (across flats), height (across corners), half slit]
 G     = [for (d = RD) rod_grub_slot(d, rod_play, rod_screw, nut_fit, rod_gap, sliver)];
 slot_w = G[0][2];
 
@@ -173,7 +173,7 @@ function world_poly(a, P) = [for (p = P) arm_pt(a, p)];
 // post mount: tab under the hub, M4 nut 3.5 from the base face
 post = post_mount == "bottom";
 p_af = nut_af(post_nut); p_t = nut_t(post_nut);
-post_w = nut_ac(p_af) + nut_fit;
+post_w = p_af + nut_fit;
 post_d = p_t + nut_fit;
 // the tab carries the whole post face
 tab_hw = max(post_w / 2 + 2.5, post_dia / 2 + 0.5);
@@ -202,7 +202,7 @@ POST_W = post ? post_walls(ph) : [1e9, 1e9];
 // ---------------------------------------------------------------------
 assert(standard_a != standard_b, "standard_a and standard_b are the same standard: pick two different ones");
 // nut slot floor: 0.6 under the nut (through: nut at T / 2; blind: at T / 4 from each face)
-t_min_nut = (through ? 1 : 2) * (n_af + nut_fit + 1.2);
+t_min_nut = (through ? 1 : 2) * (2 * nut_slot_drop(n_af, nut_fit) + 1.2);
 assert(T >= t_min_nut, str("plate_t_set is too thin for the rod screw nuts: use at least ", ceil(t_min_nut * 2) / 2));
 assert(through || T / 2 >= 6, "plate_t_set is too thin for blind rods: each cage needs 6 mm of seat (plate_t_set >= 12)");
 assert(wall_bore >= wall, str("The bore comes too close to the inner rods (wall ", fmt2(wall_bore), " mm, needs ", wall, "): reduce bore_d"));
@@ -214,7 +214,7 @@ assert(!post || post_h_auto != undef || post_h > 0, "No post_h keeps the post nu
 assert(!post || ph >= post_h_min - eps, str("post_h is too small: the base face must stay below the bore, the post nut and the lower arms. Use post_h >= ", post_h_auto, " (or 0)"));
 assert(!post || POST_W[0] >= post_bore_wall, str("post_h is too small: the post nut comes ", fmt2(POST_W[0]), " mm from the bore (needs ", post_bore_wall, "). Use post_h >= ", post_h_auto));
 assert(!post || POST_W[1] >= post_wall, str("The post nut or stud hole comes ", fmt2(POST_W[1]), " mm from the rod seats or set screw holes of the lower arms (needs ", post_wall, "): use post_h = 0 (", post_h_auto, ")"));
-assert(!post || T / 2 - (p_af + nut_fit) / 2 >= 0.6, "The plate is too thin for the post nut: increase plate_t_set");
+assert(!post || T / 2 - nut_slot_drop(p_af, nut_fit) >= 0.6, "The plate is too thin for the post nut: increase plate_t_set");
 
 // ---------------------------------------------------------------------
 // Summary
@@ -270,7 +270,7 @@ module bore_cut() {
 
 module post_cut() {
     translate([0, base_y - 1, T / 2]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_ny - base_y + 1, $fn = 48);
-    captive_nut_slot_flat([0, post_ny, T / 2], "y", p_af, p_t, T, nut_fit);
+    captive_nut_slot_v([0, post_ny, T / 2], "y", p_af, p_t, T, nut_fit);
 }
 
 module adapter_plate() {

@@ -292,7 +292,7 @@ r_sh     = z_sh + k_sh;
 ap      = adjuster_size(adjuster);
 pitch   = adjuster_pitch(adjuster);
 A_ANG   = [90 + adjuster_angle, 90 - adjuster_angle + 360];   // 200, 340
-a_w     = nut_ac(nut_af(ap)) + nut_fit;
+a_w     = nut_af(ap) + nut_fit;
 a_t     = nut_t(ap) + nut_fit;
 a_in    = r_be;
 a_out   = a_in + a_t;
@@ -307,7 +307,7 @@ per_turn = pitch / sin(axes_angle);
 force_adj = 1 / (2 * cos(180 - adjuster_angle));  // adjuster force / spring force
 
 // plunger (90 deg): spring from the pusher hole floor to the cap screw tip
-p_w      = nut_ac(nut_af(plunger_screw)) + nut_fit;
+p_w      = nut_af(plunger_screw) + nut_fit;
 p_t      = nut_t(plunger_screw) + nut_fit;
 seat_c   = back_c - spring_hole_h;                // spring seat, carrier centered
 tip_c    = seat_c + spring_free_l - spring_preload;
@@ -334,7 +334,7 @@ grub_side = screw_len_fit(grub_min, rod_face([1, 1]) - rod_d / 2, set_screw_leng
 grub_base = screw_len_fit(grub_min, rod_face([1, -1]) - rod_d / 2, set_screw_lengths());
 
 // post mount
-pp_w     = nut_ac(nut_af(post_nut)) + nut_fit;
+pp_w     = nut_af(post_nut) + nut_fit;
 pp_d     = nut_t(post_nut) + nut_fit;
 post_ny  = -post_h + post_nut_depth;
 post_top = post_ny + pp_d / 2;                    // slot face toward the axis
@@ -377,7 +377,7 @@ wall_post_pocket = -post_top - pocket_r;
 wall_rod_nut_side = W / 2 - (sx + g[1]);
 wall_rod_nut_base = post_h - (sx + g[1]);
 wall_rod_base     = post_h - sx - hole_r;
-wall_nut_floor = min(z_b - (nut_af(ap) + nut_fit) / 2, z_b - (nut_af(plunger_screw) + nut_fit) / 2);
+wall_nut_floor = z_b - max(nut_slot_drop(nut_af(ap), nut_fit), nut_slot_drop(nut_af(plunger_screw), nut_fit));
 wall_center   = r_neck - center_r;
 
 // ---------------------------------------------------------------------
@@ -472,7 +472,7 @@ module channel(n_in, size, end, spring) {
     if (spring) translate([r_be - eps, 0, z_b]) rotate([0, 90, 0]) cylinder(d = spring_hole_d, h = n_in - r_be + 2 * eps, $fn = 32);
     nc = n_in + (nut_t(size) + nut_fit) / 2;
     translate([nc, 0, z_b]) rotate([0, 90, 0]) cylinder(d = clearance_d(size), h = end - nc + 1, $fn = 32);
-    captive_nut_slot_flat([nc, 0, z_b], "x", nut_af(size), nut_t(size), T, nut_fit);
+    captive_nut_slot_v([nc, 0, z_b], "x", nut_af(size), nut_t(size), T, nut_fit);
 }
 
 module plate() {
@@ -489,7 +489,7 @@ module plate() {
         for (a = A_ANG) rotate(a) channel(a_in, ap, a_end, false);
         // post: stud hole and captive nut
         translate([0, -post_h - 1, T / 2]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_hole_end + post_h + 1, $fn = 48);
-        captive_nut_slot_flat([0, post_ny, T / 2], "y", nut_af(post_nut), nut_t(post_nut), T, nut_fit);
+        captive_nut_slot_v([0, post_ny, T / 2], "y", nut_af(post_nut), nut_t(post_nut), T, nut_fit);
     }
 }
 

@@ -193,9 +193,9 @@ cut_r = thread_on ? (thr_d + thread_clearance) / 2
       :             bay_groove_r(BQ);
 ring_r = cut_r + ring_wall;
 
-// nut slots (knob: axis X, post: axis Y; flats toward +-Z, open on the front face)
+// nut slots (knob: axis X, post: axis Y; corner first, open on the front face)
 n_af = nut_af(nut_size); n_t = nut_t(nut_size);
-slot_w = nut_ac(n_af) + nut_fit;    // across corners: width in XY
+slot_w = n_af + nut_fit;            // across flats: width in XY
 slot_d = n_t + nut_fit;             // thickness
 nut_z  = T / 2;
 knob_nut_x = knob_ear_x - knob_nut_depth;
@@ -232,7 +232,7 @@ wall_knob_face = knob_ear_x - knob_slot[0][1];
 wall_knob_rod  = knob_slot[0][0] - hole_r;
 wall_ring_rod  = -rod_y - hole_r - cut_r;
 wall_ring_knob = norm([knob_slot[0][0], knob_slot[1][1]]) - cut_r;
-wall_nut_floor = nut_z - (n_af + nut_fit) / 2;
+wall_nut_floor = nut_z - nut_slot_drop(n_af, nut_fit);
 
 assert(-base_y > ring_r + 2, str("The base (y ", base_y, ") is inside the ring (Ø", 2 * ring_r, "): use a smaller optic or a larger base_y_set"));
 assert(rod_y - hole_r - base_y >= 4, "The rod hole is too close to the base: increase base_y_set");
@@ -262,7 +262,7 @@ assert(!qm_on || qm_ear_r - ring_r >= 2, "The QM lock screw ear does not stick o
 assert(!qm_on || qm_nut_in - cut_r >= 1.5, str("The QM nut is too close to the bore (wall ", qm_nut_in - cut_r, " mm): increase qm_ear_r or reduce qm_nut_depth"));
 assert(!qm_on || qm_nut_depth - (nut_t(qm_screw(qm)) + 0.2) / 2 >= 1.2, "The QM nut is too close to the ear face: increase qm_nut_depth");
 assert(!qm_on || qm_ear_w / 2 - (nut_af(qm_screw(qm)) + 0.2) / 2 >= 1.2, "The QM ear is too narrow for its nut: increase qm_ear_w");
-assert(!qm_on || qm_zs - nut_ac(nut_af(qm_screw(qm))) / 2 - 0.1 >= 0.6, "The mount is too thin below the QM lock screw nut: increase thickness");
+assert(!qm_on || qm_zs - nut_slot_drop(nut_af(qm_screw(qm)), nut_fit) >= 0.6, "The mount is too thin below the QM lock screw nut: increase thickness");
 assert(!bq_on || qm_seat_z - bay_floor_depth(BQ, bq_detent) >= 0.8, "The bayonet groove is too deep for this mount: increase thickness");
 assert(!bq_on || bayonet_spring_od(BQ, 0.6, 0.7) / 2 + 0.3 <= ring_r, "The bayonet spring ring does not fit on the front face: increase ring_wall");
 
@@ -313,11 +313,11 @@ module outline2d() {
 module hardware_cuts() {
     // knob: round M4 hole along +X at mid thickness, through the captive nut
     translate([0, rod_y, nut_z]) rotate([0, 90, 0]) cylinder(d = knob_hole_d, h = knob_ear_x + 1, $fn = 48);
-    captive_nut_slot_flat([knob_nut_x, rod_y, nut_z], "x", n_af, n_t, T, nut_fit);
+    captive_nut_slot_v([knob_nut_x, rod_y, nut_z], "x", n_af, n_t, T, nut_fit);
     // post: M4 stud hole from the base, stopping at the captive nut
     if (post_mount) {
         translate([0, base_y - 1, nut_z]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_hole_end - base_y + 1, $fn = 48);
-        captive_nut_slot_flat([0, post_nut_y, nut_z], "y", n_af, n_t, T, nut_fit);
+        captive_nut_slot_v([0, post_nut_y, nut_z], "y", n_af, n_t, T, nut_fit);
     }
 }
 

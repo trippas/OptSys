@@ -2,6 +2,8 @@
 
 Status: **agreed with the owner (2026-12-09); implemented in `parts/cage_plates/focus_cage_plate.scad` (README `parts/cage_plates/focus_cage_plate.md`), not printed yet.** Read "Found while implementing" at the end. Decisions marked "agreed" come from the owner; numbers marked "≈" are first estimates to confirm in CAD.
 
+**Nut slots (owner, 2026-12-21):** corner first with a V floor for the rod, preload and post nuts. Two stay flat: the M6 nut (the corner would raise the screw and the boss 1 mm) and the M4 nut of the carrier (it floats sideways on its flat floor).
+
 A 30 mm cage plate whose center (a carrier with an RMS thread) moves **±1 mm along the optical axis**, to focus a microscope objective. First use: the objective half of a **spatial filter**, the pinhole being on an [XY centering plate](xy_cage_plate.md) (RMS / retaining ring carrier) further along the same rods. Coarse focus is done by sliding the plate on the rods; this plate does the fine focus.
 
 The guide is two **Ø4 PTFE tubes** pinched between V grooves (crossed-roller style), and the drive is a **differential screw** (M6 × 1 / M4 × 0.7, 0.3 mm per turn) that the owner turns down on the lathe. Owner's sketches, 2026-12-09.

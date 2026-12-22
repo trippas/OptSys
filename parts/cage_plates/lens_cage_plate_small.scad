@@ -238,7 +238,7 @@ function snapped(q) = snap && q[1] < 0;
 QUADS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 n_af = nut_af(rod_screw); n_t = nut_t(rod_screw);
 screw_hole_d = clearance_d(rod_screw);
-slot_w = nut_ac(n_af) + nut_fit;            // across corners: width across the screw axis
+slot_w = n_af + nut_fit;            // across flats: width across the screw axis
 slot_d = n_t + nut_fit;                     // thickness along the screw axis
 // Along the screw axis, from the rod center. The nut slot is open toward
 // the rod: its face sits rod_gap outside the rod surface (the screw pushes
@@ -272,7 +272,9 @@ ph       = post_h > 0 ? post_h : min(W, W_std) / 2;
 post_nut_depth = post_nut_depth_set > 0 ? post_nut_depth_set : is16 ? 3 : 3.5;
 base_y   = -ph;
 p_af = nut_af(post_nut); p_t = nut_t(post_nut);
-post_w   = nut_ac(p_af) + nut_fit;
+// corner first where the corner leaves 0.6 of floor, else a flat slot (thin plates)
+post_v   = T / 2 - nut_slot_drop(p_af, nut_fit) >= 0.6;
+post_w   = (post_v ? p_af : nut_ac(p_af)) + nut_fit;
 post_d   = p_t + nut_fit;
 post_ny  = base_y + post_nut_depth;
 post_top = post_ny + post_d / 2;                  // slot face toward the axis
@@ -317,8 +319,8 @@ lower_corners    = [for (q = locked_q) if (q[1] < 0) each slot_corners(q)];
 wall_base_nut    = lower_corners == [] ? 1e9 : min([for (c = lower_corners) c[1]]) - base_y;
 wall_post_thread = -post_top - cut_r;
 wall_post_base   = post_nut_depth - post_d / 2;
-wall_nut_floor   = nut_z - (n_af + nut_fit) / 2;
-wall_post_floor  = nut_z - (p_af + nut_fit) / 2;
+wall_nut_floor   = nut_z - nut_slot_drop(n_af, nut_fit);
+wall_post_floor  = nut_z - (post_v ? nut_slot_drop(p_af, nut_fit) : (p_af + nut_fit) / 2);
 // largest lens that keeps the ring thread `wall` from the rod holes
 max_ring_d = floor(2 * (rod_r - hole_r - wall) - ring_thread_clearance);
 max_lens_d = max_ring_d - 2 * margin;
@@ -410,14 +412,15 @@ module hardware_cuts() {
     for (q = locked_q) translate(sx * q) rotate(atan2(rod_u(q)[1], rod_u(q)[0])) {
         // round set screw hole along the screw axis, from the rod to the side face (the hex key reaches the screw)
         translate([0, 0, nut_z]) rotate([0, 90, 0]) cylinder(d = screw_hole_d, h = s_face + 2, $fn = 48);
-        // captive nut, flats toward the faces, open on the front face
-        captive_nut_slot_flat([(s_in + s_out) / 2, 0, nut_z], "x", n_af, n_t, T, nut_fit);
+        // captive nut, corner first, open on the front face
+        captive_nut_slot_v([(s_in + s_out) / 2, 0, nut_z], "x", n_af, n_t, T, nut_fit);
         // open toward the rod hole: cut away the thin material between them
-        if (slit_hw > 0) translate([0, -slit_hw, nut_z - (n_af + nut_fit) / 2]) cube([s_in + eps, 2 * slit_hw, T]);
+        translate([0, 0, nut_z]) rotate(-90) rod_grub_slit(s_in, slit_hw, n_af, T - nut_z, nut_fit, eps);
     }
     if (post_mount) {
         translate([0, base_y - 1, nut_z]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_hole_end - base_y + 1, $fn = 48);
-        captive_nut_slot_flat([0, post_ny, nut_z], "y", p_af, p_t, T, nut_fit);
+        if (post_v) captive_nut_slot_v([0, post_ny, nut_z], "y", p_af, p_t, T, nut_fit);
+        else captive_nut_slot_flat([0, post_ny, nut_z], "y", p_af, p_t, T, nut_fit);
     }
 }
 

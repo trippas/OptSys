@@ -16,11 +16,12 @@ Joins two cages of **different standards** on one optical axis (Thorlabs LCP33/M
 
 | Pair | Outline | Thickness | Rods | Set screws |
 |---|---|---|---|---|
-| 16 ↔ 30 | 45.5 | 10 | through | M3 × 6 (inner, 16) / M3 × 4 (outer, 30) |
-| 30 ↔ 50 | 65.5 | 10 | through | M3 × 5 / M3 × 4 |
-| 30 ↔ 60 | 75.5 | 10 | through | M3 × 6 / M3 × 4 |
-| 30 ↔ 70 | 85.5 | 10 | through | M3 × 6 / M3 × 4 |
-| 50 ↔ 60, 60 ↔ 70 | 75.5, 85.5 | 16 | blind | M3 × 5 / M3 × 4 |
+| 16 ↔ 30 | 45.1 | 10 | through | M3 × 6 (inner, 16) / M3 × 4 (outer, 30) |
+| 30 ↔ 50 | 65.1 | 10 | through | M3 × 5 / M3 × 4 |
+| 30 ↔ 60 | 75.1 | 10 | through | M3 × 6 / M3 × 4 |
+| 30 ↔ 70 | 85.1 | 10 | through | M3 × 6 / M3 × 4 |
+| 50 ↔ 60 | 75.1 | 16 | blind | M3 × 5 / M3 × 4 |
+| 60 ↔ 70 | 85.1 | 16 | blind | M3 × 4 / M3 × 4 |
 
 (The console prints the values for the chosen pair.)
 

@@ -2,6 +2,8 @@
 
 Status: **agreed with the owner (2026-12-18), implemented in `parts/clamps/cross_clamp.scad` (README `parts/clamps/README.md`), not printed yet.** Read "Found while implementing" at the end: the axis offsets and block sizes are smaller than the table below.
 
+**Nut slots (owner, 2026-12-21):** corner first with a V floor (`captive_nut_slot_v`), fit `nut_fit()` 0.2; this replaces the flat slots below.
+
 A one-piece block that holds two rods or posts at 90° to each other, like Newport [M-MCA-1](https://www.newport.com/p/M-MCA-1) (right-angle post clamp for Ø8 posts, M4 clamping screws, tightened by hand). OptSys makes it with its own rod grip instead of split bores: each bore is a closed V seat and a screw through a captive nut pushes the rod or post into it. Typical uses: a Ø6 rod hung from a Ø10 post, two posts crossed, a rod crossing a rod. New family `parts/clamps/`.
 
 ## Agreed decisions (owner, 2026-12-18)

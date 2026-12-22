@@ -124,7 +124,7 @@ slot_top = cl("slot_top");
 slot_bot = cl("slot_bot");
 nut_x0  = cl("nut_x0");
 nut_x1  = cl("nut_x1");
-nut_hz = nut_ac(n_af) / 2 + 0.1;                     // nut center to slot floor (corner down)
+nut_hz = nut_slot_drop(n_af, nut_fit);               // nut center to the bottom of the slot's V
 
 // post screw counterbore and slot: half widths along X. The counterbore
 // reaches up to the top, so the slot travel is limited by the seats.
@@ -219,7 +219,7 @@ module hardware_cuts() {
         // head counterbore
         translate([x_head, clamp_y, clamp_z]) rotate([0, 90, 0]) cylinder(r = ccb_r, h = ccb_depth + 1);
         // captive nut, corner down, open on the top face
-        translate([nut_x0, clamp_y - slot_hw, nut_zb]) cube([slot_d, 2 * slot_hw, L - nut_zb + 1]);
+        captive_nut_slot_v([nut_x0 + slot_d / 2, clamp_y, clamp_z], "x", n_af, n_t, L, nut_fit);
     }
     // post screw: oval slot through the floor, oval counterbore up to the top
     slot_y(hole_hx, post_hole_d / 2, base_y - 1, cb_bot + eps);

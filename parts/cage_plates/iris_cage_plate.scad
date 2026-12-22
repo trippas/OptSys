@@ -235,7 +235,7 @@ function arm_poly(a) = [for (c = [[arm_r0, -arm_w / 2], [knob_r + 6, -arm_w / 2]
 // rods (as lens_cage_plate_small, 0 deg, all four)
 n_af = nut_af(rod_screw); n_t = nut_t(rod_screw);
 screw_hole_d = clearance_d(rod_screw);
-slot_w = nut_ac(n_af) + nut_fit;
+slot_w = n_af + nut_fit;
 slot_d = n_t + nut_fit;
 s_in   = rod_d / 2 + rod_gap;
 s_out  = s_in + slot_d;
@@ -249,7 +249,7 @@ nut_z  = T / 2;
 // post
 base_y = -post_h;
 p_af = nut_af(post_nut); p_t = nut_t(post_nut);
-post_w = nut_ac(p_af) + nut_fit;
+post_w = p_af + nut_fit;
 post_d = p_t + nut_fit;
 post_ny  = base_y + post_nut_depth;
 post_top = post_ny + post_d / 2;
@@ -273,7 +273,7 @@ knob_clear = knob_r * sin(arm0) - knob_d / 2 - W / 2;
 function poly_point_dist(P, q) = min([for (i = [0:len(P) - 1]) seg_point_dist(q, P[i], P[(i + 1) % len(P)])]);
 // the V seat reaches rod_seat_v_depth from the rod axis (toward the axis of the plate): conservative
 wall_notch_rod = min(poly_point_dist(arm_poly(arm0), [sx, sx]), poly_point_dist(arm_poly(arm0 + lever_travel), [-sx, sx])) - rod_seat_v_depth(rod_d, rod_v_angle);
-wall_nut_floor = nut_z - (n_af + nut_fit) / 2;
+wall_nut_floor = nut_z - nut_slot_drop(n_af, nut_fit);
 
 assert(str(standard) == "30mm", "Only the 30 mm standard so far: set standard = 30mm");
 assert(d_min > 0 && d_min < aperture_d - 2, str("d_min must be between 0 and ", aperture_d - 2));
@@ -330,13 +330,13 @@ module hardware_cuts() {
     for (q = QUADS) translate(sx * q) rotate(q[0] > 0 ? 0 : 180) {
         // round set screw hole from the rod to the side face (the hex key reaches the screw)
         translate([0, 0, nut_z]) rotate([0, 90, 0]) cylinder(d = screw_hole_d, h = s_face + 2, $fn = 48);
-        // captive nut, flats toward the faces, open on the front face
-        captive_nut_slot_flat([(s_in + s_out) / 2, 0, nut_z], "x", n_af, n_t, T, nut_fit);
-        if (slit_hw > 0) translate([0, -slit_hw, nut_z - (n_af + nut_fit) / 2]) cube([s_in + eps, 2 * slit_hw, T]);
+        // captive nut, corner first, open on the front face
+        captive_nut_slot_v([(s_in + s_out) / 2, 0, nut_z], "x", n_af, n_t, T, nut_fit);
+        translate([0, 0, nut_z]) rotate(-90) rod_grub_slit(s_in, slit_hw, n_af, T - nut_z, nut_fit, eps);
     }
     if (post_mount) {
         translate([0, base_y - 1, nut_z]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_ny - base_y + 1, $fn = 48);
-        captive_nut_slot_flat([0, post_ny, nut_z], "y", p_af, p_t, T, nut_fit);
+        captive_nut_slot_v([0, post_ny, nut_z], "y", p_af, p_t, T, nut_fit);
     }
 }
 
