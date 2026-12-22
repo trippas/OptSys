@@ -30,11 +30,14 @@ Owner preferences:
   noticeably bigger, with the reason stated.
 - Nut fit: `nut_fit()` / `nut_fit_bed()` (slots open on the bed face) from
   `lib/hardware.scad`, no per-part clearance parameter (knob pockets excepted).
+  Same for `rod_play()`, `qm_bore_clearance()` and `nut_z_fit()`: read from `lib/`, never a
+  Customizer parameter.
 - Captive nuts beside a rod or bore are fully enclosed (solid wall between the slot and
   the hole) wherever there is room; a slot opening into the hole only where there is not.
 - Post mount at the bottom by default; magnets in blind holes by default.
 - Post mount: the screw hole stops at the captive nut (solid wall behind it, the set
-  screw bottoms there and locks); the set screw length is echoed.
+  screw bottoms there and locks); the set screw length is echoed. Made with
+  `lib/post_mount.scad` (`post_mount_cut`, `post_txt`), not a copy in the part.
 - Dimensions for the user: `echo` and preview-only `%` annotations behind `show_dims`;
   never engraved or present in the exported part.
 - Customizer groups ordered by use: Output, Standard and the main interface first;

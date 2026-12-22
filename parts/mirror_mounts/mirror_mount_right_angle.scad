@@ -47,10 +47,6 @@ show_dims = true;
 // Cage standard (lib/standards.scad). 16 mm and 60 mm later
 standard = "30mm"; // [30mm:30 mm - Ø6 rods at 30]
 
-/* [Ports (QM30)] */
-// Diametral clearance of the Ø30 QM30 receptor bores on both cage faces (0.4 fitted the owner's QM42 adapters). Adapters: parts/quick_mount/qm_adapter.scad with qm = QM30
-qm_bore_clearance = 0.4; // [0:0.05:1]
-
 /* [Optic] */
 // Mirror outline. rect: long side along X, where the 45 deg footprint of the beam is sqrt(2) longer
 optic_shape = "rect"; // [rect:Rectangle (full Ø24 beam), square:Square, round:Round]
@@ -109,8 +105,6 @@ spring_preload = 8; // [0:0.5:20]
 /* [Rods] */
 // Rod bore depth
 rod_depth = 8; // [4:0.5:15]
-// Diametral play of the rod in its seat: how far the set screw travels before it locks
-rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it)
 rod_v_angle = 100; // [60:1:150]
 // Wall between the rod bores of the two faces (apex) and from the bores to the bottom face: sets d
@@ -121,8 +115,6 @@ rod_wall = 1.5; // [1:0.1:4]
 post_mount = true;
 // Height of the post axis above the mirror plane
 post_z = 16; // [5:0.5:40]
-// Distance from the end face to the nut center
-post_nut_depth = 3.5; // [2:0.1:10]
 // Stud hole (M4: 4.5 = clearance)
 post_hole_d = 4.5; // [3:0.05:6]
 
@@ -154,12 +146,14 @@ $fn = 64;
 chamfer_steps = 5;
 
 /* [Hidden] */
+rod_play = rod_play(); // tested play of a rod in a closed V seat (lib/rod_seats.scad)
+qm_bore_clearance = qm_bore_clearance(); // tested QM receptor bore (lib/quickmount.scad)
+post_nut_depth = post_nut_depth(); // lib/post_mount.scad
 nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 r2 = sqrt(2);
 rod_screw = "M3";
 cover_screw = "M3";
-post_nut = "M4";
 lip_rim = 1;            // lip kept around the window, inside the optic
 pad_d = 2;              // front pads
 pad_inset = 1.5;        // front pad centers from the optic edges
@@ -298,12 +292,11 @@ grub_min = g[1] - nut_fit / 2 - rod_d / 2;
 grub_len = screw_len_fit(grub_min, grub_max, set_screw_lengths());
 
 // post
-p_w  = nut_af(post_nut) + nut_fit;
-p_dn = nut_slot_drop(nut_af(post_nut), nut_fit);     // nut center to the bottom of the slot's V
-p_t  = nut_t(post_nut) + nut_fit;
+p_w  = post_slot_w();
+p_dn = nut_slot_drop(nut_af(post_nut()), nut_fit);     // nut center to the bottom of the slot's V
+p_t  = post_slot_t();
 post_ny  = -W / 2 + post_nut_depth;
 post_end = post_ny;                  // the hole stops at the nut: a set screw bottoms on the wall behind it
-post_stop = post_nut_depth + p_t / 2; // end face to the wall behind the nut
 
 // ---------------------------------------------------------------------
 // Wall checks: every cut as a prism [polygon in XZ, [y0, y1]]
@@ -401,7 +394,7 @@ assert(rod_nut_wall >= min_wall,str("The rod set screw nuts leave ", fmt2(rod_nu
 assert(g[4] == 0, "The rod set screw nut slots open into the rod holes: increase body_w");
 assert(grub_len != undef,str("No stock ", rod_screw, " set screw between ", fmt1(grub_min), " and ", fmt1(grub_max), " mm: increase body_w"));
 assert(adj_len != undef, str("No stock ", ap, " screw of ", fmt1(adj_len_min), " mm: reduce knob_h or tilt_range"));
-assert(post_nut_depth - p_t / 2 >= 1, "The post nut is too close to the end face: increase post_nut_depth");
+assert(post_nut_depth - p_t / 2 >= 1, "The post nut is too close to the end face");
 
 // ---------------------------------------------------------------------
 // Summary
@@ -416,7 +409,7 @@ echo(str("Adjusters ", adjuster, " (pitch ", pitch, "): A ", fmt1(res_A), " mrad
 echo(str("Springs: Ø4 extension, pin to pin ", fmt1(pin_to_pin), " mm: cut them to ", fmt1(spring_cut), " (preload ", spring_preload, "); the stretch changes up to +-", fmt1(stretch), " over +-", tilt_range,
          " deg. Pins Ø", spring_pin_d, ": body ", fmt1(W / 2 - sy0), " long from the end faces, plate ", groove_l, " in the back grooves"));
 echo(str("Rods Ø", rod_d, " at ", s, ", ", rod_depth, " deep in ", rod_v_angle, " deg V seats: 8x ", rod_screw, " x ", grub_len, " set screw + nut from the end faces (nut ", fmt2(rod_nut_wall), " from the rod hole and from the end face). Ports: QM30 receptors (bore Ø", fmt2(2 * port_rb), "), ", lock_screw, " x ", lock_len, " set screw + nut from the +Y end face. Backing block: 2x ", cover_screw, " x ", cover_len, " + nut + Ø", washer_d, " washer (", fmt1(washer_over), " mm over the block)",
-         post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the -Y end face, M4 x ", floor((post_stop + 6) / 2) * 2, " set screw as the stud: it bottoms on the wall behind the nut, ", fmt1(post_stop), " mm from the end face, and leaves ", fmt1(floor((post_stop + 6) / 2) * 2 - post_stop), " for the post") : ""));
+         post_mount ? str(". Post: ", post_txt(face = "-Y end face")) : ""));
 echo(str("Walls: rods to ", w_rod[1], " ", fmt2(w_rod[0]), ", ", w_feat[1], " ", fmt2(w_feat[0]), ", to the cage faces ", fmt2(wall_face), ", to the end faces ", fmt2(wall_end),
          corner_r > 0 ? str(", rounded edges to ", w_round[1], " ", fmt2(w_round[0])) : "",
          ", port bore to the rods ", fmt2(min(wall_port_rod, wall_port_grub)), ", adapter flange to the rods ", fmt2(gap_flange_rod),
@@ -452,10 +445,8 @@ module body() {
             translate([spring_x, sy * sy0, spring_pin_z]) rotate([sy > 0 ? -90 : 90, 0, 0]) cylinder(d = pin_hole, h = W / 2 - sy0 + 1, $fn = 16);
         }
         if (post_mount) {
-            translate([0, -W / 2 - 1, post_z]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_end + W / 2 + 1, $fn = 48);
             // nut slot open toward the bottom face (drop the nut in before fitting the plate)
-            translate([0, post_ny, post_z]) mirror([0, 0, 1])
-                captive_nut_slot_v([0, 0, 0], "y", nut_af(post_nut), nut_t(post_nut), post_z - z_b, nut_fit);
+            translate([0, -W / 2, post_z]) mirror([0, 0, 1]) post_mount_cut(post_hole_d, post_z - z_b);
         }
     }
 }

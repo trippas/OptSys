@@ -89,8 +89,6 @@ ring_slot_d = 0.8; // [0:0.1:1.2]
 ring_chamfer = 0.5; // [0:0.1:1]
 
 /* [Rod clamp] */
-// Diametral play of the rod in its seat
-rod_play = 0.15; // [0.05:0.05:1]
 // Included angle of the V seat (the set screw pushes the rod into it)
 rod_v_angle = 100; // [60:1:150]
 
@@ -99,8 +97,6 @@ rod_v_angle = 100; // [60:1:150]
 post_mount = true;
 // Distance from the optical axis to the base face (the post nut keeps 1.2 mm to the ring thread)
 post_h = 24; // [22:0.5:30]
-// Distance from the base face to the nut centre
-post_nut_depth = 3.5; // [2:0.1:6]
 // Stud hole (M4: 4.5 = clearance)
 post_hole_d = 4.5; // [3:0.05:6]
 
@@ -148,6 +144,8 @@ path_steps = 40; // [10:1:120]
 chamfer_steps = 5; // [1:1:10]
 
 /* [Hidden] */
+rod_play = rod_play(); // tested play of a rod in a closed V seat (lib/rod_seats.scad)
+post_nut_depth = post_nut_depth(); // lib/post_mount.scad
 nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 wall = 0.8;                 // minimum wall between cuts
@@ -172,7 +170,6 @@ slot_margin = 1;            // slots and windows run this many leaf degrees past
 rod_gap = 0.2;              // nut slot face outside the rod surface
 sliver = 0.6;
 rod_screw = "M3";
-post_nut = "M4";
 QUADS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 
 // ---------------------------------------------------------------------
@@ -248,12 +245,7 @@ nut_z  = T / 2;
 
 // post
 base_y = -post_h;
-p_af = nut_af(post_nut); p_t = nut_t(post_nut);
-post_w = p_af + nut_fit;
-post_d = p_t + nut_fit;
-post_ny  = base_y + post_nut_depth;
-post_top = post_ny + post_d / 2;
-post_stop = post_top - base_y;                     // base face to the wall behind the nut
+post_top = base_y + post_stop();                   // wall behind the nut
 
 // ---------------------------------------------------------------------
 // Checks
@@ -267,7 +259,7 @@ pin_edge_in  = drive_r - pin_r - edge_r;
 leaf_rmax  = max(leaf_outer_r, pivot_r + pivot_boss);
 wall_nut_side  = s_face - s_out;
 wall_post_thread = -post_top - (thread_r + thread_chamfer);
-wall_post_base = post_nut_depth - post_d / 2;
+wall_post_base = post_wall();
 knob_clear = knob_r * sin(arm0) - knob_d / 2 - W / 2;
 // notch to the upper rod holes (the closer extreme of the arm, then mirrored)
 function poly_point_dist(P, q) = min([for (i = [0:len(P) - 1]) seg_point_dist(q, P[i], P[(i + 1) % len(P)])]);
@@ -293,7 +285,7 @@ assert(grub_len != undef, str("No stock M3 set screw between ", fmt1(grub_min), 
 assert(2 * slit_hw < n_af - 1, str("The opening between the nut slot and the rod hole (", fmt2(2 * slit_hw), " mm) would let the nut fall into the hole: reduce rod_play"));
 assert(wall_nut_floor >= 0.6, "The plate is too thin for the rod screw nuts: increase plate_t");
 assert(!post_mount || wall_post_thread >= 1.2, str("The post nut comes ", fmt2(wall_post_thread), " mm from the ring thread (needs 1.2): increase post_h"));
-assert(!post_mount || wall_post_base >= wall, "The post nut is too close to the base face: increase post_nut_depth");
+assert(!post_mount || wall_post_base >= wall, "The post nut is too close to the base face");
 assert(knob_clear >= 0.3, str("The knob clears the top face by ", fmt2(knob_clear), " mm at the open stop (needs 0.3): increase knob_r"));
 assert(wall_notch_rod >= 1, str("The lever notch comes ", fmt2(wall_notch_rod), " mm from an upper rod hole (needs 1): reduce lever_travel or arm_w"));
 assert(ring_thread_z_clearance <= ring_thread_pitch / 2 + 1e-9, "ring_thread_z_clearance is larger than half the pitch");
@@ -310,8 +302,7 @@ echo(str("Z (layer ", layer_h, "): floor 0-", fmt2(floor_t), ", rotor ", fmt2(z_
 echo(str("Walls: rotor slots ", fmt2(slot_gap), " apart, ", fmt2(rotor_wall_in), " from the bore; stator window to pivot hole ", fmt2(win_wall), ", to the bore ", fmt2(win_wall_bore), "; drive pin to leaf edge ", fmt2(pin_edge_out),
          "; ring thread to rod holes ", fmt2(wall_thread_rod), "; notch to rod holes ", fmt2(wall_notch_rod), post_mount ? str("; post nut to ring thread ", fmt2(wall_post_thread)) : "",
          "; knob above the top face ", fmt2(knob_clear)));
-echo(str("Hardware: 4x M3 x ", grub_len, " set screw (flat or cup point) + M3 nut for the rods", post_mount ? str("; post: M4 nut ", post_nut_depth, " mm from the base, M4 x ", floor((post_stop + 6) / 2) * 2,
-         " set screw as the stud (bottoms on the wall behind the nut, ", fmt1(post_stop), " mm from the base face)") : ""));
+echo(str("Hardware: 4x M3 x ", grub_len, " set screw (flat or cup point) + M3 nut for the rods", post_mount ? str("; post: ", post_txt()) : ""));
 
 // For scenes that `use` this file: [z_rotor, z_stator, z_leaves, beta_stop, rotor degrees per leaf degree]
 function iris_stack() = [z_rotor, z_stator, z_leaves, beta_stop, k];
@@ -335,8 +326,7 @@ module hardware_cuts() {
         translate([0, 0, nut_z]) rotate(-90) rod_grub_slit(s_in, slit_hw, n_af, T - nut_z, nut_fit, eps);
     }
     if (post_mount) {
-        translate([0, base_y - 1, nut_z]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_ny - base_y + 1, $fn = 48);
-        captive_nut_slot_v([0, post_ny, nut_z], "y", p_af, p_t, T, nut_fit);
+        translate([0, base_y, nut_z]) post_mount_cut(post_hole_d, T - nut_z);
     }
 }
 

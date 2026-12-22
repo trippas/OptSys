@@ -23,6 +23,11 @@ OPTSYS_NUT_FIT = 0.2;
 OPTSYS_NUT_FIT_BED = 0.1;
 function nut_fit_bed() = OPTSYS_NUT_FIT_BED;
 function nut_fit() = OPTSYS_NUT_FIT;
+// Axial play of a nut slot whose nut axis prints along Z, rounded up to
+// whole layers by the part (tested with the nut coupon of the kinematic
+// mount, PETG, 0.16 layers).
+OPTSYS_NUT_Z_FIT = 0.26;
+function nut_z_fit() = OPTSYS_NUT_Z_FIT;
 
 function _metric(size) = OPTSYS_METRIC[search([size], OPTSYS_METRIC)[0]];
 function nut_af(size)       = _metric(size)[1];   // across flats

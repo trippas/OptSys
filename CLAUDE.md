@@ -12,11 +12,11 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 
   | Fit | Value | Notes |
   |---|---|---|
-  | Rod in a closed V seat, Ø6 | `rod_play` **0.15** | 0.1 jams in printed parts, 0.2–0.3 is loose. OPM32 still has `rod_clearance` 0.05, radial (= 0.1 diametral): not printed yet |
+  | Rod in a closed V seat, Ø6 | `rod_play()` **0.15** (`lib/rod_seats.scad`) | 0.1 jams in printed parts, 0.2–0.3 is loose |
   | Rod in an open round snap seat, Ø6 | `seat_clearance` **0**, `lip_h` **1.5** (snap 0.80) | cage bridge; 16 and 100 mm rods not printed |
-  | Captive nut slots, every part | `nut_fit()` **0.2** (`lib/hardware.scad`) | no per-part parameter; `nut_z_fit` **0.26** when the nut axis is along Z (adjusters) |
+  | Captive nut slots, every part | `nut_fit()` **0.2** (`lib/hardware.scad`) | no per-part parameter; `nut_z_fit()` **0.26** when the nut axis is along Z (adjusters) |
   | M3 nut slot opening on the bed face | `nut_fit_bed()` **0.1** (`lib/hardware.scad`) | cage cube; 0.2 was a little loose there |
-  | QM receptor bore | `qm_bore_clearance` **0.4** | the `lens_cage_plate` default is still 0.3: ask before changing it |
+  | QM receptor bore | `qm_bore_clearance()` **0.4** (`lib/quickmount.scad`) | |
   | BQ42 bayonet | `bq_detent` **0.5**; TPU ring lip 0.9, base 0.7, preload 0.6 | |
   | 608 bearing | `bore_play` **0.1**, `hub_play` **0.1** | outer ring held without play, inner ring slides on by hand |
   | Two-colour marks and digits | `mark_w` **0.45** | single extrusion lines |
@@ -38,9 +38,10 @@ Design work also happens in claude.ai chats outside VS Code; they read this repo
 - **Captive nuts, not heat-set inserts** (nut 3.5 mm from the edge). No dowel-pin centering.
 - **Captive nuts dropped in from a face: corner first** (owner, 2026-12-19). The slot is as wide as the flats + fit (`nut_fit()` 0.2, tested on the kinematic mount) and ends in a V where the nut wedges and cannot turn: a smaller pocket than the flat slot (across-corners wide) and a tighter hold. Use `kin_nut_slot2d` (`lib/kinematics.scad`), or `captive_nut_slot_v` (`lib/hardware.scad`) for a horizontal screw. Exception: where it makes the part noticeably bigger (the corner needs ac / 2 instead of af / 2 below the nut centre): then the flat slot (`captive_nut_slot_flat`), and say why. Every part uses the V since 2026-12-21, except the corner screw nuts of the cage cube (1.0 to the diagonal joint), the M6 and floating M4 nuts of the focus plate, and the post nut of small lens plates thinner than 9.4 mm (chosen automatically).
 - **One nut fit for every part** (owner, 2026-12-21): `nut_fit()`, or `nut_fit_bed()` for slots that open on the bed face, both in `lib/hardware.scad`; never a clearance parameter per part. Exception: the thumbscrew pocket (0 = press fit).
+- **Tested fits live in `lib/`, once** (owner, 2026-12-21): `rod_play()`, `qm_bore_clearance()` and `nut_z_fit()`, like `nut_fit()`. A part reads them in `[Hidden]`; a new test result changes the value there and every part follows.
 - **Captive nuts beside a rod or bore: fully enclosed when there is room.** Keep a solid wall between the nut slot and the hole, the nut set back from the rod: the nut works its way out less (owner, 2026-12-18). With `rod_grub_slot` / `rod_grub_seat_cut` that means `rod_gap` ≥ `sliver` + `rod_play` / 2, so the wall is not cut away. Open the slot into the hole (the slit narrower than the nut, `rod_gap` 0.2) only where there is no room, as in the rod clamps of the 30 mm plates.
 - Post mount at the bottom by default. Magnets in blind holes by default.
-- **Post mount nuts: the screw hole stops at the captive nut.** No hole beyond the nut: an M4 set screw threaded through the nut bottoms on the wall behind it and stays locked in the part (tested by the owner, 2026-12-09); the rest of it goes into the post. Echo the set screw length (bottom face to that wall + the post thread depth).
+- **Post mount nuts: the screw hole stops at the captive nut.** No hole beyond the nut: an M4 set screw threaded through the nut bottoms on the wall behind it and stays locked in the part (tested by the owner, 2026-12-09); the rest of it goes into the post. Echo the set screw length (bottom face to that wall + the post thread depth). Use `post_mount_cut`, `post_stop` and `post_txt` (`lib/post_mount.scad`, 2026-12-21), which do all this; the nut 3.5 from the face is not an option (3 on the 16 mm small plate, no room).
 - **Edge chamfers 0.2 by default** (`edge_chamfer`, owner, 2026-12-19; was 0.5). Functional chamfers keep their own values: lead-ins of bores, rod seats and threads (`entry_chamfer`, `ring_chamfer`, `thread_chamfer`, `bore_chamfer`), the elephant's foot chamfer and the knobs.
 - Dimensions for the user go to the console (`echo`) and to **preview-only annotations called with `%`** (`show_dims`); never engraved or exported in the part.
 - Customizer groups ordered by use: Output, Standard and the main interface first; fine geometry and Quality last.

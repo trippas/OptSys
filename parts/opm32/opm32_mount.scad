@@ -50,8 +50,6 @@ thread_z_clearance = 0.2; // [0:0.01:0.5]
 bore_d = 23.3; // [3:0.05:60]
 // 45 deg chamfer where the thread / bore meets both faces
 entry_chamfer = 0.6; // [0:0.1:2]
-// Diametral clearance of the Ø42 bore for the QM42 spigot (0.4 = tested fit with the M39 adapter)
-qm_bore_clearance = 0.4; // [0:0.01:1]
 // Diameter of the QM lock screw hole (M4: 4.5 = clearance)
 qm_screw_hole_d = 4.5; // [2.5:0.05:6]
 // QM lock screw ear (+Y): distance from the optical axis to its top face
@@ -105,8 +103,6 @@ ring_chamfer = 0.5; // [0:0.1:1.5]
 /* [Rod and knob] */
 // Included angle of the V seat (the knob pushes the rod into it)
 rod_v_angle = 100; // [60:1:150]
-// Radial play on the knob side of the rod hole (the rod slides in from the rod end). 0.05 = rod_play 0.1 of the other parts (rod hole test coupon)
-rod_clearance = 0.05; // [0.05:0.05:1.5]
 // Knob ear: x of its face (+X side)
 knob_ear_x = 11.8; // [8:0.1:25]
 // Knob ear height (along Y, centered on the rod)
@@ -119,8 +115,6 @@ knob_hole_d = 4.5; // [3:0.05:6]
 /* [Post mount] */
 // Captive M4 nut in the base, for an M4 stud into a post
 post_mount = true;
-// Distance from the base face to the nut center
-post_nut_depth = 3.5; // [3:0.1:10]
 // Stud hole (M4: 4.5 = clearance)
 post_hole_d = 4.5; // [3:0.05:6]
 
@@ -147,6 +141,9 @@ thread_zres = 16;
 chamfer_steps = 5;
 
 /* [Hidden] */
+rod_play = rod_play(); // tested play of a rod in a closed V seat (lib/rod_seats.scad)
+qm_bore_clearance = qm_bore_clearance(); // tested QM receptor bore (lib/quickmount.scad)
+post_nut_depth = post_nut_depth(); // lib/post_mount.scad
 nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 qm = "QM42";
@@ -160,7 +157,7 @@ nut_size = "M4";
 rod_d  = opm_rod_d(standard);
 rod_y  = -opm_rod_y(standard);                                    // rod axis
 base_y = -(base_y_set > 0 ? base_y_set : opm_base_y(standard));   // base face
-hole_r = rod_d / 2 + rod_clearance;                               // rod hole, knob side
+hole_r = rod_d / 2 + rod_play / 2;                               // rod hole, knob side
 
 thread_on = mount == "thread";
 lens_on   = mount == "lens";
@@ -202,8 +199,6 @@ knob_nut_x = knob_ear_x - knob_nut_depth;
 knob_slot  = [[knob_nut_x - slot_d / 2, knob_nut_x + slot_d / 2], [rod_y - slot_w / 2, rod_y + slot_w / 2]];
 post_nut_y = base_y + post_nut_depth;
 post_slot  = [[-slot_w / 2, slot_w / 2], [post_nut_y - slot_d / 2, post_nut_y + slot_d / 2]];
-post_hole_end = post_nut_y;                      // the hole stops at the nut: a set screw bottoms on the wall behind it
-post_stop  = post_slot[1][1] - base_y;           // base face to the wall behind the nut
 
 // QM lock screw (+Y): screw 3.5 below the seat face (front face)
 qm_seat_z = T;
@@ -239,9 +234,9 @@ assert(rod_y - hole_r - base_y >= 4, "The rod hole is too close to the base: inc
 assert(wall_ring_rod >= 1.5, str("The optic cut (Ø", 2 * cut_r, ") comes too close to the rod hole (wall ", wall_ring_rod, " mm): use a smaller optic"));
 assert(wall_ring_knob >= 1.5, str("The optic cut comes too close to the knob nut (wall ", wall_ring_knob, " mm): use a smaller optic, or a larger knob_ear_x"));
 assert(wall_nut_floor >= 0.6, str("The mount is too thin for the M4 nuts (floor ", wall_nut_floor, " mm): increase thickness"));
-assert(wall_nuts >= 1.2, str("The post and knob nut slots are too close (wall ", wall_nuts, " mm): reduce post_nut_depth or increase knob_nut_depth"));
-assert(!post_mount || wall_post_rod >= 1.2, str("The post nut comes too close to the rod hole (wall ", wall_post_rod, " mm): reduce post_nut_depth"));
-assert(!post_mount || wall_post_base >= 1.2, str("The post nut is too close to the base face (wall ", wall_post_base, " mm): increase post_nut_depth"));
+assert(wall_nuts >= 1.2, str("The post and knob nut slots are too close (wall ", wall_nuts, " mm): increase knob_nut_depth"));
+assert(!post_mount || wall_post_rod >= 1.2, str("The post nut comes too close to the rod hole (wall ", wall_post_rod, " mm)"));
+assert(!post_mount || wall_post_base >= 1.2, str("The post nut is too close to the base face (wall ", wall_post_base, " mm)"));
 assert(!post_mount || wall_post_side >= 1.2, str("The base is too narrow for the post nut (side wall ", wall_post_side, " mm): increase base_w"));
 assert(wall_knob_ear >= 1.2, str("The knob ear is too low for its nut (wall ", wall_knob_ear, " mm): increase knob_ear_h"));
 assert(wall_knob_face >= 1.2, str("The knob nut is too close to the ear face (wall ", wall_knob_face, " mm): increase knob_nut_depth"));
@@ -280,9 +275,9 @@ if (lens_on) echo(str("Lens Ø", lens_d, " x ", lens_edge_t, " (edge) -> centeri
 if (lens_on && lens_shape != "disk") echo(lens_shape_txt(lens_d, lens_shape, lens_edge_t, lens_center_t, lens_sg, ring_z - z_rim));
 if (lens_on && T > thickness) echo(str("Note: the mount grows from ", thickness, " to ", T, " mm so the lens (", lens_edge_t, " mm edge) and the ring fit"));
 echo(str(standard, " mount: ", optic_txt, "; ring Ø", 2 * ring_r, ", thickness ", T, ", base ", base_w, " wide at y = ", base_y));
-echo(str("Rod Ø", rod_d, " at y = ", rod_y, " in a ", rod_v_angle, " deg V (apex -X), ", rod_clearance, " mm play on the knob side. Knob: M4 screw with at least ",
+echo(str("Rod Ø", rod_d, " at y = ", rod_y, " in a ", rod_v_angle, " deg V (apex -X), play ", rod_play, " on the knob side. Knob: M4 screw with at least ",
          knob_reach, " mm past the ear face (x = ", knob_ear_x, "), M4 nut from x = ", knob_slot[0][0], " to ", knob_slot[0][1],
-         post_mount ? str(". Post: M4 nut ", post_nut_depth, " mm from the base, M4 x ", floor((post_stop + 6) / 2) * 2, " set screw as the stud: it bottoms on the wall behind the nut, ", fmt1(post_stop), " mm from the base face, and leaves ", fmt1(floor((post_stop + 6) / 2) * 2 - post_stop), " for the post") : ""));
+         post_mount ? str(". Post: ", post_txt()) : ""));
 echo(str("Walls: knob nut to post nut ", fmt2(wall_nuts), ", knob nut to rod hole ", fmt2(wall_knob_rod), post_mount ? str(", post nut to rod hole ", fmt2(wall_post_rod)) : "", ", optic to rod hole ", fmt2(wall_ring_rod), " mm"));
 
 // ---------------------------------------------------------------------
@@ -306,7 +301,7 @@ module outline2d() {
             if (qm_on) ear2d([-qm_ear_w / 2, 0], [qm_ear_w / 2, qm_ear_r]);
         }
         // closed V rod seat: apex toward -X, knob side +X
-        translate([0, rod_y]) rotate(-90) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_clearance);
+        translate([0, rod_y]) rotate(-90) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_play / 2);
     }
 }
 
@@ -316,8 +311,7 @@ module hardware_cuts() {
     captive_nut_slot_v([knob_nut_x, rod_y, nut_z], "x", n_af, n_t, T, nut_fit);
     // post: M4 stud hole from the base, stopping at the captive nut
     if (post_mount) {
-        translate([0, base_y - 1, nut_z]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_hole_end - base_y + 1, $fn = 48);
-        captive_nut_slot_v([0, post_nut_y, nut_z], "y", n_af, n_t, T, nut_fit);
+        translate([0, base_y, nut_z]) post_mount_cut(post_hole_d, T - nut_z);
     }
 }
 
@@ -381,9 +375,9 @@ module mount_dims() {
     note_block([str(standard, ": ", lens_on ? str("lens Ø", lens_d, " x ", lens_edge_t, lens_shape != "disk" ? str(" (", lens_shape, ", center ", lens_center_t, ")") : "", ", ring M", ring_d, "x", ring_thread_pitch) : thread_on ? str(thread, " thread, clearance ", fmt2(thread_clearance), " + ", fmt2(thread_z_clearance), " axial")
                                   : bore_on ? str("bore Ø", fmt2(bore_d)) : qm_on ? str(qm, " receptor, bore Ø", fmt2(2 * cut_r)) : str(bq, " receptor, detent ", fmt2(bq_detent))),
                 str("Ring Ø", fmt1(2 * ring_r), ", thickness ", fmt1(T)),
-                str("Rod Ø", rod_d, ", V ", rod_v_angle, " deg, play ", fmt2(rod_clearance)),
+                str("Rod Ø", rod_d, ", V ", rod_v_angle, " deg, play ", fmt2(rod_play)),
                 str("Knob M4 >= ", fmt1(knob_reach), " past the ear"),
-                post_mount ? str("Post M4 x ", floor((post_stop + 6) / 2) * 2, " set screw") : "No post mount",
+                post_mount ? str("Post M4 x ", post_screw_len(), " set screw") : "No post mount",
                 qm_on ? str("Lock screw ", qm_screw(qm), " x ", ceil(qm_lock_len / 2) * 2, " (+Y)") : ""],
                [max(ring_r, knob_ear_x) + 5, ring_r], dim_size, dim_z);
     // mount thickness, standing beside the right end of the base

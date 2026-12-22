@@ -51,8 +51,6 @@ adjuster = "M4"; // [M4:M4 x 0.7, M3:M3 x 0.5]
 seats = "kelvin_tip"; // [kelvin_tip:Kelvin - balls in cones turned in the screw tips (lathe), kelvin_loose:Kelvin - balls loose in the body (no lathe), cones:Three cones - balls glued in the plate (basic)]
 // Steel balls (bicycle shop)
 ball = "3/16in"; // [3/16in:3/16 in (Ø4.76), 5/32in:5/32 in (Ø3.97)]
-// Axial play of the adjuster nut slots: the slot is the nut thickness plus this, rounded up to whole layers. Choose it with part = nut_coupon (0.26 tested with M3: PETG, 0.16 layers)
-nut_z_fit = 0.26; // [0:0.01:0.8]
 // Screw length taken up by the thumbscrew knob on each adjuster (0 = bare cap screw): the console picks the screw length with it
 knob_l = 4; // [0:0.5:12]
 // Flat at A: side of the square cut from a microscope slide (glued in a pocket in the plate bottom)
@@ -90,6 +88,7 @@ layer_h = 0.16; // [0.08:0.04:0.32]
 chamfer_steps = 5;
 
 /* [Hidden] */
+nut_z_fit = nut_z_fit(); // tested fit along a nut axis that prints along Z (lib/hardware.scad)
 nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 wall = 1.2;            // minimum wall between cuts
@@ -153,7 +152,7 @@ function stack_dz(t) = let(f1t = pocket + wall + t / 2,
 // --- post -------------------------------------------------------------------
 t4 = nut_t(post);  af4 = nut_af(post) + nut_fit;  ac4 = nut_ac(af4);
 tz4 = kin_layers(t4 + nut_z_fit, layer_h);
-post_z0 = kin_slot_z0(zbb + 3.5, tz4, zbb, layer_h);   // nut centred 3.5 above the bottom face
+post_z0 = kin_slot_z0(zbb + post_nut_depth(), tz4, zbb, layer_h);   // nut centred 3.5 above the bottom face
 post_stop = post_z0 + tz4 - zbb;                  // bottom face to the wall over the nut
 
 // --- spring -------------------------------------------------------------------
@@ -347,7 +346,7 @@ module nut_coupon() {
     }
     echo(str("Nut coupon (", asz, "): stations 1-", coupon_n, " = slot ", tzs, ", nut_z_fit ", [for (t = tzs) t - t3],
              ", nuts ", [for (d = dzs) d], " apart (web ", [for (i = [0:coupon_n - 1]) dzs[i] - tzs[i]], ", as the ", t_b, " body would space them, or a thicker one where it can't)",
-             ". Set nut_z_fit to the station where the nuts go in with the least play"));
+             ". Set OPTSYS_NUT_Z_FIT (lib/hardware.scad) to the station where the nuts go in with the least play"));
 }
 
 // --- preview-only dimensions ------------------------------------------------------

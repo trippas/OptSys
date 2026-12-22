@@ -46,8 +46,6 @@ qm = "QM42"; // [QM42:QM42 - Ø42 x 7 spigot, Ø46 flange (OptSys 10 mm plates w
 qm_screw_side = "top"; // [top:+Y side (top), bottom:-Y side (bottom), left:-X side (left), right:+X side (right)]
 // Diameter of the lock screw hole (M4: 4.5 = clearance; smaller for a snugger screw, ~3.3 to thread the screw straight into the plastic)
 qm_screw_hole_d = 4.5; // [2.5:0.05:6]
-// Diametral clearance of the Ø42 bore for the adapter spigot (the lock screw pushes the spigot against the opposite wall, so centering does not depend on it)
-qm_bore_clearance = 0.3; // [0:0.01:1]
 
 /* [Lens and thread] */
 // Lens diameter, measured: aperture, centering bore, thread and retaining ring are derived from it (0 = from standard)
@@ -102,8 +100,6 @@ plate_t = 10; // [2:0.5:40]
 edge_chamfer = 0.2; // [0:0.1:3]
 
 /* [Rods] */
-// Closed seats (rod_mount = through / mixed): diametral play of the rod, how far the set screw travels before it locks
-rod_play = 0.15; // [0.05:0.05:1]
 // Rod seat: the arm pushes the rod into a V on the body side, so it touches two lines along the whole thickness, without play (the plate cannot tilt on the rod).
 // Included angle of the V seat (smaller = stiffer centering, but the arm must open more to snap the rod in)
 rod_v_angle = 100; // [60:1:150]
@@ -124,6 +120,8 @@ $fn = 96;
 thread_fn = 180;
 
 /* [Hidden] */
+rod_play = rod_play(); // tested play of a rod in a closed V seat (lib/rod_seats.scad)
+qm_bore_clearance = qm_bore_clearance(); // tested QM receptor bore (lib/quickmount.scad)
 eps = 0.01;
 // Settled values: tested or derived from the hardware, not in the Customizer
 bq = "BQ42";
@@ -133,8 +131,7 @@ ring_slot_w = 3;            // spanner slots
 ring_slot_d = 1.5;
 ring_chamfer = 0.5;         // both ends of the ring thread: elephant foot, thin thread start
 clamp_screw = "M3";
-post_nut = "M4";
-nut_depth = 3.5;            // side face to the center of the post nut and of the QM lock screw nut
+nut_depth = post_nut_depth();            // side face to the center of the post nut and of the QM lock screw nut
 recess_chamfer = 5;         // bellows recess: 45 deg chamfer of the square corners
 recess_corner_r = 1;
 recess_depth = 1.5;
@@ -297,12 +294,10 @@ if (thread_on && lens_shape != "disk") echo(lens_shape_txt(lens_d, lens_shape, l
 post_on    = post_mount != "none";
 post_angle = post_mount == "right" ? 0 : post_mount == "top" ? 90 : post_mount == "left" ? 180 : 270;
 lobe_angles = [for (a = [0, 90, 180, 270]) if ((!post_on || a != post_angle) && (!qm_on || a != qm_angle)) a];
-post_nut_ac   = nut_ac(nut_af(post_nut) + nut_fit);   // across corners of the slot
+post_nut_ac   = nut_ac(post_slot_w());   // across corners of the slot
 post_edge     = edge_dist(post_angle);
-post_slot_in  = post_edge - nut_depth - (nut_t(post_nut) + nut_fit) / 2;   // inner face of the slot (from the center)
-post_hole_end = post_edge - nut_depth;   // the hole stops at the nut (from the center): a set screw bottoms on the wall behind it
-post_stop     = nut_depth + (nut_t(post_nut) + nut_fit) / 2;   // edge to the wall behind the nut
-if (post_on) echo(str("Post mount: M4 nut on side ", post_mount, ". M4 x ", floor((post_stop + 6) / 2) * 2, " set screw as the stud: it bottoms on the wall behind the nut, ", fmt1(post_stop), " mm from the edge, and leaves ", fmt1(floor((post_stop + 6) / 2) * 2 - post_stop), " for the post"));
+post_slot_in  = post_edge - post_stop(nut_depth);   // inner face of the slot (from the center)
+if (post_on) echo(str("Post mount (side ", post_mount, "): ", post_txt(nut_depth, "edge")));
 
 // --- interference checks between features (for when presets are changed) ---
 hinge_reach = notch_w / 2;
@@ -318,7 +313,7 @@ clamp_clear = min(norm([nut_in_x, nut_in_y]), norm([chan_x0, screw_y - screw_hol
                   norm([rod_c - slot_w / 2, hinge_y - slot_w / 2]), norm([rod_c, hinge_y - hinge_reach]))
               - center_r;
 assert(!post_on || post_slot_in - center_r >= 1.5, str("The post nut is too close to the thread / QM bore: use a smaller lens (wall ", post_slot_in - center_r, " mm)"));
-assert(!post_on || !rec_front || post_slot_in - recess_top_half >= 0.5, "The post nut slot touches the front recess: reduce nut_depth");
+assert(!post_on || !rec_front || post_slot_in - recess_top_half >= 0.5, "The post nut slot touches the front recess");
 assert(!post_on || plate_t / 2 - post_nut_ac / 2 >= 0.6, "The plate is too thin for the post nut");
 assert(!has_compliant || clamp_clear >= 1.5, str(qm_on ? str("The ", qm, " bore") : bq_on ? str("The ", bq, " groove") : str("Thread M", thread_d), " is too close to the clamp (wall ", clamp_clear, " mm): use a smaller lens"));
 assert(!thread_on || !rec_front || thread_d / 2 + thread_clearance / 2 + 1 <= recess_sq / 2, str("The M", thread_d, " ring does not fit through the recess floor (", recess_sq, "): use a smaller lens or set recess_front = false"));
@@ -357,7 +352,7 @@ assert(!qm_on || qm_zs - nut_ac(nut_af(qm_screw(qm)) + 0.2) / 2 >= 0.6, "The pla
 qm_nut_in = edge_dist(qm_angle) - nut_depth - (nut_t(qm_screw(qm)) + 0.2) / 2;   // inner face of the QM nut slot (from the center)
 assert(!qm_on || nut_depth - (nut_t(qm_screw(qm)) + 0.2) / 2 >= 1.2, "The QM nut is too close to the edge: increase nut_depth");
 assert(!qm_on || qm_nut_in - center_r >= 1.5, str("The QM nut is too close to the bore: reduce nut_depth (wall ", qm_nut_in - center_r, " mm)"));
-assert(!qm_on || !rec_front || qm_nut_in - recess_top_half >= 0.5, "The QM nut slot touches the front recess: reduce nut_depth");
+assert(!qm_on || !rec_front || qm_nut_in - recess_top_half >= 0.5, "The QM nut slot touches the front recess");
 assert(!qm_on || !qm_pocket || qm_nut_in - qm_pocket_r >= 1, "The QM nut slot touches the flange pocket: reduce nut_depth");
 assert(!qm_on || qm_zs + qm_screw_hole_d / 2 <= z_ft - 0.6 && qm_zs - qm_screw_hole_d / 2 >= z_fb + 0.6 - 1e-6,
        "The QM lock screw hole breaks into a bellows recess: use plate_t = 10 with 1.5 mm recesses (QM42) or no recesses and plate_t = 10 (QM42L)");
@@ -470,11 +465,7 @@ module recess_top_cut() {
 // ---------------------------------------------------------------------
 // M4 nut (corner down) + hole for the post stud. Built on the -Y side and rotated to the chosen side.
 module post_features() {
-    if (post_on) rotate(post_angle - 270) {
-        translate([0, -post_edge - 1, plate_t / 2]) rotate([-90, 0, 0])
-            cylinder(d = post_hole_d, h = post_edge + 1 - post_hole_end, $fn = 48);
-        captive_nut_slot_v([0, -post_hole_end, plate_t / 2], "y", nut_af(post_nut), nut_t(post_nut), plate_t, nut_fit);
-    }
+    if (post_on) rotate(post_angle - 270) translate([0, -post_edge, plate_t / 2]) post_mount_cut(post_hole_d, plate_t / 2, nut_depth);
 }
 
 // Compliant clamps: M3 screw across each arm, nut in the body (corner down, open on the front face)

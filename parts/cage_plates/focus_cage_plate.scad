@@ -77,14 +77,10 @@ spring_preload = 3; // [0.5:0.1:10]
 /* [Post mount] */
 // Distance from the optical axis to the base face (22 = square plate)
 post_h = 22; // [18:0.01:30]
-// Center of the captive M4 nut from the base face
-post_nut_depth = 3.5; // [2:0.1:10]
 // Stud hole diameter
 post_hole_d = 4.5; // [3:0.05:6]
 
 /* [Rods] */
-// Diametral play of the rods in their seats
-rod_play = 0.15; // [0.05:0.05:1]
 // V seat angle
 rod_v_angle = 100; // [60:1:150]
 
@@ -108,6 +104,8 @@ thread_fn = 180; // [36:12:360]
 thread_zres = 16; // [4:1:32]
 
 /* [Hidden] */
+rod_play = rod_play(); // tested play of a rod in a closed V seat (lib/rod_seats.scad)
+post_nut_depth = post_nut_depth(); // lib/post_mount.scad
 nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 T = plate_t;
@@ -134,7 +132,6 @@ tip_engage = 1;             // M4 tip past the M4 nut at least
 boss_wall = 2;
 rod_screw = "M3";
 flex_screw = "M3";
-post_nut = "M4";
 QUADS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 
 // ---------------------------------------------------------------------
@@ -234,12 +231,8 @@ grub_min = g[1] - nut_fit / 2 - rod_d / 2;
 grub_len = screw_len_fit(grub_min, rod_face - rod_d / 2, set_screw_lengths());
 
 // post mount
-pp_w     = nut_af(post_nut) + nut_fit;
-pp_d     = nut_t(post_nut) + nut_fit;
-post_ny  = -post_h + post_nut_depth;
-post_top = post_ny + pp_d / 2;
-post_stop = post_top + post_h;                    // base face to the wall behind the nut
-post_h_min = max(rc + clear + min_wall + post_nut_depth + pp_d / 2, sx + rod_reach + 1);
+post_top = -post_h + post_stop();                 // wall behind the nut
+post_h_min = max(rc + clear + min_wall + post_stop(), sx + rod_reach + 1);
 
 // walls
 wall_v_thread = tube_x - vd - thr_r;
@@ -269,7 +262,7 @@ assert(m4_bite >= 0.25, str("The M4 nut slot floor stops its corners only ", fmt
 assert(wall_m6_pocket >= min_wall - eps, "The M6 nut comes too close to the carrier pocket");
 assert(wall_blade_rod >= min_wall - eps, "The flexure blades come too close to the rod seats");
 assert(post_h >= post_h_min - eps, str("post_h ", post_h, " is too small: the post nut comes ", fmt2(wall_post_pocket), " mm from the carrier pocket (needs ", min_wall, "). Smallest post_h ", fmt2(post_h_min)));
-assert(post_nut_depth - pp_d / 2 >= 0.8, "The post nut is too close to the base face: increase post_nut_depth");
+assert(post_wall() >= 0.8, "The post nut is too close to the base face");
 assert(grub_len != undef, str("No stock ", rod_screw, " set screw fits the rods (", fmt1(grub_min), " to ", fmt1(rod_face - rod_d / 2), " mm)"));
 assert(thread_z_clearance <= thr_P / 2 + 1e-9, str("thread_z_clearance is larger than half the pitch (", fmt2(thr_P / 2), ")"));
 assert(screw_l != undef, "No stock M6 screw is long enough");
@@ -290,8 +283,8 @@ echo(str("Spring around the screw: Ø", spring_od, " x ", spring_free_l, " (ID "
          fmt1(spring_preload - travel), " to ", fmt1(spring_preload + travel), "), in a Ø", fmt1(cb_d), " x ", spring_cb_depth, " counterbore in the carrier tongue"));
 echo(str("Guide: 2x Ø", tube_d, " PTFE tube, cut ", fmt1(tube_l), " mm, at x = +-", tube_x, " in ", v_angle, " deg V's; preload: ", flex_screw, " x ", flex_len, " set screw + nut behind the flexure block (drawn ",
          flexure_gap, " clear; blades ", flex_t, " x ", fmt1(blade_l), ", ", fmt2(100 * strain), " % strain at ", fmt2(flexure_gap + 0.1), " mm)"));
-echo(str("Rods Ø", rod_d, " at ", s, " in ", rod_v_angle, " deg V seats: 4x ", rod_screw, " x ", grub_len, " set screw + nut from the side faces. Post: M4 nut ", post_nut_depth, " from the base (",
-         post_h, " below the axis), M4 x ", floor((post_stop + 6) / 2) * 2, " set screw as the stud (it bottoms ", fmt1(post_stop), " mm from the base face)"));
+echo(str("Rods Ø", rod_d, " at ", s, " in ", rod_v_angle, " deg V seats: 4x ", rod_screw, " x ", grub_len, " set screw + nut from the side faces. Post (",
+         post_h, " below the axis): ", post_txt()));
 echo(str("Walls: carrier V to the thread ", fmt2(wall_v_thread), ", M6 nut to the pocket ", fmt2(wall_m6_pocket), ", flexure blades to the rod seats ", fmt2(wall_blade_rod),
          ", flexure slot to the side face ", fmt2(wall_slot_face), ", M4 nut corners below the slot floor ", fmt2(m4_bite), ", post nut to the pocket ", fmt2(wall_post_pocket), "; screw step margins ", fmt2((s_hi - s_lo) / 2), " each way"));
 echo(str("Nut slot roofs (print, ", layer_h, " layers): M6 in the plate ", fmt2(z_n6 + t6), " above the bed (back wall ", fmt2(z_n6), "), a ", fmt1(ac6),
@@ -346,8 +339,7 @@ module plate() {
         for (q = QUADS) translate(sx * q) rotate(rod_a(q) - 90)
             rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, nut_fit, -1, T, T / 2, T, rod_face + 1);
         // post: stud hole (stops at the nut) and captive nut
-        translate([0, -post_h - 1, T / 2]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_ny + post_h + 1, $fn = 48);
-        captive_nut_slot_v([0, post_ny, T / 2], "y", nut_af(post_nut), nut_t(post_nut), T, nut_fit);
+        translate([0, -post_h, T / 2]) post_mount_cut(post_hole_d, T / 2);
     }
 }
 

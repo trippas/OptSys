@@ -73,8 +73,6 @@ lip_t = 0.8; // [0.4:0.1:2]
 seats = "kelvin_tip"; // [kelvin_tip:Kelvin - balls in cones turned in the screw tips (lathe), kelvin_loose:Kelvin - balls loose in the body (no lathe), cones:Three cones - balls glued in the plate (basic)]
 // Steel balls (bicycle shop)
 ball = "3/16in"; // [3/16in:3/16 in (Ø4.76), 5/32in:5/32 in (Ø3.97)]
-// Axial play of the adjuster nut slots: the slot is the nut thickness plus this, rounded up to whole layers. Choose it with part = nut_coupon (0.26 tested: PETG, 0.16 layers)
-nut_z_fit = 0.26; // [0:0.01:0.8]
 // Screw length taken up by the thumbscrew knob on each adjuster (0 = bare cap screw): the console picks the screw length with it
 knob_l = 4; // [0:0.5:12]
 // Flat at A: side of the square cut from a microscope slide (glued in a pocket in the plate back)
@@ -110,6 +108,7 @@ layer_h = 0.16; // [0.08:0.04:0.32]
 chamfer_steps = 5;
 
 /* [Hidden] */
+nut_z_fit = nut_z_fit(); // tested fit along a nut axis that prints along Z (lib/hardware.scad)
 nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 wall = 1.2;            // minimum wall between cuts
@@ -178,8 +177,8 @@ n_pitch = floor((t_b - wall - layer_h - tz / 2 - f1) / pitch + 1e-6);
 nut_gap = n_pitch * pitch;                        // nut centre distance
 f2 = f1 + nut_gap;                                // nut 2
 t4 = nut_t(post);  af4 = nut_af(post) + nut_fit;  ac4 = nut_ac(af4);
-post_y = Bt + 3.5;                                // post nut centre, 3.5 from the bottom
-post_stop = 3.5 + (nut_t(post) + nut_fit) / 2;    // bottom face to the wall behind the nut
+post_y = Bt + post_nut_depth();                   // post nut centre, 3.5 from the bottom
+post_stop = post_stop();                          // bottom face to the wall behind the nut
 zbb = zbf - t_b;                                  // body back face
 // Post nut: flats facing +-X, a corner toward the back; its slot opens on the
 // body front. It shares B's nut depths, so it moves off the optic axis
@@ -348,7 +347,7 @@ module body() {
         // screw bottoms on the wall behind the nut and locks; nut slot open
         // on the body front
         translate([post_x, Bt - 1, post_z]) rotate([-90, 0, 0])
-            cylinder(d = clearance_d(post), h = 1 + 3.5, $fn = 32);
+            cylinder(d = clearance_d(post), h = 1 + post_nut_depth(), $fn = 32);
         hull() for (z = [post_z, zbf + 1])
             translate([post_x, post_y, z]) rotate([90, 0, 0]) rotate(30) cylinder(d = ac4, h = t4 + nut_fit, center = true, $fn = 6);
     }
@@ -404,7 +403,7 @@ module nut_coupon() {
         }
     }
     echo(str("Nut coupon: stations 1-", coupon_n, " = slot ", tzs, ", nut_z_fit ", [for (t = tzs) t - t3],
-             ". Set nut_z_fit to the station where the nuts go in with the least play"));
+             ". Set OPTSYS_NUT_Z_FIT (lib/hardware.scad) to the station where the nuts go in with the least play"));
 }
 
 // --- preview-only dimensions ------------------------------------------------------

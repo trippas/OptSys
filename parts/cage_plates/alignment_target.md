@@ -33,7 +33,7 @@ Ream the Ø1 hole with a 1 mm drill.
 ## Customizer
 
 - *Target:* `hole_d`, `target_t`, `marks`, `rings`, `mark_w`, `mark_layers`, `panel_h` (panel bottom below the axis).
-- *Snap seats:* `rod_play`, `rod_v_angle`, `seat_clearance`, `snap_grip`, `lip_h`, `lip_chamfer`, `jaw_w`, `flex_h`: the snap plate's values. If the snap is too hard, try `jaw_w` 1.8 or `flex_h` 11 before lowering `lip_h`.
+- *Snap seats:* `rod_v_angle`, `seat_clearance`, `snap_grip`, `lip_h`, `lip_chamfer`, `jaw_w`, `flex_h`: the snap plate's values. If the snap is too hard, try `jaw_w` 1.8 or `flex_h` 11 before lowering `lip_h`.
 - *Outline:* `corner_r`, `edge_chamfer`, `layer_h` (the inlay depth snaps to it).
 - `show_dims`: outline, panel width, rod spacing and a note block in the preview (F5) only.
 

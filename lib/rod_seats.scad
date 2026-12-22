@@ -8,6 +8,12 @@
 //
 // 2D, rod axis at the origin, V apex on -Y, opening toward +Y.
 
+// Diametral play of a rod in a closed V seat, the same for every part
+// (tested, Ø6, PETG, 0.16 layers: 0.1 jams in printed parts, 0.2 is loose;
+// parts/test_coupons/rod_hole_test.scad).
+OPTSYS_ROD_PLAY = 0.15;
+function rod_play() = OPTSYS_ROD_PLAY;
+
 // Distance from the rod axis to the V apex.
 function rod_seat_v_depth(rod_d, angle) = rod_d / 2 / sin(angle / 2);
 // Half width of the V at the height of the rod axis (y = 0).

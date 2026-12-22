@@ -47,7 +47,7 @@ Single material, **PETG** preferred (constant spring load). No supports.
 
 ![Nut slot coupon: four stations with 1 to 4 notches](../../docs/mirror_mount_kinematic_coupon.png)
 
-Four stations with the body's double nut stack, slots **2.4 / 2.56 / 2.72 / 2.88** thick (`nut_z_fit` 0.1 / 0.26 / 0.42 / 0.58 over the 2.3 nut, whole layers at 0.16; the console prints them for your `layer_h`), marked by 1 to 4 notches on the top edge. The slot roofs have the same bridging layers as the body; a bridged roof can still sag a little, so the thinnest slot may not take a nut. Find the thinnest station where both nuts go in, set `nut_z_fit` to it, and try the 60° trick on it: an M3 screw through both nuts should reach a position that turns firm but smooth. **Tested:** station 2 (`nut_z_fit` 0.26, PETG at 0.16 layers), now the default. That coupon had the nuts flats first (6.4 slot opening); the corner-first slots now in the body and the coupon have a shorter bridge, which sags less, so the value should still hold. The corner-first slot is also the first to hold the nut between parallel walls across its flats (`nut_fit` 0.2, as the other captive nut slots): **tested** on a reprinted station 2 (corner-first slots, nuts 10 apart): the nuts slide in perfectly.
+Four stations with the body's double nut stack, slots **2.4 / 2.56 / 2.72 / 2.88** thick (`nut_z_fit` 0.1 / 0.26 / 0.42 / 0.58 over the 2.3 nut, whole layers at 0.16; the console prints them for your `layer_h`), marked by 1 to 4 notches on the top edge. The slot roofs have the same bridging layers as the body; a bridged roof can still sag a little, so the thinnest slot may not take a nut. Find the thinnest station where both nuts go in, set `OPTSYS_NUT_Z_FIT` (`lib/hardware.scad`, one value for every part) to it, and try the 60° trick on it: an M3 screw through both nuts should reach a position that turns firm but smooth. **Tested:** station 2 (`nut_z_fit` 0.26, PETG at 0.16 layers), now the default. That coupon had the nuts flats first (6.4 slot opening); the corner-first slots now in the body and the coupon have a shorter bridge, which sags less, so the value should still hold. The corner-first slot is also the first to hold the nut between parallel walls across its flats (`nut_fit` 0.2, as the other captive nut slots): **tested** on a reprinted station 2 (corner-first slots, nuts 10 apart): the nuts slide in perfectly.
 
 ## Hardware
 
@@ -81,7 +81,7 @@ For the defaults (the console prints the lengths for the current settings):
 
 - **Output:** `part` (`assembly`, `body`, `plate`, `nut_coupon`), `section` (cut through B and P, or through the post), `show_dims`.
 - **Optic:** `optic` (`round`, `flat`, `open`), `optic_d`, `optic_t` (sets the height of the set screw), `optic_fit`, `lip_w`, `lip_t`.
-- **Adjusters:** `seats` (`kelvin_tip`, `kelvin_loose`, `cones`), `ball`, `nut_z_fit` 0.26 (from the coupon), `knob_l` 4 (screw length taken up by the thumbscrew knob), `flat_w` 7 and `flat_t` 1 (the glass square at A).
+- **Adjusters:** `seats` (`kelvin_tip`, `kelvin_loose`, `cones`), `ball`, `knob_l` 4 (screw length taken up by the thumbscrew knob), `flat_w` 7 and `flat_t` 1 (the glass square at A).
 - **Spring:** `pin_d`, `pin_l` (both also size the B groove rods with Kelvin seats: `pin_d` about 1.2 to 2.4 and `pin_l` 6 or more at the 30 size with 3/16 in balls), `spring_hole_d`, `spring_preload`.
 - **Body and plate:** `size_min` (30), `gap` (1.5), `corner_r`, `edge_chamfer`.
 - **Quality:** `layer_h` (the adjuster nut slots are snapped to it).

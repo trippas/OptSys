@@ -55,8 +55,8 @@ Assembly:
 | Objective thread | `thread_clearance` 0.15, `thread_z_clearance` 0.2, `thread_chamfer` 0.5 |
 | Guide | `tube_d` 4, `tube_x` 15, `flexure_gap` 0.15, `flex_t` 0.8 |
 | Drive screw and spring | `nut_float` 0.4, `spring_od` 8, `spring_wire` 0.8, `spring_free_l` 10, `spring_preload` 3 |
-| Post mount | `post_h` 22, `post_nut_depth` 3.5, `post_hole_d` |
-| Rods | `rod_play` 0.15, `rod_v_angle` 100 |
+| Post mount | `post_h` 22, `post_hole_d` (nut 3.5 from the base face, `lib/post_mount.scad`) |
+| Rods | `rod_v_angle` 100 (play: `rod_play()` 0.15) |
 | Plate | `plate_t` 20 (the guide length), `corner_r`, `edge_chamfer` |
 
 The asserts check the carrier wall between the tube V's and the RMS thread (1.94 with the defaults), the M6 nut to the carrier pocket (1.67), the flexure blades to the rod seats (1.28) and its slot to the side face (1.92), the post nut, the spring (its inner diameter clears the M6 thread, it pushes over the whole travel, the tongue never reaches the M6 wall, it is not compressed solid) and that the screw step (M6 to M4) stays out of the M6 nut and of the tongue over the travel (1.17 of margin each way). More travel needs a longer spring: ±2 needs `spring_free_l` ≈ 13.5.

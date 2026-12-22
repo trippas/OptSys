@@ -62,6 +62,7 @@ $fn = 96;
 chamfer_steps = 5;
 
 /* [Hidden] */
+post_nut_depth = post_nut_depth(); // lib/post_mount.scad
 nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 v_angle  = 100;                 // OptSys V (rod_v_angle)
@@ -72,8 +73,6 @@ wall     = 1.2;
 side_wall = 1.5;                // nut slot to the side face
 nut_top  = 2;                   // clamp nut slot to the base top face (carries the pull)
 cyl_gap  = 0.5;                 // cylinder at cyl_max to the clamp screws
-post_nut = "M4";
-post_nut_depth = 3.5;           // post nut centre above the base face
 post_d   = 12.7;                // ghost post
 
 // ---------------------------------------------------------------------
@@ -90,9 +89,7 @@ n_af  = nut_af(clamp_screw); n_t = nut_t(clamp_screw);
 xs    = max(vhw + hole_d / 2 + wall, cyl_max / 2 + cyl_gap + screw_d(clamp_screw) / 2);   // clamp screws at +-xs
 nslot_w = n_af + nut_fit; nslot_t = n_t + nut_fit;
 W2    = xs + nslot_w / 2 + side_wall;               // half width of both pieces
-p_af  = nut_af(post_nut); p_t = nut_t(post_nut);
-pslot_t = p_t + nut_fit;
-below = post_mount ? post_nut_depth + pslot_t / 2 + 1.5 : 3;    // base under the V apex
+below = post_mount ? post_stop() + 1.5 : 3;    // base under the V apex
 // heights (y), use frame: cylinder of cyl_d centred at the origin
 y_apex = -k * cyl_d / 2;                            // base V apex
 y_face = y_apex + h;                                // base top face
@@ -108,8 +105,7 @@ wall_nut_floor = block_l / 2 - nut_slot_drop(n_af, nut_fit);
 screw_min = bar_h + gap(cyl_max) + nut_top + nslot_t + 1;
 screw_l   = screw_len(screw_min);
 stick_out = screw_l - (bar_h + gap(cyl_min) + base_h);          // below the base at cyl_min
-post_stop = post_nut_depth + pslot_t / 2;                       // base face to the wall behind the nut
-post_set  = floor((post_stop + 6) / 2) * 2;
+post_set  = post_screw_len();
 centre = function(d) k * d / 2 + below;                         // cylinder axis above the post top
 
 // ---------------------------------------------------------------------
@@ -133,8 +129,7 @@ echo(str("V clamp: cylinders Ø", cyl_min, " ... Ø", cyl_max, " (V ", v_angle, 
 echo(str("Pieces ", fmt1(2 * W2), " wide x ", block_l, " long: base ", fmt1(base_h), " high, bar ", fmt1(bar_h), ". Clamp: 2x ", clamp_screw, " x ", screw_l,
          " cap screws (OptSys thumbscrew knobs or plain heads) at x = +-", fmt1(xs), ", captive nuts in the base",
          stick_out > 0 ? str(" (at Ø", cyl_min, " they stick ", fmt1(stick_out), " out under the base, beside the post)") : ""));
-if (post_mount) echo(str("Post: M4 nut ", post_nut_depth, " mm above the base face, M4 x ", post_set, " set screw as the stud: it bottoms on the wall behind the nut (",
-                         fmt1(post_stop), " from the face) and leaves ", fmt1(post_set - post_stop), " for the post"));
+if (post_mount) echo(str("Post: ", post_txt()));
 echo(str("Walls: clamp nut to V ", fmt2(wall_nut_v), ", clamp nut to top face ", nut_top, ", nut slot floor ", fmt2(wall_nut_floor)));
 
 // ---------------------------------------------------------------------
@@ -169,8 +164,7 @@ module base_piece() {
             captive_nut_slot_v([x, nut_y, block_l / 2], "y", n_af, n_t, block_l, nut_fit);
         }
         if (post_mount) {
-            translate([0, y_bot - 1, block_l / 2]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_nut_depth + 1, $fn = 48);
-            captive_nut_slot_v([0, y_bot + post_nut_depth, block_l / 2], "y", p_af, p_t, block_l, nut_fit);
+            translate([0, y_bot, block_l / 2]) post_mount_cut(post_hole_d, block_l / 2);
         }
     }
 }

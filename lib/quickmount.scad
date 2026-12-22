@@ -11,6 +11,11 @@
 // Coordinates: optical axis = Z, seat plane (flange underside) at
 // z = seat_z (0 for the adapter); the spigot points toward -Z.
 
+// Diametral clearance of a QM receptor bore for the spigot, the same for
+// every part (tested on QM42 bores printed flat).
+OPTSYS_QM_BORE_CLEARANCE = 0.4;
+function qm_bore_clearance() = OPTSYS_QM_BORE_CLEARANCE;
+
 // Solid of revolution of the adapter interface: spigot (z = -l .. 0) and
 // flange (z = 0 .. flange_t). No bore.
 module qm_spigot_flange(name, tip_chamfer = 0.5, flange_chamfer = 0.4) {
@@ -42,7 +47,7 @@ function qm_screw_len(name, edge_d) = edge_d - (qm_d(name) / 2 - qm_groove_depth
 //              a post-mount nut); its slot is open up to nut_top (pass the
 //              front face z; default: the seat face)
 //   screw_hole_d  diameter of the lock screw channel (default: clearance hole)
-module qm_receptor_cut(name, seat_z, edge_d, screw_a = 90, bore_clearance = 0.3,
+module qm_receptor_cut(name, seat_z, edge_d, screw_a = 90, bore_clearance = qm_bore_clearance(),
                        nut_depth = 5, nut_top = undef, nut_clearance = nut_fit(), screw_hole_d = undef,
                        entry_chamfer = 0.4, z_bottom = -1) {
     R  = qm_d(name) / 2;
