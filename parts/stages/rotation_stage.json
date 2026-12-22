@@ -28,7 +28,6 @@
             "layer_h": 0.16,
             "lead_c": 0.5,
             "mount_square": 25,
-            "nut_fit": 0.2,
             "nut_pitches": 12,
             "nut_z_fit": 0.26,
             "part": "collar",

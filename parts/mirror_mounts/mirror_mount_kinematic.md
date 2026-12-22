@@ -81,7 +81,7 @@ For the defaults (the console prints the lengths for the current settings):
 
 - **Output:** `part` (`assembly`, `body`, `plate`, `nut_coupon`), `section` (cut through B and P, or through the post), `show_dims`.
 - **Optic:** `optic` (`round`, `flat`, `open`), `optic_d`, `optic_t` (sets the height of the set screw), `optic_fit`, `lip_w`, `lip_t`.
-- **Adjusters:** `seats` (`kelvin_tip`, `kelvin_loose`, `cones`), `ball`, `nut_z_fit` 0.26 (from the coupon), `nut_fit` 0.2, `knob_l` 4 (screw length taken up by the thumbscrew knob), `flat_w` 7 and `flat_t` 1 (the glass square at A).
+- **Adjusters:** `seats` (`kelvin_tip`, `kelvin_loose`, `cones`), `ball`, `nut_z_fit` 0.26 (from the coupon), `knob_l` 4 (screw length taken up by the thumbscrew knob), `flat_w` 7 and `flat_t` 1 (the glass square at A).
 - **Spring:** `pin_d`, `pin_l` (both also size the B groove rods with Kelvin seats: `pin_d` about 1.2 to 2.4 and `pin_l` 6 or more at the 30 size with 3/16 in balls), `spring_hole_d`, `spring_preload`.
 - **Body and plate:** `size_min` (30), `gap` (1.5), `corner_r`, `edge_chamfer`.
 - **Quality:** `layer_h` (the adjuster nut slots are snapped to it).

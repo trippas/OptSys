@@ -81,8 +81,6 @@ leaf_t = 0.6; // [0.4:0.05:1.2]
 boss_r = 25; // [23:0.1:27]
 // Width of the boss (the nut slot leaves (boss_w - 6.55) / 2 each side)
 boss_w = 9.2; // [8:0.1:12]
-// Fit of the M3 nuts in their slots (ring and rotor)
-nut_clearance = 0.2; // [0:0.05:0.5]
 
 /* [Knob] */
 // Straight ribs around the knob
@@ -96,6 +94,7 @@ $fn = 96;
 chamfer_steps = 5;
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 min_wall = 1.2;
 edge_ch = 0.5;          // edge chamfers
@@ -129,10 +128,10 @@ tube_len = PI * 2 * seat_rc;                     // centerline
 // rotor lock: radial M3 set screw at the tube height, nut flat (flats +-Z)
 // min_wall from the boss face (away from the loading hole), slot open to
 // the top face
-rn_t     = nt + nut_clearance;
+rn_t     = nt + nut_fit;
 rn_r     = boss_r - min_wall - rn_t / 2;
-rn_w     = nut_ac(naf) + nut_clearance;
-rn_floor = seat_zc - (naf + nut_clearance) / 2 - zf;
+rn_w     = nut_ac(naf) + nut_fit;
+rn_floor = seat_zc - (naf + nut_fit) / 2 - zf;
 rlock_min = rn_r + rn_t / 2 - tube_ro;           // through the nut onto the tube
 rlock_max = boss_r - tube_ro;                    // flush with the boss face
 rlock_len = screw_len_fit(rlock_min, rlock_max, set_screw_lengths());
@@ -308,7 +307,7 @@ module ring(coupon = false) {
         rotate_extrude(convexity = 4, $fn = 180) translate([seat_rc, seat_zc]) circle(d = seat_d, $fn = 48);
         // rotor lock: set screw onto the tube, nut flat, slot open to the top face
         translate([seat_rc, 0, seat_zc]) rotate([0, 90, 0]) cylinder(d = cl3, h = boss_r - seat_rc + 1, $fn = 32);
-        captive_nut_slot_flat([rn_r, 0, seat_zc], "x", naf, nt, zf + ring_h, nut_clearance);
+        captive_nut_slot_flat([rn_r, 0, seat_zc], "x", naf, nt, zf + ring_h, nut_fit);
         // tangential loading hole for the tube, from the tangent point out
         translate([load_t[0], load_t[1], seat_zc]) rotate(atan2(load_dir[1], load_dir[0])) rotate([0, 90, 0])
             cylinder(d = load_d, h = load_len + 1, $fn = 32);
@@ -361,9 +360,9 @@ module rotor(seat = rotor_seat, coupon = false) {
         if (!coupon) translate([0, 0, stem_z - eps]) cylinder(r1 = hollow_r + edge_ch, r2 = hollow_r, h = edge_ch + eps);
         // carrier nuts (slots open on the stem side) and screw holes
         if (!coupon) for (s = [0, 1]) rotate(180 * s) {
-            translate([0, 0, cn_z - (nt + nut_clearance) / 2]) linear_extrude(nt + nut_clearance) {
-                translate([cn_r, 0]) circle(d = nut_ac(naf + nut_clearance), $fn = 6);
-                translate([cn_r, -(naf + nut_clearance) / 2]) square([stem_r + 1 - cn_r, naf + nut_clearance]);
+            translate([0, 0, cn_z - (nt + nut_fit) / 2]) linear_extrude(nt + nut_fit) {
+                translate([cn_r, 0]) circle(d = nut_ac(naf + nut_fit), $fn = 6);
+                translate([cn_r, -(naf + nut_fit) / 2]) square([stem_r + 1 - cn_r, naf + nut_fit]);
             }
             translate([cn_r, 0, stem_z - 1]) cylinder(d = cl3, h = chole_top - stem_z + 1, $fn = 32);
         }

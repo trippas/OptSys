@@ -11,7 +11,7 @@ Status: **requested by the owner (2026-12-21), implemented in `parts/cage_plates
 - **Fewer options** (owner, later the same day): nut positions and sizes are settled, so they left the Customizer, and with them the overrides nobody used (rod spacing and diameter, plate width, thread and ring diameters, recess and notch geometry, clamp screw, through magnets). About 40 parameters remain, the settled values are constants in `[Hidden]`. The clamp geometry the owner's presets change (`hinge_y_set`, `notch_w`, `tip_ang`) stays.
 - **Preset names say what they make**, `<standard> - <mount>`. The "QM42 receptor" presets of 60 and 70 mm had been saved with the bayonet: renamed, values kept.
 - **Rounded corners** (r 4, `corner_r`) around the closed seats: the largest whole radius that keeps the set screw nut 1.28 from the corner.
-- **One nut fit for OptSys:** `nut_fit()` in `lib/hardware.scad` (0.2). This plate is the first to use it; the other parts are in the roadmap.
+- **One nut fit for OptSys:** `nut_fit()` in `lib/hardware.scad` (0.2). This plate was the first to use it; the other parts followed (2026-12-21).
 
 ## Decisions while implementing
 

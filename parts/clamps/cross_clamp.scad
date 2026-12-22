@@ -42,8 +42,6 @@ rod_play = 0.15; // [0.05:0.05:1]
 rod_v_angle = 100; // [60:1:150]
 // Wall between the two bores (the V apexes of both seats face it)
 web = 2; // [1.2:0.1:6]
-// Fit of the M4 nuts in their slots (open on the top face): clearance added to across-flats, across-corners and thickness
-rod_nut_clearance = 0.2; // [0:0.05:0.5]
 // Wall between each nut and the outer face it is pulled against: it carries the thumbscrew load (the OPM32 M4 knob nut has 3.5). Not below 1
 nut_wall = 2; // [1:0.1:4]
 
@@ -61,6 +59,7 @@ $fn = 96; // [24:4:192]
 chamfer_steps = 5; // [1:1:10]
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 screw = "M4";           // owner's preferred thumbscrew size
 min_wall = 2;           // around the bores (top / bottom, sides)
@@ -90,8 +89,8 @@ D = hrA + web + hrB;            // axis offset along Y
 // enclosed nuts: rod_gap >= sliver + rod_play / 2 keeps a solid wall
 // between each nut slot and its bore (no slit)
 rod_gap = sliver + rod_play / 2;
-gA = rod_grub_slot(dA, rod_play, screw, rod_nut_clearance, rod_gap, sliver);
-gB = rod_grub_slot(dB, rod_play, screw, rod_nut_clearance, rod_gap, sliver);
+gA = rod_grub_slot(dA, rod_play, screw, nut_fit, rod_gap, sliver);
+gB = rod_grub_slot(dB, rod_play, screw, nut_fit, rod_gap, sliver);
 fA = gA[1] + nut_wall;          // bore A axis to the -Y face
 fB = gB[1] + nut_wall;          // bore B axis to the +Y face
 y0 = -fA;
@@ -116,7 +115,7 @@ wall_nut_b    = gB[0] - hrB;
 
 // screws: flush set screw (through the nut, not standing out of the face)
 // and knob shank past the face (to the rod surface + 0.5 to push)
-function set_len(g, f, d) = screw_len_fit(g[1] - rod_nut_clearance / 2 - d / 2, f - d / 2, set_screw_lengths());
+function set_len(g, f, d) = screw_len_fit(g[1] - nut_fit / 2 - d / 2, f - d / 2, set_screw_lengths());
 setA = set_len(gA, fA, dA);
 setB = set_len(gB, fB, dB);
 reachA = ceil((fA - dA / 2 + 0.5) * 10 - 1e-6) / 10;
@@ -176,7 +175,7 @@ module cross_clamp() {
             translate([0, 0, H]) mirror([0, 0, 1]) bore_end(hrA, chamA_top);
         }
         translate([0, 0, zs]) rotate([90, 0, 0]) cylinder(d = clearance_d(screw), h = fA + 1, $fn = 48);
-        captive_nut_slot_flat([0, -(gA[0] + gA[1]) / 2, zs], "y", nut_af(screw), nut_t(screw), H, rod_nut_clearance);
+        captive_nut_slot_flat([0, -(gA[0] + gA[1]) / 2, zs], "y", nut_af(screw), nut_t(screw), H, nut_fit);
 
         // bore B: along X at y = D, V apex toward -Y (the web), screw from +Y
         translate([-L / 2 - 1, D, zs]) rotate([0, 90, 0]) linear_extrude(L + 2) bore_b2d();
@@ -185,7 +184,7 @@ module cross_clamp() {
             translate([L / 2, 0, 0]) rotate([0, -90, 0]) bore_end(hrB);
         }
         translate([0, D, zs]) rotate([-90, 0, 0]) cylinder(d = clearance_d(screw), h = fB + 1, $fn = 48);
-        captive_nut_slot_flat([0, D + (gB[0] + gB[1]) / 2, zs], "y", nut_af(screw), nut_t(screw), H, rod_nut_clearance);
+        captive_nut_slot_flat([0, D + (gB[0] + gB[1]) / 2, zs], "y", nut_af(screw), nut_t(screw), H, nut_fit);
     }
 }
 

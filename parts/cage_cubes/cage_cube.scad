@@ -65,8 +65,6 @@ rod_play = 0.15; // [0.05:0.05:1]
 rod_v_angle = 100; // [60:1:150]
 // Wall from the rod bores to the bore, and between the rod bores of two faces near each vertical edge (the diagonal part of the joint, with its gap, splits it in half): sets the width L. 1.85: L 56, min_wall on each side of the joint gap
 rod_wall = 1.85; // [1:0.05:4]
-// Fit of every M3 nut in its slot (rods, port locks, QM39 locks, corner screws). 0.2 was a little loose in the printed cube (2026-12-16)
-rod_nut_clearance = 0.1; // [0:0.05:0.5]
 
 /* [Body] */
 // Height between the top and bottom faces. 52: the port lock set screws (M3 x 12) are flush, as on the mirror mount
@@ -94,6 +92,7 @@ $fn = 64;
 chamfer_steps = 5;
 
 /* [Hidden] */
+nut_fit = nut_fit_bed(); // OptSys fit of the M3 nuts in slots that open on the bed face (lib/hardware.scad)
 eps = 0.01;
 r2 = sqrt(2);
 rod_screw = "M3";
@@ -134,11 +133,11 @@ L  = 2 * L2;
 
 // rods: set screw nuts centered between the rod hole and the top / bottom
 // face (the rod hole stays closed; the outer wall carries the screw load)
-rod_nut_wall = ((H / 2 - sx) - hole_r - (nut_t(rod_screw) + rod_nut_clearance)) / 2;
-g        = rod_grub_slot(rod_d, rod_play, rod_screw, rod_nut_clearance, hole_r + rod_nut_wall - rod_d / 2);
+rod_nut_wall = ((H / 2 - sx) - hole_r - (nut_t(rod_screw) + nut_fit)) / 2;
+g        = rod_grub_slot(rod_d, rod_play, rod_screw, nut_fit, hole_r + rod_nut_wall - rod_d / 2);
 dep_slot = rod_depth / 2 + g[3] / 2;
 grub_max = H / 2 - sx - rod_d / 2;                      // flush with the face
-grub_min = g[1] - rod_nut_clearance / 2 - rod_d / 2;    // through the nut
+grub_min = g[1] - nut_fit / 2 - rod_d / 2;    // through the nut
 grub_len = screw_len_fit(grub_min, grub_max, set_screw_lengths());
 
 // ports: a QM30 receptor on each cage face, bored through into the
@@ -208,9 +207,9 @@ function to_diag(p)  = ((p[1] - p[0]) - jgo) / r2;   // from a point in the +Y p
 cy     = corner_screw_y;
 cz     = corner_screw_z;
 cl_cs  = clearance_d(corner_screw);
-cn_af  = nut_af(corner_screw) + rod_nut_clearance;
-cn_t   = nut_t(corner_screw) + rod_nut_clearance;
-cn_ac  = nut_ac(nut_af(corner_screw)) + rod_nut_clearance;
+cn_af  = nut_af(corner_screw) + nut_fit;
+cn_t   = nut_t(corner_screw) + nut_fit;
+cn_ac  = nut_ac(nut_af(corner_screw)) + nut_fit;
 cn_x1  = jx - nut_wall;                                   // bearing face
 cn_x0  = cn_x1 - cn_t;                                    // port side of the slot
 csk_d  = csk_head_d + csk_clearance;
@@ -246,8 +245,8 @@ wall_sock_foot = L2 - foot_chamfer - (cone_y + sock_r0);  // along the butt face
 // and leaves a strip as wide as the hole, layer 2 leaves a square).
 lr_u  = [cos(top_lock_a), sin(top_lock_a)];
 lr_p  = [-sin(top_lock_a), cos(top_lock_a)];
-lr_w  = nut_af(top_lock_screw) + rod_nut_clearance;
-lr_ri = top_nut_r - (nut_t(top_lock_screw) + rod_nut_clearance) / 2;   // the slot's inner face
+lr_w  = nut_af(top_lock_screw) + nut_fit;
+lr_ri = top_nut_r - (nut_t(top_lock_screw) + nut_fit) / 2;   // the slot's inner face
 lr_z0 = top_lock_z - nut_ac(nut_af(top_lock_screw)) / 2 - 0.1;        // the slot's bottom (captive_nut_slot_y)
 LR_LO = lr_ri * lr_u - lr_w / 2 * lr_p;                                // lower corner of the roof in print
 LR_HI = lr_ri * lr_u + lr_w / 2 * lr_p;                                // upper corner
@@ -275,13 +274,13 @@ ROD_X = [  // the upper rod of the +X face at y = +s/2: bore, set screw, nut slo
     ["rod bore",       [box_xy(L2 - rod_depth, L2, sx - hole_r, sx + hole_r), [sx - hole_r, sx + hole_r]]],
     ["rod set screw",  [circ_xy([L2 - rod_depth / 2, sx], cl3 / 2), [sx, H / 2]]],
     ["rod nut",        [box_xy(L2 - dep_slot, L2, sx - g[2] / 2, sx + g[2] / 2), [sx + g[0], sx + g[1]]]]];
-PORT_X = let(naf = nut_af(lock_screw) + rod_nut_clearance, nt = nut_t(lock_screw) + rod_nut_clearance) [
+PORT_X = let(naf = nut_af(lock_screw) + nut_fit, nt = nut_t(lock_screw) + nut_fit) [
     ["port lock screw", [circ_xy([L2 - qsd, 0], cl3 / 2), [port_R - 1, H / 2]]],
     ["port lock nut",   [box_xy(L2 - qsd - nut_ac(nut_af(lock_screw)) / 2 - 0.1, L2, -naf / 2, naf / 2),
                          [H / 2 - port_nut_depth - nt / 2, H / 2 - port_nut_depth + nt / 2]]]];
 // box along the direction a: radial r0..r1, width w
 function rbox_xy(a, r0, r1, w) = [for (p = box_xy(r0, r1, -w / 2, w / 2)) [p[0] * cos(a) - p[1] * sin(a), p[0] * sin(a) + p[1] * cos(a)]];
-LOCK_TOP = let(naf = nut_af(top_lock_screw) + rod_nut_clearance, nt = nut_t(top_lock_screw) + rod_nut_clearance) [  // the QM39 lock of the top face (it opens into the bore)
+LOCK_TOP = let(naf = nut_af(top_lock_screw) + nut_fit, nt = nut_t(top_lock_screw) + nut_fit) [  // the QM39 lock of the top face (it opens into the bore)
     ["QM39 lock screw", [rbox_xy(top_lock_a, ch, top_edge_d + 1, cl3), [top_lock_z - cl3 / 2, top_lock_z + cl3 / 2]]],
     ["QM39 lock nut",   [rbox_xy(top_lock_a, top_nut_r - nt / 2, top_nut_r + nt / 2, naf),
                          [top_lock_z - nut_ac(nut_af(top_lock_screw)) / 2 - 0.1, H / 2]]],
@@ -394,17 +393,17 @@ module body() {
         // QM39 receptors in the top and bottom faces (through: they meet in
         // the middle), 0.5 entry chamfers, lock screw and captive nut
         for (sz = [0, 1]) mirror([0, 0, sz])
-            qm_receptor_cut(tq, H / 2, top_edge_d, top_lock_a, qm_bore_clearance, top_nut_depth, H / 2, rod_nut_clearance,
+            qm_receptor_cut(tq, H / 2, top_edge_d, top_lock_a, qm_bore_clearance, top_nut_depth, H / 2, nut_fit,
                             entry_chamfer = entry_chamfer, z_bottom = -1, $fn = 180);
         lock_roof();
         for (k = [0:3]) rotate(90 * k) face() {
             // QM30 receptor bored to the axis, through the cavity (entry chamfer,
             // lock set screw from the top face, captive nut)
-            qm_receptor_cut(qm, 0, H / 2, 90, qm_bore_clearance, port_nut_depth, undef, rod_nut_clearance,
+            qm_receptor_cut(qm, 0, H / 2, 90, qm_bore_clearance, port_nut_depth, undef, nut_fit,
                             z_bottom = -L2, $fn = 96);   // to the axis: the four ports meet in the center
             // rods: V seat toward z = 0, set screw from the top (upper rods) or the bottom face
             for (qx = [-1, 1], qy = [-1, 1]) translate([qx * sx, qy * sx, 0]) mirror([0, qy < 0 ? 1 : 0, 0]) {
-                rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, rod_nut_clearance,
+                rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, nut_fit,
                                   -rod_depth, 0, -rod_depth / 2, 0, H / 2 - sx + 1, g[0] - rod_d / 2);
                 // entry chamfer of the rod seat (guides the rod in)
                 translate([0, 0, -entry_chamfer]) drafted_convex(entry_chamfer, entry_chamfer, eps) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_play / 2);

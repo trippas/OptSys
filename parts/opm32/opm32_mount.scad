@@ -137,10 +137,6 @@ edge_chamfer = 0.2; // [0:0.1:2]
 // Corner radius of the knob ear
 ear_corner_r = 1; // [0:0.1:3]
 
-/* [Nut slots] */
-// Captive M4 nuts (knob and post) lie with their flats toward +-Z. Clearance added to across-flats, across-corners and thickness of the knob / post nut slots
-nut_clearance = 0.1; // [0:0.05:0.5]
-
 /* [Quality] */
 $fn = 96;
 // Thread segments per turn
@@ -151,6 +147,7 @@ thread_zres = 16;
 chamfer_steps = 5;
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 qm = "QM42";
 bq = "BQ42";
@@ -198,8 +195,8 @@ ring_r = cut_r + ring_wall;
 
 // nut slots (knob: axis X, post: axis Y; flats toward +-Z, open on the front face)
 n_af = nut_af(nut_size); n_t = nut_t(nut_size);
-slot_w = nut_ac(n_af) + nut_clearance;    // across corners: width in XY
-slot_d = n_t + nut_clearance;             // thickness
+slot_w = nut_ac(n_af) + nut_fit;    // across corners: width in XY
+slot_d = n_t + nut_fit;             // thickness
 nut_z  = T / 2;
 knob_nut_x = knob_ear_x - knob_nut_depth;
 knob_slot  = [[knob_nut_x - slot_d / 2, knob_nut_x + slot_d / 2], [rod_y - slot_w / 2, rod_y + slot_w / 2]];
@@ -235,7 +232,7 @@ wall_knob_face = knob_ear_x - knob_slot[0][1];
 wall_knob_rod  = knob_slot[0][0] - hole_r;
 wall_ring_rod  = -rod_y - hole_r - cut_r;
 wall_ring_knob = norm([knob_slot[0][0], knob_slot[1][1]]) - cut_r;
-wall_nut_floor = nut_z - (n_af + nut_clearance) / 2;
+wall_nut_floor = nut_z - (n_af + nut_fit) / 2;
 
 assert(-base_y > ring_r + 2, str("The base (y ", base_y, ") is inside the ring (Ø", 2 * ring_r, "): use a smaller optic or a larger base_y_set"));
 assert(rod_y - hole_r - base_y >= 4, "The rod hole is too close to the base: increase base_y_set");
@@ -316,11 +313,11 @@ module outline2d() {
 module hardware_cuts() {
     // knob: round M4 hole along +X at mid thickness, through the captive nut
     translate([0, rod_y, nut_z]) rotate([0, 90, 0]) cylinder(d = knob_hole_d, h = knob_ear_x + 1, $fn = 48);
-    captive_nut_slot_flat([knob_nut_x, rod_y, nut_z], "x", n_af, n_t, T, nut_clearance);
+    captive_nut_slot_flat([knob_nut_x, rod_y, nut_z], "x", n_af, n_t, T, nut_fit);
     // post: M4 stud hole from the base, stopping at the captive nut
     if (post_mount) {
         translate([0, base_y - 1, nut_z]) rotate([-90, 0, 0]) cylinder(d = post_hole_d, h = post_hole_end - base_y + 1, $fn = 48);
-        captive_nut_slot_flat([0, post_nut_y, nut_z], "y", n_af, n_t, T, nut_clearance);
+        captive_nut_slot_flat([0, post_nut_y, nut_z], "y", n_af, n_t, T, nut_fit);
     }
 }
 

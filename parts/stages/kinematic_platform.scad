@@ -53,8 +53,6 @@ seats = "kelvin_tip"; // [kelvin_tip:Kelvin - balls in cones turned in the screw
 ball = "3/16in"; // [3/16in:3/16 in (Ø4.76), 5/32in:5/32 in (Ø3.97)]
 // Axial play of the adjuster nut slots: the slot is the nut thickness plus this, rounded up to whole layers. Choose it with part = nut_coupon (0.26 tested with M3: PETG, 0.16 layers)
 nut_z_fit = 0.26; // [0:0.01:0.8]
-// Lateral clearance of every nut slot (added to across flats)
-nut_fit = 0.2; // [0:0.05:0.5]
 // Screw length taken up by the thumbscrew knob on each adjuster (0 = bare cap screw): the console picks the screw length with it
 knob_l = 4; // [0:0.5:12]
 // Flat at A: side of the square cut from a microscope slide (glued in a pocket in the plate bottom)
@@ -92,6 +90,7 @@ layer_h = 0.16; // [0.08:0.04:0.32]
 chamfer_steps = 5;
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 wall = 1.2;            // minimum wall between cuts
 c = 7;                 // seats from the edges
@@ -211,7 +210,7 @@ top_h = -zbb;                                     // platform top above the post
 function rect_dist(p, ctr, h) = norm([max(abs(p[0] - ctr[0]) - h[0], 0), max(abs(p[1] - ctr[1]) - h[1], 0)]);
 assert(t_b >= t_b_min - eps, str("body_t must be at least ", ceil(t_b_min * 10) / 10, " for the double nut stacks of the ", adj, " adjusters"));
 assert(br / sqrt(2) - gap / 2 >= 0.5, str("The balls would sit on the P cone edges: lower gap to ", floor((br / sqrt(2) - 0.5) * 20) / 10, " or less"));
-assert(c - af3 / 2 >= wall - eps, "The adjuster nut slots come too close to the side faces: lower nut_fit");
+assert(c - af3 / 2 >= wall - eps, "The adjuster nut slots come too close to the side faces");
 assert(n_pitch >= n_min, "No room for the second adjuster nut: raise body_t");
 assert(stack_dz(tz) - tz >= nut_web - eps, "The layer snapping leaves too little plate between the adjuster nuts: raise body_t by 0.5");
 // post nut slot: along +Y from the centre (the spring is on the -Y side), flats +-af4 / 2, V end ac4 / 2 toward -Y

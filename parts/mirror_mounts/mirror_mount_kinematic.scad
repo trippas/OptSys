@@ -75,8 +75,6 @@ seats = "kelvin_tip"; // [kelvin_tip:Kelvin - balls in cones turned in the screw
 ball = "3/16in"; // [3/16in:3/16 in (Ø4.76), 5/32in:5/32 in (Ø3.97)]
 // Axial play of the adjuster nut slots: the slot is the nut thickness plus this, rounded up to whole layers. Choose it with part = nut_coupon (0.26 tested: PETG, 0.16 layers)
 nut_z_fit = 0.26; // [0:0.01:0.8]
-// Lateral clearance of every nut slot (added to across flats)
-nut_fit = 0.2; // [0:0.05:0.5]
 // Screw length taken up by the thumbscrew knob on each adjuster (0 = bare cap screw): the console picks the screw length with it
 knob_l = 4; // [0:0.5:12]
 // Flat at A: side of the square cut from a microscope slide (glued in a pocket in the plate back)
@@ -112,6 +110,7 @@ layer_h = 0.16; // [0.08:0.04:0.32]
 chamfer_steps = 5;
 
 /* [Hidden] */
+nut_fit = nut_fit(); // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 wall = 1.2;            // minimum wall between cuts
 // Proportions of the reference (Edmund #34720: 23 body, 23.5 plate, 19.3 deep)
@@ -254,7 +253,7 @@ assert(!round_optic || T - r_bore >= wall - eps, "The optic bore is too close to
 assert(pin_l <= w - 1, str("pin_l must be at most ", w - 1, " (leg width - 1)"));
 assert(post_z - ac4 / 2 >= zbb + wall - eps, "No room for the post nut in the body depth: raise size_min");
 leg_wall = (w - af3) / 2;
-assert(leg_wall >= wall - eps, str("The adjuster nut slots leave ", leg_wall, " to the leg edges: raise size_min or lower nut_fit"));
+assert(leg_wall >= wall - eps, str("The adjuster nut slots leave ", leg_wall, " to the leg edges: raise size_min"));
 assert(br / sqrt(2) - gap / 2 >= 0.5, "The balls would sit on the cone edges: lower gap (or use the larger balls)");
 assert(!round_optic || r_ap >= 1, "The lip closes the aperture: lower lip_w or raise optic_d");
 sp_bore_wall = norm(Sp) - r_s - (round_optic ? r_bore : 0);

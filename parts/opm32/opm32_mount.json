@@ -62,7 +62,6 @@
             "lens_play": 0.5,
             "lens_shape": "disk",
             "mount": "thread",
-            "nut_clearance": 0.1,
             "part": "assembly",
             "post_hole_d": 4.5,
             "post_mount": "true",

@@ -28,6 +28,8 @@ Owner preferences:
 - Nut slots dropped in from a face go corner first (`kin_nut_slot2d`, or `captive_nut_slot_v` for a horizontal screw: as wide as the
   flats + 0.2, a V at the closed end); a flat slot only where corner first makes the part
   noticeably bigger, with the reason stated.
+- Nut fit: `nut_fit()` / `nut_fit_bed()` (slots open on the bed face) from
+  `lib/hardware.scad`, no per-part clearance parameter (knob pockets excepted).
 - Captive nuts beside a rod or bore are fully enclosed (solid wall between the slot and
   the hole) wherever there is room; a slot opening into the hole only where there is not.
 - Post mount at the bottom by default; magnets in blind holes by default.

@@ -17,8 +17,11 @@ OPTSYS_METRIC = [
 
 // OptSys fit of the captive nuts, the same for every part: added to
 // across-flats and thickness of a slot for a horizontal screw (tested, PETG,
-// 0.16 layers). Parts are moving to it from their own *_nut_clearance.
+// 0.16 layers). Slots that open on the bed face print looser and take
+// nut_fit_bed() (tested on the cage cube). Parts don't have their own value.
 OPTSYS_NUT_FIT = 0.2;
+OPTSYS_NUT_FIT_BED = 0.1;
+function nut_fit_bed() = OPTSYS_NUT_FIT_BED;
 function nut_fit() = OPTSYS_NUT_FIT;
 
 function _metric(size) = OPTSYS_METRIC[search([size], OPTSYS_METRIC)[0]];
