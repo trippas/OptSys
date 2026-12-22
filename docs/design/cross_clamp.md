@@ -1,12 +1,56 @@
 # Design: cross clamp (`cross_clamp`)
 
-Status: **agreed with the owner (2026-12-18), implemented in `parts/clamps/cross_clamp.scad` (README `parts/clamps/README.md`), not printed yet.** Read "Found while implementing" at the end: the axis offsets and block sizes are smaller than the table below.
+Status: **redesigned with the owner (2026-12-22) as two halves joined by a half lap, implemented in `parts/clamps/cross_clamp.scad` (README `parts/clamps/README.md`), not printed yet.** It replaces the one-piece block with push screws of 2026-12-18, which was never printed (kept at the end, superseded).
 
-**Nut slots (owner, 2026-12-21):** corner first with a V floor (`captive_nut_slot_v`), fit `nut_fit()` 0.2; this replaces the flat slots below.
+Holds two rods or posts at 90° to each other, their axes crossed without touching, in the shape of the usual aluminium cross clamps: split bores, each closed by a screw beyond it. Typical uses: a Ø6 rod hung from a Ø10 post, two posts crossed.
+
+## Agreed decisions (owner, 2026-12-22)
+
+- **Split clamps instead of push screws:** more grip, and no screw tip marking the post.
+- **Two halves, each printed with its bore vertical.** In one piece, one of the two jaws would bend across the layers and break, and its bore would print horizontal and less exact.
+- **V seat kept** (`rod_v_angle` 100, `rod_play()`), toward the center: the jaws push the rod into it.
+- **Half lap with two screws**, no glue. The flat lap faces, pressed together, set the 90°, not the play of the screws. A single screw along the block was discarded: its head would sit inside a bore, with no way to put it there.
+- **As small as two lap screws allow: M3 everywhere** (the first mock-up, with M4 clamp screws, was 48 long and 20 x 20; the owner asked for a smaller one).
+- **Replaces the one-piece version**; no option to choose.
+- Bore diameters from the same dropdowns: `rod4`, `rod6`, `rod8`, `post10`, `post12_7`; default Ø10 post x Ø6 rod.
+
+## Geometry
+
+- Half lap: 17 x 17, 8 long, M3 screws 8.5 apart, 0.2 of gap at both ends so only the lap faces touch. Heads flush in half B, nuts in hexagonal pockets of half A (a corner up).
+- The lap is the same for every bore and a half depends only on its own bore: **any half A fits any half B**.
+- Clamp screw: 1 mm between its hole and the bore, head flush, nut in a V slot (`captive_nut_slot_v`) open on the top face as printed, 0.7 from the bore.
+- Default: 42.1 long, axes 20.15 apart, half A 19 x 17, half B 17 x 17.
+
+- Thin walls accepted for the small size, none of them carries the screw load: lap head pockets 0.8 from the lap end and 1.25 from the sides, lap nut pockets 1.0, clamp head pockets 1.2 from the end face.
+
+## Jaw stiffness (3D finite elements, 2026-12-22)
+
+0.5 mm voxels, E = 3500 MPa assumed for PETG-CF, the lap held fixed. "Close" is the screw force that takes up the 0.15 of play; the stress is at 500 N of screw force. An estimate to choose the walls, not a test.
+
+| Bore | Half A: close / stress | Half B: close / stress |
+|---|---|---|
+| Ø4 | 87 N / 57 MPa | 400 N / 45 MPa |
+| Ø6 | 43 N / 44 MPa | 216 N / 39 MPa |
+| Ø8 | 27 N / 45 MPa | 121 N / 50 MPa |
+| Ø10 | 19 N / 52 MPa | 99 N / 54 MPa |
+| Ø12.7 | 11 N / 59 MPa | 87 N / 61 MPa |
+
+- **`jaw_t` 4.4:** a Ø10 half A only 17 wide (3.4 beside the bore) reaches 83 MPa, over the strength of the material. So the half is 19 wide for Ø10 and 22 for Ø12.7; up to Ø8 the lap sets the width (17).
+- **Half A** closes easily: its lap is behind one jaw only and the other one hinges on the web.
+- **Half B** has the lap behind both jaws, over half of their height. A **relief slit** 4 deep runs into it between the two screws, only at the height of the lap. Over the whole height it would cut the jaws apart above the lap, and they would close three times more at one end of the bore than at the other (found in review); as it is, 1.2 to 1.7 times.
+- **A Ø4 rod goes in half A**: in half B most of the screw force would go into closing the jaws (the console says so).
+
+## To check in the first print
+
+- That the jaws close on the rod, evenly along it in half B, and hold it with an M3 tightened by hand with a short key; tighten gradually, the Ø10 and Ø12.7 jaws are the most loaded.
+- That the lap does not slip or turn under load.
+- `rod_play()` 0.15 on the Ø10 post (tested on Ø6 rods).
+
+## Superseded: one-piece block (2026-12-18)
 
 A one-piece block that holds two rods or posts at 90° to each other, like Newport [M-MCA-1](https://www.newport.com/p/M-MCA-1) (right-angle post clamp for Ø8 posts, M4 clamping screws, tightened by hand). OptSys makes it with its own rod grip instead of split bores: each bore is a closed V seat and a screw through a captive nut pushes the rod or post into it. Typical uses: a Ø6 rod hung from a Ø10 post, two posts crossed, a rod crossing a rod. New family `parts/clamps/`.
 
-## Agreed decisions (owner, 2026-12-18)
+### Agreed decisions (owner, 2026-12-18)
 
 - **Two through bores at 90°, crossed without touching** (axes offset along their common perpendicular, as on the Newport part).
 - **Diameter of each bore chosen from a dropdown**, as the standards of the cage adapter plate: `bore_a` and `bore_b`, keys non-numeric:
@@ -24,7 +68,7 @@ A one-piece block that holds two rods or posts at 90° to each other, like Newpo
 - **`rod_play` 0.15** (owner, 2026-12-18: 0.1 jams, 0.15 works better; the value the cage cube moved to). The same value for every bore diameter.
 - **M4 thumbscrew + captive M4 nut** on both bores (the owner's preferred size, as on the OPM32), with the printed knob of `parts/thumbscrews`. A flush M4 set screw fits the same hole for whoever prefers a hex key: the part echoes both lengths, no option.
 
-## Layout
+### Layout
 
 - Bore A along Z, bore B along X, their axes offset along Y.
 - **Both screws along Y, from opposite faces, pushing toward a common central web:** screw A enters from the −Y face and pushes rod A toward +Y; screw B enters from the +Y face and pushes rod B toward −Y. Both V apexes point into the web, so both seats are cut in the same solid wall and the 90° is set by one piece of material, and both knobs stand clear of both rods.
@@ -43,21 +87,21 @@ Rough block sizes with these values (Y across × 16 × 16 when automatic):
 | post12_7 × rod6 | 14.4 | 34.4 |
 | rod8 × rod6 | 11.3 | 29.0 |
 
-## Print
+### Print
 
 Bore A vertical (its V lies in the print plane and comes out exact): put the larger diameter or the more critical seat in A. Bore B horizontal with its V apex sideways: the upper flank is 40° from vertical and prints without supports, the clearance arc above it bridges. Screw holes horizontal and round (lesson 7). No supports. PETG-CF.
 
-## Output
+### Output
 
 - `part` = `assembly` (block, ghost rod / post in each bore, ghost screws and knobs) | `body`.
 - `section` through both screws, to see the seats, the web and the nuts.
 - Echo: both diameters, axis offset, block size, thumbscrew and flush set screw lengths (M4), nut walls.
 
-## Open
+### Open
 
 - Nothing blocking. `rod_play` 0.15 was tested on Ø6 rods; check it on the Ø10 post in the first print.
 
-## Found while implementing (2026-12-18)
+### Found while implementing (2026-12-18)
 
 - **The web lies between the two hole circles, not between the V apexes.** The closed V seat is the V inside the hole circle (`rod_seat_v_closed2d`): toward the apex it reaches only the hole radius (d / 2 + `rod_play` / 2), since the apex itself is outside the circle. So the axis offset is hole radius A + `web` + hole radius B, smaller than in the table above: **10.15** for post10 × rod6 (block 16 × 28.6 × 16), 12.15 for post10 × post10 (32.6), 8.15 for rod6 × rod6 (24.6), 11.5 for post12_7 × rod6 (17 × 31.3 × 17: the Ø12.7 bore needs 17), 9.15 for rod8 × rod6 (26.6). All 25 pairs compile. (Block widths below with `nut_wall` 2, see the next points: 30.2 for post10 × rod6.)
 - `lib/standards.scad` has a new `OPTSYS_POSTS` table with `post_d("post10")` = 10 and `post_d("post12_7")` = `OPTSYS_POST_D`.

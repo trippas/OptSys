@@ -2,44 +2,45 @@
 
 *Part of [OptSys](../../README.md).*
 
-![Cross clamp holding a Ø6 rod across a Ø10 post, with its two thumbscrews](../../docs/cross_clamp.png)
+![Cross clamp holding a Ø6 rod across a Ø10 post](../../docs/cross_clamp.png)
 
-A one-piece block that holds two rods or posts crossed at 90°, like Newport M-MCA-1: a Ø6 rod hung from a Ø10 post, two posts crossed, a rod across a rod. Instead of split bores it uses the OptSys rod grip: each bore is a closed **V seat** and an **M4 thumbscrew** through a captive nut pushes the rod or post into it. Design note: [`docs/design/cross_clamp.md`](../../docs/design/cross_clamp.md).
+Holds two rods or posts crossed at 90°: a Ø6 rod hung from a Ø10 post, two posts crossed, a rod across a rod. Two printed halves, each a split clamp for one of the bores, joined by a half lap with two screws. Design note: [`docs/design/cross_clamp.md`](../../docs/design/cross_clamp.md).
 
 ## How it works
 
-![Section through both screws: the two V seats facing the web, the enclosed nuts](../../docs/cross_clamp_section.png)
+![The two halves apart, with the lap screws](../../docs/cross_clamp_exploded.png)
 
-- **Two through bores at 90°**, their axes offset so they cross without touching: bore A vertical (as printed), bore B horizontal.
-- **Each bore's diameter from a dropdown** (`bore_a`, `bore_b`): `rod4` (Ø4, 16 mm cage), `rod6` (Ø6, 30 to 70 mm cages), `rod8` (Ø8, 100 mm cage), `post10` (Ø10, the owner's posts), `post12_7` (Ø12.7, metric posts). Default: Ø10 post in A, Ø6 rod in B.
-- **Closed V seats** (`rod_v_angle` 100°, `rod_play` 0.15): the rod touches both flanks along the whole block, so the clamp cannot rock on it; the play is on the screw side.
-- **Both screws push toward one web.** Screw A enters from one face and screw B from the opposite one, both along the line that joins the two axes, so both V apexes face the same 2 mm wall between the bores: one piece of material sets the 90°, and the knobs stand clear of both rods.
-- **Nuts fully enclosed:** each M4 nut drops into a slot from the top face, with a solid wall (0.6) between it and its bore and **2** between it and the face it is pulled against (`nut_wall`: that wall carries the thumbscrew load).
-- **Bore B has 0.2 more clearance above and below the rod** than around the rest of it: it is printed horizontal, where layer steps and the bridged arc close a round hole. The rod is located only by the two V flanks and the screw, so this does not move it.
+- **Each half is a split clamp.** An M3 screw beyond the bore closes the slit, and the jaws push the rod into a closed **V seat** (`rod_v_angle` 100°, `rod_play()` 0.15) on the side of the center.
+- **Two halves so that both print well:** each bore is vertical on the plate, so it comes out exact and its jaws bend within the layers instead of pulling them apart.
+- **The half lap sets the 90°.** Two M3 screws press the flat faces of the lap together; nothing else touches (0.2 of gap at both ends).
+- **Relief slit** behind bore B, at the height of the lap: the lap lies behind both jaws there and would make them too stiff to close.
+- **Any half A fits any half B:** the lap is the same for every diameter. Print one half per diameter and combine them.
+- **Each bore's diameter from a dropdown** (`bore_a`, `bore_b`): `rod4` (Ø4, 16 mm cage), `rod6` (Ø6, 30 to 70 mm cages), `rod8` (Ø8, 100 mm cage), `post10` (Ø10, the owner's posts), `post12_7` (Ø12.7, metric posts). A Ø4 rod goes in A: the jaws of half B are very stiff for it.
 
-Default (Ø10 × Ø6): axes 10.15 apart, block 16 × 30.2 × 16. The console gives the axis offset, the block size, the walls and the screw lengths for any pair (from 16 × 22.2 × 16 for Ø4 × Ø4 to 17 × 39.6 × 17 for Ø12.7 × Ø12.7).
+Default (Ø10 × Ø6): 42.1 long, axes 20.15 apart, half A 19 × 17, half B 17 × 17. A half is 17 wide up to Ø8, 19 for Ø10 and 22 for Ø12.7. The console gives the sizes and the screws for any pair.
 
 ## Hardware
 
-- 2× M4 nut.
-- 2× M4 [thumbscrew](../thumbscrews/README.md) (M4 cap, Ø16 × 9 preset): the shank must reach **at least 6.6 mm past the face** (the console gives it for each bore).
-- Or 2× **M4 × 6 set screws**, flush with the faces, tightened with a hex key (the same holes).
+- 4× M3 nut.
+- 2× M3 × 12 cap screw (ISO 4762) for the lap.
+- 2× M3 × 12 cap screw for the clamps (M3 × 14 for a Ø12.7 bore).
 
 ## Printing
 
-As placed: bore A vertical, the block on its bottom face, no supports, single material (PETG-CF). Bore A's V lies in the print plane and comes out exact: put the larger or the more critical bore in A. Bore B is horizontal with its V apex sideways: the upper flank is 40° from vertical and the arc above the rod bridges. The screw holes are horizontal and round; the nut slots open on the top face.
+`part` = `plate` gives both halves as they print: bores vertical, half B with its lap on the bed. No supports, single material (PETG-CF). The nut slots of the clamp screws open on the top face.
 
-Assembly: drop the nuts into their slots, start the screws (or thumbscrews) a couple of turns, slide the rod or post through each bore and tighten.
+Assembly: put the two lap nuts in the hexagonal pockets of half A, join the halves and tighten the lap screws from half B. Drop the clamp nuts into their slots, start the clamp screws, slide in the rods and tighten gradually, only until they hold.
 
 ## Parameters
 
 | Group | Parameters |
 |---|---|
-| Output | `part` (assembly, body), `section`, `show_dims` |
+| Output | `part` (assembly, exploded, plate, half_a, half_b), `show_dims` |
 | Bores | `bore_a`, `bore_b` |
-| Grip | `rod_v_angle` 100, `web` 2, `nut_wall` 2 |
-| Block | `clamp_len` (0 = automatic: 16, 17 with a Ø12.7 bore), `edge_chamfer` 0.5, `bore_chamfer` 0.5 |
+| Clamp | `rod_v_angle` 100, `slit_w` 1.5, `jaw_t` 4.4, `web` 2 |
+| Block | `edge_chamfer` 0.2, `bore_chamfer` 0.5 |
+| Quality | `layer_h` 0.16, `$fn`, `chamfer_steps` |
 
 ## To test
 
-Not printed yet. `rod_play` 0.15 is the value tested on Ø6 rods; check that the Ø10 post slides in by hand and locks without play. Check that the M4 nuts stay in their slots (`nut_fit()`, 0.2) and that the rod slides through the horizontal bore B (0.2 more clearance above and below).
+Not printed yet. Check that the jaws close and hold the rod with the M3 tightened by hand, that the lap does not turn under load, and that the Ø10 post slides in by hand (`rod_play()` 0.15 was tested on Ø6 rods).
