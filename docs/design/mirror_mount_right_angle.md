@@ -4,6 +4,8 @@ Status: **agreed with the owner (2026-11-29), implemented in `parts/mirror_mount
 
 A 90° fold mirror for the cage: two cage faces at right angles, the mirror on the 45° face, tip/tilt with two screws against a fixed pivot. Modelled on Newport **OC1-MM** (the owner's STEP: triangular prism body, the mirror plate outside the hypotenuse, knobs at the back; 77 × 53 × 62 mm with the knobs, three knobs on the corners of a 38 mm square) and Thorlabs **KCB1C/M** (drawing: two 3/16-100 actuators, ±4°, 7.6 / 10 mrad per turn, 1" optic held by a nylon-tip set screw, Ø6 × 6.4 rod bores, 16 mm nominal clear aperture; its ±3 mm Z translation is not copied).
 
+Before printing (2026-12-21): `part = plate` was exported as its mirror image (`mirror` instead of a turn), with the kinematic seats on the wrong corners; fixed. The nut pockets of the plate and the head pocket of the knob got bridging layers; the plate is 0.06 thicker (roofs on a layer).
+
 ## Agreed decisions
 
 - **OC1 shape:** triangular prism with the two cage faces at 90° and the moving plate outside the hypotenuse, knobs at the back. Simpler than the KCB block.

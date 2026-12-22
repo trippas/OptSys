@@ -2,7 +2,7 @@
 
 Status: **agreed with the owner (2026-12-02), implemented in `parts/cage_cubes/cage_cube_insert_rotary.scad` (README `parts/cage_cubes/cage_cube_insert_rotary.md`) and in the cube body. First print (2026-12-03): the rotor would not snap past the tube and broke; the tube now goes in after the rotor, through a tangential loading hole (agreed with the owner 2026-12-03). Second print (2026-12-04): the tube loaded but dragged in the last 30 mm; `tube_play` is now 0.3. Third print (2026-12-15): works; on hold. Carrier redesigned to print on its side (agreed with the owner 2026-12-18, not printed yet): see "Carrier v2" at the end, which replaces the carrier section below.** Read "Found while implementing" and "First print: the tube is loaded after the rotor" at the end: they override the numbers below where they differ (lock at 17.3°, no register boss on the carrier, no snap-in, a few "≈" values).
 
-**Print result (owner, 2026-12-15): the last version works. The insert is on hold for now.**
+**Print result (owner, 2026-12-15): the last version works. The insert is on hold for now.** Changed since, not printed: bridging layers on the carrier nut roofs, slots 2.56 thick instead of 2.5 (2026-12-21).
 
 The first insert for the [cage cube](cage_cube.md): it drops into the top bore, turns about the vertical axis to set the angle of the optic and locks. The optic hangs from it on an interchangeable **carrier** (the "third part"); the first carrier holds a **round microscope coverslip as a plate beamsplitter**. Later carriers (a cube, a mirror, a filter) use the same interface without changing the other two parts.
 

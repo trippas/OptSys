@@ -141,6 +141,8 @@ washer_d = 12; // [8:0.5:20]
 washer_t = 1; // [0.5:0.1:3]
 
 /* [Quality] */
+// Printed layer height: the ceilings of the knob's head pocket and of the plate's nut pockets (roofs as printed) land on a layer, with two bridging layers around the screw hole
+layer_h = 0.16; // [0.08:0.04:0.32]
 $fn = 64;
 // Steps of the edge chamfers (5 -> 0.04 mm on 0.2)
 chamfer_steps = 5;
@@ -230,7 +232,7 @@ a_ac = nut_ac(nut_af(ap)) + nut_fit;
 a_t  = nut_t(ap) + nut_fit;
 z_tip = z_c - br;                                  // adjuster tip on its ball
 z_nt  = z_tip - gap - 0.5;                         // nut (bushing) top: the ball never reaches it
-z_nb  = z_nt - a_t;
+z_nb  = z_pf - kin_layers(z_pf - z_nt + a_t, layer_h);   // nut pocket floor: a roof as printed (front face on the bed), on a layer
 z_back = bushed ? z_nt - bushing_l : z_nb - adj_floor;
 T_p   = z_pf - z_back;                             // plate thickness
 z_felt = -(optic_t + pad_t - pad_compression);     // back of the pad = front of the backing block
@@ -254,7 +256,7 @@ c_af = nut_af(cover_screw) + nut_fit;
 c_ac = nut_ac(nut_af(cover_screw)) + nut_fit;
 c_t  = nut_t(cover_screw) + nut_fit;
 cover_x = ox + optic_fit / 2 + plate_wall + c_af / 2;
-z_cnb = z_back + adj_floor;                        // block screw nut bottom
+z_cnb = z_pf - floor((z_pf - z_back - adj_floor) / layer_h + 1e-6) * layer_h;   // block screw nut bottom, on a layer
 cover_len = screw_len(washer_t + adj_floor + c_t + 0.5);
 cover_tip = z_back - washer_t + cover_len;
 block_x = ox + optic_fit / 2 - block_fit / 2;      // end of the block along X
@@ -475,12 +477,16 @@ module plate() {
             if (bushed) {
                 translate([0, 0, z_back - 1]) cylinder(d = bushing_d, h = z_nt - z_back + 1, $fn = 48);
                 translate([0, 0, z_nt - eps]) cylinder(d = max(clearance_d(ap), bd + 1), h = z_pf - z_nt + 1, $fn = 32);
-            } else translate([0, 0, z_nb]) cylinder(d = a_ac, h = z_pf - z_nb + 1, $fn = 6);
+            } else {
+                translate([0, 0, z_nb]) cylinder(d = a_ac, h = z_pf - z_nb + 1, $fn = 6);
+                translate([0, 0, z_nb + eps]) mirror([0, 0, 1]) bridge_layers(clearance_d(ap), layer_h) circle(d = a_ac, $fn = 6);
+            }
         }
         // block screws and their nuts, open toward the front
         for (sxx = [-1, 1]) translate([sxx * cover_x, 0, 0]) {
             translate([0, 0, z_back - 1]) cylinder(d = clearance_d(cover_screw), h = T_p + 2, $fn = 24);
             translate([0, 0, z_cnb]) rotate(30) cylinder(d = c_ac, h = z_pf - z_cnb + 1, $fn = 6);
+            translate([0, 0, z_cnb + eps]) mirror([0, 0, 1]) rotate(30) bridge_layers(clearance_d(cover_screw), layer_h) circle(d = c_ac, $fn = 6);
         }
         // spring channels and the pin grooves across the back
         for (sy = [1, -1]) {
@@ -497,7 +503,7 @@ module block() {
     translate([0, 0, z_back]) chamfered_extrude(z_felt - z_back, block_c, chamfer_steps, eps) optic2d(optic_fit / 2 - block_fit / 2);
 }
 
-module knob() { knurled_knob(kd, knob_h, knob_ridges, ap); }
+module knob() { knurled_knob(kd, knob_h, knob_ridges, ap, layer_h); }
 
 // ---------------------------------------------------------------------
 // Assembly
@@ -567,7 +573,7 @@ module body_dims(y) {
 module plate_dims() {
     zt = T_p + 0.5;
     dim_linear([-Xp, W / 2 + 3], [Xp, W / 2 + 3], fmt1(2 * Xp), dim_size, zt);
-    dim_linear([-kin_x, kin_y], [kin_x, kin_y], str("P-A ", lever_A), dim_size, zt);
+    dim_linear([-kin_x, -kin_y], [kin_x, -kin_y], str("P-A ", lever_A), dim_size, zt);
     dim_linear([-kin_x - 6, -kin_y], [-kin_x - 6, kin_y], str("B ", lever_B), dim_size, zt);
     note_block([str("Plate ", 2 * Xp, " x ", W, " x ", fmt1(T_p), ", front down"),
                 str("Mirror ", optic_shape == "round" ? str("Ø", o_w) : str(o_l, " x ", o_w), " x ", optic_t, ", aperture Ø", fmt1(Du)),
@@ -585,7 +591,7 @@ if (part == "body") {
         if (show_dims) %body_dims(-W / 2 - 3);
     }
 } else if (part == "plate") {
-    mirror([0, 0, 1]) translate([0, 0, -z_pf]) plate();
+    translate([0, 0, z_pf]) rotate([180, 0, 0]) plate();   // turned over, not mirrored
     if (show_dims) %plate_dims();
 } else if (part == "block") {
     translate([0, 0, -z_back]) block();

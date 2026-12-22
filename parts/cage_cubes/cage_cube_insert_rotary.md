@@ -43,7 +43,7 @@ For the defaults:
 Single material (PLA or PETG).
 
 - **Ring** (`part = ring`): top face on the bed, spigot up. The PTFE seat is a horizontal groove in the bore wall: check its overhang on the first print. The rotor lock nut slot opens on the bed side.
-- **Rotor** (`part = rotor`): knob on the bed. The V's lower flank is the only 45° overhang (in `groove`, the lip's upper face).
+- **Rotor** (`part = rotor`): knob on the bed. The V's lower flank is the only 45° overhang (in `groove`, the lip's upper face). The faces the carrier nuts bear on print as roofs: they are on a layer (`layer_h`) with two bridging layers around the screw hole (2026-12-21, after the printed version).
 - **Carrier** (`part = carrier`): **on its side**, on the flat foot cut through the frame and the plate (the console says so); use a brim, the foot is small. Plain PETG suits the 0.6 springs better than PETG-CF. The springs print as short bridges (16.9 mm); the ridges, the window and the pocket bottom are vertical walls.
 
 Assembly:

@@ -16,17 +16,20 @@ module ball_cone_cut(ball_d, h) {
 function adjuster_mrad(pitch, lever) = pitch / lever * 1000;
 
 // Knurled knob around a hex head screw (ISO 4017): the head goes into a hex
-// pocket from the z = 0 face (flush; glue it), the shank comes out of the
-// z = h face. `ridges` round grooves on the rim; 45 deg edge chamfers.
-module knurled_knob(d, h, ridges, screw, fit = 0.15, chamfer = 0.6, steps = 5) {
+// pocket from the z = 0 face (the bed; flush, glue it), the shank comes out
+// of the z = h face. The pocket's ceiling is on a layer (layer_h), with the
+// two bridging layers of the hole. `ridges` round grooves on the rim; 45 deg edge chamfers.
+module knurled_knob(d, h, ridges, screw, layer_h, fit = 0.15, chamfer = 0.6, steps = 5) {
     af = nut_af(screw) + fit;
     g = PI * d / ridges / 4;                     // groove radius
+    pd = kin_layers(hex_head_k(screw), layer_h); // pocket depth
     difference() {
         chamfered_extrude(h, chamfer, steps) difference() {
             circle(d = d, $fn = 4 * ridges);
             for (i = [0:ridges - 1]) rotate(360 * i / ridges) translate([d / 2, 0]) circle(g, $fn = 16);
         }
-        translate([0, 0, -1]) cylinder(d = nut_ac(af), h = hex_head_k(screw) + 1, $fn = 6);
+        translate([0, 0, -1]) cylinder(d = nut_ac(af), h = pd + 1, $fn = 6);
+        translate([0, 0, pd - 0.01]) bridge_layers(clearance_d(screw), layer_h) circle(d = nut_ac(af), $fn = 6);
         translate([0, 0, -1]) cylinder(d = clearance_d(screw), h = h + 2, $fn = 32);
     }
 }
