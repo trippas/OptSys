@@ -7,7 +7,7 @@ const LENSF = p => (p.shape === 'pv' || p.shape === 'bv' ? -1 : 1);
 // R > 0: convex outward. 1 = back face (-Z), 2 = front face (+Z)
 function lensSpec(p, D) {
   const f = p.f || 100,
-    ed = 3, // edge thickness
+    ed = p.ed || 3, // edge thickness
     min = (D / 2) * 1.03;
   let R1 = 0,
     R2 = 0;
@@ -25,7 +25,7 @@ function lensSpec(p, D) {
   return { D, R1, R2, s1, s2, ed, bad, f, sg };
 }
 const lensGeo = L =>
-  geo(`lens${L.D},${L.R1.toFixed(2)},${L.R2.toFixed(2)}`, () => {
+  geo(`lens${L.D},${L.ed},${L.R1.toFixed(2)},${L.R2.toFixed(2)}`, () => {
     const p = [],
       n = 16,
       h = L.D / 2;

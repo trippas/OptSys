@@ -48,8 +48,10 @@ part('pm', {
 | `root` | how it stands on the bench by itself: `beam` or `head` at the height of the beam, `plat`, `post`, `rail`, `table` |
 | `post` | point where a post enters, or null |
 | `parts`, `pose` | exports it shows, and the places of each group (`grp`) |
-| `extra` | glass, mirrors and bought items drawn here |
-| `opt` | what it does to light: `src`, `thin`, `thick`, `mirror`, `split`, `filter`, `stop`, `screen` |
+| `extra` | glass, mirrors and bought items drawn here: `{ geo, mat, m, name, tint, tex }`. `tex` is an engraving painted on a canvas: `{ k, w, h, draw }` |
+| `opt` | what it does to light: `src`, `thin`, `thick`, `mirror`, `split`, `filter`, `stop`, `screen`. A `thin` lens with `pp` has its principal planes and pupils in their real places (`parts/enlarger.js`) |
+| `spec` | `lensSpec` of a thick lens the part carries, to warn when its curve does not exist |
+| `bom` | bars and posts it adds to the bill of materials: `[[name, count]]` |
 
 Kinds of socket: `cage:<std>`, `end:<std>`, `port:<std>`, `pair:<std>`, `opm`, `rail`, `cartop`, `pst` (on a post), `ptop` (top of a post), `m6`, `plat`, `hrod`, `cyl15`, `lens`, `rms`, `l39`, `m39`, `m25`, `cmount`, `qm42`, `qm42l`, `bq42`, `qm39`.
 
@@ -95,9 +97,24 @@ The first full build takes some minutes; afterwards only what changed is exporte
 
 Texts are written in both languages where they are used: `L('english', 'español')` in code, `{{english|español}}` in HTML. The hardware shapes and their names are the viewer's (`viewer/src/geo.js`, `i18n.js`).
 
+## Real lenses
+
+`parts/enlarger.js` has lenses that copy real ones, in looks and in tracing:
+
+| Part | Where its numbers come from |
+|---|---|
+| EL-Nikkor 50 mm f/2.8N and 105 mm f/5.6N | Nikon's drawings, in the [Red Book Nikkor](https://redbook-jp.com/redbook-e/en/058n/k1.html): barrel, thread, flange focal distance, principal planes and pupils |
+| EL-Nikkor 75 mm f/4N | no drawing found: barrel of the other two, [flange focal distance 64.9](https://deltalenses.com/product/nikon-el-nikkor-n-75-4/), optics of the [older 75 mm f/4](https://redbook-jp.com/redbook-e/en/075/n1.html), rear end measured on photos |
+| Condenser Ø165 | pair of 6 1/2" plano-convex lenses, f 9" each, of a [US Army enlarger](https://armycommunications.tpub.com/SS0522/SS05220169.htm). Thickness from the curve, with a 5 mm edge |
+| Condenser Ø114 | 4 1/2", f 6 1/2": a catalog size, not from a given enlarger |
+| Condenser, own size | diameter and focal length of a condenser measured by hand |
+
+The frame and the posts of the condensers are generic: a Ø165 lens does not fit in any OptSys plate.
+
 ## Limits
 
-- Rays only, no diffraction.
+- Rays only, no diffraction. The EL-Nikkor lenses have no aberrations; the condensers do.
+- Collisions are not checked against bought items (lenses, condensers).
 - The meshes have fixed parameters: another value needs another variant in `cat`.
-- Posts Ø10, post holders, objectives, enlarger lenses, camera, laser, eyepiece, LED and beamsplitter cube are generic, not OptSys parts.
+- Posts Ø10, post holders, objectives, the frame of the condensers, the plain enlarger lens, camera, laser, eyepiece, LED and beamsplitter cube are generic, not OptSys parts.
 - The adjusters of the 90° mirror move the beam but not the drawn plate; the joint between a carriage and a crossed rail is drawn without screws.
