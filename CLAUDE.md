@@ -5,8 +5,10 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 ## The owner and the setup
 
 - The owner writes in Spanish (Argentina): answer in Spanish. Code, comments, READMEs, commit messages and PRs stay in English.
-- Parts can be implemented in VS Code or **from a claude.ai chat** (browser, no access to the owner's computer, 2026-12-18): there the session works in a cloud clone, installs OpenSCAD with `apt-get install -y openscad xvfb` (2021.01: `tools/check.sh` runs, renders with `xvfb-run openscad -o x.png`; lesson 14 applies) and opens the PR itself. Not needed: the owner's VS Code. The hooks in `.claude/settings.json` don't run there, so run `tools/check.sh` by hand before committing.
-- Windows clone at `C:\Users\T14S GEN 2\OptSys`, edited in VS Code; terminal is PowerShell or Git Bash. OpenSCAD **nightly** with the **Manifold** backend, open next to VS Code with *Automatic Reload and Preview* and the editor hidden.
+- The owner works only with **Claude Code**, no longer in VS Code (2026-12-22), so the diff is not in view while working. Before a commit or a PR, say in a few lines what changed, with the values that changed, and which part to look at in OpenSCAD.
+- Parts can also be implemented **from a claude.ai chat** (browser, no access to the owner's computer, 2026-12-18): there the session works in a cloud clone, installs OpenSCAD with `apt-get install -y openscad xvfb` (2021.01: `tools/check.sh` runs, renders with `xvfb-run openscad -o x.png`; lesson 14 applies) and opens the PR itself. The hooks in `.claude/settings.json` don't run there, so run `tools/check.sh` by hand before committing.
+- Windows clone at `C:\Users\T14S GEN 2\OptSys` (Claude Code); terminal is PowerShell or Git Bash. OpenSCAD **nightly** with the **Manifold** backend, open next to Claude Code with *Automatic Reload and Preview* and the editor hidden: each edit shows there.
+- One session per working folder: two at once overwrite each other's files and branch. For a second one, use a separate `git worktree`.
 - Printer: Snapmaker U1 (toolchanger), sliced in Snapmaker Orca, almost always at **0.16 mm** layers (`layer_h` defaults to it; layer-snapped features must land on it). Lately the owner prints almost everything in **PETG-CF** (2026-12-15). Plates print in a **single material**; TPU 95A only where a part needs it (bayonet spring ring, printed bellows). Filaments on hand: PLA, PETG HS black, PETG-CF, TPU 95A.
 - The owner tests parts physically and reports back; tested values become defaults. Tested so far: only fits to reuse in new parts (PETG, 0.16 layers unless noted). Which parts work is in the README parts table, the history of each value in the design notes and `parts/test_coupons/README.md`.
 
@@ -24,7 +26,7 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 
 ## Status and test results: the repo is the source of truth
 
-Design work also happens in claude.ai chats outside VS Code; they read this repository first and keep no copies of the design notes. So everything about a part lives here:
+Design work also happens in claude.ai chats; they read this repository first and keep no copies of the design notes. So everything about a part lives here:
 
 - The agreed design: its note in `docs/design/`.
 - Its print status: the **Status** column of the root README parts table (*Works*, *Printed, to improve*, *On hold*, *Not printed yet*, *Not recorded*) and the `Status:` line of its design note.
@@ -84,7 +86,7 @@ Design work also happens in claude.ai chats outside VS Code; they read this repo
 
 ## Checking
 
-- `tools/check.sh` (or Ctrl+Shift+B in VS Code) compiles every part with its defaults and every preset; it must pass before a commit.
+- `tools/check.sh` compiles every part with its defaults and every preset; it must pass before a commit.
 - Refactors, reordering or text-only changes: export `.csg` before and after (`show_dims = false`), drop the lines that are only `group() {`, `}` or `group();`, and compare: they must be identical.
 - Threads: check the profile numerically (axial play, radial overlap) and that plate ∩ ring is empty.
 - Multimaterial parts: zero-volume intersection between the STLs of each material.

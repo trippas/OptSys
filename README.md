@@ -279,20 +279,20 @@ Open parts from their folder inside the repository: they load the library throug
    - The assembly draws its hardware at real length (`%` ghosts or a metal `color()`), so the [part viewer](viewer/README.md) shows and checks it; what it does not draw goes in `viewer_hardware([...])` at the end of the part.
 4. Add a `README.md` and an image, list the part in the table above (Status *Not printed yet*), and run `tools/check.sh`.
 
-## Editing with VS Code
+## Editing the parts
 
-The repository includes a `.vscode/` folder. The suggested workflow uses two windows:
+The suggested workflow uses two windows:
 
-- **VS Code** for editing the `.scad` files, Git (branches, diffs, commits) and running the check. Open the repository folder; VS Code offers the recommended extensions (OpenSCAD language support and Claude Code).
-- **OpenSCAD** for the preview and the Customizer. Open the part, then enable *Design → Automatic Reload and Preview* and *View → Hide Editor*: every save in VS Code refreshes the preview.
+- **[Claude Code](https://claude.com/claude-code)** in the repository folder, for the `.scad` files and Git. `CLAUDE.md` has the rules of the project and `.claude/` its tools: every part that is edited gets compiled with its presets, and a commit with a part that fails is blocked.
+- **OpenSCAD** for the preview and the Customizer. Open the part, then enable *Design → Automatic Reload and Preview* and *View → Hide Editor*: every saved change refreshes the preview.
+
+Any other editor works too. For VS Code there is a `.vscode/` folder: it recommends the OpenSCAD extension, and `Ctrl+Shift+B` runs `tools/check.sh`.
 
 Presets (`<part>.json`) are written by the OpenSCAD Customizer. Edit them from one program at a time, and close old OpenSCAD windows before saving presets: OpenSCAD reads the `.json` only when it opens the file.
 
-`Ctrl+Shift+B` runs `tools/check.sh`. On Windows it runs in Git Bash (installed with Git for Windows).
+On Windows, `tools/check.sh` and the hooks run in Git Bash (installed with Git for Windows). Line endings are LF everywhere (`.gitattributes`), so diffs only show real changes on Windows too.
 
-Line endings are LF everywhere (`.gitattributes`), so diffs only show real changes on Windows too.
-
-## Working without VS Code
+## Working without a local copy
 
 The parts can also be built from a claude.ai chat (browser or phone), with no local clone: the session installs OpenSCAD in its cloud workspace (`apt-get install openscad xvfb`: OpenSCAD 2021.01), clones the repository, runs `tools/check.sh` and renders PNGs with `xvfb-run openscad`, then opens the PR. Check renders and timings with the nightly afterwards if something looks off: 2021.01 has no Manifold backend.
 
