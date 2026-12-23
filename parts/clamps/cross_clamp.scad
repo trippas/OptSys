@@ -8,7 +8,8 @@
 //  into the V. The halves meet in a half lap held by two M3 cap screws:
 //  the flat lap faces, pressed together, set the 90 deg. In half B the lap
 //  lies behind both jaws and stiffens them: a relief slit cuts into it.
-//  A half depends only on its own bore: any half A fits any half B.
+//  Both halves share one square section, sized by the larger bore, so the
+//  assembled block has no steps.
 //  Design note: docs/design/cross_clamp.md.
 //
 //  Printed with each bore vertical (the jaws bend within the layers), no
@@ -16,7 +17,7 @@
 //  Coordinates of the assembly: bore A along Z through the origin, bore B
 //  along X at y = D, both halves centered on z = 0, the lap face on x = 0.
 //  Each half is modelled in its print frame: bore along Z at the origin,
-//  slit toward -Y, lap toward +Y, standing on z = -lap_s / 2.
+//  slit toward -Y, lap toward +Y, standing on z = -side / 2.
 // =====================================================================
 
 use <../../lib/optsys.scad>
@@ -28,7 +29,7 @@ part = "assembly"; // [assembly:Assembly (view\, with ghost rods), exploded:Expl
 show_dims = true;
 
 /* [Bores] */
-// Bore of half A (a Ø4 rod goes here: the jaws of half B are too stiff for it)
+// Bore of half A (the thinner rod goes here if it is Ø4, or Ø6 with a Ø12.7 post: the jaws of half B are too stiff for it)
 bore_a = "post10"; // [rod4:Ø4 rod (16 mm cage), rod6:Ø6 rod (30 to 70 mm cages), rod8:Ø8 rod (100 mm cage), post10:Ø10 post, post12_7:Ø12.7 post (metric)]
 // Bore of half B
 bore_b = "rod6"; // [rod4:Ø4 rod (16 mm cage), rod6:Ø6 rod (30 to 70 mm cages), rod8:Ø8 rod (100 mm cage), post10:Ø10 post, post12_7:Ø12.7 post (metric)]
@@ -61,8 +62,8 @@ rod_play = rod_play();  // tested play of a rod in a closed V seat (lib/rod_seat
 nut_fit = nut_fit();    // OptSys fit of the captive nuts (lib/hardware.scad)
 eps = 0.01;
 screw = "M3";           // all four screws
-// interface between the halves: the same for every bore, so any A fits any B
-lap_s = 17;             // side of the lap (and grip length of both bores)
+// half lap between the halves
+side_min = 17;          // smallest side of the section: two lap screw heads side by side
 lap_l = 8;              // length of the lap along Y
 lap_gap = 0.2;          // at both ends of the lap, so only the lap faces touch
 lap_dz = 8.5;           // spacing of the two lap screws
@@ -92,22 +93,23 @@ slot_af = nut_af(screw) + nut_fit;
 slot_t = nut_t(screw) + nut_fit;
 
 function hole_r(d) = d / 2 + rod_play / 2;            // the closed V seat's circle
-function width(d) = max(lap_s, ceil(2 * (hole_r(d) + jaw_t) * 2 - 1e-6) / 2);   // across the slit
+function side_for(d) = max(side_min, ceil(2 * (hole_r(d) + jaw_t) * 2 - 1e-6) / 2);
+side = max(side_for(dA), side_for(dB));               // square section of both halves
 function clamp_y(d) = hole_r(d) + bore_gap + clearance_d(screw) / 2;            // bore axis to the clamp screw
 function end_y(d) = clamp_y(d) + head_r + end_wall;                             // bore axis to the end face
 // inner face of the clamp nut slot: its corner nearest the bore keeps nut_bore_wall
 function nut_x(d) = let(y = clamp_y(d) - slot_af / 2, R = hole_r(d) + nut_bore_wall)
     max(nut_x_min, y >= R ? 0 : sqrt(R * R - y * y));
-function seat_x(d) = width(d) / 2 - head_h;           // head seat from the slit plane
-function clamp_len_min(d) = seat_x(d) + nut_x(d) + slot_t;      // through the whole nut
-function clamp_len_max(d) = seat_x(d) + width(d) / 2;           // not out of the face
+seat_x = side / 2 - head_h;                           // every head seat, from the slit plane or the lap face
+function clamp_len_min(d) = seat_x + nut_x(d) + slot_t;         // through the whole nut
+function clamp_len_max(d) = seat_x + side / 2;                 // not out of the face
 function clamp_screw(d) = screw_len_fit(clamp_len_min(d), clamp_len_max(d),
                                         [for (l = cap_screw_lengths()) if (l == screw_len(clamp_len_min(d))) l]);
 backA = hole_r(dA) + web;      // bore A axis to its shoulder
 backB = hole_r(dB) + web;             // bore B axis to its shoulder
 D = backA + lap_l + backB;            // axis offset
 total = end_y(dA) + D + end_y(dB);
-lap_grip = lap_s / 2 - head_h + lap_floor + nut_t(screw);
+lap_grip = seat_x + lap_floor + nut_t(screw);
 lap_screw = screw_len(lap_grip - 0.05);
 
 // ---------------------------------------------------------------------
@@ -115,21 +117,21 @@ lap_screw = screw_len(lap_grip - 0.05);
 // ---------------------------------------------------------------------
 for (d = [dA, dB]) {
     assert(clamp_screw(d) != undef, str("No stock M3 screw fits the clamp of the Ø", d, " bore: change jaw_t"));
-    assert(width(d) / 2 - nut_x(d) - slot_t >= 1.2, str("The clamp nut of the Ø", d, " bore is too close to the face: increase jaw_t"));
+    assert(side / 2 - nut_x(d) - slot_t >= 1.2, str("The clamp nut of the Ø", d, " bore is too close to the face: increase jaw_t"));
     assert(nut_x(d) - slit_w / 2 >= 1.5, "Too little wall between the clamp nut and the slit: reduce slit_w");
-    assert(seat_x(d) - slit_w / 2 >= 2, "Too little wall under the clamp screw head: reduce slit_w");
+    assert(seat_x - slit_w / 2 >= 2, "Too little wall under the clamp screw head: reduce slit_w");
 }
-assert(lap_screw - lap_floor - (lap_s / 2 - head_h) <= lap_s / 2 - lap_floor, "Internal: the lap screws stand out of half A");
+assert(lap_screw - lap_floor - seat_x <= side / 2 - lap_floor, "Internal: the lap screws stand out of half A");
 assert(relief_b - web <= lap_l / 2 + 1, "Internal: relief slit B too deep");
 
-if (dB < 6) echo("Note: the jaws of half B are very stiff for a Ø4 rod: put it in half A (bore_a)");
+if (dB < 6 || side / 2 - hole_r(dB) > 7)
+    echo(str("Note: the jaws of half B are very stiff for a Ø", dB, " rod in this block: put the thinner rod in half A (bore_a)"));
 
 // ---------------------------------------------------------------------
 // Summary
 // ---------------------------------------------------------------------
 echo(str("Cross clamp: A Ø", dA, " (", bore_a, ") x B Ø", dB, " (", bore_b, "), axes ", fmt2(D), " apart, ", fmt1(total),
-         " long; half A ", fmt1(width(dA)), " x ", fmt1(lap_s), ", half B ", fmt1(lap_s), " x ", fmt1(width(dB)),
-         " (X x Z), V ", rod_v_angle, " deg, rod_play ", rod_play));
+         " long, section ", fmt1(side), " x ", fmt1(side), ", V ", rod_v_angle, " deg, rod_play ", rod_play));
 echo(str("Screws: 4x M3 cap + 4x M3 nut. Clamp A M3 x ", clamp_screw(dA), " (", fmt1(clamp_len_min(dA)), " to ", fmt1(clamp_len_max(dA)),
          " fits), clamp B M3 x ", clamp_screw(dB), " (", fmt1(clamp_len_min(dB)), " to ", fmt1(clamp_len_max(dB)),
          " fits), lap 2x M3 x ", lap_screw));
@@ -147,9 +149,9 @@ module bore_end(hr, c) if (c > 0) translate([0, 0, -eps]) cylinder(r1 = hr + c +
 // everything cut around the bore: V seat, slit, clamp screw and nut
 module clamp_cuts(d) {
     hr = hole_r(d);
-    h = lap_s / 2;
+    h = side / 2;
     cy = -clamp_y(d);
-    translate([0, 0, -h - 1]) linear_extrude(lap_s + 2) {
+    translate([0, 0, -h - 1]) linear_extrude(side + 2) {
         rotate(180) rod_seat_v_closed2d(d, rod_v_angle, rod_play / 2);
         rect(-slit_w / 2, slit_w / 2, -end_y(d) - 1, 0);
     }
@@ -157,16 +159,16 @@ module clamp_cuts(d) {
     // the top chamfer leaves 0.4 of the wall to the nut slot
     translate([0, 0, h]) mirror([0, 0, 1]) bore_end(hr, min(bore_chamfer, nut_bore_wall - 0.4));
     translate([0, cy, 0]) rotate([0, 90, 0]) {
-        cylinder(d = clearance_d(screw), h = width(d) + 2, center = true, $fn = 48);
-        translate([0, 0, -width(d) / 2 - 1]) cylinder(r = head_r, h = head_h + 1, $fn = 48);
+        cylinder(d = clearance_d(screw), h = side + 2, center = true, $fn = 48);
+        translate([0, 0, -side / 2 - 1]) cylinder(r = head_r, h = head_h + 1, $fn = 48);
     }
     captive_nut_slot_v([nut_x(d) + slot_t / 2, cy, 0], "x", nut_af(screw), nut_t(screw), h, nut_fit);
 }
 
 // Half A: the lap is the -X side, its face on x = 0; its nuts go in from -X
 module half_a() {
-    w = width(dA) / 2;
-    h = lap_s / 2;
+    w = side / 2;
+    h = side / 2;
     difference() {
         slab(-h, h) {
             rect(-w, w, -end_y(dA), backA);
@@ -184,8 +186,8 @@ module half_a() {
 // Half B: the lap is the lower half (on the bed), its face on z = 0; the
 // screw heads go in from the bed face
 module half_b() {
-    w = width(dB) / 2;
-    h = lap_s / 2;
+    w = side / 2;
+    h = side / 2;
     difference() {
         union() {
             slab(-h, h) rect(-w, w, -end_y(dB), backB);
@@ -223,22 +225,22 @@ module cap_screw(l) color("Silver") {
     }
     translate([0, 0, -l]) cylinder(d = screw_d(screw), h = l + eps, $fn = 32);
 }
-module clamp_screw_ghost(d) translate([-seat_x(d), -clamp_y(d), 0]) rotate([0, -90, 0]) cap_screw(clamp_screw(d));
+module clamp_screw_ghost(d) translate([-seat_x, -clamp_y(d), 0]) rotate([0, -90, 0]) cap_screw(clamp_screw(d));
 module lap_screws(out = 0) for (s = [-1, 1])
-    translate([lap_s / 2 - head_h + out, backA + lap_l / 2, s * lap_dz / 2]) rotate([0, 90, 0]) cap_screw(lap_screw);
+    translate([seat_x + out, backA + lap_l / 2, s * lap_dz / 2]) rotate([0, 90, 0]) cap_screw(lap_screw);
 
 // ---------------------------------------------------------------------
 // Preview-only dimensions (% modifier: F5 only), top view
 // ---------------------------------------------------------------------
 dim_size = 2.5;
 module dims() {
-    z = lap_s / 2 + 4;
-    w = max(width(dA), lap_s) / 2;
+    z = side / 2 + 4;
+    w = side / 2;
     dim_linear([-w - 4, 0], [-w - 4, D], fmt2(D), dim_size, z);
     dim_linear([-w - 12, -end_y(dA)], [-w - 12, D + end_y(dB)], fmt1(total), dim_size, z);
-    dim_linear([-width(dA) / 2, -end_y(dA) - 4], [width(dA) / 2, -end_y(dA) - 4], fmt1(width(dA)), dim_size, z);
+    dim_linear([-side / 2, -end_y(dA) - 4], [side / 2, -end_y(dA) - 4], fmt1(side), dim_size, z);
     note_block([str("Cross clamp A Ø", dA, " x B Ø", dB),
-                str("Axes ", fmt2(D), " apart, ", fmt1(total), " long"),
+                str("Axes ", fmt2(D), " apart, ", fmt1(total), " long, section ", fmt1(side), " x ", fmt1(side)),
                 str("Clamp screws M3 x ", clamp_screw(dA), " (A), M3 x ", clamp_screw(dB), " (B)"),
                 str("Lap screws 2x M3 x ", lap_screw)],
                [w + 30, D + end_y(dB)], dim_size, z);
@@ -247,14 +249,14 @@ module dims() {
 // ---------------------------------------------------------------------
 // Output
 // ---------------------------------------------------------------------
-module print_a() translate([0, 0, lap_s / 2]) half_a();
-module print_b() translate([0, 0, lap_s / 2]) half_b();
+module print_a() translate([0, 0, side / 2]) half_a();
+module print_b() translate([0, 0, side / 2]) half_b();
 
 if (part == "half_a") print_a();
 else if (part == "half_b") print_b();
 else if (part == "plate") {
     print_a();
-    translate([width(dA) / 2 + width(dB) / 2 + 5, 0, 0]) print_b();
+    translate([side + 5, 0, 0]) print_b();
 } else {
     x = part == "exploded" ? explode : 0;
     if (show_dims && x == 0) %dims();
@@ -266,7 +268,7 @@ else if (part == "plate") {
         lap_screws(x);
     }
     if (x == 0) {
-        %cylinder(d = dA, h = lap_s + 45, center = true);
-        %translate([0, D, 0]) rotate([0, 90, 0]) cylinder(d = dB, h = lap_s + 50, center = true);
+        %cylinder(d = dA, h = side + 45, center = true);
+        %translate([0, D, 0]) rotate([0, 90, 0]) cylinder(d = dB, h = side + 50, center = true);
     }
 }

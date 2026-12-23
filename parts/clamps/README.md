@@ -14,16 +14,21 @@ Holds two rods or posts crossed at 90°: a Ø6 rod hung from a Ø10 post, two po
 - **Two halves so that both print well:** each bore is vertical on the plate, so it comes out exact and its jaws bend within the layers instead of pulling them apart.
 - **The half lap sets the 90°.** Two M3 screws press the flat faces of the lap together; nothing else touches (0.2 of gap at both ends).
 - **Relief slit** behind bore B, at the height of the lap: the lap lies behind both jaws there and would make them too stiff to close.
-- **Any half A fits any half B:** the lap is the same for every diameter. Print one half per diameter and combine them.
-- **Each bore's diameter from a dropdown** (`bore_a`, `bore_b`): `rod4` (Ø4, 16 mm cage), `rod6` (Ø6, 30 to 70 mm cages), `rod8` (Ø8, 100 mm cage), `post10` (Ø10, the owner's posts), `post12_7` (Ø12.7, metric posts). A Ø4 rod goes in A: the jaws of half B are very stiff for it.
+- **One square section for both halves**, sized by the larger bore: the assembled block has no steps. Halves with the same section can be combined freely; with different sections they still screw together, but with a step.
+- **Each bore's diameter from a dropdown** (`bore_a`, `bore_b`): `rod4` (Ø4, 16 mm cage), `rod6` (Ø6, 30 to 70 mm cages), `rod8` (Ø8, 100 mm cage), `post10` (Ø10, the owner's posts), `post12_7` (Ø12.7, metric posts). Put a Ø4 rod in A, and also a Ø6 one with a Ø12.7 post: the jaws of half B are very stiff for them (the console says so).
 
-Default (Ø10 × Ø6): 42.1 long, axes 20.15 apart, half A 19 × 17, half B 17 × 17. A half is 17 wide up to Ø8, 19 for Ø10 and 22 for Ø12.7. The console gives the sizes and the screws for any pair.
+Default (Ø10 × Ø6): 42.1 long, axes 20.15 apart, section 19 × 19. The section is 17 × 17 when the larger bore is up to Ø8, 19 × 19 for Ø10 and 22 × 22 for Ø12.7. The console gives the sizes and the screws for any pair.
 
 ## Hardware
 
 - 4× M3 nut.
-- 2× M3 × 12 cap screw (ISO 4762) for the lap.
-- 2× M3 × 12 cap screw for the clamps (M3 × 14 for a Ø12.7 bore).
+- M3 cap screws (ISO 4762), by section:
+
+  | Section | Lap | Clamps |
+  |---|---|---|
+  | 17 × 17 | 2× M3 × 12 | 2× M3 × 12 |
+  | 19 × 19 | 2× M3 × 14 | 2× M3 × 12 |
+  | 22 × 22 | 2× M3 × 16 | 2× M3 × 14 |
 
 ## Printing
 
