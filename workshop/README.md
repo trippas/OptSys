@@ -89,13 +89,35 @@ The first full build takes some minutes; afterwards only what changed is exporte
 | `src/common.js` | cage standards, families, part registry |
 | `src/shapes.js` | lenses and simple shapes, hardware turned into pieces |
 | `src/scene.js` | 3D scene, part graph, posts, drawing |
-| `src/rays.js` | ray tracing |
+| `src/rays.js` | ray tracing, its options, spots and focus |
 | `src/checks.js` | checks, bill of materials, undo, saving |
 | `src/fit.js`, `src/drag.js` | which part goes where, dragging |
 | `src/ui.js`, `src/page.html` | gallery, properties, dialogs |
 | `src/examples.js`, `src/boot.js` | example setups, start |
 
 Texts are written in both languages where they are used: `L('english', 'español')` in code, `{{english|español}}` in HTML. The hardware shapes and their names are the viewer's (`viewer/src/geo.js`, `i18n.js`).
+
+## Light
+
+*Options*, beside *Rays*, sets the tracing. It is saved with the setup.
+
+| Option | What it does |
+|---|---|
+| Rays of each beam | 3 to 500. The number comes near: each pattern has its own steps. 8000 in all; fewer while a part moves |
+| Pattern | rings (each ray stands for about the same area), even disc, grid, vertical or horizontal fan, cross, only the edge |
+| Colour by | wavelength, point of the object, distance to the centre of the beam, source |
+| Show | all the rays, those that reach a screen, or those that do not |
+| Where the light goes | how much reaches each screen, and which parts stop the rest |
+
+The virtual source can also give white light (450, 550 and 650 nm), be an object of 3 or 5 points (or a far one, by its angle), and fill the first lens it finds, through flat mirrors: then no ray is wasted. The panel of a screen shows
+
+- the spot of each point of the object, with the Airy disc of the central beam when it is large enough to see;
+- the size of the image and its magnification, or the focal length if the object is far;
+- the RMS radius along the axis, for each colour or point: the best focus, the chromatic shift and the curvature of field.
+
+The numbers count light, not rays: each ray weighs what it stands for. In a fan or a cross that is a length, so its RMS radius is not that of the full beam.
+
+`src/rays.js` has the patterns (`beam`), the points of the object (`FIELD`) and the analysis (`spot`, `blur`, `airy`, `imaging`). `thumbs.mjs` checks them against a lens with known numbers.
 
 ## Real lenses
 
@@ -120,7 +142,7 @@ The frame and the posts of the condensers are generic: a Ø165 lens does not fit
 
 ## Limits
 
-- Rays only, no diffraction. The enlarger lenses have no aberrations; the condensers do.
+- Rays only: the Airy disc is a circle to compare with, diffraction is not traced. The enlarger lenses have no aberrations and no dispersion; plain lenses and condensers do, as BK7.
 - Collisions are not checked against bought items (lenses, condensers).
 - The meshes have fixed parameters: another value needs another variant in `cat`.
 - Posts Ø10, post holders, objectives, the frame of the condensers, the plain enlarger lens, camera, laser, eyepiece, LED and beamsplitter cube are generic, not OptSys parts.

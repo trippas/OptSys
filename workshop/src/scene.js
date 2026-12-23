@@ -1,5 +1,5 @@
 // The bench: 3D scene, part graph, sockets, and the drawing of each part.
-let S = { board: { w: 600, d: 450 }, collar: true, items: [], map: new Map() },
+let S = { board: { w: 600, d: 450 }, collar: true, items: [], map: new Map(), rays: null }, // rays: options, in rays.js
   sel = null,
   seq = 1;
 // the page itself: {{english|español}} in its HTML
@@ -18,7 +18,13 @@ let S = { board: { w: 600, d: 450 }, collar: true, items: [], map: new Map() },
 const $ = s => document.querySelector(s),
   esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const opts = { rays: true, hw: true, xray: false, chk: true };
-const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// A colour of the page as rgb(...): canvas and three.js do not read light-dark()
+const probe = document.body.appendChild(document.createElement('i'));
+probe.hidden = true;
+const cssv = n => {
+  probe.style.color = `var(${n})`;
+  return getComputedStyle(probe).color;
+};
 let dirty = true;
 const draw = () => {
   dirty = true;
@@ -670,7 +676,10 @@ function update(full = true) {
   refresh();
   build();
   if (opts.rays) trace();
-  else gRays.clear();
+  else {
+    gRays.clear();
+    rayInfo();
+  }
   clearTimeout(tchk);
   if (full) tchk = setTimeout(check, 260);
   status();

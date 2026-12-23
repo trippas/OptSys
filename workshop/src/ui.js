@@ -169,7 +169,7 @@ function panel() {
       .join('')}</ul>`;
   if (it.par) h += `<p class="nt">{{On: |Sobre: }}<button class="lk" data-i="${it.par}">${esc(itemName(S.map.get(it.par)))}</button></p>`;
   if (y.screen)
-    h += `<h3>{{Spot|Mancha}}</h3><canvas id="spot" width="440" height="300"></canvas><p id="spotT" class="nt"></p><button id="foc" class="wide">{{Move to focus|Llevar al foco}}</button>`;
+    h += `<h3>{{Spot|Mancha}}</h3><canvas id="spot" width="480" height="300"></canvas><p id="spotT" class="nt"></p><button id="foc" class="wide">{{Move to focus|Llevar al foco}}</button><div id="curveB"><h3>{{Spot along the axis|Mancha a lo largo del eje}}</h3><canvas id="curve" width="480" height="260" role="img" aria-label="{{RMS radius of the spot when the screen moves|Radio RMS de la mancha al correr la pantalla}}"></canvas><p id="curveT" class="nt"></p></div>`;
   B.innerHTML = ht(h);
   if (panel.id !== it.id) {
     $('#side').scrollTop = 0;
@@ -181,6 +181,7 @@ function panel() {
     gallery();
   }
 }
+const len = x => (x < 0.1 ? fmt(x * 1000, x < 0.01 ? 1 : 0) + ' µm' : fmt(x, 2) + ' mm');
 function spotDraw() {
   const c = $('#spot');
   if (!c || !sel) return;
@@ -190,42 +191,309 @@ function spotDraw() {
     H = c.height,
     ink = cssv('--ink2');
   g.clearRect(0, 0, W, H);
-  g.strokeStyle = ink;
-  g.globalAlpha = 0.35;
-  g.beginPath();
-  g.moveTo(W / 2, 0);
-  g.lineTo(W / 2, H);
-  g.moveTo(0, H / 2);
-  g.lineTo(W, H / 2);
-  g.stroke();
-  g.globalAlpha = 1;
   $('#foc').disabled = !s || (!sockOf(sel)?.lin && !!sel.par);
+  $('#curveB').hidden = !s || s.n < 3;
   if (!s) {
     $('#spotT').textContent = opts.rays
       ? L('No light reaches it.', 'No le llega luz.')
       : L('Turn the rays on to see it.', 'Prendé los rayos para verla.');
     return;
   }
-  const R = Math.max(s.max * 1.25, 0.005),
-    k = H / 2 / R;
-  for (const q of s.h) {
-    g.fillStyle = '#' + q[5].getHexString();
-    g.globalAlpha = 0.35 + 0.65 * q[4];
+  // one square for each point of the object, all at the same scale; the rest do not fit
+  const G = s.G.slice(0, 6),
+    nc = G.length > 4 ? 3 : G.length,
+    nr = Math.ceil(G.length / nc),
+    cw = W / nc,
+    ch = H / nr,
+    top = G.length > 1 ? 26 : 0,
+    ad = airy(s),
+    R = Math.max(s.max * 1.2, 0.005),
+    k = Math.min(cw, ch - top) / 2 / R,
+    dot = s.n / s.G.length > 250 ? 2 : s.n / s.G.length > 60 ? 3 : 5;
+  G.forEach((q, i) => {
+    const x0 = (i % nc) * cw,
+      y0 = Math.floor(i / nc) * ch,
+      x = x0 + cw / 2,
+      y = y0 + top + (ch - top) / 2;
+    g.save();
     g.beginPath();
-    g.arc(W / 2 + (q[0] - s.x) * k, H / 2 - (q[1] - s.y) * k, 5, 0, 7);
+    g.rect(x0, y0, cw, ch);
+    g.clip();
+    g.strokeStyle = ink;
+    g.globalAlpha = 0.35;
+    g.beginPath();
+    g.moveTo(x, y0 + top);
+    g.lineTo(x, y0 + ch);
+    g.moveTo(x0, y);
+    g.lineTo(x0 + cw, y);
+    if (i % nc) {
+      g.moveTo(x0, y0);
+      g.lineTo(x0, y0 + ch);
+    }
+    g.stroke();
+    for (const p of q.h) {
+      g.fillStyle = '#' + p[5].getHexString();
+      g.globalAlpha = 0.35 + 0.65 * Math.min(1, p[4]);
+      g.beginPath();
+      g.arc(x + (p[0] - q.x) * k, y - (p[1] - q.y) * k, dot, 0, 7);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    if (ad) {
+      g.strokeStyle = cssv('--ink');
+      g.lineWidth = 2;
+      g.setLineDash([7, 5]);
+      g.beginPath();
+      g.arc(x, y, ad * k, 0, 7);
+      g.stroke();
+      g.setLineDash([]);
+      g.lineWidth = 1;
+    }
+    if (top) {
+      g.fillStyle = ink;
+      g.font = '21px Barlow, system-ui, sans-serif';
+      g.textBaseline = 'top';
+      g.fillText(q.name, x0 + 8, y0 + 4);
+    }
+    g.restore();
+  });
+  const im = imaging(sel, s),
+    pc = light ? (100 * (light.on.get(sel.id) || 0)) / light.total : 0,
+    t = [
+      L(`RMS radius ${len(s.rms)}, largest ${len(s.max)}.`, `Radio RMS ${len(s.rms)}, máximo ${len(s.max)}.`),
+      s.G.length > 1
+        ? s.G.map(q => `${q.name}: ${len(q.rms)}`).join('; ') + '.'
+        : L(`Centre ${fmt(s.x, 2)} ; ${fmt(s.y, 2)} mm off the axis.`, `Centro a ${fmt(s.x, 2)} ; ${fmt(s.y, 2)} mm del eje.`),
+      L(`${fmt(pc)} % of the light gets here.`, `Llega el ${fmt(pc)} % de la luz.`),
+    ];
+  if (im)
+    t.push(
+      (im.col
+        ? L(
+            `Image of the field: ${fmt(im.size, 2)} mm, focal length ${fmt(im.f)} mm`,
+            `Imagen del campo: ${fmt(im.size, 2)} mm, focal ${fmt(im.f)} mm`,
+          )
+        : L(`Image: ${fmt(im.size, 2)} mm, ×${fmt(im.size / im.of, 3)}`, `Imagen: ${fmt(im.size, 2)} mm, ×${fmt(im.size / im.of, 3)}`)) +
+        (im.inv ? L(', upside down', ', invertida') : '') +
+        '.',
+    );
+  t.push(
+    ad
+      ? L(
+          `Airy disc${ad * k > 4 ? ' (dashed)' : ''}: radius ${len(ad)}.`,
+          `Disco de Airy${ad * k > 4 ? ' (punteado)' : ''}: radio ${len(ad)}.`,
+        ) + (s.rms < ad * 0.7 ? L(' The spot is smaller: diffraction sets the limit.', ' La mancha es menor: manda la difracción.') : '')
+      : L('The beam arrives parallel.', 'El haz llega paralelo.'),
+  );
+  $('#spotT').textContent = t.join(' ');
+  curveDraw();
+}
+// RMS radius of the spot when the screen moves: one line for each colour of white light,
+// or for each point of the object
+const CURVE = ['#257de0', '#00a888', '#ec4647', '#d28e05', '#9887ef'];
+function curveDraw(at) {
+  const c = $('#curve'),
+    s = sel && spot(sel);
+  if (!c || !s) return;
+  const waves = [...new Set(s.h.map(q => q[8]))].sort((a, b) => a - b),
+    some = s.G.length > 1 && s.G.length < 6,
+    list = (
+      waves.length > 1
+        ? waves.map((w, i) => ({ n: w + ' nm', h: s.h.filter(q => q[8] === w), col: CURVE[i % 5] }))
+        : some
+          ? s.G.map(g => ({ n: g.name, h: g.h, col: FIELD[g.k.slice(-1)][3] }))
+          : [{ n: '', h: s.h, col: cssv('--ac2') }]
+    )
+      .filter(q => q.h.length > 2)
+      .map(q => ({ ...q, b: blur(q.h) })),
+    foc = list.filter(q => q.b.z != null && Math.abs(q.b.z) < 2000);
+  $('#curveB').hidden = !foc.length;
+  if (!foc.length) return;
+  const far = Math.max(...foc.map(q => Math.abs(q.b.z))),
+    half = Math.max(far * 1.25, ...foc.map(q => (3 * Math.max(q.b.min, 0.002)) / Math.sqrt(q.b.c))),
+    g = c.getContext('2d'),
+    W = c.width,
+    H = c.height,
+    l = 12,
+    r = 12,
+    t = foc.length > 1 ? 62 : 34,
+    b = 34,
+    ym = Math.max(...foc.flatMap(q => [q.b.rms(-half), q.b.rms(half)])) * 1.04,
+    X = z => l + ((z + half) / (2 * half)) * (W - l - r),
+    Y = v => H - b - (v / ym) * (H - t - b),
+    ink = cssv('--ink2');
+  g.clearRect(0, 0, W, H);
+  g.font = '21px Barlow, system-ui, sans-serif';
+  g.fillStyle = g.strokeStyle = ink;
+  g.lineWidth = 1;
+  g.globalAlpha = 0.35;
+  g.beginPath();
+  g.moveTo(l, Y(0));
+  g.lineTo(W - r, Y(0));
+  g.moveTo(X(0), t);
+  g.lineTo(X(0), Y(0));
+  g.stroke();
+  g.globalAlpha = 1;
+  g.textBaseline = 'top';
+  g.fillText('RMS ' + len(ym), l, 6);
+  g.textBaseline = 'alphabetic';
+  g.fillText('−' + fmt(half, half < 10 ? 2 : 0), l, H - 8);
+  g.textAlign = 'center';
+  g.fillText(L('screen', 'pantalla'), X(0), H - 8);
+  g.textAlign = 'right';
+  g.fillText('+' + fmt(half, half < 10 ? 2 : 0) + ' mm', W - r, H - 8);
+  g.textAlign = 'left';
+  if (foc.length > 1) {
+    // legend: a row of its own, smaller if the names do not fit
+    const w = f => {
+      g.font = `${f}px Barlow, system-ui, sans-serif`;
+      return foc.reduce((n, q) => n + g.measureText(q.n).width + 34, -14);
+    };
+    w(Math.min(21, Math.floor((21 * (W - l - r)) / w(21))));
+    g.textBaseline = 'middle';
+    let x = l;
+    for (const q of foc) {
+      g.fillStyle = q.col;
+      g.fillRect(x, 43, 14, 4);
+      g.fillStyle = ink;
+      g.fillText(q.n, x + 19, 45);
+      x += g.measureText(q.n).width + 34;
+    }
+  }
+  g.lineWidth = 4;
+  g.lineJoin = 'round';
+  for (const q of foc) {
+    g.strokeStyle = q.col;
+    g.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const z = -half + (2 * half * i) / 120;
+      g[i ? 'lineTo' : 'moveTo'](X(z), Y(q.b.rms(z)));
+    }
+    g.stroke();
+  }
+  const z = at == null ? null : Math.max(-half, Math.min(half, ((at - l) / (W - l - r)) * 2 * half - half));
+  if (z != null) {
+    g.strokeStyle = cssv('--ink');
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(X(z), t);
+    g.lineTo(X(z), Y(0));
+    g.stroke();
+  }
+  const sg = x => (x < 0 ? '−' : '+') + fmt(Math.abs(x), 2) + ' mm',
+    nm = q => (q.n ? q.n + ' ' : '');
+  $('#curveT').textContent =
+    z == null
+      ? L('Focus: ', 'Foco: ') + foc.map(q => `${nm(q)}${sg(q.b.z)} (${len(q.b.min)})`).join('; ')
+      : `${sg(z)}: ` + foc.map(q => `${nm(q)}${len(q.b.rms(z))}`).join('; ');
+}
+$('#prop').addEventListener('pointermove', e => {
+  if (e.target.id !== 'curve') return;
+  const r = e.target.getBoundingClientRect();
+  curveDraw(((e.clientX - r.left) / r.width) * e.target.width);
+});
+$('#prop').addEventListener('pointerout', e => e.target.id === 'curve' && curveDraw());
+
+// ---- options of the rays ----------------------------------------------
+function rayPanel() {
+  const B = $('#ray');
+  if (B.hidden) return;
+  const Q = S.rays,
+    sl = o => Object.entries(o);
+  B.innerHTML = ht(
+    `<header><h2>{{Ray options|Opciones de rayos}}</h2><button id="rX" aria-label="{{Close|Cerrar}}">✕</button></header>` +
+      field('r-n', { n: L('Rays of each beam', 'Rayos de cada haz'), r: [3, RAYMAX, 1] }, Q.n) +
+      `<div class="pt"><canvas id="patC" width="152" height="152" role="img" aria-label="{{Rays across the beam|Los rayos en el haz}}"></canvas><div>${field('r-pat', { n: L('Pattern', 'Patrón'), o: sl(RAYPAT) }, Q.pat)}</div></div>` +
+      field('r-col', { n: L('Colour by', 'Color según'), o: sl(RAYCOL) }, Q.col) +
+      field('r-show', { n: L('Show', 'Mostrar'), o: sl(RAYSHOW) }, Q.show) +
+      field('r-w', { n: L('Thickness of the lines', 'Grosor de las líneas'), r: [0.5, 4, 0.1] }, Q.w) +
+      `<p class="nt" id="rayN"></p><h3>{{Where the light goes|A dónde va la luz}}</h3><ul id="lit"></ul><button id="r0" class="wide">{{Back to the defaults|Volver a los valores iniciales}}</button>`,
+  );
+  rayInfo();
+}
+// what changes with each tracing
+function rayInfo() {
+  const B = $('#ray');
+  if (!B || B.hidden || !$('#lit')) return;
+  const c = $('#patC'),
+    g = c.getContext('2d'),
+    m = c.width / 2,
+    P = beam(S.rays.pat, S.rays.n);
+  g.clearRect(0, 0, c.width, c.height);
+  g.strokeStyle = cssv('--ink2');
+  g.globalAlpha = 0.5;
+  g.beginPath();
+  g.arc(m, m, m - 12, 0, 7);
+  g.stroke();
+  g.globalAlpha = 1;
+  g.fillStyle = cssv('--ink');
+  for (const [u, v] of P) {
+    g.beginPath();
+    g.arc(m + u * (m - 12), m - v * (m - 12), P.length > 150 ? 1.8 : P.length > 50 ? 2.6 : 4, 0, 7);
     g.fill();
   }
-  g.globalAlpha = 1;
-  const u = x => (x < 0.1 ? fmt(x * 1000, x < 0.01 ? 1 : 0) + ' µm' : fmt(x, 2) + ' mm');
-  $('#spotT').textContent = L(
-    `RMS radius ${u(s.rms)}, largest radius ${u(s.max)}. Centre ${fmt(s.x, 2)} ; ${fmt(s.y, 2)} mm off the axis. Rays only: no diffraction.`,
-    `Radio RMS ${u(s.rms)}, radio máximo ${u(s.max)}. Centro a ${fmt(s.x, 2)} ; ${fmt(s.y, 2)} mm del eje. Solo rayos: no incluye difracción.`,
-  );
+  const li = [],
+    row = (n, x) => li.push(`<li><span>${n}</span><i>${fmt(x)} %</i></li>`);
+  if (!opts.rays) $('#rayN').textContent = L('The rays are off.', 'Los rayos están apagados.');
+  else if (!light) $('#rayN').textContent = L('There is no light source on the bench.', 'No hay ninguna fuente de luz en la mesa.');
+  else {
+    $('#rayN').textContent =
+      L(`${light.n} rays in each beam, ${light.n * light.beams} in all.`, `${light.n} rayos por haz, ${light.n * light.beams} en total.`) +
+      (light.less ? L(' There are many beams: fewer rays in each.', ' Hay muchos haces: van menos en cada uno.') : '');
+    const pc = x => (100 * x) / light.total;
+    for (const [id, x] of light.on) {
+      const it = S.map.get(id);
+      if (it) row(`<b>${esc(itemName(it))}</b>`, pc(x));
+    }
+    const lost = [...light.lost].sort((a, b) => b[1] - a[1]);
+    for (const [n, x] of lost.slice(0, 5)) if (pc(x) >= 0.05) row(esc(n), pc(x));
+    const rest = lost.slice(5).reduce((a, q) => a + q[1], 0),
+      abs = light.total - light.in - lost.reduce((a, q) => a + q[1], 0);
+    if (pc(rest) >= 0.05) row(L('Other parts', 'Otras piezas'), pc(rest));
+    if (pc(abs) >= 0.05) row(L('Absorbed by mirrors and filters', 'Absorbida por espejos y filtros'), pc(abs));
+  }
+  $('#lit').innerHTML = li.join('');
 }
+const rayOpen = on => {
+  $('#ray').hidden = !on;
+  $('#rayB').setAttribute('aria-expanded', on);
+  rayPanel();
+};
+$('#rayB').onclick = () => {
+  if (!opts.rays && $('#ray').hidden) tog('rays');
+  rayOpen($('#ray').hidden);
+};
+$('#ray').addEventListener('input', e => {
+  const id = e.target.id.replace(/-n$/, '') || '',
+    k = (e.target.id === 'r-n' || e.target.id === 'r-n-n' ? 'r-n' : id).slice(2);
+  if (!(k in RAYS0)) return;
+  let v = e.target.value;
+  if (e.target.tagName === 'INPUT') {
+    if (!isFinite(parseFloat(v))) return;
+    const o = document.getElementById(e.target.type === 'range' ? `r-${k}-n` : `r-${k}`);
+    o.value = v = parseFloat(v);
+  }
+  S.rays = rayOpts({ ...S.rays, [k]: v });
+  if (opts.rays) trace(1);
+  else rayInfo();
+  spotDraw();
+});
+$('#ray').addEventListener('change', () => commit());
+$('#ray').addEventListener('click', e => {
+  const id = e.target.id;
+  if (id === 'rX') rayOpen(false);
+  if (id === 'r0') {
+    S.rays = { ...RAYS0 };
+    if (opts.rays) trace();
+    commit();
+    rayPanel();
+    spotDraw();
+  }
+});
 const live = () => {
   refresh();
   build();
-  if (opts.rays) trace();
+  if (opts.rays) trace(1);
   spotDraw();
   clearTimeout(tchk);
   tchk = setTimeout(check, 260);
@@ -884,6 +1152,7 @@ $('#helpB').onclick = () =>
       <li><b>{{Move|Mover}}:</b> {{drag it on the bench. It slides along the rods, and moves to another place if you pull it away. Alt ignores the holes, Shift goes in steps of 5 mm.|arrastrala en la mesa. Corre por las varillas, y si la alejás pasa a otro lugar. Con Alt no busca los agujeros y con Mayús va de a 5 mm.}}</li>
       <li><b>{{Connect|Conectar}}:</b> {{select a part and use “Add here” to see what goes on each output, thread or seat.|elegí una pieza y usá “Agregar acá” para ver qué va en cada salida, rosca o asiento.}}</li>
       <li><b>{{Look|Mirar}}:</b> {{drag the background to turn, right button to pan, wheel to zoom.|arrastrá el fondo para girar, botón derecho para correr, rueda para acercar.}}</li>
+      <li><b>{{Light|Luz}}:</b> {{“Ray options” sets how many rays there are, their pattern and colour, and says where the light goes. In the virtual source you can give the object some size and fill the first lens.|“Opciones de rayos” define cuántos hay, su patrón y su color, y dice a dónde va la luz. En la fuente virtual podés darle tamaño al objeto y llenar la primera lente.}}</li>
       <li><b>{{See one part|Ver una pieza}}:</b> {{double click opens it on its own, exploded and with its hardware.|doble clic la abre sola, con despiece y su tornillería.}}</li>
     </ul><table>
       <tr><td>R</td><td>{{Turn 90°|Girar 90°}}</td></tr>

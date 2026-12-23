@@ -144,7 +144,14 @@ function bom() {
 }
 
 // ---- undo and saving ------------------------------------------
-const snap = () => JSON.stringify({ v: 1, board: S.board, collar: S.collar, items: S.items.map(({ _dep, ...i }) => i) });
+const snap = () =>
+  JSON.stringify({
+    v: 1,
+    board: S.board,
+    collar: S.collar,
+    ...(JSON.stringify(S.rays) === JSON.stringify(RAYS0) ? {} : { rays: S.rays }),
+    items: S.items.map(({ _dep, ...i }) => i),
+  });
 let undo = [],
   redo = [],
   cur = '';
@@ -155,6 +162,7 @@ function restore(j) {
   const bd = JSON.stringify(S.board);
   S.board = { w: +o.board?.w || 600, d: +o.board?.d || 450 };
   S.collar = o.collar !== false;
+  S.rays = rayOpts(o.rays);
   S.items = o.items.map(i => {
     const y = TYPES[i.t],
       p = { ...y.d, ...i.p },
@@ -171,6 +179,7 @@ function restore(j) {
   lastProb = [];
   update();
   panel();
+  rayPanel();
 }
 function commit() {
   const s = snap();

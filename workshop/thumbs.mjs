@@ -179,6 +179,65 @@ for (const [t, p, key] of list) {
 }
 console.log(`${checked.size} exports, ${nuts} nuts`);
 
+// ---- the tracing gives known results, with every pattern of rays
+if (!only) {
+  const bad = await page.evaluate(() => {
+    const A = APP,
+      S = A.S(),
+      old = S.rays,
+      out = [],
+      near = (n, x, y, e) => Math.abs(x - y) > e && out.push(`${n}: ${x}, not ${y}`),
+      put = (rays, ...l) => {
+        S.items = l.map(([t, p, x]) => A.mk(t, p, { s: 0, _had: 1, x: 0, y: 120, z: 0, r: 0, ...x }));
+        S.rays = { ...old, ...rays };
+        A.update();
+        return S.items[l.length - 1];
+      };
+    A.opts.rays = true;
+    for (const pat of ['rings', 'disc', 'grid', 'fanv', 'fanh', 'cross', 'edge'])
+      for (const n of [3, 19, 500]) {
+        // 80 mm lens, twice its focal length to each side of its principal points
+        const d = put(
+            { pat, n },
+            ['src', { mode: 'pt', aim: true, pts: '3v', oh: 10 }, { z: -150 }],
+            ['nikold', { m: '80' }],
+            ['det', { w: 60 }, { z: 171.3 }],
+          ),
+          s = A.spot(d);
+        if (!s) out.push(`${pat} ${n}: no light`);
+        else {
+          near(`${pat} ${n}, image`, A.imaging(d, s).size, 10, 1e-6);
+          near(`${pat} ${n}, spot`, s.rms, 0, 1e-6);
+          near(`${pat} ${n}, light`, A.light().in / A.light().total, 1, 1e-9);
+        }
+      }
+    // focal length from a field of 10 degrees, and the Airy disc at f/2.8
+    const d = put(
+        { n: 91 },
+        ['src', { mode: 'col', wl: 532, aim: true, pts: '5', fa: 10 }, { z: 120, r: 180 }],
+        ['nikold', { m: '50' }],
+        ['det', { w: 60 }, { z: -44.8 }],
+      ),
+      s = A.spot(d);
+    near('focal length', A.imaging(d, s).f, 52.1, 1e-6);
+    near('Airy disc', A.airy(s) * 1000, 0.61 * 0.532 * 2 * 2.8, 0.06);
+    // blue focuses nearer than red, by the dispersion of BK7
+    const [b, r] = [450, 650].map(
+      wl =>
+        300 +
+        A.bestFocus(
+          put({}, ['src', { mode: 'col', bd: 1, wl }, { z: -100 }], ['latico', { m: '85', f85: 200 }, {}], ['det', { w: 60 }, { z: 300 }]),
+        ),
+    );
+    if (!(b < r)) out.push(`colours: blue at ${b}, red at ${r}`);
+    S.rays = old;
+    A.opts.rays = false;
+    return out;
+  });
+  for (const b of bad) fail('tracing,', b);
+  if (!bad.length) console.log('ok    tracing');
+}
+
 // ---- the examples have no problems and light reaches a screen
 if (!only)
   for (let i = 0; i < 3; i++) {

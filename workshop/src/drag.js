@@ -209,7 +209,7 @@ function dragMove(e) {
   const now = performance.now();
   if (opts.rays && now - (drag.tr || 0) > 70) {
     drag.tr = now;
-    trace();
+    trace(1);
   }
   marks(it, best);
   tip(

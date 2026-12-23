@@ -239,11 +239,25 @@ part('src', {
         ['pt', L('Point', 'Puntual')],
       ],
     },
-    PF.wl,
-    { k: 'bd', n: L('Diameter', 'Diámetro'), u: 'mm', r: [0.5, 60, 0.5], if: p => p.mode === 'col' },
-    { k: 'ang', n: L('Half angle', 'Semiángulo'), u: '°', r: [0.5, 40, 0.5], if: p => p.mode === 'pt' },
+    PF.wlw,
+    { k: 'aim', n: L('Fill the first lens', 'Llenar la primera lente'), b: 1 },
+    { k: 'bd', n: L('Diameter', 'Diámetro'), u: 'mm', r: [0.5, 60, 0.5], if: p => p.mode === 'col' && !p.aim },
+    { k: 'ang', n: L('Half angle', 'Semiángulo'), u: '°', r: [0.5, 40, 0.5], if: p => p.mode === 'pt' && !p.aim },
+    // points of an object, or directions of a far one
+    {
+      k: 'pts',
+      n: L('Object', 'Objeto'),
+      o: [
+        ['1', L('On the axis', 'En el eje')],
+        ['3v', L('3 points, vertical', '3 puntos, vertical')],
+        ['3h', L('3 points, horizontal', '3 puntos, horizontal')],
+        ['5', L('5 points, cross', '5 puntos, en cruz')],
+      ],
+    },
+    { k: 'oh', n: L('Size of the object', 'Tamaño del objeto'), u: 'mm', r: [0.1, 200, 0.1], if: p => p.mode === 'pt' && p.pts !== '1' },
+    { k: 'fa', n: L('Field, to each side', 'Campo, a cada lado'), u: '°', r: [0.1, 40, 0.1], if: p => p.mode === 'col' && p.pts !== '1' },
   ],
-  d: { mode: 'col', wl: 633, bd: 12, ang: 8 },
+  d: { mode: 'col', wl: 633, bd: 12, ang: 8, aim: false, pts: '1', oh: 10, fa: 5 },
   at: () => [...ALL_CAGES, 'opm'],
   root: 'beam',
   thin: 1,
@@ -261,7 +275,10 @@ part('src', {
       glow: 1,
     },
   ],
-  opt: it => [RAYSRC(it.p, { z: 0, mode: it.p.mode, d: it.p.bd, ang: it.p.ang })],
+  opt: it => {
+    const { mode, bd, ang, aim, pts, oh, fa } = it.p;
+    return [RAYSRC(it.p, { z: 0, mode, d: bd, ang, aim, pts, size: mode === 'pt' ? oh / 2 : fa })];
+  },
 });
 
 part('det', {
