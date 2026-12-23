@@ -39,7 +39,7 @@ part('opm', {
   P: [
     PF.post,
     { ...PF.f, if: p => p.v === 'eyepiece', n: L('Eyepiece focal', 'Focal del ocular') },
-    { ...PF.wl, if: p => p.v === 'led' },
+    { ...PF.wlw, if: p => p.v === 'led' },
     { k: 'ang', n: L('LED half angle', 'Semiángulo del LED'), u: '°', r: [1, 40, 1], if: p => p.v === 'led' },
   ],
   d: { v: 'lens', post: true, f: 25, wl: 532, ang: 12 },

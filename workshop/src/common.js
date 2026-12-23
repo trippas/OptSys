@@ -61,6 +61,13 @@ const PF = {
     o: [405, 450, 488, 532, 589, 633, 650].map(w => [w, w + ' nm']),
     num: 1,
   },
+  // sources that can also give white light: three colours
+  wlw: {
+    k: 'wl',
+    n: L('Wavelength', 'Longitud de onda'),
+    o: [[0, L('White (3 colours)', 'Blanca (3 colores)')], ...[405, 450, 488, 532, 589, 633, 650].map(w => [w, w + ' nm'])],
+    num: 1,
+  },
   post: { k: 'post', n: L('With post', 'Con post'), b: 1 },
 };
 const ALL_CAGES = SK.map(s => 'cage:' + s);
@@ -83,7 +90,7 @@ const SEAT = {
   qm: L('QM receptor', 'Receptor QM'),
   bq: L('BQ42 bayonet', 'Bayoneta BQ42'),
 };
-const RAYSRC = (p, extra) => ({ kind: 'src', wl: p.wl || 633, ...extra });
+const RAYSRC = (p, extra) => ({ kind: 'src', wl: p.wl ?? 633, ...extra });
 const lensD = it => {
   const h = HOST(it);
   return h ? TYPES[h.t].lensD?.(h) || 25.4 : 25.4;
