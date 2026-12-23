@@ -149,35 +149,17 @@ const core = m => {
   p.push([front[1], zf], [front[1], zf - 3], [rear[1], zr + 2], [rear[1], zr], [tail[0] - 0.9, tail[1]]);
   return latheZ('nikcore' + m, p, 96);
 };
-const glassCap = (k, [z, r, s], dir) =>
-  geo(k, () => {
-    const R = (r * r + s * s) / (2 * s),
-      p = [];
-    for (let i = 0; i <= 14; i++) {
-      const x = (r * i) / 14;
-      p.push([x, z - dir * (R - Math.sqrt(R * R - x * x))]);
-    }
-    p.push([r, z - dir * (s + 1.5)], [0, z - dir * (s + 1.5)]);
-    const g = latheY(p, 64);
-    g.rotateX(Math.PI / 2);
-    return g;
-  });
 // the eight blades, closed to the chosen stop
-const blades = (m, N) =>
-  geo(`nikiris${m},${N}`, () => {
-    const k = NIKKOR[m],
-      s = new THREE.Shape(),
-      h = new THREE.Path(),
-      R = ((k.E[1] / 2) * 0.8 * k.stops[0]) / N;
-    s.absarc(0, 0, Math.min(k.front[1], k.rear[1]) + 0.1, 0, 2 * Math.PI, false);
-    for (let i = 0; i < 8; i++) h[i ? 'lineTo' : 'moveTo'](R * Math.cos(-(i * Math.PI) / 4), R * Math.sin(-(i * Math.PI) / 4));
-    h.closePath();
-    s.holes.push(h);
-    const g = new THREE.ExtrudeGeometry(s, { depth: 0.2, bevelEnabled: false, curveSegments: 40 });
-    g.translate(0, 0, k.iris - 0.1);
-    return g;
-  });
-const FONT = 'Arial, Helvetica, sans-serif';
+const blades = (m, N) => {
+  const k = NIKKOR[m];
+  return irisBlades(
+    `nikiris${m},${N}`,
+    k.iris,
+    Math.min(k.front[1], k.rear[1]) + 0.1,
+    ((k.E[1] / 2) * 0.8 * k.stops[0]) / N,
+    8,
+  );
+};
 // engraved ring around the front glass
 const nameRing = m => ({
   geo: geo('nikname', () => new THREE.RingGeometry(16.4, 20.3, 96).translate(0, 0, 24.02)),
@@ -194,7 +176,7 @@ const nameRing = m => ({
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       const arc = (t, a, h, gap = 0.45, bold = '') => {
-        g.font = `${bold} ${h * u * 1.35}px ${FONT}`;
+        g.font = `${bold} ${h * u * 1.35}px ${ENGRAVE}`;
         const w = [...t].map(c => g.measureText(c).width / u + gap),
           R = 18.35;
         let x = -w.reduce((p, q) => p + q, 0) / 2;
@@ -256,7 +238,7 @@ const numbers = (m, N) => ({
       g.fillStyle = '#f2f2ee';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.font = `bold 104px ${FONT}`;
+      g.font = `bold 104px ${ENGRAVE}`;
       for (const j of [-1, 0, 1]) {
         if (S[i + j]) g.fillText(S[i + j], 384 + j * step, 92);
         if (j < 1 && S[i + j] && S[i + j + 1]) {

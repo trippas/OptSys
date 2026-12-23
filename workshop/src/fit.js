@@ -122,6 +122,8 @@ const hostFor = it => {
     cam: ['qma', { v: 'bqa_cmount' }],
     enl: ['opm', { v: k.th }],
     nikkor: ['opm', { v: 'l39' }],
+    nikold: ['opm', { v: 'l39' }],
+    german: ['opm', { v: 'l39' }],
     qma: ['plateq', { std: { qma: '60mm', qml: '50mm', bqa: '70bq' }[(k.v || '').slice(0, 3)] }],
     qm3: ['cube', {}],
   }[it.t];
