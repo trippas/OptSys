@@ -4,6 +4,8 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
 
 **[Open the part viewer](https://trippas.github.io/OptSys/)**: every part assembled with its hardware, in the browser, with nothing to install. It also opens the branches not merged yet and your own `.scad` files. How it works: [`viewer/`](viewer/README.md).
 
+**[Open the workshop](https://trippas.github.io/OptSys/workshop/)**: assemble your own setups with the parts on an M6 bench, with ray tracing, collision checks and a bill of materials. How it works: [`workshop/`](workshop/README.md).
+
 ## Gallery
 
 <table>
@@ -250,8 +252,10 @@ parts/<family>/          one folder per part family
   <part>.json            Customizer presets (same base name)
   README.md              what it is, how to print, hardware
 docs/                    images
-viewer/                  web viewer: a part assembled with its hardware (GitHub Pages)
   scenes/                gallery scenes that combine parts or variants (render.sh)
+viewer/                  web viewer: a part assembled with its hardware (GitHub Pages)
+workshop/                web page to assemble setups with the parts (GitHub Pages)
+  parts/<part>.js        what each part fits in, offers and does to light
 ROADMAP.md               pending ideas and the state of each one
 tools/check.sh           compiles every part and preset, fails on errors
 tools/iris_check.py      checks the iris leaf geometry (Python + shapely): light leaks, roundness, stack

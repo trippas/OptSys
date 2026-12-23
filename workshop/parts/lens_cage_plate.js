@@ -1,0 +1,71 @@
+// Two designs: small (16 and 30 mm) and large (50 to 100 mm).
+const plateScad = s => `parts/cage_plates/lens_cage_plate${['16mm', '30mm'].includes(s) ? '_small' : ''}.scad`;
+const LENS_INFO = { z_rim: 'z_rim', lens_d: 'lens_d', ring_z: 'ring_z' };
+
+part('plate', {
+  n: L('Lens plate', 'Placa de lente'),
+  fam: 'plates',
+  ord: 1,
+  kw: 'lente placa portalente cage plate lens',
+  v: { std: stdOpts(SK) },
+  cat: each(SK, s => [
+    `plate_${s}_thread`,
+    {
+      scad: plateScad(s),
+      defs: {
+        standard: s,
+        lens_mount: 'thread',
+        ...(s === '30mm' ? { lens_shape: 'planoconvex', lens_center_t: 5, lens_edge_t: 3 } : {}),
+      },
+      zc: ['16mm', '30mm'].includes(s) ? 'T/2' : 'plate_t/2',
+      info: LENS_INFO,
+      grp: { small_ring: 'ring', plate_ring: 'ring' },
+    },
+  ]),
+  P: [],
+  d: { std: '30mm' },
+  at: it => ['cage:' + it.p.std],
+  parts: it => [`plate_${it.p.std}_thread`],
+  lensD: it => info(`plate_${it.p.std}_thread`).lens_d,
+  ring: it => `plate_${it.p.std}_thread`,
+  sk: it => [seat(info(`plate_${it.p.std}_thread`).z_rim - 5, 'lens', SEAT.lens)],
+  kid: 'lens', // comes with a lens
+});
+
+const qmStd = it => (it.p.std === '70bq' ? '70mm' : it.p.std);
+part('plateq', {
+  n: L('Plate with receptor', 'Placa con receptor'),
+  fam: 'plates',
+  ord: 2,
+  kw: 'quick mount bayoneta bayonet',
+  std: p => (p.std === '70bq' ? '70mm' : p.std),
+  v: {
+    std: [
+      ['50mm', '50 mm, QM42L'],
+      ['60mm', '60 mm, QM42'],
+      ['70mm', '70 mm, QM42'],
+      ['100mm', '100 mm, QM42'],
+      ['70bq', '70 mm, BQ42'],
+    ],
+  },
+  cat: {
+    ...each(['50mm', '60mm', '70mm', '100mm'], s => [
+      `plate_${s}_qm`,
+      {
+        scad: plateScad(s),
+        defs: { standard: s, lens_mount: 'qm', ...(s === '50mm' ? { qm: 'QM42L' } : {}) },
+        zc: 'plate_t/2',
+        info: { seat: 'qm_seat_z' },
+      },
+    ]),
+    plate_70mm_bq: { scad: plateScad('70mm'), defs: { standard: '70mm', lens_mount: 'bayonet' }, zc: 'plate_t/2' },
+  },
+  P: [],
+  d: { std: '60mm' },
+  at: it => ['cage:' + qmStd(it)],
+  parts: it => [it.p.std === '70bq' ? 'plate_70mm_bq' : `plate_${it.p.std}_qm`],
+  sk: it =>
+    it.p.std === '70bq'
+      ? [seat(5, 'bq42', SEAT.bq)]
+      : [seat(info(`plate_${it.p.std}_qm`).seat - 5, it.p.std === '50mm' ? 'qm42l' : 'qm42', SEAT.qm)],
+});

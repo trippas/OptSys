@@ -63,7 +63,7 @@ function mat(name, state = '') {
   let m;
   if (base === 'glass')
     m = new THREE.MeshPhysicalMaterial({
-      color: COL.vidrio,
+      color: COL.glass,
       roughness: 0.03,
       metalness: 0,
       transparent: true,
@@ -73,7 +73,7 @@ function mat(name, state = '') {
       side: THREE.DoubleSide,
       depthWrite: false,
     });
-  else if (base === 'mirror') m = new THREE.MeshStandardMaterial({ color: COL.espejo, metalness: 1, roughness: 0.04 });
+  else if (base === 'mirror') m = new THREE.MeshStandardMaterial({ color: COL.mirror, metalness: 1, roughness: 0.04 });
   else
     m = new THREE.MeshStandardMaterial({
       color: COL[base] || base,

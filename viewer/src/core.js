@@ -229,6 +229,12 @@ const Core = (() => {
         const r = n.k === 'difference' && ring(n);
         if (r) {
           const a = r.a;
+          if (r.b.fn === 6) {
+            // a head drawn with its hexagon socket
+            const u = nrm(sub(pt(M, add(a.p, a.u)), pt(M, a.p)));
+            prims.push({ ...a, p: pt(M, a.p), u, x: nrm(col(M, 0)), color, ghost });
+            return;
+          }
           prims.push({
             t: 'ring',
             ro: a.r1,

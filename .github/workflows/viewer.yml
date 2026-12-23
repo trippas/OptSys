@@ -1,14 +1,14 @@
-# Builds the part viewer (viewer/) and publishes it on GitHub Pages when main
-# changes. On a pull request it only builds, so a part the viewer cannot open
-# shows up before merging.
+# Builds the part viewer (viewer/) and the workshop (workshop/) and publishes them
+# on GitHub Pages when main changes. On a pull request it only builds, so a part
+# that one of them cannot open shows up before merging.
 name: Part viewer
 
 on:
   push:
     branches: [main]
-    paths: ['lib/**', 'parts/**', 'viewer/**', '.github/workflows/viewer.yml']
+    paths: ['lib/**', 'parts/**', 'viewer/**', 'workshop/**', '.github/workflows/viewer.yml']
   pull_request:
-    paths: ['lib/**', 'parts/**', 'viewer/**', '.github/workflows/viewer.yml']
+    paths: ['lib/**', 'parts/**', 'viewer/**', 'workshop/**', '.github/workflows/viewer.yml']
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,6 +34,14 @@ jobs:
       - run: npm ci
         working-directory: viewer
       - run: npm run build
+        working-directory: viewer
+      # exports of the workshop: build.mjs only repeats the ones that changed
+      - uses: actions/cache@v4
+        with:
+          path: viewer/_site/workshop/parts
+          key: workshop-${{ hashFiles('lib/**', 'parts/**/*.scad', 'workshop/**', 'viewer/src/**') }}
+          restore-keys: workshop-
+      - run: npm run workshop
         working-directory: viewer
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3

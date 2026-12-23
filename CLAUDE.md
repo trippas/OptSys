@@ -90,6 +90,7 @@ Design work also happens in claude.ai chats outside VS Code; they read this repo
 - Multimaterial parts: zero-volume intersection between the STLs of each material.
 - New or changed part: README, image in `docs/`, row in the root README parts table.
 - New or changed part: open it in the part viewer (`viewer/README.md`; `node build.mjs <part> && node thumbs.mjs` in `viewer/` prints its checks). Its hardware must all show: draw it in the assembly at real length, or list it with `viewer_hardware` (`lib/hardware.scad`). A pull request builds the viewer; merging to `main` publishes it.
+- New part, or a change to where a part mounts (name of a parameter, a module or a derived value, position of a seat): update `workshop/parts/<part>.js` and run `node ../workshop/build.mjs <part> && node ../workshop/thumbs.mjs <part>` in `viewer/` (`workshop/README.md`). It reads modules and variables of the `.scad` by name, so renaming one breaks its build.
 
 ## Claude Code tooling (`.claude/`, `tools/claude/`)
 

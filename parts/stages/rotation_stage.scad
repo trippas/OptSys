@@ -510,6 +510,7 @@ else if (part == "collar") translate([0, 0, -z_bt]) render(convexity = 6) collar
 // Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
 if (part == "assembly") viewer_hardware([
     ["cap", 3, pl_len, [0, 0, z_608 - spring_washer_t - work - head_washer_t], [0, 0, 1]],
+    if (head_washer_t > 0) ["ring", 7, head_washer_t, [0, 0, z_608 - spring_washer_t - work - head_washer_t], [0, 0, 1], [3.4, "st"]],
     ["spring", spring_od, work, [0, 0, z_608 - spring_washer_t - work], [0, 0, 1], 1],
     ["kcap", 3, fine_len, [arm_r, y_tip0 - fine_len, z_s], [0, 1, 0], 12],
     ["kcap", 3, clamp_len, [x_cl, lug_w + slit / 2 + 0.5 + knob_l, z_s], [0, -1, 0], 12],

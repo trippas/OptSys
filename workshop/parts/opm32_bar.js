@@ -1,0 +1,15 @@
+part('opmbar', {
+  n: L('OPM32 rod', 'Barra OPM32'),
+  fam: 'structure',
+  ord: 2,
+  kw: 'barra varilla rod bar',
+  std: 'OPM32',
+  P: [{ k: 'L', n: L('Length', 'Largo'), u: 'mm', r: [60, 600, 5] }],
+  d: { L: 200 },
+  at: () => ['hrod'],
+  root: 'beam',
+  off: it => T(0, 32, -it.p.L / 2),
+  sk: it => [{ k: 'eje', kind: 'opm', m: T(0, 0, 0), lin: [0, it.p.L], n: L('On the rod', 'Sobre la barra') }],
+  rods: it => [{ d: 6, x: 0, y: -32, z0: 0, z1: it.p.L }],
+  bom: it => [[L('Ground rod', 'Varilla rectificada') + ` Ø6 × ${it.p.L}`, 1]],
+});
