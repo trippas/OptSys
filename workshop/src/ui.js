@@ -542,8 +542,9 @@ $('#prop').addEventListener('change', () => {
 });
 // when the variant changes, what no longer fits is removed
 function fixKids(it) {
-  refresh();
   const h = S.map.get(it.par);
+  if (it.t === 'bar' && h?.t === 'cross') h.p.d = it.p.d; // the clamp follows its rod
+  refresh();
   if (h && !sockets(h).some(s => s.k === it.sk && compat(it, s.kind))) {
     const w = world(it).elements;
     it.par = null;
@@ -563,6 +564,8 @@ function fixKids(it) {
         k.p.std = it.p.std;
       } else if (k.t === 'plate' && it.t === 'cage') {
         k.p.std = it.p.std;
+      } else if (k.t === 'bar') {
+        k.p.d = it.p.d;
       } else removeItem(k);
     }
   }
@@ -827,7 +830,7 @@ function inspBuild(first) {
       e.matrix.copy(m);
       g.add(e);
       if (!p.geo.boundingBox) p.geo.computeBoundingBox();
-      if (!p.rod || it.t === 'cage' || it.t === 'opmbar') box.union(p.geo.boundingBox.clone().applyMatrix4(m));
+      if (!p.rod || ['cage', 'opmbar', 'bar'].includes(it.t)) box.union(p.geo.boundingBox.clone().applyMatrix4(m));
       if (p.name) list.set(p.name, (list.get(p.name) || 0) + 1);
     }
   }

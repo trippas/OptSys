@@ -1,7 +1,7 @@
 // ---- examples ------------------------------------------------------------------
 function sceneOf(f, b) {
   S.board = b || { w: 600, d: 450 };
-  S.collar = true;
+  S.collar = false;
   S.items = [];
   sel = null;
   seq = 1;
