@@ -44,7 +44,7 @@ part('pm', {
 | `n`, `fam`, `ord`, `kw`, `std` | name, family, order in it, extra search words, standard for the filter |
 | `v`, `P`, `d` | variants, parameters (`r` range, `o` options, `b` checkbox, `if` when to show it), defaults |
 | `at` | kinds of socket it fits in |
-| `sk` | sockets it offers: `{ k, kind, m, n }`, with `m` the place and `lin: [from, to]` if things slide along it |
+| `sk` | sockets it offers: `{ k, kind, m, n }`, with `m` the place and `lin: [from, to]` if things slide along it. What goes on it looks along the Z of `m`: turn it over for a back face (`plateb`). Saved setups keep `k`, so do not rename it |
 | `root` | how it stands on the bench by itself: `beam` or `head` at the height of the beam, `plat`, `post`, `rail`, `table` |
 | `post` | point where a post enters, or null |
 | `low` | on a post, it starts at the bottom, on the post holder |

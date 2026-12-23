@@ -179,6 +179,82 @@ for (const [t, p, key] of list) {
 }
 console.log(`${checked.size} exports, ${nuts} nuts`);
 
+// ---- bayonet plates: an adapter on each face that has a receptor, locked, 1.8 from its seat
+if (list.some(v => v[0] === 'plateb')) {
+  const bad = await page.evaluate(async () => {
+    const A = APP,
+      out = [],
+      p = new THREE.Vector3(),
+      ray = new THREE.Ray();
+    for (const [std, faces] of [
+      ['60mm', ['seat', 'back']],
+      ['70mm', ['seat', 'back']],
+      ['100mm', ['seat']],
+    ]) {
+      const no = t => out.push(`${std}: ${t}`);
+      A.EX[0][1]();
+      A.sel(null);
+      const plate = A.autoAdd('plateb', { std }),
+        on = [];
+      for (const _ of faces) {
+        A.sel(plate);
+        on.push(A.autoAdd('qma', { v: 'bqa_l39' }));
+      }
+      await settle();
+      const there = A.sockets(plate).filter(s => s.kind === 'bq42').map(s => s.k);
+      if (there.join() !== faces.join()) no(`receptors ${there}, not ${faces}`);
+      const I = A.CAT()[`plate_${std}_bq`],
+        home = A.world(plate).clone().invert();
+      on.forEach((it, i) => {
+        if (it?.par !== plate.id || it.sk !== faces[i]) return no(`no adapter on ${faces[i]}`);
+        const M = home.clone().multiply(A.world(it)),
+          side = i ? -1 : 1,
+          face = i ? I.zc : I.info.seat - I.zc; // from the middle of the plate
+        // the flange: what is wider than the spigot, outside the seat face
+        let gap = 1e9;
+        for (const b of A.PARTS.bqa_l39) {
+          const P = b.geo.attributes.position,
+            m = M.clone().multiply(b.m);
+          for (let j = 0; j < P.count; j++) {
+            p.fromBufferAttribute(P, j).applyMatrix4(m);
+            const d = p.z * side - face;
+            if (d > 0.1 && Math.hypot(p.x, p.y) > 21.2) gap = Math.min(gap, d);
+          }
+        }
+        if (Math.abs(gap - 1.8) > 0.02) no(`flange on ${faces[i]} at ${gap}, not 1.8`);
+        // locked: the plate has its ledge between each lug and the seat face
+        for (let k = 0; k < 3; k++) {
+          const a = (k * 2 * Math.PI) / 3,
+            held = A.PARTS[`plate_${std}_bq`].some(b => {
+              const m = b.m.clone().invert().multiply(M);
+              ray.origin.set(22 * Math.cos(a), 22 * Math.sin(a), -3).applyMatrix4(m);
+              ray.direction.set(0, 0, 1).transformDirection(m);
+              return A.bvh(b.geo).raycastFirst(ray, THREE.DoubleSide)?.distance < 3.01;
+            });
+          if (!held) no(`lug ${k} on ${faces[i]} is not under the ledge`);
+        }
+      });
+      const ids = on.map(q => q?.id);
+      if (A.check().some(q => q.ids.length > 1 && q.ids.every(k => ids.includes(k)))) no('the two adapters collide');
+      // a setup of when this plate was a variant of `plateq`, with its adapter on the front
+      if (std === '70mm') {
+        const s = JSON.parse(A.snap());
+        s.items = s.items.filter(q => q.id !== ids[1]);
+        const now = JSON.stringify(s);
+        Object.assign(
+          s.items.find(q => q.id === plate.id),
+          { t: 'plateq', p: { std: '70bq' } },
+        );
+        A.restore(JSON.stringify(s));
+        if (A.snap() !== now) no('an older setup does not load the same');
+      }
+    }
+    return out;
+  });
+  for (const b of bad) fail('bayonet plate,', b);
+  if (!bad.length) console.log('ok    bayonet plates');
+}
+
 // ---- the tracing gives known results, with every pattern of rays
 if (!only) {
   const bad = await page.evaluate(() => {
