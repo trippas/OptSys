@@ -228,7 +228,7 @@ function trace() {
           continue;
         }
         if (el.kind === 'stop') {
-          if (lo.x * lo.x + lo.y * lo.y <= el.r * el.r) go(r.d, r.I);
+          if (lo.x * lo.x + lo.y * lo.y <= el.r * el.r && (!el.hw || (Math.abs(lo.x) <= el.hw && Math.abs(lo.y) <= el.hh))) go(r.d, r.I);
           continue;
         }
         if (el.kind === 'thin' && el.pp) {

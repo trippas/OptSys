@@ -99,21 +99,28 @@ Texts are written in both languages where they are used: `L('english', 'español
 
 ## Real lenses
 
-`parts/enlarger.js` has lenses that copy real ones, in looks and in tracing:
+`parts/enlarger.js`, `parts/enlarger_metal.js` and `parts/latico.js` have lenses that copy real ones, in looks and in tracing:
 
 | Part | Where its numbers come from |
 |---|---|
 | EL-Nikkor 50 mm f/2.8N and 105 mm f/5.6N | Nikon's drawings, in the [Red Book Nikkor](https://redbook-jp.com/redbook-e/en/058n/k1.html): barrel, thread, flange focal distance, principal planes and pupils |
 | EL-Nikkor 75 mm f/4N | no drawing found: barrel of the other two, [flange focal distance 64.9](https://deltalenses.com/product/nikon-el-nikkor-n-75-4/), optics of the [older 75 mm f/4](https://redbook-jp.com/redbook-e/en/075/n1.html), rear end measured on photos |
+| EL-Nikkor with metal barrel: 50 mm f/2.8 and f/4, 63 mm f/3.5, 75 mm f/4, 80, 105 and 135 mm f/5.6 | Nikon's [leaflet 8230-01](https://www.savazzi.net/download/manuals/El-Nikkor-2.pdf): focal length, flange focal distance, principal points, pupils and glass are dimensioned there; rings without a dimension are measured on it |
+| Rodenstock Rodagon 135 mm f/5.6, modern and zebra | [Rodenstock's table](https://www.photocornucopia.com/archive/37/rodenstock_enlargering_lenses_manual_eng.pdf): flange focal distance 128, length 45.5, Ø50, 14.5 behind the flange. HH' −2.45 from a [list of scan lenses](https://www.sukhamburg.com/products/linescancamera/equipment/lenses/scan.html). Pupils taken at the principal points. The zebra has the same numbers and its rings from [a 1977 leaflet](https://www.photocornucopia.com/archive/80/Rodenstock_EL_1977.pdf), not to scale |
+| Schneider Comparon 150 mm f/5.6 | [Schneider's leaflet of 1983](https://www.photocornucopia.com/archive/79/cpr.pdf): f 150.1, HH' 0.9, flange focal distance 143.1, Ø52 × 35.5. Pupils estimated. Its thread is M32.5×0.5: drawn with a ring to L39 that moves it 3 mm forward |
+| Rodenstock Ysaron 210 mm f/4.5 | **estimated**: only [Ø79 × 77](https://kamerastore.com/en-us/products/rodenstock-210mm-f4-5-ysaron-enlarger) is published. Rings measured on photos; principal points and pupils scaled from other 4-element lenses (some 5 mm of error). It does not fit an L39 thread: it comes on a generic board with two posts |
+| Durst Latico 85, 130, 200, 240 | the number is the [diameter of the glass](https://www.photrio.com/forum/threads/condenser-lenses-for-durst-138s.144079/), and agrees with [photos of a set](https://www.proantic.com/en/1857896-five-condenser-lenses-for-durst-enlargers.html), where the opening and the drawer are measured. Focal lengths **estimated** from the pairs in [Durst's table](https://www.trippingthroughthedark.com/files/durst138/Durst%20Laborator%20138%20Instructions.pdf) (`parts/latico.js` says how): set the measured one in the panel |
 | Condenser Ø165 | pair of 6 1/2" plano-convex lenses, f 9" each, of a [US Army enlarger](https://armycommunications.tpub.com/SS0522/SS05220169.htm). Thickness from the curve, with a 5 mm edge |
 | Condenser Ø114 | 4 1/2", f 6 1/2": a catalog size, not from a given enlarger |
 | Condenser, own size | diameter and focal length of a condenser measured by hand |
+
+Latico drawers work in pairs with the curves facing each other (turn one 180°). Durst's pairs, upper / lower: 240/240 for a 210 mm lens, 240/200 for 150, 240/130 for 105, 200/130 for 80, 130/85 for 50.
 
 The frame and the posts of the condensers are generic: a Ø165 lens does not fit in any OptSys plate.
 
 ## Limits
 
-- Rays only, no diffraction. The EL-Nikkor lenses have no aberrations; the condensers do.
+- Rays only, no diffraction. The enlarger lenses have no aberrations; the condensers do.
 - Collisions are not checked against bought items (lenses, condensers).
 - The meshes have fixed parameters: another value needs another variant in `cat`.
 - Posts Ø10, post holders, objectives, the frame of the condensers, the plain enlarger lens, camera, laser, eyepiece, LED and beamsplitter cube are generic, not OptSys parts.
