@@ -5,6 +5,7 @@
 #   docs/cage_plate_standards.png           lens cage plate, four standards
 #   docs/cage_plate_mounts.png              lens, QM42 and BQ42 mounts, exploded
 #   docs/lens_cage_plate_rods.png           rod_mount: compliant, through, mixed
+#   docs/bayonet_both_faces.png            bayonet plate, an adapter on each face
 #   docs/lens_cage_plate_section.png        section with a biconvex lens
 #   docs/qm_adapters.png                    QM / BQ receptor and adapters
 #   docs/optics_organizer.png               Gridfinity bins for posts, rods, holders, screws
@@ -47,6 +48,7 @@ for std in 50mm 60mm 70mm 100mm; do cp_part $std -D "standard=\"$std\"" & done; 
 cp_part ring -D 'part="ring"' -D 'standard="70mm"' &
 cp_part qm -D 'standard="70mm"' -D 'lens_mount="qm"' &
 cp_part bq -D 'standard="70mm"' -D 'lens_mount="bayonet"' &
+cp_part bq60 -D 'standard="60mm"' -D 'lens_mount="bayonet"' &
 cp_part through -D 'standard="60mm"' -D 'rod_mount="through"' &
 cp_part mixed -D 'standard="60mm"' -D 'rod_mount="mixed"' &
 wait
@@ -68,6 +70,7 @@ cages=docs/scenes/cage_plates.scad
 osc -o docs/cage_plate_standards.png --imgsize=2200,800 --colorscheme=Tomorrow --camera=153,-9,0,52,0,0,400 -D "dir=\"$build\"" -D 'scene="standards"' $cages
 osc -o docs/cage_plate_mounts.png --imgsize=2200,920 --colorscheme=Tomorrow --camera=110,-8,14,58,0,0,400 -D "dir=\"$build\"" -D 'scene="mounts"' $cages
 osc -o docs/lens_cage_plate_rods.png --imgsize=2200,880 --colorscheme=Tomorrow --camera=98,-7,0,48,0,0,325 -D "dir=\"$build\"" -D 'scene="rods"' $cages
+osc --render -o docs/bayonet_both_faces.png --imgsize=1600,800 --colorscheme=Tomorrow --camera=0,8,3,68,0,18,125 -D "dir=\"$build\"" -D 'scene="both"' $cages
 
 # --- optics organizer --------------------------------------------------------------
 org=parts/storage/optics_organizer.scad
