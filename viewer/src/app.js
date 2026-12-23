@@ -118,7 +118,7 @@ function open(path, keep) {
   for (const k of Object.keys(cur.ch)) if (!ps.some(p => p.k === k)) delete cur.ch[k];
   try {
     localStorage.setItem('optsys-viewer-last', path);
-    if (location.hash !== '#' + base(path)) location.hash = base(path);
+    if (location.hash !== '#' + tag(path)) location.hash = tag(path);
   } catch {}
   cards();
   if (!same) {

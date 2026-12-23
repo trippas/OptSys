@@ -2,7 +2,7 @@
 
 A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, organized like a catalog (in the spirit of Thorlabs, Edmund Optics or Standa). Parts share interface standards (rod spacing, rod diameter, threads, posts, fasteners), so they fit together and, where possible, with commercial components.
 
-**[Open the part viewer](https://trippas.github.io/OptSys/)**: every part assembled with its hardware, in the browser, with nothing to install. It also opens your own `.scad` files. How it works: [`viewer/`](viewer/README.md).
+**[Open the part viewer](https://trippas.github.io/OptSys/)**: every part assembled with its hardware, in the browser, with nothing to install. It also opens the branches not merged yet and your own `.scad` files. How it works: [`viewer/`](viewer/README.md).
 
 ## Gallery
 

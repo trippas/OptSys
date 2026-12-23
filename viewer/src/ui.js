@@ -343,8 +343,8 @@ function panel() {
   const d = c.d;
   $('#pS').textContent = d ? size3() : '';
   $('#pO').textContent = c.path + (LIVE.has(c.path) ? ' · ' + tr('yours') : '');
-  $('#gh').hidden = FILES0[c.path] !== FILES[c.path];
-  $('#gh').href = `https://github.com/${REPO.repo}/blob/main/${c.path}`;
+  $('#gh').hidden = LIVE.has(c.path) && MAIN[c.path] !== FILES[c.path];
+  $('#gh').href = `https://github.com/${REPO.repo}/blob/${BRANCH ? brUrl(BRANCH.name) : 'main'}/${c.path}`;
   $('#err').hidden = !c.err;
   $('#errT').textContent = c.err || '';
   LST = [];
@@ -521,17 +521,24 @@ $('#fine').onchange = e => {
 };
 
 // ---- gallery -----------------------------------------------------------------------
+const mark = p => {
+  const m = BRANCH ? BRANCH.marks.get(p) : LIVE.has(p) && MAIN[p] !== FILES[p] && (MAIN[p] === undefined ? 'new' : 'changed');
+  return m ? `<small${m === 'viaLib' ? ` class="lib" title="${esc(tr('viaLibT'))}"` : ''}>${tr(m)}</small>` : '';
+};
 function cards() {
   const q = $('#q').value.trim().toLowerCase(),
+    own = brOwn(),
     G = new Map();
   for (const p of Object.keys(FILES)) {
     if (!/^parts\/.*\.scad$/.test(p)) continue;
     const f = p.split('/')[1];
     if (q && !(title(p) + ' ' + fam(f)).toLowerCase().includes(q)) continue;
-    (G.get(f) || G.set(f, []).get(f)).push(p);
+    const g = own.includes(p) ? '*' : f;
+    (G.get(g) || G.set(g, []).get(g)).push(p);
   }
   const L = [...G].sort(
     (a, b) =>
+      (b[0] === '*') - (a[0] === '*') ||
       (b[0] === 'loose') - (a[0] === 'loose') ||
       (a[0] === 'test_coupons') - (b[0] === 'test_coupons') ||
       fam(a[0]).localeCompare(fam(b[0])),
@@ -539,12 +546,12 @@ function cards() {
   $('#cards').innerHTML =
     L.map(
       ([f, l]) =>
-        `<h3>${esc(fam(f))}</h3>` +
+        `<h3>${esc(f === '*' ? tr('brGroup') : fam(f))}</h3>` +
         l
-          .sort()
+          .sort((a, b) => own.indexOf(a) - own.indexOf(b) || (a < b ? -1 : 1))
           .map(
             p =>
-              `<button class="card" data-p="${esc(p)}" aria-pressed="${cur?.path === p}">${THUMBS[base(p)] ? `<img alt="" src="${THUMBS[base(p)]}">` : '<span class="noimg">.scad</span>'}<b>${esc(title(p))}</b>${LIVE.has(p) && FILES0[p] !== FILES[p] ? `<small>${tr(FILES0[p] === undefined ? 'new' : 'changed')}</small>` : ''}</button>`,
+              `<button class="card" data-p="${esc(p)}" aria-pressed="${cur?.path === p}">${THUMBS[base(p)] ? `<img alt="" src="${THUMBS[base(p)]}">` : '<span class="noimg">.scad</span>'}<b>${esc(title(p))}</b>${mark(p)}</button>`,
           )
           .join(''),
     ).join('') || `<p class="nt">${tr('noMatch')}</p>`;
@@ -556,15 +563,16 @@ $('#cards').onclick = e => {
 };
 
 // ---- files from the computer: dropped or picked -------------------------------------------
-let FILES0 = {},
-  watch = [],
+let watch = [],
   mine = 0; // mine: parts opened from the computer (0: none, 1: a single file)
 const srcText = () =>
   mine > 1
     ? tr('folder', mine)
     : mine
       ? tr('file')
-      : tr('fromMain', REPO.commit, LANG === 'es' ? REPO.date.split('-').reverse().join('/') : REPO.date);
+      : BRANCH
+        ? tr('fromBranch', BRANCH.name)
+        : tr('fromMain', REPO.commit, LANG === 'es' ? REPO.date.split('-').reverse().join('/') : REPO.date);
 const place1 = rel => {
   const s = rel.replace(/\\/g, '/').split('/').filter(Boolean),
     i = s.findIndex((x, k) => (x === 'parts' || x === 'lib') && k < s.length - 1);
@@ -591,6 +599,11 @@ async function take(list) {
     toast(tr('noScad'));
     return;
   }
+  brJob++;
+  if (BRANCH) {
+    BRANCH = null;
+    FILES = { ...MAIN };
+  }
   for (const g of got) {
     FILES[g.p] = g.text;
     LIVE.add(g.p);
@@ -599,11 +612,10 @@ async function take(list) {
   for (const g of got) m.set(g.p, g);
   watch = [...m.values()];
   const parts = sc.filter(g => /^parts\//.test(g.p)),
-    nw = parts.filter(g => FILES0[g.p] !== g.text).sort((a, b) => b.t - a.t),
+    nw = parts.filter(g => MAIN[g.p] !== g.text).sort((a, b) => b.t - a.t),
     to = parts.length === 1 ? parts[0] : nw[0];
   mine = got.length > 1 ? parts.length : 1;
-  $('#src').textContent = srcText();
-  $('#srcD').classList.add('on');
+  brMenu();
   cards();
   if (to) await open(to.p);
   else if (cur) await open(cur.path, true);
@@ -615,13 +627,15 @@ setInterval(async () => {
   if (polling || !watch.length || document.hidden) return;
   polling = true;
   let hit = false;
+  const list = watch;
   const dp = cur && Params.deps(FILES, cur.path);
   try {
-    for (const w of watch) {
+    for (const w of list) {
       try {
         const f = await w.get();
         if (f.lastModified !== w.t) {
           const t = await f.text();
+          if (watch !== list) return;
           w.t = f.lastModified;
           if (t && t !== FILES[w.p]) {
             FILES[w.p] = t;
@@ -812,7 +826,7 @@ function setLang(l) {
   } catch {}
   texts();
   if (REPO.commit) {
-    $('#src').textContent = srcText();
+    brMenu();
     cards();
   }
   if (cur) {
@@ -838,12 +852,10 @@ function texts() {
   $('#lang').textContent = LANG === 'es' ? 'EN' : 'ES';
 }
 $('#lang').onclick = () => setLang(LANG === 'es' ? 'en' : 'es');
-const byHash = () => {
-  const h = location.hash.slice(1);
-  return h && Object.keys(FILES).find(p => /^parts\/.*\.scad$/.test(p) && base(p) === h);
-};
 addEventListener('hashchange', () => {
-  const p = byHash();
+  const { id, br } = byHash();
+  if (br !== (BRANCH?.name || '')) return useBranch(br, id);
+  const p = Object.keys(FILES).find(p => isPart(p) && base(p) === id);
   if (p && p !== cur?.path) open(p);
 });
 
@@ -857,8 +869,8 @@ addEventListener('hashchange', () => {
       if (r.path) FILES[r.path] = r.text;
       else Object.assign(REPO, r);
     }
-    FILES0 = { ...FILES };
-    $('#src').textContent = srcText();
+    MAIN = { ...FILES };
+    brMenu();
   } catch (x) {
     load('');
     toast(tr('loadFail', x.message));
@@ -866,11 +878,17 @@ addEventListener('hashchange', () => {
   try {
     THUMBS = await jget('thumbs.json');
   } catch {}
+  const { id, br } = byHash(),
+    list = REPO.repo && brList();
+  if (br && REPO.repo) {
+    await list;
+    if (await useBranch(br, id)) return;
+  }
   let l = null;
   try {
     l = localStorage.getItem('optsys-viewer-last');
   } catch {}
-  const p = byHash() || (FILES[l] ? l : 'parts/mirror_mounts/mirror_mount_kinematic.scad');
+  const p = Object.keys(FILES).find(p => isPart(p) && base(p) === id) || (FILES[l] ? l : 'parts/mirror_mounts/mirror_mount_kinematic.scad');
   if (FILES[p]) open(p);
   else cards();
 })();
