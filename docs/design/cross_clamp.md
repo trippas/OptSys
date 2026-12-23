@@ -12,20 +12,21 @@ Holds two rods or posts at 90° to each other, their axes crossed without touchi
 - **Half lap with two screws**, no glue. The flat lap faces, pressed together, set the 90°, not the play of the screws. A single screw along the block was discarded: its head would sit inside a bore, with no way to put it there.
 - **As small as two lap screws allow: M3 everywhere** (the first mock-up, with M4 clamp screws, was 48 long and 20 x 20; the owner asked for a smaller one).
 - **Replaces the one-piece version**; no option to choose.
+- **One square section for both halves** (owner, 2026-12-22, seeing the first version assembled): each half was as wide as its own bore asked, over a fixed 17, so a Ø10 pair was 19 x 17 against 17 x 19 and left a step on every side. Now both take the side of the larger bore. The price: a half depends on both bores, so any half A no longer fits any half B without a step.
 - Bore diameters from the same dropdowns: `rod4`, `rod6`, `rod8`, `post10`, `post12_7`; default Ø10 post x Ø6 rod.
 
 ## Geometry
 
-- Half lap: 17 x 17, 8 long, M3 screws 8.5 apart, 0.2 of gap at both ends so only the lap faces touch. Heads flush in half B, nuts in hexagonal pockets of half A (a corner up).
-- The lap is the same for every bore and a half depends only on its own bore: **any half A fits any half B**.
+- Section: square, 17 x 17 up to Ø8, 19 x 19 for Ø10, 22 x 22 for Ø12.7 (the larger of the two bores).
+- Half lap: the whole section, 8 long, M3 screws 8.5 apart, 0.2 of gap at both ends so only the lap faces touch. Heads flush in half B, nuts in hexagonal pockets of half A (a corner up).
+- The lap screws are in the same place for every section, so halves of different sections still join, with a step.
 - Clamp screw: 1 mm between its hole and the bore, head flush, nut in a V slot (`captive_nut_slot_v`) open on the top face as printed, 0.7 from the bore.
-- Default: 42.1 long, axes 20.15 apart, half A 19 x 17, half B 17 x 17.
-
-- Thin walls accepted for the small size, none of them carries the screw load: lap head pockets 0.8 from the lap end and 1.25 from the sides, lap nut pockets 1.0, clamp head pockets 1.2 from the end face.
+- Default: 42.1 long, axes 20.15 apart, section 19 x 19; clamp screws M3 x 12, lap screws M3 x 14.
+- Thin walls accepted for the small size, none of them carries the screw load: lap head pockets 0.8 from the lap end and 1.25 from the sides (at 17 x 17), lap nut pockets 1.0, clamp head pockets 1.2 from the end face.
 
 ## Jaw stiffness (3D finite elements, 2026-12-22)
 
-0.5 mm voxels, E = 3500 MPa assumed for PETG-CF, the lap held fixed. "Close" is the screw force that takes up the 0.15 of play; the stress is at 500 N of screw force. An estimate to choose the walls, not a test.
+0.5 mm voxels, E = 3500 MPa assumed for PETG-CF, the lap held fixed. "Close" is the screw force that takes up the 0.15 of play; the stress is at 500 N of screw force. An estimate to choose the walls, not a test. The table is for each bore in its own smallest half, 17 long.
 
 | Bore | Half A: close / stress | Half B: close / stress |
 |---|---|---|
@@ -35,9 +36,21 @@ Holds two rods or posts at 90° to each other, their axes crossed without touchi
 | Ø10 | 19 N / 52 MPa | 99 N / 54 MPa |
 | Ø12.7 | 11 N / 59 MPa | 87 N / 61 MPa |
 
-- **`jaw_t` 4.4:** a Ø10 half A only 17 wide (3.4 beside the bore) reaches 83 MPa, over the strength of the material. So the half is 19 wide for Ø10 and 22 for Ø12.7; up to Ø8 the lap sets the width (17).
+- **`jaw_t` 4.4:** a Ø10 half A only 17 wide (3.4 beside the bore) reaches 83 MPa, over the strength of the material. So the side is 19 for Ø10 and 22 for Ø12.7; up to Ø8 the lap screws set it (17).
 - **Half A** closes easily: its lap is behind one jaw only and the other one hinges on the web.
 - **Half B** has the lap behind both jaws, over half of their height. A **relief slit** 4 deep runs into it between the two screws, only at the height of the lap. Over the whole height it would cut the jaws apart above the lap, and they would close three times more at one end of the bore than at the other (found in review); as it is, 1.2 to 1.7 times.
+- **A small bore in a larger section has thicker, stiffer jaws.** A second model (same assumptions; it gives 202, 92 and 17 N where the table has 216, 99 and 19) of the square section:
+
+  | Half, bore | Section | Close |
+  |---|---|---|
+  | B, Ø6 | 17 → 19 → 22 | 202 → 277 → 409 N |
+  | B, Ø4 | 19 | 477 N |
+  | B, Ø10 | 19 | 98 N |
+  | B, Ø12.7 | 22 | 91 N |
+  | A, Ø10 | 19 | 19 N |
+  | A, Ø6 | 22 | 60 N |
+
+  The default (Ø6 in B, 19 x 19) stays acceptable. With a Ø12.7 post, a Ø6 rod goes better in half A.
 - **A Ø4 rod goes in half A**: in half B most of the screw force would go into closing the jaws (the console says so).
 
 ## To check in the first print
