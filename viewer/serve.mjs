@@ -1,4 +1,4 @@
-// Serves _site/ at http://localhost:8123 to try a build.
+// Serves _site/ at http://localhost:8123 to try a build (the workshop is in /workshop/).
 import http from 'http';
 import fs from 'fs';
 import path from 'path';

@@ -44,6 +44,8 @@ Owner preferences:
   fine geometry and Quality last; `[Hidden]` at the end.
 - The assembly draws every screw, nut and rod at real length, or lists it with
   `viewer_hardware` (`lib/hardware.scad`), so the part viewer shows it.
+- A new part has its `workshop/parts/<part>.js`; a renamed parameter, module or derived
+  value is also renamed there.
 - No options the owner did not ask for; options they dropped are removed.
 - Presets (`<part>.json`) were not renamed, reordered or changed unless the task asked.
   Numbers numeric, booleans / text / vectors as strings.

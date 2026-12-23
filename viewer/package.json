@@ -6,6 +6,7 @@
   "license": "CERN-OHL-P-2.0",
   "scripts": {
     "build": "node build.mjs && node thumbs.mjs",
+    "workshop": "node ../workshop/build.mjs && node ../workshop/thumbs.mjs",
     "serve": "node serve.mjs"
   },
   "devDependencies": {

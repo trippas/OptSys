@@ -517,5 +517,7 @@ else {
 
 // Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
 if (part == "assembly") viewer_hardware([
-    for (c = [top_tube, side_tube, v_tube], m = [-1, 1]) ["tube", 4, L, [-L / 2, m * c[0], pz + c[1]], [1, 0, 0]]
+    for (c = [top_tube, side_tube, v_tube], m = [-1, 1]) ["tube", 4, L, [-L / 2, m * c[0], pz + c[1]], [1, 0, 0]],
+    // nut on the floor of the knob's pocket, a corner toward +X
+    ["nut", screw_d(knob_nut), 0, [pinion_x, W / 2 + 1 + knob_h - kin_layers(knob_nut_depth, layer_h) + nut_t(knob_nut) / 2, gz], [0, 1, 0], undef, undef, [1, 0, 0]]
 ]);

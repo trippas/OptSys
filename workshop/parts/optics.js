@@ -1,0 +1,319 @@
+// Optics, sources and screens. None is printed: generic pieces drawn here.
+part('lens', {
+  n: L('Lens', 'Lente'),
+  fam: 'optics',
+  ord: 1,
+  P: [
+    {
+      k: 'shape',
+      n: L('Shape', 'Forma'),
+      o: [
+        ['pc', L('Plano-convex', 'Plano-convexa')],
+        ['bc', L('Biconvex', 'Biconvexa')],
+        ['pv', L('Plano-concave', 'Plano-cóncava')],
+        ['bv', L('Biconcave', 'Bicóncava')],
+      ],
+    },
+    PF.f,
+    {
+      k: 'model',
+      n: L('Tracing', 'Trazado'),
+      o: [
+        ['real', 'Real (BK7)'],
+        ['ideal', 'Ideal'],
+      ],
+    },
+  ],
+  d: { shape: 'pc', f: 100, model: 'real' },
+  at: () => ['lens'],
+  flip: 1,
+  extra: it => {
+    const D = lensD(it),
+      kind = TYPES.lens.P[0].o.find(o => o[0] === it.p.shape)[1].toLowerCase();
+    return [
+      {
+        geo: lensGeo(lensSpec(it.p, D)),
+        mat: 'glass',
+        name: L(`${kind[0].toUpperCase() + kind.slice(1)} lens`, `Lente ${kind}`) + ` Ø${fmt(D)}, f ${LENSF(it.p) < 0 ? '−' : ''}${it.p.f}`,
+      },
+    ];
+  },
+  opt: it => lensOpt(it, lensD(it)),
+});
+
+const OBJ = {
+  4: { f: 31, na: 0.1, c: '#c43a2d' },
+  10: { f: 16, na: 0.25, c: '#e2b93a' },
+  20: { f: 8.5, na: 0.4, c: '#4d9a4a' },
+  40: { f: 4.4, na: 0.65, c: '#3f7fc4' },
+};
+part('obj', {
+  n: L('RMS objective', 'Objetivo RMS'),
+  fam: 'optics',
+  ord: 2,
+  kw: 'microscopio microscope objective',
+  v: { mag: Object.keys(OBJ).map(m => [m, m + 'x']) },
+  P: [],
+  d: { mag: '10' },
+  at: () => ['rms'],
+  len: 38,
+  extra: it => {
+    const e = it.p.mag === '40' ? 42 : 38;
+    return [
+      {
+        geo: latheZ('obj' + it.p.mag, [
+          [7, -4.5],
+          [10, -4.5],
+          [10, 0],
+          [12, 0],
+          [12, 14],
+          [11.2, 15],
+          [11.2, 17],
+          [12, 18],
+          [12, 26],
+          [10, 31],
+          [9, 31],
+          [5.5, e],
+          [3.4, e],
+          [5, 20],
+          [7, 10],
+          [7, -4.5],
+        ]),
+        mat: 'brass',
+        name: L(`${it.p.mag}x objective, RMS thread`, `Objetivo ${it.p.mag}x, rosca RMS`),
+      },
+      {
+        geo: latheZ('objb' + it.p.mag, [
+          [12.05, 19.5],
+          [12.1, 19.6],
+          [12.1, 22],
+          [12.05, 22.1],
+        ]),
+        mat: OBJ[it.p.mag].c,
+      },
+    ];
+  },
+  opt: it => {
+    const { f, na } = OBJ[it.p.mag];
+    return [{ kind: 'thin', z: 45 - f, r: Math.min(6.5, f * na * 1.02), f, R: 11 }];
+  },
+});
+
+part('enl', {
+  n: L('Enlarger lens', 'Lente de ampliadora'),
+  fam: 'optics',
+  ord: 3,
+  kw: 'nikkor ampliadora enlarger',
+  v: {
+    th: [
+      ['l39', 'L39'],
+      ['m39', 'M39×1'],
+    ],
+  },
+  P: [
+    { k: 'f', n: 'Focal', o: [50, 75, 80, 105].map(f => [f, f + ' mm']), num: 1 },
+    {
+      k: 'N',
+      n: L('Aperture', 'Diafragma'),
+      o: [2.8, 4, 5.6, 8, 11].map(n => [n, 'f/' + L(String(n), String(n).replace('.', ','))]),
+      num: 1,
+    },
+  ],
+  d: { th: 'l39', f: 50, N: 4 },
+  at: it => [it.p.th],
+  len: 29,
+  extra: it => [
+    {
+      geo: latheZ('enl', [
+        [17, -4],
+        [19.3, -4],
+        [19.3, 0],
+        [22, 0],
+        [22, 7],
+        [21, 8],
+        [21, 18],
+        [23, 19],
+        [23, 26],
+        [20, 29],
+        [14, 29],
+        [13, 24],
+        [17, -4],
+      ]),
+      mat: 'blackox',
+      name: L(`${it.p.f} mm enlarger lens, `, `Lente de ampliadora ${it.p.f} mm, `) + (it.p.th === 'l39' ? 'L39' : 'M39×1'),
+    },
+    { geo: geo('enlg', () => discZ('enlg0', 26, 1.5, 22)), mat: 'glass' },
+  ],
+  opt: it => [{ kind: 'thin', z: 12, r: Math.min(13, it.p.f / it.p.N / 2), f: it.p.f, R: 21 }],
+});
+
+part('objm', {
+  n: L('M25 objective', 'Objetivo M25'),
+  fam: 'optics',
+  ord: 4,
+  kw: 'microscopio microscope',
+  P: [{ k: 'f', n: 'Focal', u: 'mm', r: [4, 60, 1] }],
+  d: { f: 20 },
+  at: () => ['m25'],
+  len: 40,
+  extra: () => [
+    {
+      geo: latheZ('objm', [
+        [8, -4],
+        [12.3, -4],
+        [12.3, 0],
+        [15, 0],
+        [15, 22],
+        [13, 30],
+        [6, 40],
+        [4, 40],
+        [8, 20],
+        [8, -4],
+      ]),
+      mat: 'blackox',
+      name: L('M25×0.75 objective', 'Objetivo M25×0,75'),
+    },
+  ],
+  opt: it => [{ kind: 'thin', z: Math.min(38, Math.max(2, 45 - it.p.f)), r: 5, f: it.p.f, R: 14 }],
+});
+
+part('laser', {
+  n: L('Ø15 laser module', 'Módulo láser Ø15'),
+  fam: 'optics',
+  ord: 5,
+  kw: 'diodo diode laser',
+  P: [PF.wl, { k: 'bd', n: L('Beam', 'Haz'), u: 'mm', r: [0.5, 10, 0.5] }],
+  d: { wl: 650, bd: 2 },
+  at: () => ['cyl15'],
+  flip: 1,
+  off: () => T(0, 0, 20),
+  extra: () => [
+    {
+      geo: latheZ('laser', [
+        [2.5, -4],
+        [2.5, 0],
+        [6.5, 0],
+        [7.5, -1],
+        [7.5, -58],
+        [3, -58],
+        [2.5, -64],
+        [0, -64],
+      ]),
+      mat: 'brass',
+      name: L('Ø15 laser module, class 2', 'Módulo láser Ø15, clase 2'),
+    },
+  ],
+  opt: it => [RAYSRC(it.p, { z: 0.2, mode: 'col', d: it.p.bd })],
+});
+
+part('cam', {
+  n: L('C-mount camera', 'Cámara C-mount'),
+  fam: 'optics',
+  ord: 6,
+  P: [],
+  d: {},
+  at: () => ['cmount'],
+  len: 36.5,
+  extra: () => [
+    {
+      geo: geo('cam', () => merge([boxG('camb', 29, 29, 30, [0, 0, 21.5]).clone(), discZ('camr', 28, 6.5, 0).clone()])),
+      mat: '#b8332e',
+      name: L('C-mount camera', 'Cámara C-mount'),
+    },
+  ],
+  opt: () => [{ kind: 'screen', z: 17.526, hw: 3.2, hh: 2.4 }],
+  screen: 1,
+});
+
+part('src', {
+  n: L('Virtual light source', 'Fuente de luz virtual'),
+  fam: 'optics',
+  ord: 7,
+  kw: 'laser luz light fuente rayos rays',
+  P: [
+    {
+      k: 'mode',
+      n: L('Beam', 'Haz'),
+      o: [
+        ['col', L('Collimated', 'Colimado')],
+        ['pt', L('Point', 'Puntual')],
+      ],
+    },
+    PF.wl,
+    { k: 'bd', n: L('Diameter', 'Diámetro'), u: 'mm', r: [0.5, 60, 0.5], if: p => p.mode === 'col' },
+    { k: 'ang', n: L('Half angle', 'Semiángulo'), u: '°', r: [0.5, 40, 0.5], if: p => p.mode === 'pt' },
+  ],
+  d: { mode: 'col', wl: 633, bd: 12, ang: 8 },
+  at: () => [...ALL_CAGES, 'opm'],
+  root: 'beam',
+  thin: 1,
+  virt: 1,
+  extra: () => [
+    { geo: geo('src', () => new THREE.TorusGeometry(7, 0.7, 10, 40)), mat: '#ffb000', glow: 1 },
+    {
+      geo: geo('srca', () => {
+        const g = new THREE.ConeGeometry(2.4, 6, 20);
+        g.rotateX(Math.PI / 2);
+        g.translate(0, 0, 5);
+        return g;
+      }),
+      mat: '#ffb000',
+      glow: 1,
+    },
+  ],
+  opt: it => [RAYSRC(it.p, { z: 0, mode: it.p.mode, d: it.p.bd, ang: it.p.ang })],
+});
+
+part('det', {
+  n: L('Virtual screen', 'Pantalla virtual'),
+  fam: 'optics',
+  ord: 8,
+  kw: 'pantalla screen detector',
+  P: [{ k: 'w', n: L('Side', 'Lado'), u: 'mm', r: [5, 120, 1] }],
+  d: { w: 24 },
+  at: () => [...ALL_CAGES, 'opm'],
+  root: 'beam',
+  thin: 1,
+  virt: 1,
+  extra: it => [{ geo: boxG('det' + it.p.w, it.p.w, it.p.w, 0.4, [0, 0, 0]), mat: 'glass', tint: '#ffffff' }],
+  opt: it => [{ kind: 'screen', z: 0, hw: it.p.w / 2, hh: it.p.w / 2, two: 1 }],
+  screen: 1,
+});
+
+part('bscube', {
+  n: L('Beamsplitter cube', 'Cubo divisor'),
+  fam: 'mirrors',
+  ord: 4,
+  kw: 'prisma prism beamsplitter divisor',
+  P: [
+    { k: 'a', n: L('Side', 'Lado'), u: 'mm', r: [10, 50, 1] },
+    { k: 'R', n: L('Reflection', 'Reflexión'), u: '%', r: [0, 100, 1] },
+    {
+      k: 'ang',
+      n: 'Diagonal',
+      o: [
+        [45, '45°'],
+        [135, '135°'],
+      ],
+      num: 1,
+    },
+  ],
+  d: { a: 25, R: 50, ang: 45 },
+  at: () => ['plat'],
+  off: it => T(0, it.p.a / 2, 0),
+  yaw: 1,
+  extra: it => [
+    {
+      geo: boxG('bs' + it.p.a, it.p.a, it.p.a, it.p.a, [0, 0, 0]),
+      mat: 'glass',
+      name: L(`${it.p.a} mm beamsplitter cube`, `Cubo divisor de ${it.p.a} mm`),
+    },
+    {
+      geo: geo('bsd' + it.p.a, () => new THREE.PlaneGeometry(it.p.a * Math.SQRT2, it.p.a)),
+      mat: 'glass',
+      m: RY(it.p.ang * D2R),
+      tint: '#ffb27a',
+    },
+  ],
+  opt: it => [{ kind: 'split', m: RY(it.p.ang * D2R), hw: it.p.a * 0.7, hh: it.p.a / 2, R: it.p.R / 100 }],
+});

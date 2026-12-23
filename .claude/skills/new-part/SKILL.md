@@ -97,6 +97,10 @@ Rules while writing it (see CLAUDE.md for the reasons):
   prints what it finds (nuts without room, screws through plastic or short of their
   nut). Hardware the assembly does not draw goes in `viewer_hardware` at the end of
   the part (`viewer/README.md`).
+- Workshop: add `workshop/parts/<part>.js` (what it fits in, what it offers, what it does
+  to light: `workshop/README.md`, *Adding a part*), then in `viewer/`
+  `node ../workshop/build.mjs <part> && node ../workshop/thumbs.mjs <part>`. Not for test
+  coupons or storage.
 - Multimaterial parts: zero-volume intersection between the STLs of each material.
 
 ## 5. Document
