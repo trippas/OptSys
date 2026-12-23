@@ -32,40 +32,50 @@ part('plate', {
   kid: 'lens', // comes with a lens
 });
 
-const qmStd = it => (it.p.std === '70bq' ? '70mm' : it.p.std);
 part('plateq', {
   n: L('Plate with receptor', 'Placa con receptor'),
   fam: 'plates',
   ord: 2,
-  kw: 'quick mount bayoneta bayonet',
-  std: p => (p.std === '70bq' ? '70mm' : p.std),
+  kw: 'quick mount',
   v: {
     std: [
       ['50mm', '50 mm, QM42L'],
       ['60mm', '60 mm, QM42'],
       ['70mm', '70 mm, QM42'],
       ['100mm', '100 mm, QM42'],
-      ['70bq', '70 mm, BQ42'],
     ],
   },
-  cat: {
-    ...each(['50mm', '60mm', '70mm', '100mm'], s => [
-      `plate_${s}_qm`,
-      {
-        scad: plateScad(s),
-        defs: { standard: s, lens_mount: 'qm', ...(s === '50mm' ? { qm: 'QM42L' } : {}) },
-        zc: 'plate_t/2',
-        info: { seat: 'qm_seat_z' },
-      },
-    ]),
-    plate_70mm_bq: { scad: plateScad('70mm'), defs: { standard: '70mm', lens_mount: 'bayonet' }, zc: 'plate_t/2' },
-  },
+  cat: each(['50mm', '60mm', '70mm', '100mm'], s => [
+    `plate_${s}_qm`,
+    {
+      scad: plateScad(s),
+      defs: { standard: s, lens_mount: 'qm', ...(s === '50mm' ? { qm: 'QM42L' } : {}) },
+      zc: 'plate_t/2',
+      info: { seat: 'qm_seat_z' },
+    },
+  ]),
   P: [],
   d: { std: '60mm' },
-  at: it => ['cage:' + qmStd(it)],
-  parts: it => [it.p.std === '70bq' ? 'plate_70mm_bq' : `plate_${it.p.std}_qm`],
-  sk: it =>
-    it.p.std === '70bq'
-      ? [seat(5, 'bq42', SEAT.bq)]
-      : [seat(info(`plate_${it.p.std}_qm`).seat - 5, it.p.std === '50mm' ? 'qm42l' : 'qm42', SEAT.qm)],
+  at: it => ['cage:' + it.p.std],
+  parts: it => [`plate_${it.p.std}_qm`],
+  sk: it => [seat(info(`plate_${it.p.std}_qm`).seat - 5, it.p.std === '50mm' ? 'qm42l' : 'qm42', SEAT.qm)],
+});
+
+// The groove of the bayonet does not fit in the 50 mm plate.
+const BQ_STD = ['60mm', '70mm', '100mm'];
+part('plateb', {
+  n: L('Plate with BQ42 bayonet', 'Placa con bayoneta BQ42'),
+  fam: 'plates',
+  ord: 2,
+  kw: 'quick mount bayoneta bayonet receptor',
+  v: { std: stdOpts(BQ_STD) },
+  cat: each(BQ_STD, s => [
+    `plate_${s}_bq`,
+    { scad: plateScad(s), defs: { standard: s, lens_mount: 'bayonet' }, zc: 'plate_t/2', info: { seat: 'bq_seat_z' } },
+  ]),
+  P: [],
+  d: { std: '70mm' },
+  at: it => ['cage:' + it.p.std],
+  parts: it => [`plate_${it.p.std}_bq`],
+  sk: it => [seat(info(`plate_${it.p.std}_bq`).seat - 5, 'bq42', SEAT.bq)],
 });

@@ -15,4 +15,5 @@ part('collar', {
   at: () => ['pst'],
   parts: () => ['collar'],
   yaw: 1,
+  low: 1, // starts at the bottom of the post, on its holder
 });

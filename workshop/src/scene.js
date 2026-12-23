@@ -1,5 +1,5 @@
 // The bench: 3D scene, part graph, sockets, and the drawing of each part.
-let S = { board: { w: 600, d: 450 }, collar: true, items: [], map: new Map(), rays: null }, // rays: options, in rays.js
+let S = { board: { w: 600, d: 450 }, collar: false, items: [], map: new Map(), rays: null }, // rays: options, in rays.js
   sel = null,
   seq = 1;
 // the page itself: {{english|español}} in its HTML

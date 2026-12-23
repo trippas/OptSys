@@ -47,13 +47,14 @@ part('pm', {
 | `sk` | sockets it offers: `{ k, kind, m, n }`, with `m` the place and `lin: [from, to]` if things slide along it |
 | `root` | how it stands on the bench by itself: `beam` or `head` at the height of the beam, `plat`, `post`, `rail`, `table` |
 | `post` | point where a post enters, or null |
+| `low` | on a post, it starts at the bottom, on the post holder |
 | `parts`, `pose` | exports it shows, and the places of each group (`grp`) |
 | `extra` | glass, mirrors and bought items drawn here: `{ geo, mat, m, name, tint, tex }`. `tex` is an engraving painted on a canvas: `{ k, w, h, draw }` |
 | `opt` | what it does to light: `src`, `thin`, `thick`, `mirror`, `split`, `filter`, `stop`, `screen`. A `thin` lens with `pp` has its principal planes and pupils in their real places (`parts/enlarger.js`) |
 | `spec` | `lensSpec` of a thick lens the part carries, to warn when its curve does not exist |
 | `bom` | bars and posts it adds to the bill of materials: `[[name, count]]` |
 
-Kinds of socket: `cage:<std>`, `end:<std>`, `port:<std>`, `pair:<std>`, `opm`, `rail`, `cartop`, `pst` (on a post), `ptop` (top of a post), `m6`, `plat`, `hrod`, `cyl15`, `lens`, `rms`, `l39`, `m39`, `m25`, `cmount`, `qm42`, `qm42l`, `bq42`, `qm39`.
+Kinds of socket: `cage:<std>`, `end:<std>`, `port:<std>`, `pair:<std>`, `opm`, `rail`, `cartop`, `pst` (on a post), `ptop` (top of a post), `m6`, `plat`, `hrod` (cross clamp, Ø6 rod; `hrod4`, `hrod8`... for the others), `cyl15`, `lens`, `rms`, `l39`, `m39`, `m25`, `cmount`, `qm42`, `qm42l`, `bq42`, `qm39`.
 
 Each export of `cat`:
 

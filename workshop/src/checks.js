@@ -148,7 +148,7 @@ const snap = () =>
   JSON.stringify({
     v: 1,
     board: S.board,
-    collar: S.collar,
+    collars: S.collar,
     ...(JSON.stringify(S.rays) === JSON.stringify(RAYS0) ? {} : { rays: S.rays }),
     items: S.items.map(({ _dep, ...i }) => i),
   });
@@ -157,11 +157,13 @@ let undo = [],
   cur = '';
 function restore(j) {
   const o = typeof j === 'string' ? JSON.parse(j) : j;
+  // setups saved when the 70 mm bayonet plate was a variant of `plateq`
+  for (const i of o?.items || []) if (i.t === 'plateq' && i.p?.std === '70bq') Object.assign(i, { t: 'plateb', p: { std: '70mm' } });
   if (!o || !Array.isArray(o.items) || !o.items.every(i => TYPES[i.t] && !TYPES[i.t].hidden && typeof i.id === 'string'))
     throw Error('format');
   const bd = JSON.stringify(S.board);
   S.board = { w: +o.board?.w || 600, d: +o.board?.d || 450 };
-  S.collar = o.collar !== false;
+  S.collar = o.collars === true; // older setups have `collar`, on without asking: ignored
   S.rays = rayOpts(o.rays);
   S.items = o.items.map(i => {
     const y = TYPES[i.t],

@@ -245,6 +245,8 @@ if (!only)
       APP.opts.rays = true;
       APP.sel(null);
       APP.EX[i][1]();
+      APP.S().collar = true; // off by default
+      APP.update();
       await settle();
       APP.update();
       return {

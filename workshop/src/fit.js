@@ -117,6 +117,7 @@ const hostFor = it => {
     carriage: ['rail', {}],
     collar: ['poste', {}],
     cross: ['poste', {}],
+    bar: ['cross', { d: k.d }],
     insert: ['cube', {}],
     objm: ['qma', { v: 'qma_m25' }],
     cam: ['qma', { v: 'bqa_cmount' }],
@@ -124,7 +125,7 @@ const hostFor = it => {
     nikkor: ['opm', { v: 'l39' }],
     nikold: ['opm', { v: 'l39' }],
     german: ['opm', { v: 'l39' }],
-    qma: ['plateq', { std: { qma: '60mm', qml: '50mm', bqa: '70bq' }[(k.v || '').slice(0, 3)] }],
+    qma: { qma: ['plateq', { std: '60mm' }], qml: ['plateq', { std: '50mm' }], bqa: ['plateb', {}] }[(k.v || '').slice(0, 3)],
     qm3: ['cube', {}],
   }[it.t];
 };
@@ -133,7 +134,12 @@ function autoAdd(t, p, where, quiet) {
   S.items.push(it);
   reindex();
   let ok = false;
-  const pl = places(it).filter(q => !q.swap || it.t === 'lens');
+  let pl = places(it).filter(q => !q.swap || it.t === 'lens');
+  const low = TYPES[t].low;
+  if (low && !where) {
+    const free = pl.filter(q => !kids(q.h.id).some(k => k.t === t)); // first the posts without one
+    if (free.length) pl = free;
+  }
   let q = where && pl.find(q => q.h.id === where.h && q.s.k === where.k);
   if (!q && sel) {
     q = pl.find(q => q.h === sel && !q.swap) || pl.find(q => rootOf(q.h) === rootOf(sel) && !q.swap);
@@ -143,7 +149,7 @@ function autoAdd(t, p, where, quiet) {
   if (!q && it.t === 'lens' && sel) q = pl.find(q => q.h === sel);
   if (q) {
     if (q.swap) removeItem(q.swap);
-    attach(it, q.h, q.s);
+    attach(it, q.h, q.s, low ? q.s.lin[0] : undefined);
     if (q.s.lin && TYPES[t].post) it.s = fit(it, q.h, q.s, snapPost(it, q.h, q.s, it.s));
     ok = true;
   } else if (rk) {
@@ -204,7 +210,7 @@ const KN = {
   plat: L('the platform or the rotation stage', 'la plataforma o la platina'),
   cyl15: L('the V clamp', 'el V clamp'),
   pst: L('a post', 'un post'),
-  hrod: L('a cross clamp', 'un cross clamp'),
+  hrod: L('a cross clamp for Ø6 rods', 'un cross clamp para barra de Ø6'),
   cartop: L('an XY carriage', 'un carro XY'),
   opm: L('an OPM32 rod', 'una barra OPM32'),
   rail: L('a 2020 rail', 'un riel 2020'),
@@ -216,13 +222,15 @@ const needs = it => {
     .map(
       k =>
         KN[k] ||
-        (k.startsWith('end')
-          ? L('the end of a 30 mm cage', 'la punta de una cage de 30 mm')
-          : k.startsWith('port')
-            ? L('the output of a cube, a 90° mirror or an adapter plate', 'la salida de un cubo, un espejo 90° o una adaptadora')
-            : k.startsWith('pair')
-              ? L('a bridge', 'un puente')
-              : L('a cage', 'una cage')),
+        (k.startsWith('hrod')
+          ? L(`a cross clamp for Ø${k.slice(4)} rods`, `un cross clamp para barra de Ø${k.slice(4)}`)
+          : k.startsWith('end')
+            ? L('the end of a 30 mm cage', 'la punta de una cage de 30 mm')
+            : k.startsWith('port')
+              ? L('the output of a cube, a 90° mirror or an adapter plate', 'la salida de un cubo, un espejo 90° o una adaptadora')
+              : k.startsWith('pair')
+                ? L('a bridge', 'un puente')
+                : L('a cage', 'una cage')),
     )
     .slice(0, 2)
     .join(L(' or ', ' o '));
