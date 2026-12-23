@@ -231,6 +231,23 @@ function trace() {
           if (lo.x * lo.x + lo.y * lo.y <= el.r * el.r) go(r.d, r.I);
           continue;
         }
+        if (el.kind === 'thin' && el.pp) {
+          // principal planes and pupils at their real places, z from the plane of the element
+          const [zi, zo, zp, rp] = ld.z < 0 ? el.pp.front : el.pp.back,
+            s = Math.sign(ld.z),
+            k = 1 / Math.abs(ld.z),
+            at = z => [lo.x + (ld.x / ld.z) * z, lo.y + (ld.y / ld.z) * z],
+            [px, py] = at(zp);
+          if (px * px + py * py > rp * rp) continue;
+          const [hx, hy] = at(zi),
+            ux = ld.x * k - hx / el.f,
+            uy = ld.y * k - hy / el.f,
+            Q = v3(hx - ux * zo * s, hy - uy * zo * s, 0).applyMatrix4(el.mt),
+            d = v3(ux, uy, s).normalize().transformDirection(el.mt);
+          push(P, Q, vis);
+          st.push({ o: Q.addScaledVector(d, 0.002), d, I: r.I, n: r.n + 1 });
+          continue;
+        }
         if (el.kind === 'thin') {
           const rr = lo.x * lo.x + lo.y * lo.y;
           if (rr > el.r * el.r) continue;

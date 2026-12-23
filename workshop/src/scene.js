@@ -475,6 +475,7 @@ function pieces(it) {
       name: e.name,
       tint: e.tint,
       glow: e.glow,
+      tex: e.tex,
       optic: 1,
       out: v3(0, 0, it.t === 'mirror' || it.t === 'kmirror' ? 44 : 12),
     });
@@ -485,6 +486,21 @@ function pieces(it) {
   return { o, miss };
 }
 const tintMat = (p, st) => {
+  if (p.tex) {
+    // engraving: { k, w, h, draw(ctx) } on a canvas of w x h pixels
+    const k = 'x' + p.tex.k + st;
+    if (MATS[k]) return MATS[k];
+    const c = document.createElement('canvas');
+    c.width = p.tex.w;
+    c.height = p.tex.h;
+    p.tex.draw(c.getContext('2d'));
+    const m = mat(p.mat, st).clone();
+    m.color = new THREE.Color('#ffffff');
+    m.map = new THREE.CanvasTexture(c);
+    m.map.colorSpace = THREE.SRGBColorSpace;
+    m.map.anisotropy = 8;
+    return (MATS[k] = m);
+  }
   if (!p.tint && !p.glow) return mat(p.mat, st);
   const k = 't' + p.mat + p.tint + p.glow + st;
   if (MATS[k]) return MATS[k];

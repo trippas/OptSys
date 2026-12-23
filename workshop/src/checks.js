@@ -44,8 +44,8 @@ function check() {
     }
   }
   for (const it of S.items) {
-    const L = it.t === 'lens' && lensSpec(it.p, lensD(it));
-    if (L && L.bad)
+    const spec = it.t === 'lens' ? lensSpec(it.p, lensD(it)) : TYPES[it.t].spec?.(it);
+    if (spec?.bad)
       P.push({
         t:
           `${itemName(it)}: ` +
