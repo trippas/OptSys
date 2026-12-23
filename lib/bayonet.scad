@@ -135,6 +135,35 @@ module bayonet_receptor_cut(s, seat_z, detent = 0.3, z_bottom = -1) {
     }
 }
 
+// Receptor on both faces of a plate: seats at z = z0 (back) and z = z1
+// (front), the same adapters on either side, or one on each. The back one is
+// turned by `turn`, so both grooves cover the same arcs: they share the end
+// stops and run into each other, with no floor between them. The flange
+// limits the push, and the roof of the lower groove (printed flat) is the
+// 45 deg ledge above it, not a bridge. z0 is the bed face: its notches get a
+// 45 deg relief (bed_relief, in 0.1 steps) against the elephant's foot.
+// Shortest seat to seat distance: each receptor keeps to its own groove
+// depth (with margin: two adapters pushed in to turn need about 0.5 less).
+function bayonet_double_min(s, detent) = 2 * bay_floor_depth(s, detent);
+module bayonet_receptor_cut_double(s, z0, z1, detent = 0.3, bed_relief = 0.3) {
+    rb = bay_rb(s); rg = bay_groove_r(s); fd = bay_floor_depth(s, detent);
+    a = bay_lug_a(s) + bay_turn(s) + 2 * bay_arc_deg(s);      // groove, as in bayonet_receptor_cut
+    assert(z1 - z0 >= bayonet_double_min(s, detent) - 1e-6,
+           str("Too thin for a bayonet on both faces: ", z1 - z0, " mm, needs ", bayonet_double_min(s, detent)));
+    bayonet_receptor_cut(s, z1, detent, z0 - 1);
+    translate([0, 0, z0 + z1]) rotate([180, 0, 0]) rotate(-bay_turn(s)) bayonet_receptor_cut(s, z1, detent, z0 - 1);
+    // the web left between the two groove floors
+    for (i = [0:bay_n(s) - 1]) rotate(i * 360 / bay_n(s) - bay_lug_a(s) / 2 - bay_arc_deg(s))
+        rotate_extrude(angle = a, convexity = 4)
+            translate([rb - 0.5, z0 + fd - 0.01]) square([rg - rb + 0.5, z1 - z0 - 2 * fd + 0.02]);
+    // relief of the back notches (centered at i * 360 / n seen from the front)
+    for (i = [0:bay_n(s) - 1], k = [0.1:0.1:bed_relief + 0.01]) {
+        w = bay_lug_a(s) + 2 * bay_arc_deg(s) + 2 * k / rg * 180 / PI;
+        rotate(i * 360 / bay_n(s) - w / 2) rotate_extrude(angle = w, convexity = 4)
+            translate([rb - 0.5, z0 - 1]) square([rg - rb + 0.5 + k, 1 + bed_relief + 0.1 - k]);
+    }
+}
+
 // Printed spring ring (TPU): a base ring that sits on the spigot under the
 // flange and a 45 deg conical lip that rests on the seat face. Seat frame:
 // seat face at z = 0, flange underside at z = bayonet_spring_h(...).

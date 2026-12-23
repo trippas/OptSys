@@ -13,6 +13,18 @@ Status: **requested by the owner (2026-12-21), implemented in `parts/cage_plates
 - **Rounded corners** (r 4, `corner_r`) around the closed seats: the largest whole radius that keeps the set screw nut 1.28 from the corner.
 - **One nut fit for OptSys:** `nut_fit()` in `lib/hardware.scad` (0.2). This plate was the first to use it; the other parts followed (2026-12-21).
 
+## Bayonet on both faces (owner, 2026-12-23)
+
+The owner asked for the BQ42 on both faces of the 10 mm plate, and agreed to have it always on plates without recesses, with no option for it. Not printed yet.
+
+- **It fits because the grooves join.** Each receptor is 4.8 deep, 9.6 of the 10 mm; the 0.4 skin left between them would not print well and is not needed: the flange limits the push, not the groove floor.
+- **The back receptor is turned by the lock angle (45°).** Seen from the front it turns the other way, so with that offset both grooves cover the same arcs and share the end stops. Each receptor keeps to its own 4.8, so both ledges are the tested one.
+- **Prints without supports:** the roof of the lower groove is the 45° ledge of the upper one. The back notches open on the bed, where the lugs have only 0.3 of clearance: they get a 0.3 relief at 45° against the elephant's foot.
+- **Two adapters at once:** 2.2 between the spigots, locked; 0.9 with both pushed in to turn.
+- **Not with recesses:** in the 7 mm web of the 100 mm plate two adapters overlap, and even one alone would find the ledges cut to less than half their contact. The front receptor stays as it was there, and in plates thinner than 9.6.
+- Same adapters and spring rings; groove Ø46.2 as before, so the walls to the clamps and to the post nut do not change.
+- Library: `bayonet_receptor_cut_double` and `bayonet_double_min` (`lib/bayonet.scad`). The OPM32 mount keeps its single receptor.
+
 ## Decisions while implementing
 
 - **`compliant` stays, as the default**: it is the printed and working version and what every preset uses.
@@ -25,5 +37,6 @@ Status: **requested by the owner (2026-12-21), implemented in `parts/cage_plates
 
 ## To test
 
+- Bayonet on both faces: the adapter goes in on the bed side without trimming; click, play and centering on the bed side against the top side, and two adapters at once.
 - The set screw nut in its slot, and whether the 1.3 mm outer wall holds when tightened.
 - `mixed`: putting the plate on and off the two lower rods with the clamp screws loose.

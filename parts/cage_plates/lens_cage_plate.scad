@@ -36,7 +36,7 @@ standard = "100mm"; // [100mm:100 mm - Ø8 rods at 85 mm (original), 70mm:70 mm 
 rod_mount = "compliant"; // [compliant:Compliant - four clamps, through:Through - four closed seats with set screws, mixed:Mixed - upper rods through\, lower rods compliant]
 
 /* [Lens mount] */
-// thread: lens + retaining ring (section below). qm: quick-mount receptor with lock screw; bayonet: push-and-turn receptor (BQ42, experimental) for lens adapters (parts/quick_mount)
+// thread: lens + retaining ring (section below). qm: quick-mount receptor with lock screw; bayonet: push-and-turn receptor (BQ42, experimental) for lens adapters (parts/quick_mount), on both faces when the plate has no recesses
 lens_mount = "thread"; // [thread:Lens + retaining ring thread, qm:QM quick-mount receptor (lock screw), bayonet:BQ bayonet receptor (push and turn)]
 // Depth of the detent pocket at the end of the turn (bayonet): the click. 0.5 = tested with parts/test_coupons/bayonet_test
 bq_detent = 0.5; // [0:0.05:0.8]
@@ -244,6 +244,7 @@ bq_on    = lens_mount == "bayonet";
 BQ       = bayonet_named(bq);
 bq_seat_z = z_ft;                                      // seat face: front recess floor or front face
 bq_spring_od = bayonet_spring_od(BQ, 0.6, 0.7);        // tested spring ring (0.6 preload, 0.7 base)
+bq_both  = bq_on && !any_recess && plate_t >= bayonet_double_min(BQ, bq_detent);   // receptor on both faces (no recesses)
 qm_on    = lens_mount == "qm";
 qm_bc    = qm_bore_clearance;
 qm_angle = qm_screw_side == "right" ? 0 : qm_screw_side == "top" ? 90 : qm_screw_side == "left" ? 180 : 270;
@@ -268,7 +269,10 @@ if (qm_on) echo(str("QM receptor ", qm, ": bore Ø", 2 * center_r, " (clearance 
                     qm_pocket ? str(", flange pocket Ø", 2 * qm_pocket_r, " x ", plate_t - qm_seat_z, " mm") : "",
                     ", spigot ", qm_seat_z - qm_l(qm) >= z_fb - 1e-6 ? str("ends ", qm_seat_z - qm_l(qm) - z_fb, " mm above the back floor") : str("sticks out ", z_fb - (qm_seat_z - qm_l(qm)), " mm past the back floor")));
 if (bq_on) echo(str("BQ receptor ", bq, ": bore Ø", 2 * bay_rb(BQ), ", groove Ø", 2 * center_r, ", detent ", bq_detent, ", seat face at z = ", bq_seat_z,
-                    ", groove floor at z = ", bq_seat_z - bay_floor_depth(BQ, bq_detent), "; adapter flange ", bay_gap(BQ), " mm above the seat on a TPU spring ring (Ø", bq_spring_od, ")"));
+                    bq_both ? " and 0 (both faces, same adapters)" : str(" (front face only), groove floor at z = ", bq_seat_z - bay_floor_depth(BQ, bq_detent)),
+                    "; adapter flange ", bay_gap(BQ), " mm above the seat on a TPU spring ring (Ø", bq_spring_od, ")"));
+if (bq_both) echo(str("Two adapters at once, one per face: ", plate_t - 2 * (bay_spigot_l(BQ) - bay_gap(BQ)), " mm between the spigots when locked"));
+if (bq_on && !bq_both) echo(str("Note: bayonet on the front face only (both faces need no recesses and plate_t >= ", bayonet_double_min(BQ, bq_detent), ")"));
 if (qm_on && abs(qm_zs - plate_t / 2) > 0.01)
     echo(str("Note: the ", qm, " lock screw is ", plate_t / 2 - qm_zs, " mm off the plate center (seat face on the front recess floor at z = ", z_ft,
              "). Centered with ", qm == "QM42L" ? "plate_t = 10 and no front recess" : str("plate_t = ", 2 * (qm_screw_depth(qm) + recess_depth), " (1.5 mm recesses)")));
@@ -514,6 +518,7 @@ module central_cuts() {
             translate([0, 0, plate_t - 0.4]) cylinder(r1 = qm_pocket_r, r2 = qm_pocket_r + 0.4 + 2 * eps, h = 0.4 + eps);
         }
     }
+    else if (bq_both) bayonet_receptor_cut_double(BQ, 0, plate_t, bq_detent);
     else if (bq_on) bayonet_receptor_cut(BQ, bq_seat_z, bq_detent, -1);
     else lens_cuts();
 
@@ -545,7 +550,7 @@ qm_notes    = [str(qm, " receptor: bore Ø", fmt2(2 * center_r), " (clearance ",
                str("Lock screw ", qm_screw(qm), " x ", ceil(qm_screw_len(qm, edge_dist(qm_angle)) / 2) * 2, " (", qm_screw_side, "), hole Ø", fmt2(qm_screw_hole_d)),
                str("Nut ", fmt1(nut_depth), " mm from the edge, seat at z ", fmt1(qm_seat_z))];
 bq_notes    = [str(bq, " bayonet receptor: bore Ø", fmt2(2 * bay_rb(BQ)), ", groove Ø", fmt1(2 * center_r)),
-               str("Detent ", fmt2(bq_detent), ", seat at z ", fmt1(bq_seat_z), ", turn ", bay_turn(BQ), " deg clockwise"),
+               str("Detent ", fmt2(bq_detent), ", seat at z ", fmt1(bq_seat_z), bq_both ? " and 0 (both faces)" : "", ", turn ", bay_turn(BQ), " deg clockwise"),
                str("Spring ring Ø", fmt1(bq_spring_od), ", flange ", fmt1(bay_gap(BQ)), " above the seat")];
 thread_notes = [str("Thread M", thread_d, "x", thread_pitch, ", length ", fmt1(thread_len), " mm"),
                 str("Clearance ", fmt2(thread_clearance), " radial + ", fmt2(thread_z_clearance), " axial"),
@@ -595,11 +600,15 @@ else {
     if (show_rods) for (q = closed_quads) %half_section(section) translate([rod_c * q[0], rod_c * q[1], screw_z]) rotate([0, 90 * q[0], 0])
         translate([0, 0, rod_d / 2]) cylinder(d = screw_d(rod_screw), h = grub_len, $fn = 24);
     if (show_rods && qm_on) %half_section(section) translate([0, 0, qm_seat_z]) qm_spigot_flange(qm);
-    if (show_rods && bq_on) %half_section(section) translate([0, 0, bq_seat_z + bay_gap(BQ)]) {
-        translate([0, 0, -bay_spigot_l(BQ)]) cylinder(r = bay_R(BQ), h = bay_spigot_l(BQ));
-        cylinder(d = bq_flange_d(bq), h = bq_flange_t(bq));
-        bayonet_lugs(BQ);
-    }
+    if (show_rods && bq_on) %half_section(section) bq_ghost();
+    if (show_rods && bq_both) %half_section(section) translate([0, 0, plate_t]) rotate([180, 0, 0]) rotate(-bay_turn(BQ)) bq_ghost();
+}
+
+// BQ adapter outline, locked on the front seat
+module bq_ghost() translate([0, 0, bq_seat_z + bay_gap(BQ)]) {
+    translate([0, 0, -bay_spigot_l(BQ)]) cylinder(r = bay_R(BQ), h = bay_spigot_l(BQ));
+    cylinder(d = bq_flange_d(bq), h = bq_flange_t(bq));
+    bayonet_lugs(BQ);
 }
 
 // Hardware the assembly does not draw in full, for the part viewer (lib/hardware.scad)
