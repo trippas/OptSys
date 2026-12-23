@@ -76,6 +76,49 @@ await page.evaluate(() => {
     }
     return bad;
   };
+  // the nut of each printed knob, in its pocket? (if not, the knob is out of place on its screw)
+  window.knobsOff = it => {
+    const o = APP.pieces(it).o,
+      bad = [];
+    o.forEach((k, i) => {
+      if (!k.knob) return;
+      const nut = o[i - 1],
+        P = nut.geo.attributes.position,
+        inv = k.m.clone().invert().multiply(nut.m);
+      nut.geo.computeBoundingBox();
+      const c = nut.geo.boundingBox.getCenter(new THREE.Vector3());
+      let n = 0;
+      for (let j = 0; j < P.count; j++) {
+        ray.origin.fromBufferAttribute(P, j).sub(c).multiplyScalar(0.97).add(c).applyMatrix4(inv);
+        if (
+          DIRS.filter(d => {
+            ray.direction.copy(d);
+            return APP.bvh(k.geo).raycast(ray, THREE.DoubleSide).length % 2;
+          }).length > 1
+        )
+          n++;
+      }
+      const box = b => new THREE.Box3().setFromBufferAttribute(b.geo.attributes.position).applyMatrix4(b.m);
+      if (!box(k).expandByScalar(0.3).containsBox(box(nut))) bad.push(`${k.name}: its nut is outside`);
+      if (n > P.count * 0.05) bad.push(`${k.name}: ${n} of ${P.count} points of its nut are in the plastic`);
+    });
+    return bad;
+  };
+  // collars the page puts on the posts: upright, and around the post
+  window.collarsOff = () => {
+    const S = APP.solids(),
+      box = s => new THREE.Box3().setFromBufferAttribute(s.geo.attributes.position).applyMatrix4(s.m),
+      size = new THREE.Vector3();
+    const list = S.filter(s => s.geo === APP.PARTS.collar[0].geo);
+    const bad = list.filter(s => {
+      const b = box(s);
+      return (
+        Math.abs(b.getSize(size).y - 10) > 0.1 ||
+        !S.some(q => q.post && q !== s && q.geo !== s.geo && Math.abs(box(q).max.y - b.min.y) < 0.1)
+      );
+    });
+    return { n: list.length, bad: bad.length };
+  };
 });
 
 // ---- every variant: it finds its place in the first example, and gets its image
@@ -91,6 +134,7 @@ for (const [t, p, key] of list) {
       const it = APP.autoAdd(t, p);
       await settle();
       if (!it) return { err: 'no place for it' };
+      const off = knobsOff(it);
       const said = APP.check().map(q => q.t),
         s = APP.snap();
       APP.restore(s);
@@ -114,7 +158,7 @@ for (const [t, p, key] of list) {
       x.imageSmoothingQuality = 'high';
       x.drawImage(g.domElement, 0, 0, 280, 210);
       APP.inspEnd();
-      return { said, same, img: k.toDataURL('image/webp', 0.86), ids: APP.TYPES[t].parts?.(it) || [] };
+      return { off, said, same, img: k.toDataURL('image/webp', 0.86), ids: APP.TYPES[t].parts?.(it) || [] };
     },
     [t, p],
   );
@@ -123,6 +167,7 @@ for (const [t, p, key] of list) {
     continue;
   }
   thumbs[key] = r.img;
+  for (const b of r.off) fail(key, b);
   if (!r.same) fail(key, 'is not saved and loaded the same');
   for (const id of r.ids)
     if (!checked.has(id)) {
@@ -146,9 +191,11 @@ if (!only)
       return {
         n: APP.EX[i][0],
         said: APP.check().map(q => q.t),
+        collars: collarsOff(),
         lit: APP.S().items.filter(q => APP.TYPES[q.t].screen && APP.spot(q)).length,
       };
     }, i);
+    if (r.collars.bad || !r.collars.n) fail(`example "${r.n}"`, `${r.collars.bad} of ${r.collars.n} post collars out of place`);
     if (r.said.length || !r.lit) fail(`example "${r.n}"`, r.said.join('; ') || 'no light on its screens');
     else console.log('ok   ', `example "${r.n}"`);
   }
