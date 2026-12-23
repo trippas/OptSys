@@ -444,7 +444,8 @@ function pieces(it) {
     for (const h of hardware(CAT[id].hw))
       for (const m of y.pose ? y.pose(it, h.grp) : [new M4()]) {
         let g = h.geo,
-          mt = h.mat;
+          mt = h.mat,
+          M = mul(m, h.m);
         if (h.knob) {
           const K = loadPart(h.knob);
           if (!K) {
@@ -452,12 +453,13 @@ function pieces(it) {
             continue;
           }
           g = K[0].geo;
-          mt = 'second'; // knob
+          M = mul(M, K[0].m);
+          mt = 'second';
         }
         o.push({
           geo: g,
           mat: mt,
-          m: mul(m, h.m),
+          m: M,
           hw: !h.knob,
           knob: h.knob,
           name: h.name,
@@ -621,7 +623,7 @@ function build() {
       if (!K) miss = true;
       else if (P.p.y - b - hh > 11.5 && !kids(own.id).some(k => k.sk === 'post' && k.s < hh + 18)) {
         const m = T(x, b + hh, z);
-        put(K[0].geo, 'third', m, 1);
+        put(K[0].geo, 'third', mul(m, K[0].m), 1);
         if (opts.hw) for (const h of hardware(CAT.collar.hw)) put(h.geo, h.mat, mul(m, h.m));
       }
     }

@@ -30,6 +30,7 @@ window.APP = {
   pieces,
   world,
   sockets,
+  solids: () => solids,
   autoAdd,
   update,
   snap,
