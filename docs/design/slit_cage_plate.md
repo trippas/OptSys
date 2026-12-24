@@ -1,6 +1,6 @@
 # Design: adjustable slit plate, 30 mm (`slit_cage_plate`)
 
-Status: **flexure variant and design note agreed with the owner (2026-12-23), not implemented, not printed.** The mechanism was modelled and stress tested in 3D Builds before this note; the numbers below come from that model. It is a study, not a source file: the part is written from scratch in OpenSCAD with the `lib/` modules. Values marked "≈" are estimates to confirm with the coupon.
+Status: **agreed with the owner (2026-12-23), implemented in `parts/cage_plates/slit_cage_plate.scad` (README `parts/cage_plates/slit_cage_plate.md`), not printed.** Read "Found while implementing" at the end: it overrides the geometry below where they differ. The mechanism was modelled and stress tested in 3D Builds before this note; the numbers below come from that model. It is a study, not a source file: the part is written from scratch in OpenSCAD with the `lib/` modules. Values marked "≈" are estimates to confirm with the coupon.
 
 A 30 mm cage plate with a **vertical slit, 10 mm high, that opens symmetrically from 0 to 1 mm** with one knob. Two jaws hang from printed flexures; a wedge pushes them apart. It is the first OptSys part that moves on flexures, and the trial for a later fine XY plate. It shares the rod grip and post mount of the 30 mm series ([small lens plates](lens_cage_plate_small.md), [XY plate](xy_cage_plate.md)).
 
@@ -131,3 +131,25 @@ Output (`part`: assembly, plate, wedge, cover; `opening`, view only; `section`; 
 - Slit turned 90° (horizontal).
 - A scale on the knob, once the zero is repeatable.
 - Fine flexure XY plate with the same blades.
+
+## Found while implementing
+
+2026-12-23. The mechanism, the flexures (0.8 × 17.8 at x 9.4 and 17.6), the wedge, the pins, the screw and the spring lengths are the ones above. What changed, and why:
+
+- **Real cutter blades end in a slant.** Three segments of a 9 mm blade are a parallelogram, cut at 60° (`steel_angle`), not a rectangle. With the slant running up, the spine hits the wedge, so it **runs down** from the edge to the spine: the two blades make an upside-down V. Three consequences:
+  - The cut end must still cover the slit where the jaw starts (x 1.2), or light passes through two small triangles at the top corners of the window. The edges go from **y 6.0 to −9.0**.
+  - The tips then stand 0.3 above the jaws, inside the reach of the wedge: the wedge has a **notch** over them (0.7 high, from z 6.9 up). Backed off too far, it stops on the jaws, 0.5 below zero, and not on the steel.
+  - The spines reach y −14.2: the plate has room for them above z 6.72, and the narrow band of the cover is 21 wide to close it.
+- **Slots beside the blades: 1.3** (0.8 left at full opening), instead of 0.8 and 0.3. The island is 4.8 wide (x 11.1 to 15.9) and the jaw pad ends at x 7.7.
+- **Rod bores: 1.53 of wall**, all four. The pocket ends at y ±10.4; the bridge is 2.3 thick (7.4 to 9.7) with 0.7 over it. Only the cover recess, 2 deep, comes closer: 1.03.
+- **Jaw pad from y −7.7 to 5.7**, magnets at y −5.1 and 2.5. This makes room for the cover nut, 1.42 from the post nut.
+- **Spring seats open toward the front** (U, Ø5.1): the spring goes in sideways, and there is no roof to print. 1.4 deep in the top edge, 3.65 in the wedge.
+- **Hard stop at 1.12 of opening** (0.42 % strain): the wedge channel ends 0.3 past full travel.
+- **Cover nut** from the bed face with `nut_fit_bed()`, its roof at z 4.32 with the two bridging layers. The wedge nut stays in a flat slot: corner first leaves 0.4 under it.
+- **Knob:** it stays Ø12. It stands 1.8 past the back face (z = 0, not the front), but above the top edge, so a 44 mm plate beside it clears it.
+- **Fits, still untested:** pin bores Ø2.1 (small vertical holes print undersized; 0.15 of play would let the pins out toward the wedge) and 0.15 on each side of the cover.
+- **Fillets of 0.3** at the blade roots.
+
+Beam model of this geometry (2D, PETG-CF at the modulus that gives the 2.2 N above): 2.1 N at the pin for 0.5 mm, 0.39 % peak strain, the slit **0.05 wider at the top** than at the bottom at full opening (0.06 with friction 0.3 on the ramps), and an opening about 5 % smaller than twice the travel of a pin. A thicker bridge would lower it (0.04 with 2.6), at the cost of the wall to the rod bores.
+
+Still open, for the print: the force and the return of the flexures, the zero without preload, the light with the slit closed, and the fits of the pins, the magnets and the cover.
