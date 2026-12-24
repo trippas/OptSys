@@ -589,7 +589,12 @@ const tintMat = (p, st) => {
 };
 
 // The screw of a post holder: M4 x 16 in the printed Ø16 thumbscrew, its tip on the Ø10 post
-const postScrew = hh => hardware([{ k: 'kcap', d: 4, l: 16, e: 16, p: [0, hh - 12, 21], u: [0, 0, -1] }]);
+const postScrew = hh =>
+  hardware([{ k: 'kcap', d: 4, l: 16, e: 16, p: [0, hh - 12, 21], u: [0, 0, -1] }]).map(h => {
+    if (!h.knob) return h;
+    const K = loadPart(h.knob)?.[0]; // its own matrix puts the head of the screw and the nut in their pockets
+    return { ...h, geo: K?.geo, mat: 'second', m: K ? mul(h.m, K.m) : h.m };
+  });
 // [geometry (none while it loads), material, { m, name, top }, hardware]
 const postGeo = (L, hh) => [
   [
@@ -628,7 +633,7 @@ const postGeo = (L, hh) => [
     'aluminium',
     { m: new M4() },
   ],
-  ...postScrew(hh).map(h => [h.knob ? loadPart(h.knob)?.[0].geo : h.geo, h.knob ? 'second' : h.mat, h, 1]),
+  ...postScrew(hh).map(h => [h.geo, h.mat, h, 1]),
 ];
 
 // ---- drawing ----------------------------------------
