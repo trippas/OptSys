@@ -4,6 +4,7 @@ function sceneOf(f, b) {
   S.collar = false;
   S.items = [];
   sel = null;
+  many = [];
   seq = 1;
   reindex();
   const add = (t, p, h, sk, s, o = {}) => {

@@ -177,7 +177,13 @@ function restore(j) {
   reindex();
   S.items = S.items.filter(i => !i.par || S.map.has(i.par));
   reindex();
+  tidyGroups();
   sel = (sel && S.map.get(sel.id)) || null;
+  if (!sel) {
+    const u = units(picked());
+    many = u.length > 1 ? u.map(i => i.id) : [];
+    if (u.length === 1) sel = u[0];
+  }
   if (bd !== JSON.stringify(S.board) || !gBoard.children.length) board();
   lastProb = [];
   update();
@@ -185,6 +191,7 @@ function restore(j) {
   rayPanel();
 }
 function commit() {
+  tidyGroups();
   const s = snap();
   if (s === cur) return;
   undo.push(cur);
@@ -211,6 +218,7 @@ const btns = () => {
   $('#redo').disabled = !redo.length;
 };
 const load0 = j => {
+  many = [];
   restore(j);
   sel = null;
   cur = snap();

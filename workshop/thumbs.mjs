@@ -512,6 +512,247 @@ if (!only) {
   for (const b of bad) fail('screen in view,', b);
   if (!bad.length) console.log('ok    screen in view');
 }
+// ---- several parts chosen or grouped move and turn as one
+if (!only) {
+  await page.evaluate(() => {
+    const A = APP;
+    window.B = {
+      out: [],
+      must: (n, ok, said = '') => ok || B.out.push(`${n} ${said}`),
+      of: (t, n = 0) => A.S().items.filter(i => i.t === t)[n],
+      // where the parts are seen from the first of them: the same after moving them together
+      seen: l => {
+        const o = A.world(l[0]).clone().invert();
+        return l.flatMap(i => o.clone().multiply(A.world(i)).elements);
+      },
+      same: (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-3),
+      offHole: () => A.check().filter(p => p.fix).length,
+      groups: () => A.S().items.map(i => i.g || '-').join(''),
+      key: (key, o) => document.querySelector('#cv').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...o })),
+      set: (id, v) => {
+        const e = document.querySelector('#' + id);
+        e.value = v;
+        for (const n of ['input', 'change']) e.dispatchEvent(new Event(n, { bubbles: true }));
+      },
+      // a point of the page over a part, where nothing hides it
+      at: it => {
+        const r = document.querySelector('#cv').getBoundingClientRect(),
+          ray = new THREE.Raycaster(),
+          all = A.solids().map(s => {
+            const m = new THREE.Mesh(s.geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+            m.matrixAutoUpdate = false;
+            m.matrixWorld.copy(s.m);
+            m.userData.it = s.it;
+            return m;
+          });
+        for (let y = -0.8; y < 0.9; y += 0.01)
+          for (let x = -0.95; x < 0.4; x += 0.01) {
+            ray.setFromCamera(new THREE.Vector2(x, y), A.cam);
+            ray.firstHitOnly = true;
+            if (ray.intersectObjects(all, false)[0]?.object.userData.it === it)
+              return [r.left + ((x + 1) / 2) * r.width, r.top + ((1 - y) / 2) * r.height];
+          }
+      },
+    };
+    A.EX[0][1]();
+    A.opts.rays = false;
+    A.update();
+  });
+  await page.evaluate('settle()');
+  // on the bench, with the keys and the panel
+  await page.evaluate(() => {
+    const A = APP,
+      all = A.S().items.filter(i => !i.par);
+    B.must('example, roots', all.length > 2, all.length);
+    A.choose(all);
+    A.act('group');
+    B.must('grouped', all.every(i => i.g && i.g === all[0].g));
+    const was = B.seen(all),
+      x = all[0].x;
+    B.key('ArrowRight');
+    B.must('arrow', B.same(was, B.seen(all)) && Math.abs(all[0].x - x - 25) < 1e-6, all[0].x - x);
+    B.must('arrow, holes', !B.offHole());
+    B.key('ArrowLeft');
+    const p0 = all.map(i => [i.x, i.z, i.r]);
+    for (let i = 1; i < 5; i++) {
+      B.key('r');
+      B.must(`turned ${i * 90}`, B.same(was, B.seen(all)));
+    }
+    B.must('four turns end where they began', all.every((i, k) => Math.hypot(i.x - p0[k][0], i.z - p0[k][1]) < 1e-3 && (i.r - p0[k][2]) % 360 === 0));
+    const r = all[0].r;
+    for (const a of [r + 37, r + 90, r]) {
+      B.set('gr', a);
+      B.must(`angle ${a}`, B.same(was, B.seen(all)) && Math.abs(all[0].r - a) % 360 < 1e-6, all[0].r);
+    }
+    B.must('angle, holes', !B.offHole());
+    B.set('gx', 10);
+    B.must('X', B.same(was, B.seen(all)) && Math.abs(+document.querySelector('#gx').value - 10) < 0.01);
+    // saved, copied, undone, taken apart
+    const s = A.snap(),
+      n = A.S().items.length;
+    A.restore(s);
+    B.must('saved and loaded', A.snap() === s && A.picked().length === all.length);
+    A.act('dup');
+    const now = A.picked();
+    B.must('copy', now.length === all.length && now[0].g && now[0].g !== B.of('cage').g && A.S().items.length === 2 * n && B.same(was, B.seen(now)));
+    A.act('del');
+    B.must('copy removed', A.S().items.length === n && !A.picked().length);
+    A.choose(A.S().items.filter(i => i.g));
+    A.act('group');
+    B.must('ungrouped', !A.S().items.some(i => i.g));
+    // on the rods: together, without going through what is between
+    A.EX[0][1]();
+    A.update();
+    const c = A.mk('cage', { std: '30mm', L: 200 }, { x: 0, y: 110, z: 100, r: 90, _had: 1 }),
+      on = [20, 50, 120].map(s => A.mk('plate', { std: '30mm' }, { par: c.id, sk: 'eje', s }));
+    A.S().items = [c, ...on];
+    A.restore(A.snap());
+    const [, p, q, wall] = A.S().items;
+    A.choose([p, q]);
+    A.act('group');
+    B.set('gs', 45);
+    B.must('on the rods', q.s - p.s === 30 && p.s === 45, `${p.s} ${q.s}`);
+    B.set('gs', 88);
+    B.must('on the rods, stopped by a plate', q.s - p.s === 30 && q.s !== wall.s && Math.abs(wall.s - q.s) > 5 && Math.abs(wall.s - p.s) > 5, `${p.s} ${q.s}`);
+    A.act('rot');
+    B.must('turned on the rods', p.a === 90 && q.a === 90);
+    // taken off the rods, one leaves the group, and the other is no group
+    A.sel(p);
+    A.act('del');
+    B.must('one left is no group', !A.S().items.some(i => i.g));
+  });
+  // with the mouse
+  await page.evaluate(() => {
+    APP.EX[0][1]();
+    APP.sel(null);
+    APP.update();
+    APP.fitView(new THREE.Vector3(-0.2, 1, 0.6).normalize());
+    APP.cam.updateMatrixWorld();
+  });
+  await page.evaluate('settle()');
+  const roots = await page.evaluate(() => APP.S().items.filter(i => !i.par).slice(0, 2).map(i => i.id)),
+    at = await page.evaluate(ids => ids.map(id => B.at(APP.S().map.get(id))), roots);
+  if (at.some(p => !p)) fail('groups,', 'a part is not in view');
+  else {
+    const say = f => page.evaluate(f, roots);
+    await page.mouse.click(...at[0]);
+    await page.keyboard.down('Control');
+    await page.mouse.click(...at[1]);
+    await page.keyboard.up('Control');
+    await say(ids => {
+      B.must('Ctrl + click', APP.picked().map(i => i.id).sort().join() === [...ids].sort().join(), APP.picked().length);
+      B.key('g');
+      APP.choose([]);
+    });
+    await page.mouse.click(...at[0]);
+    await say(() => {
+      B.must('a click takes the group', APP.picked().length === 2);
+      B.was = APP.picked().map(i => [i.x, i.z]);
+      B.rel = B.seen(APP.picked());
+    });
+    const drag = async () => {
+      await page.mouse.move(...at[0]);
+      await page.mouse.down();
+      await page.mouse.move(at[0][0] + 30, at[0][1] + 20, { steps: 3 });
+      await page.mouse.move(at[0][0] + 60, at[0][1] + 40, { steps: 3 });
+    };
+    await drag();
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    await say(() => B.must('Escape leaves it where it was', APP.picked().every((i, k) => i.x === B.was[k][0] && i.z === B.was[k][1])));
+    await drag();
+    await page.mouse.up();
+    await say(() => {
+      const now = APP.picked();
+      B.must('dragged', now.length === 2 && now[0].x !== B.was[0][0] && B.same(B.rel, B.seen(now)));
+      B.must('dragged, holes', !B.offHole());
+      document.querySelector('#undo').click();
+      B.must('one undo', APP.picked().every((i, k) => i.x === B.was[k][0] && i.z === B.was[k][1]));
+    });
+    await page.mouse.click(...at[0]);
+    await say(ids => B.must('a second click takes the part', APP.sel()?.id === ids[0]));
+  }
+  const bad = await page.evaluate('B.out');
+  for (const b of bad) fail('groups,', b);
+  if (!bad.length) console.log('ok    groups');
+}
+// ---- without perspective: a distance looks the same anywhere, and the mouse moves things by what it shows
+if (!only) {
+  const bad = await page.evaluate(async () => {
+    const A = APP,
+      out = [],
+      must = (n, ok, said = '') => ok || out.push(`${n} ${said}`),
+      el = q => document.querySelector(q),
+      seen = (...p) => {
+        const r = el('#cv').getBoundingClientRect(),
+          q = new THREE.Vector3(...p).project(A.cam);
+        return [((q.x + 1) / 2) * r.width, ((1 - q.y) / 2) * r.height];
+      },
+      far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
+      off = () => far(seen(-100, 0, 0), seen(100, 0, 0)) - far(seen(-100, 150, 0), seen(100, 150, 0));
+    A.EX[0][1]();
+    A.sel(null);
+    A.update();
+    await settle();
+    el('[data-v=top]').click();
+    must('with perspective, what is high looks larger', off() < -5, off());
+    const was = far(seen(-100, 0, 0), seen(100, 0, 0));
+    el('#persp').click();
+    must('without it, it does not', Math.abs(off()) < 1e-3, off());
+    must('the button shows it', el('#persp').getAttribute('aria-pressed') === 'false');
+    const now = far(seen(-100, 0, 0), seen(100, 0, 0));
+    must('the view keeps its size', Math.abs(now / was - 1) < 0.25, now / was);
+    for (const v of ['top', 'front', 'iso']) {
+      el(`[data-v=${v}]`).click();
+      const out = A.solids().filter(s => {
+        const c = new THREE.Box3().setFromBufferAttribute(s.geo.attributes.position).applyMatrix4(s.m).getCenter(new THREE.Vector3()).project(A.cam);
+        return Math.max(Math.abs(c.x), Math.abs(c.y)) > 1;
+      });
+      must(`${v}, all in view`, !out.length, out.length);
+    }
+    el('[data-v=front]').click();
+    must('the front is exact', Math.abs(seen(0, 0, -100)[1] - seen(0, 0, 100)[1]) < 1e-3);
+    // a part seen on its own, and back
+    const eye = A.cam;
+    A.inspect(A.S().items[0]);
+    must('one part, with perspective', A.cam.isPerspectiveCamera);
+    A.inspEnd();
+    must('back without it', A.cam === eye);
+    // a part alone on the bench, to drag it
+    A.S().items = [A.mk('src', {}, { x: 12.5, y: 110, z: 12.5, _had: 1 })];
+    A.restore(A.snap());
+    A.sel(null);
+    return out;
+  });
+  for (const v of ['top', 'front']) {
+    // 100 mm on the page are 100 mm on the bench, for a part that is 110 mm above it
+    const m = await page.evaluate(v => {
+      const it = APP.S().items[0],
+        r = document.querySelector('#cv').getBoundingClientRect(),
+        at = dx => {
+          const q = new THREE.Vector3(it.x + dx, it.y, it.z).project(APP.cam);
+          return [r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height];
+        };
+      it.x = 12.5;
+      APP.update();
+      document.querySelector(`[data-v=${v}]`).click();
+      APP.cam.zoom /= 6; // room to move it
+      APP.cam.updateProjectionMatrix();
+      return [at(0), at(100), it.z];
+    }, v);
+    await page.mouse.move(...m[0]);
+    await page.mouse.down();
+    await page.mouse.move((m[0][0] + m[1][0]) / 2, m[1][1], { steps: 3 });
+    await page.mouse.move(...m[1], { steps: 3 });
+    await page.mouse.up();
+    const p = await page.evaluate(() => [APP.S().items[0].x, APP.S().items[0].z]);
+    if (Math.abs(p[0] - 112.5) > 1e-6 || Math.abs(p[1] - m[2]) > 1e-6) bad.push(`${v}, dragged 100 mm: it is at ${p}`);
+  }
+  await page.evaluate(() => document.querySelector('#persp').click());
+  if (!(await page.evaluate('APP.cam.isPerspectiveCamera'))) bad.push('it does not come back');
+  for (const b of bad) fail('perspective,', b);
+  if (!bad.length) console.log('ok    perspective');
+}
 fs.writeFileSync(out, JSON.stringify(thumbs));
 await browser.close();
 server.close();

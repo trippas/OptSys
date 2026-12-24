@@ -8,6 +8,17 @@ Drag parts from the gallery to an M6 bench: they snap on rods, posts, threads an
 
 To look at one part right after writing it, use the [part viewer](../viewer/README.md). The workshop is for putting many together.
 
+## Groups and precise positions
+
+*Ctrl* + click, or *Add more* in the panel, selects several parts; *Group* (G) keeps them together, also in saved setups. A click on a grouped part takes the whole group, and a second click takes that part alone, to adjust it.
+
+- **On the bench**, whole assemblies move and turn: a part on a cage stands for all that is connected to it. Dragging goes in steps of 25 mm, so posts stay over their holes (*Alt*: 1 mm). *Turn 90°* (R) turns the group about a hole or the middle of four; the angle in the panel turns it about its centre, and then moves it so that a post is over a hole.
+- **On the same rods, or the same post**, the parts slide together, to where all of them fit.
+
+A part that is moved to another place leaves its group.
+
+*Perspective* (P) turns the perspective off: distances look the same near and far, so *Top* and *Front* serve to line things up. Seen from the front, dragging moves things only across the view.
+
 ## Where everything comes from
 
 Nothing is exported by hand. `build.mjs` runs each `.scad` through the engine of the viewer (`viewer/src/core.js`, `engine.js`) and takes the bodies **and the hardware** from its assembly. A change to a part reaches the workshop when it is merged. What the viewer shows for a part is what the workshop gets, so missing hardware is fixed in the `.scad` (see *Where the hardware comes from* in the viewer's README).
@@ -84,7 +95,7 @@ node ../workshop/build.mjs iris       # only some exports
 node ../workshop/thumbs.mjs iris      # test some parts and redraw their images
 ```
 
-The first full build takes some minutes; afterwards only what changed is exported again. `thumbs.mjs` places every variant, checks that it is saved and loaded the same, that no nut has plastic inside, that every part with a post nut sits on a post, and that the examples have light and no problems. GitHub Actions does all of it on every pull request that touches a part, and publishes it with the viewer.
+The first full build takes some minutes; afterwards only what changed is exported again. `thumbs.mjs` places every variant, checks that it is saved and loaded the same, that no nut has plastic inside, that every part with a post nut sits on a post, that groups move as one, that the view without perspective keeps distances, and that the examples have light and no problems. GitHub Actions does all of it on every pull request that touches a part, and publishes it with the viewer.
 
 | File | What it does |
 |---|---|
@@ -93,6 +104,7 @@ The first full build takes some minutes; afterwards only what changed is exporte
 | `src/scene.js` | 3D scene, part graph, posts, drawing |
 | `src/rays.js` | ray tracing, its options, spots and focus |
 | `src/checks.js` | checks, bill of materials, undo, saving |
+| `src/group.js` | several parts at once: choosing, moving, turning, copying |
 | `src/fit.js`, `src/drag.js` | which part goes where, dragging |
 | `src/ui.js`, `src/page.html` | gallery, properties, dialogs |
 | `src/examples.js`, `src/boot.js` | example setups, start |
