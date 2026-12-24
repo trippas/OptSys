@@ -13,7 +13,7 @@ function places(it) {
     for (const s of sockets(h)) {
       if (!compat(it, s.kind)) continue;
       if (occupied(h, s) && !kids(h.id).some(k => k === it && k.sk === s.k)) {
-        if (it.t === 'lens' && s.kind === 'lens') o.push({ h, s, swap: kids(h.id).find(k => k.sk === s.k) });
+        if (TYPES[it.t].swap && s.kind === 'lens') o.push({ h, s, swap: kids(h.id).find(k => k.sk === s.k) });
         continue;
       }
       o.push({ h, s });
@@ -114,6 +114,8 @@ const hostFor = it => {
     obj: ['focus', {}],
     laser: ['vclamp', {}],
     bscube: ['kplat', {}],
+    xcube: ['kplat', {}],
+    grating: ['kplat', {}],
     carriage: ['rail', {}],
     collar: ['poste', {}],
     cross: ['poste', {}],
@@ -134,7 +136,7 @@ function autoAdd(t, p, where, quiet) {
   S.items.push(it);
   reindex();
   let ok = false;
-  let pl = places(it).filter(q => !q.swap || it.t === 'lens');
+  let pl = places(it).filter(q => !q.swap || TYPES[t].swap);
   const low = TYPES[t].low;
   if (low && !where) {
     const free = pl.filter(q => !kids(q.h.id).some(k => k.t === t)); // first the posts without one
@@ -146,7 +148,7 @@ function autoAdd(t, p, where, quiet) {
   }
   const rk = rootKind(it);
   if (!q && (!rk || it.t === 'src' || it.t === 'det')) q = pl.find(q => !q.swap) || null;
-  if (!q && it.t === 'lens' && sel) q = pl.find(q => q.h === sel);
+  if (!q && TYPES[t].swap && sel) q = pl.find(q => q.h === sel);
   if (q) {
     if (q.swap) removeItem(q.swap);
     attach(it, q.h, q.s, low ? q.s.lin[0] : undefined);

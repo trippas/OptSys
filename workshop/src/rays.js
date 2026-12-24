@@ -79,7 +79,24 @@ function beam(pat, n) {
   return o;
 }
 const WHITE = [450, 550, 650],
-  wavesOf = e => (+e.wl ? [+e.wl] : WHITE);
+  SPECTRUM = [...Array(15)].map((_, i) => 420 + 20 * i),
+  wavesOf = e => (+e.wl > 1 ? [+e.wl] : +e.wl ? SPECTRUM : WHITE);
+// The colours of the waves of a source. Those of a white one add up to white, and the
+// weakest is still bright enough to be seen on its own.
+const waveCols = W => {
+  const c = W.map(waveColor);
+  if (c.length < 2) return c;
+  const [r, g, b] = ['r', 'g', 'b'].map(k => c.reduce((s, q) => s + q[k], 0));
+  for (const q of c) q.setRGB(q.r / r, q.g / g, q.b / b);
+  const k = 1 / Math.min(...c.map(q => Math.max(q.r, q.g, q.b)));
+  return c.map(q => q.multiplyScalar(k));
+};
+// light of several colours in one place: [colour, amount]
+const mixCol = l => {
+  const c = new THREE.Color(0, 0, 0);
+  for (const [q, w] of l) c.setRGB(c.r + q.r * w, c.g + q.g * w, c.b + q.b * w);
+  return c.multiplyScalar(1 / Math.max(c.r, c.g, c.b, 1e-9));
+};
 // points of the object, in units of its half size: [x, y, name, colour]
 const FIELD = {
   c: [0, 0, L('Centre', 'Centro'), '#257de0'],
@@ -278,9 +295,11 @@ function trace(quick) {
       R = new M4().extractRotation(W),
       Z = v3(0, 0, 1).applyMatrix4(R),
       aim = e.aim ? firstLens(O, Z, E) : null,
-      F = fieldsOf(e);
+      F = fieldsOf(e),
+      waves = wavesOf(e),
+      cols = waveCols(waves);
     for (const f of F)
-      for (const wl of wavesOf(e))
+      for (const [wi, wl] of waves.entries())
         for (const [u, v, wt, main] of rays) {
           const [fx, fy, , fc] = FIELD[f],
             s = F.length > 1 ? e.size : 0;
@@ -308,7 +327,7 @@ function trace(quick) {
           }
           const col =
               Q.col === 'wl'
-                ? waveColor(wl)
+                ? cols[wi]
                 : Q.col === 'pt'
                   ? new THREE.Color(fc)
                   : Q.col === 'r'
@@ -322,8 +341,7 @@ function trace(quick) {
           for (const g of tree) {
             if (Q.show !== 'all' && (Q.show === 'hit') !== !!g.ok) continue;
             A.p.push(g.a.x, g.a.y, g.a.z, g.b.x, g.b.y, g.b.z);
-            const I = g.vis;
-            for (let k = 0; k < 2; k++) A.c.push(col.r * I + (1 - I) * bgc.r, col.g * I + (1 - I) * bgc.g, col.b * I + (1 - I) * bgc.b);
+            for (let k = 0; k < 2; k++) A.c.push(col.r * g.vis, col.g * g.vis, col.b * g.vis);
           }
         }
   });
@@ -332,7 +350,18 @@ function trace(quick) {
     g.setPositions(A.p);
     g.setColors(A.c);
     if (!LM.r) {
-      LM.r = new LIB.LineMaterial({ vertexColors: true, linewidth: 1.7, transparent: true, opacity: 0.92, toneMapped: false });
+      // the light of all the rays is added up: see paint() in scene.js
+      LM.r = new LIB.LineMaterial({
+        vertexColors: true,
+        linewidth: 1.7,
+        transparent: true,
+        opacity: 0.92,
+        toneMapped: false,
+        depthWrite: false,
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.SrcAlphaFactor,
+        blendDst: THREE.OneFactor,
+      });
       const r = cv.parentElement.getBoundingClientRect();
       LM.r.resolution.set(r.width, r.height);
     }
@@ -348,11 +377,13 @@ function trace(quick) {
   lightInfo();
   draw();
 }
+// light of each order of a grating against order 0: nominal, a real one depends on its profile
+const ORDER = [1, 0.8, 0.3, 0.15];
 // one ray through the whole setup, with what the splitters divide
 function follow({ it, o, d, wt, main, col, key, wl, ng, tree, E, B, lose }) {
   const st = [{ o, d, I: 1, n: 0, up: null, seen: 0 }];
   let guard = 0;
-  while (st.length && guard++ < 60) {
+  while (st.length && guard++ < 200) {
     const r = st.pop();
     if (r.n > 24 || r.I < 0.02) continue;
     let best = 1400,
@@ -508,8 +539,27 @@ function follow({ it, o, d, wt, main, col, key, wl, ng, tree, E, B, lose }) {
       continue;
     }
     if (el.kind === 'split') {
-      go(rf, r.I * el.R);
-      go(r.d.clone(), r.I * (1 - el.R));
+      // a dichroic coating reflects the wavelengths of its band, and lets the rest through
+      const R = el.band ? +(wl >= el.band[0] && wl < el.band[1]) : el.R;
+      if (R > 0) go(rf, r.I * R);
+      if (R < 1) go(r.d.clone(), r.I * (1 - R));
+      continue;
+    }
+    if (el.kind === 'grating') {
+      if (el.refl && ld.z > 0) {
+        end(itemName(el.it)); // its back
+        continue;
+      }
+      // Lines along Y, G for each mm: order m adds m λ G to the direction along X. The
+      // orders that do not exist at this angle leave their light to the others.
+      const o = [];
+      for (let m = -el.M; m <= el.M; m++) {
+        const x = ld.x + m * wl * 1e-6 * el.G,
+          q = 1 - x * x - ld.y * ld.y;
+        if (q > 0) o.push([v3(x, ld.y, Math.sqrt(q) * Math.sign(ld.z) * (el.refl ? -1 : 1)), ORDER[Math.abs(m)]]);
+      }
+      const sum = o.reduce((s, q) => s + q[1], 0);
+      for (const [d, w] of o) go(d.transformDirection(el.mt), (r.I * w) / sum);
       continue;
     }
     if (el.kind === 'filter') {
@@ -517,7 +567,6 @@ function follow({ it, o, d, wt, main, col, key, wl, ng, tree, E, B, lose }) {
     }
   }
 }
-let bgc = new THREE.Color('#999');
 // The rays on a screen, one group for each beam: a point of the object, or a source.
 // Radii are measured from the centre of each group.
 const groups = h => {

@@ -306,6 +306,48 @@ if (!only) {
         ),
     );
     if (!(b < r)) out.push(`colours: blue at ${b}, red at ${r}`);
+    // white light adds up to white, and what a dichroic coating takes away leaves its colour
+    const mix = h => A.mixCol(h.map(q => [q[5], q[4]])).toArray();
+    for (const wl of [0, 1]) {
+      const h = A.spot(put({}, ['src', { mode: 'col', bd: 4, wl }, { z: -100 }], ['det', { w: 60 }, { z: 100 }])).h;
+      near(`white ${wl}`, Math.min(...mix(h)), 1, 1e-6);
+    }
+    // the X prism sends each colour to its side, and joins three sources in one white beam
+    const side = [
+        [0, 60, 0],
+        [60, 0, 90],
+        [-60, 0, -90],
+      ],
+      two = f => side.map(([x, z, r], i) => f(x, z, r, i));
+    put({}, ['src', { mode: 'col', bd: 8, wl: 0 }, { z: -100 }], ['xcube', {}], ...two((x, z, r) => ['det', { w: 24 }, { x, z, r }]));
+    const waves = S.items.slice(2).map(d => [...new Set((A.spot(d)?.h || []).map(q => q[8]))].join());
+    if (waves.join(' ') !== '550 650 450') out.push(`X prism: ${waves.join(' ')}, not 550 650 450`);
+    near('X prism, light', A.light().in / A.light().total, 1, 1e-9);
+    const joined = A.spot(
+      put({}, ['xcube', {}], ...two((x, z, r, i) => ['src', { mode: 'col', bd: 8, wl: [532, 633, 450][i] }, { x, z, r: r + 180 }]), [
+        'det',
+        { w: 24 },
+        { z: -60 },
+      ]),
+    );
+    near('X prism, joined', joined?.h.length, 3 * A.light().n, 0);
+    // a grating: sin a = m λ G, forward or back
+    for (const v of ['t', 'r'])
+      for (const r of [0, 20]) {
+        const h = A.spot(
+            put(
+              { n: 3 },
+              ['src', { mode: 'col', bd: 0.5, wl: 532 }, { z: -100 }],
+              ['grating', { v, G: 600 }, { z: v === 't' ? -1.5 : 0, r: v === 't' ? 0 : 180 }],
+              ['det', { w: 120 }, { x: 0, z: v === 't' ? 100 : -50, r }],
+            ),
+          ).h.filter(q => q[6]),
+          a = h.map(q => (Math.atan(q[2]) * 180) / Math.PI + r).sort((a, b) => a - b),
+          a1 = (Math.asin(532e-6 * 600) * 180) / Math.PI;
+        // the light on its way to a reflection grating goes through the screen too
+        for (const x of [-a1, 0, a1])
+          if (!a.some(q => Math.abs(q - x) < 1e-6)) out.push(`grating ${v}, turned ${r}: ${a.map(q => q.toFixed(3))}, not ${x.toFixed(3)}`);
+      }
     S.rays = old;
     A.opts.rays = false;
     return out;

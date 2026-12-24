@@ -26,6 +26,7 @@ part('lens', {
   ],
   d: { shape: 'pc', f: 100, model: 'real' },
   at: () => ['lens'],
+  swap: 1,
   flip: 1,
   extra: it => {
     const D = lensD(it),
@@ -333,4 +334,106 @@ part('bscube', {
     },
   ],
   opt: it => [{ kind: 'split', m: RY(it.p.ang * D2R), hw: it.p.a * 0.7, hh: it.p.a / 2, R: it.p.R / 100 }],
+});
+
+// The prism of 3LCD projectors: four prisms glued with two crossed dichroic coatings. It joins
+// red, green and blue in one beam or, the other way round, splits white light. No refraction at
+// its faces, as in the cube above.
+part('xcube', {
+  n: L('X prism (3LCD)', 'Prisma en X (3LCD)'),
+  fam: 'mirrors',
+  ord: 5,
+  kw: 'x-cube dichroic dicroico combiner projector proyector cubo cube prism rgb',
+  P: [
+    { k: 'a', n: L('Side', 'Lado'), u: 'mm', r: [10, 60, 1] },
+    { k: 'h', n: L('Height', 'Altura'), u: 'mm', r: [10, 60, 1] },
+  ],
+  d: { a: 25, h: 25 },
+  at: () => ['plat'],
+  off: it => T(0, it.p.h / 2, 0),
+  yaw: 1,
+  extra: it => {
+    const { a, h } = it.p,
+      coat = geo(`xcd${a},${h}`, () => new THREE.PlaneGeometry(a * Math.SQRT2, h));
+    return [
+      { geo: boxG(`xc${a},${h}`, a, h, a, [0, 0, 0]), mat: 'glass', name: L(`X prism ${a} × ${a} × ${h}`, `Prisma en X ${a} × ${a} × ${h}`) },
+      { geo: coat, mat: 'glass', m: RY(45 * D2R), tint: '#5a86ff' },
+      { geo: coat, mat: 'glass', m: RY(135 * D2R), tint: '#ff6a4d' },
+    ];
+  },
+  // light along +Z: blue goes to -X, red to +X, green goes on. One coating is 0.01 aside: a ray
+  // through the crossing line would meet both at once and miss the second.
+  opt: it => {
+    const s = { kind: 'split', hw: it.p.a * 0.7, hh: it.p.h / 2 };
+    return [
+      { ...s, m: RY(45 * D2R), band: [0, 505] },
+      { ...s, m: mul(T(0, 0, 0.01), RY(135 * D2R)), band: [595, 1e4] },
+    ];
+  },
+});
+
+// Lines vertical, so the colours open to the sides. Transmission: also in place of a lens.
+const inSeat = it => sockOf(it)?.kind === 'lens',
+  RAINBOW = {
+    k: 'rainbow',
+    w: 256,
+    h: 32,
+    draw: g => {
+      const c = g.createLinearGradient(0, 0, 256, 0);
+      for (let i = 0; i <= 12; i++) c.addColorStop(i / 12, `hsl(${280 - 50 * i} 75% 72%)`);
+      g.fillStyle = c;
+      g.fillRect(0, 0, 256, 32);
+    },
+  };
+part('grating', {
+  n: L('Diffraction grating', 'Red de difracción'),
+  fam: 'mirrors',
+  ord: 6,
+  kw: 'grating spectrum espectro rejilla espectrometro spectrometer',
+  v: {
+    v: [
+      ['t', L('Transmission', 'Transmisión')],
+      ['r', L('Reflection', 'Reflexión')],
+    ],
+  },
+  P: [
+    { k: 'G', n: L('Lines', 'Líneas'), u: '/mm', r: [50, 2400, 10] },
+    {
+      k: 'M',
+      n: L('Orders', 'Órdenes'),
+      o: [
+        [1, '0, ±1'],
+        [2, L('up to ±2', 'hasta ±2')],
+        [3, L('up to ±3', 'hasta ±3')],
+      ],
+      num: 1,
+    },
+  ],
+  d: { v: 't', G: 600, M: 1 },
+  at: it => (it.p.v === 't' ? ['plat', 'lens'] : ['plat']),
+  swap: 1,
+  // on a platform it turns about its lines
+  off: (it, sk) => (sk.kind === 'plat' ? T(0, 12.5, it.p.v === 't' ? -1.5 : 0) : T(0, 0, 0)),
+  yaw: 1,
+  extra: it => {
+    const D = inSeat(it) ? lensD(it) : 0,
+      t = it.p.v === 't',
+      name =
+        L(t ? 'Transmission grating' : 'Reflection grating', t ? 'Red de transmisión' : 'Red de reflexión') +
+        ` ${it.p.G}/mm, ${D ? 'Ø' + fmt(D) : '25 × 25'}`;
+    return [
+      { geo: D ? discZ('grd' + D, D, 3) : t ? boxG('grt', 25, 25, 3, [0, 0, 1.5]) : boxG('grr', 25, 25, 6, [0, 0, -3.02]), mat: 'glass', name },
+      {
+        geo: geo('grf' + D, () => (D ? new THREE.CircleGeometry(D / 2, 48) : new THREE.PlaneGeometry(25, 25))),
+        mat: t ? 'glass' : 'mirror',
+        m: T(0, 0, t ? 1.5 : 0),
+        tex: { ...RAINBOW, k: 'rainbow' + it.p.v },
+      },
+    ];
+  },
+  opt: it => {
+    const r = inSeat(it) ? lensD(it) / 2 : 12.5,
+      t = it.p.v === 't';
+    return [{ kind: 'grating', z: t ? 1.5 : 0, G: it.p.G, M: it.p.M, refl: !t, hw: r, hh: r, round: inSeat(it) }];
+  },
 });

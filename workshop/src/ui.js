@@ -256,12 +256,32 @@ function spotPaint(c, it, s) {
       g.lineTo(x0, y0 + ch);
     }
     g.stroke();
+    // rays that land on the same dot: their colours add up
+    const at = new Map();
     for (const p of q.h) {
-      g.fillStyle = '#' + p[5].getHexString();
-      g.globalAlpha = 0.35 + 0.65 * Math.min(1, p[4]);
+      const X = x + (p[0] - q.x) * k,
+        Y = y - (p[1] - q.y) * k,
+        i = Math.round(X / dot),
+        j = Math.round(Y / dot);
+      let e;
+      for (let a = -1; a < 2 && !e; a++)
+        for (let b = -1; b < 2 && !e; b++) e = at.get(`${i + a},${j + b}`)?.find(e => Math.hypot(e.X - X, e.Y - Y) < dot / 2);
+      if (!e) {
+        const c = `${i},${j}`;
+        at.set(c, [...(at.get(c) || []), (e = { X, Y, w: 0, l: [] })]);
+      }
+      e.w = Math.max(e.w, p[4]);
+      e.l.push([p[5], p[4]]);
+    }
+    g.lineWidth = 1;
+    for (const e of [...at.values()].flat()) {
+      const c = mixCol(e.l);
+      g.fillStyle = '#' + c.getHexString();
+      g.globalAlpha = 0.35 + 0.65 * Math.min(1, e.w);
       g.beginPath();
-      g.arc(x + (p[0] - q.x) * k, y - (p[1] - q.y) * k, dot, 0, 7);
+      g.arc(e.X, e.Y, dot, 0, 7);
       g.fill();
+      if (Math.min(c.r, c.g, c.b) > 0.5) g.stroke(); // pale: with an edge
     }
     g.globalAlpha = 1;
     if (ad) {
@@ -321,10 +341,12 @@ function curveDraw(at) {
     s = it && spot(it);
   if (!c || !s) return;
   const waves = [...new Set(s.h.map(q => q[8]))].sort((a, b) => a - b),
+    // of a whole spectrum, five
+    few = waves.length > 5 ? [0, 1, 2, 3, 4].map(i => waves[Math.round((i * (waves.length - 1)) / 4)]) : waves,
     some = s.G.length > 1 && s.G.length < 6,
     list = (
       waves.length > 1
-        ? waves.map((w, i) => ({ n: w + ' nm', h: s.h.filter(q => q[8] === w), col: CURVE[i % 5] }))
+        ? few.map((w, i) => ({ n: w + ' nm', h: s.h.filter(q => q[8] === w), col: CURVE[i % 5] }))
         : some
           ? s.G.map(g => ({ n: g.name, h: g.h, col: FIELD[g.k.slice(-1)][3] }))
           : [{ n: '', h: s.h, col: cssv('--ac2') }]
