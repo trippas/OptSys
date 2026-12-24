@@ -1,14 +1,15 @@
 # Builds the part viewer (viewer/) and the workshop (workshop/) and publishes them
-# on GitHub Pages when main changes. On a pull request it only builds, so a part
-# that one of them cannot open shows up before merging.
+# on GitHub Pages when main changes, with the catalogue (docs/catalog/, already built).
+# On a pull request it only builds, so a part that one of them cannot open shows up
+# before merging.
 name: Part viewer
 
 on:
   push:
     branches: [main]
-    paths: ['lib/**', 'parts/**', 'viewer/**', 'workshop/**', '.github/workflows/viewer.yml']
+    paths: ['lib/**', 'parts/**', 'viewer/**', 'workshop/**', 'docs/catalog/catalogo.*', 'docs/catalog/web/**', '.github/workflows/viewer.yml']
   pull_request:
-    paths: ['lib/**', 'parts/**', 'viewer/**', 'workshop/**', '.github/workflows/viewer.yml']
+    paths: ['lib/**', 'parts/**', 'viewer/**', 'workshop/**', 'docs/catalog/catalogo.*', 'docs/catalog/web/**', '.github/workflows/viewer.yml']
   workflow_dispatch:
 
 permissions:
@@ -43,6 +44,11 @@ jobs:
           restore-keys: workshop-
       - run: npm run workshop
         working-directory: viewer
+      # the catalogue is built by hand (/catalog): only copied
+      - run: |
+          mkdir -p viewer/_site/catalogo
+          cp -r docs/catalog/web docs/catalog/catalogo.pdf viewer/_site/catalogo/
+          cp docs/catalog/catalogo.html viewer/_site/catalogo/index.html
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:

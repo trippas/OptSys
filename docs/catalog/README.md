@@ -1,6 +1,6 @@
 # Catalogue
 
-Illustrated manual of the parts, in Spanish: [`catalogo.pdf`](catalogo.pdf), or `catalogo.html` opened in a browser. Each part has its exploded view with a numbered list of hardware, how it works, how it is assembled and its sizes.
+Illustrated manual of the parts, in Spanish: [web page](https://trippas.github.io/OptSys/catalogo/) (`catalogo.html`, published when it reaches `main`) or [`catalogo.pdf`](catalogo.pdf). Each part has its exploded view with a numbered list of hardware, how it works, how it is assembled and its sizes.
 
 It is **not** updated with every change of a part: only when the owner asks (`/catalog` in Claude Code, [`.claude/skills/catalog`](../../.claude/skills/catalog/SKILL.md)). Between updates the part READMEs and the OpenSCAD console rule.
 
