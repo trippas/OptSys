@@ -1,0 +1,5374 @@
+{
+ "portada": {
+  "montaje": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Carro",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Cuchilla",
+     "n": 2,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Cuña",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Empujador",
+     "n": 3,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Marcas",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Montaje",
+     "n": 2,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Placa",
+     "n": 3,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Tapa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Lente",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 12,
+     "name": "Bola de acero Ø3,97",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 13,
+     "name": "Imán Ø4 × 2",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 14,
+     "name": "Perno Ø2 × 6 (alambre o clavo)",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 15,
+     "name": "Prisionero M3 × 4",
+     "n": 10,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 16,
+     "name": "Prisionero M3 × 5",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 17,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 18,
+     "name": "Resorte Ø4, alambre 0,5, montado 6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 19,
+     "name": "Resorte Ø4,4, alambre 0,4, montado 7,8",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 20,
+     "name": "Tornillo Allen M4 × 6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 21,
+     "name": "Tornillo Allen M4 × 8",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 22,
+     "name": "Tornillo Allen M4 × 10",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 23,
+     "name": "Tornillo fresado M3 × 8",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 24,
+     "name": "Tornillo M3 × 20 con perilla Ø12",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 25,
+     "name": "Tornillo M4 × 16 con perilla Ø14",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 26,
+     "name": "Tuerca M3",
+     "n": 14,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 27,
+     "name": "Tuerca M4",
+     "n": 6,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  },
+  "asiento": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 3,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Montaje",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Placa",
+     "n": 2,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Lente",
+     "n": 3,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M3 × 4",
+     "n": 8,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Prisionero M4 × 10",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tornillo M4 × 16 con perilla Ø16",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Tuerca M3",
+     "n": 8,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Tuerca M4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  }
+ },
+ "slit_cage_plate": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuña",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Filo de cutter",
+     "n": 2,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tapa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Imán Ø4 × 2",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Perno de acero Ø2 × 6",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Resorte Ø4,4, alambre 0,4, montado 7,8",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Tornillo fresado M3 × 8",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Tornillo M3 × 20 con perilla Ø12",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 12,
+     "name": "Tuerca M3",
+     "n": 6,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 13,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm slit plate 44 x 44.0 x 10: slit 10 high, 0 to 1 mm, 0.20 mm per turn, 5.0 turns and 2.50 mm of wedge travel to full opening (hard stop at 1.12); slit plane 2.61 mm behind the front face\"\nECHO: \"Flexures: 2 blades per jaw, 0.8 x 17.8 x 6.72, strain 0.38 % at full opening (0.42 at the hard stop). Coupon (plate alone): about 225 g sideways at one pin for 0.5 mm (estimated; it goes with the cube of the real thickness)\"\nECHO: \"Knob: M3 x 20 cap screw + nut in a thumbscrew Ø12 x 8.5, M3 nut in the wedge; the knob stands 1.8 mm past the back face, above the top edge. Spring Ø4.4 x 0.4 wire cut to 12: 7.85 long at zero, 5.35 open\"\nECHO: \"Jaws: 2x steel pin Ø2 x 6, 4x magnet Ø4 x 2, 2x snap-off blade 9 wide, 15 along the edge. Cover: M3 x 8 countersunk screw + nut from the back face\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15: 4x M3 x 4 set screw + nut from the side faces. Post (22 below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: pocket to the rod bores 1.53 (cover recess 1.03), recess to the side faces 2.10, bridge over the blades 2.30, slots beside the blades 1.3 (0.80 at full opening), cover nut to the post nut 1.42; wedge: beside the spring 0.87, beside the nut 1.17, under the nut 0.80; pin bore mouth 1.85\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuña",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Filo de cutter",
+     "n": 2,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Tapa",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Imán Ø4 × 2",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Perno de acero Ø2 × 6",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 8,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 9,
+     "name": "Resorte Ø4,4, alambre 0,4, montado 7,8",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 10,
+     "name": "Tornillo fresado M3 × 8",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 11,
+     "name": "Tornillo M3 × 20 con perilla Ø12",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 12,
+     "name": "Tuerca M3",
+     "n": 6,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 13,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm slit plate 44 x 44.0 x 10: slit 10 high, 0 to 1 mm, 0.20 mm per turn, 5.0 turns and 2.50 mm of wedge travel to full opening (hard stop at 1.12); slit plane 2.61 mm behind the front face\"\nECHO: \"Flexures: 2 blades per jaw, 0.8 x 17.8 x 6.72, strain 0.38 % at full opening (0.42 at the hard stop). Coupon (plate alone): about 225 g sideways at one pin for 0.5 mm (estimated; it goes with the cube of the real thickness)\"\nECHO: \"Knob: M3 x 20 cap screw + nut in a thumbscrew Ø12 x 8.5, M3 nut in the wedge; the knob stands 1.8 mm past the back face, above the top edge. Spring Ø4.4 x 0.4 wire cut to 12: 7.85 long at zero, 5.35 open\"\nECHO: \"Jaws: 2x steel pin Ø2 x 6, 4x magnet Ø4 x 2, 2x snap-off blade 9 wide, 15 along the edge. Cover: M3 x 8 countersunk screw + nut from the back face\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15: 4x M3 x 4 set screw + nut from the side faces. Post (22 below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: pocket to the rod bores 1.53 (cover recess 1.03), recess to the side faces 2.10, bridge over the blades 2.30, slots beside the blades 1.3 (0.80 at full opening), cover nut to the post nut 1.42; wedge: beside the spring 0.87, beside the nut 1.17, under the nut 0.80; pin bore mouth 1.85\"",
+   "caption": ""
+  },
+  "mecanismo": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuña",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Filo de cutter",
+     "n": 2,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Tapa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Imán Ø4 × 2",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Perno de acero Ø2 × 6",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 8,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 9,
+     "name": "Resorte Ø4,4, alambre 0,4, montado 5,3",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 10,
+     "name": "Tornillo fresado M3 × 8",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Tornillo M3 × 20 con perilla Ø12",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 12,
+     "name": "Tuerca M3",
+     "n": 6,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 13,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm slit plate 44 x 44.0 x 10: slit 10 high, 0 to 1 mm, 0.20 mm per turn, 5.0 turns and 2.50 mm of wedge travel to full opening (hard stop at 1.12); slit plane 2.61 mm behind the front face\"\nECHO: \"Flexures: 2 blades per jaw, 0.8 x 17.8 x 6.72, strain 0.38 % at full opening (0.42 at the hard stop). Coupon (plate alone): about 225 g sideways at one pin for 0.5 mm (estimated; it goes with the cube of the real thickness)\"\nECHO: \"Knob: M3 x 20 cap screw + nut in a thumbscrew Ø12 x 8.5, M3 nut in the wedge; the knob stands 1.8 mm past the back face, above the top edge. Spring Ø4.4 x 0.4 wire cut to 12: 7.85 long at zero, 5.35 open\"\nECHO: \"Jaws: 2x steel pin Ø2 x 6, 4x magnet Ø4 x 2, 2x snap-off blade 9 wide, 15 along the edge. Cover: M3 x 8 countersunk screw + nut from the back face\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15: 4x M3 x 4 set screw + nut from the side faces. Post (22 below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: pocket to the rod bores 1.53 (cover recess 1.03), recess to the side faces 2.10, bridge over the blades 2.30, slots beside the blades 1.3 (0.80 at full opening), cover nut to the post nut 1.42; wedge: beside the spring 0.87, beside the nut 1.17, under the nut 0.80; pin bore mouth 1.85\"",
+   "caption": ""
+  },
+  "corte": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuña",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Filo de cutter",
+     "n": 2,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tapa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Imán Ø4 × 2",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Perno de acero Ø2 × 6",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Resorte Ø4,4, alambre 0,4, montado 7,8",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Tornillo fresado M3 × 8",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Tornillo M3 × 20 con perilla Ø12",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 12,
+     "name": "Tuerca M3",
+     "n": 6,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 13,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm slit plate 44 x 44.0 x 10: slit 10 high, 0 to 1 mm, 0.20 mm per turn, 5.0 turns and 2.50 mm of wedge travel to full opening (hard stop at 1.12); slit plane 2.61 mm behind the front face\"\nECHO: \"Flexures: 2 blades per jaw, 0.8 x 17.8 x 6.72, strain 0.38 % at full opening (0.42 at the hard stop). Coupon (plate alone): about 225 g sideways at one pin for 0.5 mm (estimated; it goes with the cube of the real thickness)\"\nECHO: \"Knob: M3 x 20 cap screw + nut in a thumbscrew Ø12 x 8.5, M3 nut in the wedge; the knob stands 1.8 mm past the back face, above the top edge. Spring Ø4.4 x 0.4 wire cut to 12: 7.85 long at zero, 5.35 open\"\nECHO: \"Jaws: 2x steel pin Ø2 x 6, 4x magnet Ø4 x 2, 2x snap-off blade 9 wide, 15 along the edge. Cover: M3 x 8 countersunk screw + nut from the back face\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15: 4x M3 x 4 set screw + nut from the side faces. Post (22 below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: pocket to the rod bores 1.53 (cover recess 1.03), recess to the side faces 2.10, bridge over the blades 2.30, slots beside the blades 1.3 (0.80 at full opening), cover nut to the post nut 1.42; wedge: beside the spring 0.87, beside the nut 1.17, under the nut 0.80; pin bore mouth 1.85\"",
+   "caption": ""
+  }
+ },
+ "cage_cube_insert_rotary": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro fijo",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Portavidrio",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Rotor con perilla",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Cubreobjetos",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M3 × 5",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Prisionero M3 × 12",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tornillo Allen M3 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Tubo de PTFE Ø4 × 110",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Tuerca M3",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    63.3,
+    63.3,
+    53.7
+   ],
+   "ctx": [
+    "Cuerpo (otra pieza)"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm cage cube rotary insert (QM39): ring Ø43 x 8 above the cube face (boss to r 25), rotor seat V 90 deg (knob 0.5 over the ring), knob Ø43 x 5.5, top 14.0 above the cube face; carrier for a Ø25 x 0.17 coverslip (window 22.6 x 16.0)\"\nECHO: \"PTFE tube Ø4: cut 108.7 mm (centerline Ø34.6). Load it after the rotor, through the tangential hole Ø4.2 (12.5 from the ring's outer face to the channel), the lock screw backed off 2 turns; push its end in 12.5 so the ends butt. Hole tangent 6.5 deg ahead of the lock screw. Play: the lock pushes the tube 0.62 into the rotor. Turn the rotor with the lock screw backed off less than 0.86 from locked (half a turn): the screw keeps a tube end from leaving through the hole\"\nECHO: \"Hardware: ring 1x M3 x 5 set screw + nut (rotor lock, onto the tube); carrier 2x M3 x 8 cap screw into the rotor nuts; 108.7 mm of Ø4 PTFE tube; the cube's QM39 lock (M3 x 12 set screw + nut)\"\nECHO: \"Checks: boss to the cube's rod set screw holes 1.42 (hex key 2.26), ring to the port lock screw holes 1.30, to the cube's QM39 lock nut 1.93; rotor lock nut floor 1.07 above the face, side walls 1.80; carrier screw heads 1.25 into the Ø24 beams; beam at 45 deg through the window Ø16.0 reflected, Ø15.3 transmitted (one side spring shades its edge)\"\nECHO: \"Carrier: print it on its side (part = carrier), on the flat foot. Reference ridges at y ±12.00 (lines along Z, 5.4 long); side springs 0.6 x 1.2, held at z -4.4 and 12.5: about 3.8 N/mm, 0.9 N each at 0.25 of preload (PETG; stiffer in PETG-CF)\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro fijo",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Portavidrio",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Rotor con perilla",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Cubreobjetos",
+     "n": 1,
+     "kind": "opt",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M3 × 5",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Prisionero M3 × 12",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 7,
+     "name": "Tornillo Allen M3 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 8,
+     "name": "Tubo de PTFE Ø4 × 110",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 9,
+     "name": "Tuerca M3",
+     "n": 3,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    63.3,
+    63.3,
+    53.7
+   ],
+   "ctx": [
+    "Cuerpo (otra pieza)"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm cage cube rotary insert (QM39): ring Ø43 x 8 above the cube face (boss to r 25), rotor seat V 90 deg (knob 0.5 over the ring), knob Ø43 x 5.5, top 14.0 above the cube face; carrier for a Ø25 x 0.17 coverslip (window 22.6 x 16.0)\"\nECHO: \"PTFE tube Ø4: cut 108.7 mm (centerline Ø34.6). Load it after the rotor, through the tangential hole Ø4.2 (12.5 from the ring's outer face to the channel), the lock screw backed off 2 turns; push its end in 12.5 so the ends butt. Hole tangent 6.5 deg ahead of the lock screw. Play: the lock pushes the tube 0.62 into the rotor. Turn the rotor with the lock screw backed off less than 0.86 from locked (half a turn): the screw keeps a tube end from leaving through the hole\"\nECHO: \"Hardware: ring 1x M3 x 5 set screw + nut (rotor lock, onto the tube); carrier 2x M3 x 8 cap screw into the rotor nuts; 108.7 mm of Ø4 PTFE tube; the cube's QM39 lock (M3 x 12 set screw + nut)\"\nECHO: \"Checks: boss to the cube's rod set screw holes 1.42 (hex key 2.26), ring to the port lock screw holes 1.30, to the cube's QM39 lock nut 1.93; rotor lock nut floor 1.07 above the face, side walls 1.80; carrier screw heads 1.25 into the Ø24 beams; beam at 45 deg through the window Ø16.0 reflected, Ø15.3 transmitted (one side spring shades its edge)\"\nECHO: \"Carrier: print it on its side (part = carrier), on the flat foot. Reference ridges at y ±12.00 (lines along Z, 5.4 long); side springs 0.6 x 1.2, held at z -4.4 and 12.5: about 3.8 N/mm, 0.9 N each at 0.25 of preload (PETG; stiffer in PETG-CF)\"",
+   "caption": ""
+  },
+  "corte": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro fijo",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Portavidrio",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Rotor con perilla",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Cubreobjetos",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M3 × 5",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Prisionero M3 × 12",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tornillo Allen M3 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Tubo de PTFE Ø4 × 110",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Tuerca M3",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    63.3,
+    63.3,
+    53.7
+   ],
+   "ctx": [
+    "Cuerpo (otra pieza)"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm cage cube rotary insert (QM39): ring Ø43 x 8 above the cube face (boss to r 25), rotor seat V 90 deg (knob 0.5 over the ring), knob Ø43 x 5.5, top 14.0 above the cube face; carrier for a Ø25 x 0.17 coverslip (window 22.6 x 16.0)\"\nECHO: \"PTFE tube Ø4: cut 108.7 mm (centerline Ø34.6). Load it after the rotor, through the tangential hole Ø4.2 (12.5 from the ring's outer face to the channel), the lock screw backed off 2 turns; push its end in 12.5 so the ends butt. Hole tangent 6.5 deg ahead of the lock screw. Play: the lock pushes the tube 0.62 into the rotor. Turn the rotor with the lock screw backed off less than 0.86 from locked (half a turn): the screw keeps a tube end from leaving through the hole\"\nECHO: \"Hardware: ring 1x M3 x 5 set screw + nut (rotor lock, onto the tube); carrier 2x M3 x 8 cap screw into the rotor nuts; 108.7 mm of Ø4 PTFE tube; the cube's QM39 lock (M3 x 12 set screw + nut)\"\nECHO: \"Checks: boss to the cube's rod set screw holes 1.42 (hex key 2.26), ring to the port lock screw holes 1.30, to the cube's QM39 lock nut 1.93; rotor lock nut floor 1.07 above the face, side walls 1.80; carrier screw heads 1.25 into the Ø24 beams; beam at 45 deg through the window Ø16.0 reflected, Ø15.3 transmitted (one side spring shades its edge)\"\nECHO: \"Carrier: print it on its side (part = carrier), on the flat foot. Reference ridges at y ±12.00 (lines along Z, 5.4 long); side springs 0.6 x 1.2, held at z -4.4 and 12.5: about 3.8 N/mm, 0.9 N each at 0.25 of preload (PETG; stiffer in PETG-CF)\"",
+   "caption": ""
+  }
+ },
+ "lens_cage_plate_small": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro de retención",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro de retención",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 1,
+     "kind": "opt",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  },
+  "corte": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro de retención",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  },
+  "variantes": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro de retención",
+     "n": 3,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 4,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 3,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 14,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 14,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  }
+ },
+ "alignment_target": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Marcas (segundo color)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    41,
+    6
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Alignment target (30mm): 44 wide, 41.00 high (27.00 above the axis to 14.00 below), 6 thick; panel 23.00 wide. Hangs on two adjacent rods (Ø6 at 30): V roof 100 deg (play 0.15), seat Ø6.10 inner / Ø5.70 jaw = grip 0.15, mouth 5.55: the jaw opens 0.45, outer jaw 2.2 wide hanging from a relief slot 9 above the rod center. No hardware\"\nECHO: \"Hole Ø1 over 1.5 at the target face, 45 deg cone to Ø10.00 at the back face; marks: crosshair (arms 11.00) and rings Ø5 / Ø10 / Ø20, lines 0.45 wide, inlaid 3 layers (0.48) in the target face. Walls: relief slot to seat 0.92, top bar over the seats 8.93\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Marcas (segundo color)",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    }
+   ],
+   "size": [
+    44,
+    41,
+    6
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Alignment target (30mm): 44 wide, 41.00 high (27.00 above the axis to 14.00 below), 6 thick; panel 23.00 wide. Hangs on two adjacent rods (Ø6 at 30): V roof 100 deg (play 0.15), seat Ø6.10 inner / Ø5.70 jaw = grip 0.15, mouth 5.55: the jaw opens 0.45, outer jaw 2.2 wide hanging from a relief slot 9 above the rod center. No hardware\"\nECHO: \"Hole Ø1 over 1.5 at the target face, 45 deg cone to Ø10.00 at the back face; marks: crosshair (arms 11.00) and rings Ø5 / Ø10 / Ø20, lines 0.45 wide, inlaid 3 layers (0.48) in the target face. Walls: relief slot to seat 0.92, top bar over the seats 8.93\"",
+   "caption": ""
+  },
+  "frente": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Marcas (segundo color)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    41,
+    6
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Alignment target (30mm): 44 wide, 41.00 high (27.00 above the axis to 14.00 below), 6 thick; panel 23.00 wide. Hangs on two adjacent rods (Ø6 at 30): V roof 100 deg (play 0.15), seat Ø6.10 inner / Ø5.70 jaw = grip 0.15, mouth 5.55: the jaw opens 0.45, outer jaw 2.2 wide hanging from a relief slot 9 above the rod center. No hardware\"\nECHO: \"Hole Ø1 over 1.5 at the target face, 45 deg cone to Ø10.00 at the back face; marks: crosshair (arms 11.00) and rings Ø5 / Ø10 / Ø20, lines 0.45 wide, inlaid 3 layers (0.48) in the target face. Walls: relief slot to seat 0.92, top bar over the seats 8.93\"",
+   "caption": ""
+  },
+  "atras": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Marcas (segundo color)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    41,
+    6
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Alignment target (30mm): 44 wide, 41.00 high (27.00 above the axis to 14.00 below), 6 thick; panel 23.00 wide. Hangs on two adjacent rods (Ø6 at 30): V roof 100 deg (play 0.15), seat Ø6.10 inner / Ø5.70 jaw = grip 0.15, mouth 5.55: the jaw opens 0.45, outer jaw 2.2 wide hanging from a relief slot 9 above the rod center. No hardware\"\nECHO: \"Hole Ø1 over 1.5 at the target face, 45 deg cone to Ø10.00 at the back face; marks: crosshair (arms 11.00) and rings Ø5 / Ø10 / Ø20, lines 0.45 wide, inlaid 3 layers (0.48) in the target face. Walls: relief slot to seat 0.92, top bar over the seats 8.93\"",
+   "caption": ""
+  }
+ },
+ "cage_post_mount": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Montaje",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M4 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Tornillo Allen M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M4",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    42,
+    14.4,
+    12
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Post Ø12,7",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm cage post mount: optical axis 28 mm above the base (the plates' own post mounts differ), 42 wide, 12 long. Seats Ø6.1, mouth 5.76 (snap 0.24 on Ø6), split 1, hinge 2\"\nECHO: \"Clamp: 2x M4 x 8 cap screw from the outer faces (6.2 to 9.0 mm), head in a Ø8 x 4 counterbore, M4 nuts from x = 9.95 to 13.30. Post: M4 x 10 cap screw from above, floor 4, slot +-2.00\"\nECHO: \"Walls: clamp head to split 1.50, clamp nut to post counterbore 3.95, clamp nut to top 5.09; concave top 17 mm from the axis (optic r 13.1445)\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Montaje",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M4 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Tornillo Allen M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M4",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    42,
+    14.4,
+    12
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Post Ø12,7",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm cage post mount: optical axis 28 mm above the base (the plates' own post mounts differ), 42 wide, 12 long. Seats Ø6.1, mouth 5.76 (snap 0.24 on Ø6), split 1, hinge 2\"\nECHO: \"Clamp: 2x M4 x 8 cap screw from the outer faces (6.2 to 9.0 mm), head in a Ø8 x 4 counterbore, M4 nuts from x = 9.95 to 13.30. Post: M4 x 10 cap screw from above, floor 4, slot +-2.00\"\nECHO: \"Walls: clamp head to split 1.50, clamp nut to post counterbore 3.95, clamp nut to top 5.09; concave top 17 mm from the axis (optic r 13.1445)\"",
+   "caption": ""
+  },
+  "frente": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Montaje",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M4 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Tornillo Allen M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M4",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    42,
+    14.4,
+    12
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Post Ø12,7",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm cage post mount: optical axis 28 mm above the base (the plates' own post mounts differ), 42 wide, 12 long. Seats Ø6.1, mouth 5.76 (snap 0.24 on Ø6), split 1, hinge 2\"\nECHO: \"Clamp: 2x M4 x 8 cap screw from the outer faces (6.2 to 9.0 mm), head in a Ø8 x 4 counterbore, M4 nuts from x = 9.95 to 13.30. Post: M4 x 10 cap screw from above, floor 4, slot +-2.00\"\nECHO: \"Walls: clamp head to split 1.50, clamp nut to post counterbore 3.95, clamp nut to top 5.09; concave top 17 mm from the axis (optic r 13.1445)\"",
+   "caption": ""
+  },
+  "variantes": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Montaje",
+     "n": 3,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M3 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Tornillo Allen M4 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tornillo Allen M4 × 10",
+     "n": 5,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M3",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    26,
+    12.4,
+    18.5
+   ],
+   "ctx": [
+    "Varilla Ø4",
+    "Post Ø12,7",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Note: post_slot_travel limited to +-0.75 so the counterbore keeps 1.2 mm from the seats\"\nECHO: \"Note: the clamp screws sit above the post screw along the rods, so the mount grows from 12 to 18.5 mm\"\nECHO: \"16mm cage post mount: optical axis 19 mm above the base (the plates' own post mounts differ), 26 wide, 18.5 long. Seats Ø4.1, mouth 3.58 (snap 0.42 on Ø4), split 1, hinge 2\"\nECHO: \"Clamp: 2x M3 x 8 cap screw from the outer faces (5.5 to 8.2 mm), head in a Ø6.5 x 3 counterbore, M3 nuts from x = 3.80 to 6.30, at z = 13.63. Post: M4 x 10 cap screw from above, floor 4, slot +-0.75, at z = 5.20\"\nECHO: \"Walls: clamp head to split 1.50, clamp nut to post counterbore 1.20 (along the rods), clamp nut to top 2.71; concave top 10 mm from the axis (optic r 6.7945)\"",
+   "caption": ""
+  }
+ },
+ "lens_cage_plate": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro de retención",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Imán Ø6 × 3",
+     "n": 8,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tornillo Allen M3 × 12",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    100,
+    100,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø8"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Recommended clamp screw: 4x M3 x 12 (minimum length 11.65 mm)\"\nECHO: \"Lens Ø60 x 3 (edge) -> centering bore Ø60.2 on a flat ledge at z = 3.5, aperture Ø57, thread M64x1.5 (z 6.00 to 8.5), ring ID Ø56. Ring play: radial 0.2 mm, axial 0.48 mm\"\nECHO: \"V rod seats 100 deg: the rod snaps past the arm tip with ~1.25138 mm interference (loosen the clamp screw to fit it)\"\nECHO: \"Note: the retaining ring sticks out 1.00 mm above the front recess floor (lens edge 3 mm). Use a lower ring_h or a thinner seat_floor if that is in the way\"\nECHO: \"Rod spacing: 85 mm\"\nECHO: \"Post mount (side bottom): M4 nut 3.5 mm from the edge, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the edge, and leaves 4.8 for the post\"\nECHO: \"Standard 100mm: plate 100 x 100 mm, rods compliant, Ø8 rods at 85 mm, Ø6 magnets at ±26.5, recess on both faces\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro de retención",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 1,
+     "kind": "opt",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Imán Ø6 × 3",
+     "n": 8,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Tornillo Allen M3 × 12",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 8,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    100,
+    100,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø8"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Recommended clamp screw: 4x M3 x 12 (minimum length 11.65 mm)\"\nECHO: \"Lens Ø60 x 3 (edge) -> centering bore Ø60.2 on a flat ledge at z = 3.5, aperture Ø57, thread M64x1.5 (z 6.00 to 8.5), ring ID Ø56. Ring play: radial 0.2 mm, axial 0.48 mm\"\nECHO: \"V rod seats 100 deg: the rod snaps past the arm tip with ~1.25138 mm interference (loosen the clamp screw to fit it)\"\nECHO: \"Note: the retaining ring sticks out 1.00 mm above the front recess floor (lens edge 3 mm). Use a lower ring_h or a thinner seat_floor if that is in the way\"\nECHO: \"Rod spacing: 85 mm\"\nECHO: \"Post mount (side bottom): M4 nut 3.5 mm from the edge, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the edge, and leaves 4.8 for the post\"\nECHO: \"Standard 100mm: plate 100 x 100 mm, rods compliant, Ø8 rods at 85 mm, Ø6 magnets at ±26.5, recess on both faces\"",
+   "caption": ""
+  },
+  "qm": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Adaptador QM42 (rosca L39)",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M4 × 20",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Tornillo Allen M3 × 10",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    73,
+    73,
+    10
+   ],
+   "ctx": [
+    "Referencia",
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Recommended clamp screw: 4x M3 x 10 (minimum length 9.65 mm)\"\nECHO: \"QM receptor QM42: bore Ø42.4 (clearance 0.4), seat face at z = 8.5, lock screw M4 x 20 setscrew on the top side (M4 nut 3.5 mm from the edge, slot open on the front face), flange pocket Ø46.6 x 1.5 mm, spigot ends 1.5 mm above the back floor\"\nECHO: \"V rod seats 100 deg: the rod snaps past the arm tip with ~0.983348 mm interference (loosen the clamp screw to fit it)\"\nECHO: \"Rod spacing: 60 mm\"\nECHO: \"Post mount (side bottom): M4 nut 3.5 mm from the edge, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the edge, and leaves 4.8 for the post\"\nECHO: \"Standard 60mm: plate 73 x 73 mm, rods compliant, Ø6 rods at 60 mm, no magnets, recess none\"",
+   "caption": ""
+  },
+  "bayoneta": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Adaptador BQ42 (rosca L39)",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Aro resorte de TPU",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Tornillo Allen M3 × 10",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    83,
+    83,
+    10
+   ],
+   "ctx": [
+    "Referencia",
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Recommended clamp screw: 4x M3 x 10 (minimum length 9.65 mm)\"\nECHO: \"BQ receptor BQ42: bore Ø42.4, groove Ø46.2, detent 0.5, seat face at z = 10 and 0 (both faces, same adapters); adapter flange 1.8 mm above the seat on a TPU spring ring (Ø47.9)\"\nECHO: \"Two adapters at once, one per face: 2.2 mm between the spigots when locked\"\nECHO: \"V rod seats 100 deg: the rod snaps past the arm tip with ~1.16965 mm interference (loosen the clamp screw to fit it)\"\nECHO: \"Rod spacing: 70 mm\"\nECHO: \"Post mount (side bottom): M4 nut 3.5 mm from the edge, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the edge, and leaves 4.8 for the post\"\nECHO: \"Standard 70mm: plate 83 x 83 mm, rods compliant, Ø6 rods at 70 mm, no magnets, recess none\"",
+   "caption": ""
+  },
+  "varillas": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro de retención",
+     "n": 3,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 3,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 3,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 6,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tornillo Allen M3 × 10",
+     "n": 6,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M3",
+     "n": 12,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Tuerca M4",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    73,
+    73,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Recommended clamp screw: 4x M3 x 10 (minimum length 9.65 mm)\"\nECHO: \"Lens Ø38.1 x 3 (edge) -> centering bore Ø38.3 on a flat ledge at z = 2, aperture Ø35.1, thread M43x1.5 (z 4.50 to 10), ring ID Ø34.1. Ring play: radial 0.2 mm, axial 0.48 mm\"\nECHO: \"V rod seats 100 deg: the rod snaps past the arm tip with ~0.983348 mm interference (loosen the clamp screw to fit it)\"\nECHO: \"Rod spacing: 60 mm\"\nECHO: \"Post mount (side bottom): M4 nut 3.5 mm from the edge, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the edge, and leaves 4.8 for the post\"\nECHO: \"Standard 60mm: plate 73 x 73 mm, rods compliant, Ø6 rods at 60 mm, no magnets, recess none\"",
+   "caption": ""
+  }
+ },
+ "cage_adapter_plate": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Prisionero M3 × 6",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M3",
+     "n": 8,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    75.1,
+    75.1,
+    10
+   ],
+   "ctx": [
+    "Referencia",
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Cage adapter plate 30mm (Ø6 rods at 30) back face <-> 60mm (Ø6 rods at 60) front face: X 75.1 x 75.1 x 10, bore Ø26.29. Rods through (wall between the holes 15.06)\"\nECHO: \"Rod seats: V 100 deg, play 0.15. Set screws: 4x M3 x 6 (30mm) + 4x M3 x 4 (60mm), flat or cup point, flush with the arm flank (recessed where a fillet covers it), each with an M3 nut (8 nuts). No post mount\"\nECHO: \"Walls: nut to flank 1.85 (tip 1.20), bore to inner rod cuts 4.49, nut slot to the other rod hole 15.63\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Prisionero M3 × 6",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M3",
+     "n": 8,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    75.1,
+    75.1,
+    10
+   ],
+   "ctx": [
+    "Referencia",
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Cage adapter plate 30mm (Ø6 rods at 30) back face <-> 60mm (Ø6 rods at 60) front face: X 75.1 x 75.1 x 10, bore Ø26.29. Rods through (wall between the holes 15.06)\"\nECHO: \"Rod seats: V 100 deg, play 0.15. Set screws: 4x M3 x 6 (30mm) + 4x M3 x 4 (60mm), flat or cup point, flush with the arm flank (recessed where a fillet covers it), each with an M3 nut (8 nuts). No post mount\"\nECHO: \"Walls: nut to flank 1.85 (tip 1.20), bore to inner rod cuts 4.49, nut slot to the other rod hole 15.63\"",
+   "caption": ""
+  },
+  "uso": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 2,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 3,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 2,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 8,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M3 × 6",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Prisionero M4 × 10",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tornillo Allen M3 × 10",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Tuerca M3",
+     "n": 16,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Tuerca M4",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    75.1,
+    75.1,
+    10
+   ],
+   "ctx": [
+    "Referencia",
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Cage adapter plate 30mm (Ø6 rods at 30) back face <-> 60mm (Ø6 rods at 60) front face: X 75.1 x 75.1 x 10, bore Ø26.29. Rods through (wall between the holes 15.06)\"\nECHO: \"Rod seats: V 100 deg, play 0.15. Set screws: 4x M3 x 6 (30mm) + 4x M3 x 4 (60mm), flat or cup point, flush with the arm flank (recessed where a fillet covers it), each with an M3 nut (8 nuts). No post mount\"\nECHO: \"Walls: nut to flank 1.85 (tip 1.20), bore to inner rod cuts 4.49, nut slot to the other rod hole 15.63\"",
+   "caption": ""
+  }
+ },
+ "cage_bridge": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Puente",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    39,
+    18,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm + 30mm cage bridge: plates 1 mm apart, axes 45.00 mm apart; bar 39.0 x 18.0 x 10, 7.00 thick at the middle, 9.00 between facing seats. No hardware\"\nECHO: \"Seats: Ø6.00 (A, Ø6 rods at 30), Ø6.00 (B, Ø6 at 30); mouths 1.50 / 1.50 from the rod centers, lips rounded r 0: 5.20 / 5.20 wide, snap 0.80 / 0.80; concave faces 19.00 / 19.00 from the axes (optics r 13.14 / 13.14)\"",
+   "caption": ""
+  },
+  "pieza": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Puente",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    39,
+    18,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm + 30mm cage bridge: plates 1 mm apart, axes 45.00 mm apart; bar 39.0 x 18.0 x 10, 7.00 thick at the middle, 9.00 between facing seats. No hardware\"\nECHO: \"Seats: Ø6.00 (A, Ø6 rods at 30), Ø6.00 (B, Ø6 at 30); mouths 1.50 / 1.50 from the rod centers, lips rounded r 0: 5.20 / 5.20 wide, snap 0.80 / 0.80; concave faces 19.00 / 19.00 from the axes (optics r 13.14 / 13.14)\"",
+   "caption": ""
+  },
+  "uso": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 4,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 4,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Puente",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Lente",
+     "n": 4,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M3 × 4",
+     "n": 16,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 16,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    39,
+    18,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm + 30mm cage bridge: plates 1 mm apart, axes 45.00 mm apart; bar 39.0 x 18.0 x 10, 7.00 thick at the middle, 9.00 between facing seats. No hardware\"\nECHO: \"Seats: Ø6.00 (A, Ø6 rods at 30), Ø6.00 (B, Ø6 at 30); mouths 1.50 / 1.50 from the rod centers, lips rounded r 0: 5.20 / 5.20 wide, snap 0.80 / 0.80; concave faces 19.00 / 19.00 from the axes (optics r 13.14 / 13.14)\"",
+   "caption": ""
+  }
+ },
+ "xy_cage_plate": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Carro (centro móvil)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Empujador",
+     "n": 3,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø3,97",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M3 × 4",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Prisionero M3 × 5",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Resorte Ø4, alambre 0,5, montado 6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Tornillo Allen M4 × 6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Tornillo M4 × 16 con perilla Ø14",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    51.7,
+    53.6,
+    11.8
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm XY plate 44 x 53.6 x 10 (52.3 over the adjuster bosses), travel +-1: pocket Ø30.0, carrier Ø27.6, skirt Ø33.8 (overlap 1.90 centered, 0.90 worst), lip Ø24.2 x 1.5, cone 22 deg (neck Ø24.1), center Ø18\"\nECHO: \"Wall around the center at the neck (Ø24.1): 3.07\"\nECHO: \"Adjusters M4 at 200 / 340 deg: 1.09 mm per turn (each moves the carrier across the other's axis), each carries 1.46 x the spring force. Screws: 2x M4 x 16 cap screw in a thumbscrew (knob 5; knob 2.0 to 4.0 mm off the boss) + M4 nut\"\nECHO: \"Pushers: 3x Ø6 x 5 in Ø6.20 bores, guided 3.93 to 5 mm; ball 5/32in (Ø3.97) pressed in the tip; spring hole Ø4.4 x 1.82 (the adjuster screw tips push its floor)\"\nECHO: \"Plunger: spring Ø4 x 8 free, 5.0 to 7.0 long over the travel (compression 1.0 to 3.0) with the M4 x 6 cap screw seated; back it out up to 1.1 for less preload. Boss 8.1 above the plate\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats: 2x M3 x 4 set screw from the side faces (upper rods), 2x M3 x 5 from the base face (lower rods), + 4 nuts. Post (23.5 below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: rod -X-Y - adjuster 200 2.72, pocket to rod +X+Y 3.14, post nut to the pocket 3.32, lower rod nuts to the base 2.80; skirt to the rods at full travel 0.31, carrier front wall 3.07, pusher tip to the cone 1.33, ball contact z 4.26 (cone 1.50 to 5.78)\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Carro (centro móvil)",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Empujador",
+     "n": 3,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø3,97",
+     "n": 3,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M3 × 4",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Prisionero M3 × 5",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 7,
+     "name": "Resorte Ø4, alambre 0,5, montado 6",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 8,
+     "name": "Tornillo Allen M4 × 6",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 9,
+     "name": "Tornillo M4 × 16 con perilla Ø14",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 10,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M4",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    51.7,
+    53.6,
+    11.8
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm XY plate 44 x 53.6 x 10 (52.3 over the adjuster bosses), travel +-1: pocket Ø30.0, carrier Ø27.6, skirt Ø33.8 (overlap 1.90 centered, 0.90 worst), lip Ø24.2 x 1.5, cone 22 deg (neck Ø24.1), center Ø18\"\nECHO: \"Wall around the center at the neck (Ø24.1): 3.07\"\nECHO: \"Adjusters M4 at 200 / 340 deg: 1.09 mm per turn (each moves the carrier across the other's axis), each carries 1.46 x the spring force. Screws: 2x M4 x 16 cap screw in a thumbscrew (knob 5; knob 2.0 to 4.0 mm off the boss) + M4 nut\"\nECHO: \"Pushers: 3x Ø6 x 5 in Ø6.20 bores, guided 3.93 to 5 mm; ball 5/32in (Ø3.97) pressed in the tip; spring hole Ø4.4 x 1.82 (the adjuster screw tips push its floor)\"\nECHO: \"Plunger: spring Ø4 x 8 free, 5.0 to 7.0 long over the travel (compression 1.0 to 3.0) with the M4 x 6 cap screw seated; back it out up to 1.1 for less preload. Boss 8.1 above the plate\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats: 2x M3 x 4 set screw from the side faces (upper rods), 2x M3 x 5 from the base face (lower rods), + 4 nuts. Post (23.5 below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: rod -X-Y - adjuster 200 2.72, pocket to rod +X+Y 3.14, post nut to the pocket 3.32, lower rod nuts to the base 2.80; skirt to the rods at full travel 0.31, carrier front wall 3.07, pusher tip to the cone 1.33, ball contact z 4.26 (cone 1.50 to 5.78)\"",
+   "caption": ""
+  },
+  "corte": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Carro (centro móvil)",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Empujador",
+     "n": 3,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø3,97",
+     "n": 3,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M3 × 4",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Prisionero M3 × 5",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 7,
+     "name": "Resorte Ø4, alambre 0,5, montado 6",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 8,
+     "name": "Tornillo Allen M4 × 6",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 9,
+     "name": "Tornillo M4 × 16 con perilla Ø14",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 10,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M4",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    51.7,
+    53.6,
+    11.8
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm XY plate 44 x 53.6 x 10 (52.3 over the adjuster bosses), travel +-1: pocket Ø30.0, carrier Ø27.6, skirt Ø33.8 (overlap 1.90 centered, 0.90 worst), lip Ø24.2 x 1.5, cone 22 deg (neck Ø24.1), center Ø18\"\nECHO: \"Wall around the center at the neck (Ø24.1): 3.07\"\nECHO: \"Adjusters M4 at 200 / 340 deg: 1.09 mm per turn (each moves the carrier across the other's axis), each carries 1.46 x the spring force. Screws: 2x M4 x 16 cap screw in a thumbscrew (knob 5; knob 2.0 to 4.0 mm off the boss) + M4 nut\"\nECHO: \"Pushers: 3x Ø6 x 5 in Ø6.20 bores, guided 3.93 to 5 mm; ball 5/32in (Ø3.97) pressed in the tip; spring hole Ø4.4 x 1.82 (the adjuster screw tips push its floor)\"\nECHO: \"Plunger: spring Ø4 x 8 free, 5.0 to 7.0 long over the travel (compression 1.0 to 3.0) with the M4 x 6 cap screw seated; back it out up to 1.1 for less preload. Boss 8.1 above the plate\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats: 2x M3 x 4 set screw from the side faces (upper rods), 2x M3 x 5 from the base face (lower rods), + 4 nuts. Post (23.5 below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: rod -X-Y - adjuster 200 2.72, pocket to rod +X+Y 3.14, post nut to the pocket 3.32, lower rod nuts to the base 2.80; skirt to the rods at full travel 0.31, carrier front wall 3.07, pusher tip to the cone 1.33, ball contact z 4.26 (cone 1.50 to 5.78)\"",
+   "caption": ""
+  },
+  "rms": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Carro (centro móvil)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Empujador",
+     "n": 3,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø3,97",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M3 × 4",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Prisionero M3 × 5",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Resorte Ø4, alambre 0,5, montado 6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Tornillo Allen M4 × 6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Tornillo M4 × 16 con perilla Ø14",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    51.7,
+    53.6,
+    11.8
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm XY plate 44 x 53.6 x 10 (52.3 over the adjuster bosses), travel +-1: pocket Ø30.0, carrier Ø27.6, skirt Ø33.8 (overlap 1.90 centered, 0.90 worst), lip Ø24.2 x 1.5, cone 22 deg (neck Ø24.1), center RMS thread (Ø20.32 x 0.71, clearance 0.15 radial + 0.2 axial, 10.25 long; the shoulder of the optic on the skirt face)\"\nECHO: \"Wall around the center at the neck (Ø24.1): 1.84\"\nECHO: \"Adjusters M4 at 200 / 340 deg: 1.09 mm per turn (each moves the carrier across the other's axis), each carries 1.46 x the spring force. Screws: 2x M4 x 16 cap screw in a thumbscrew (knob 5; knob 2.0 to 4.0 mm off the boss) + M4 nut\"\nECHO: \"Pushers: 3x Ø6 x 5 in Ø6.20 bores, guided 3.93 to 5 mm; ball 5/32in (Ø3.97) pressed in the tip; spring hole Ø4.4 x 1.82 (the adjuster screw tips push its floor)\"\nECHO: \"Plunger: spring Ø4 x 8 free, 5.0 to 7.0 long over the travel (compression 1.0 to 3.0) with the M4 x 6 cap screw seated; back it out up to 1.1 for less preload. Boss 8.1 above the plate\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats: 2x M3 x 4 set screw from the side faces (upper rods), 2x M3 x 5 from the base face (lower rods), + 4 nuts. Post (23.5 below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: rod -X-Y - adjuster 200 2.72, pocket to rod +X+Y 3.14, post nut to the pocket 3.32, lower rod nuts to the base 2.80; skirt to the rods at full travel 0.31, carrier front wall 1.84, pusher tip to the cone 1.33, ball contact z 4.26 (cone 1.50 to 5.78)\"",
+   "caption": ""
+  }
+ },
+ "cage_cube": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Pieza del cubo (4 iguales)",
+     "n": 4,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M3 × 8",
+     "n": 16,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Prisionero M3 × 12",
+     "n": 6,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tornillo fresado M3 × 12",
+     "n": 8,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M3",
+     "n": 36,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    56,
+    56,
+    52
+   ],
+   "ctx": [
+    "Referencia",
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm cage cube: L = 56 (body 56 x 56 x 52), QM39 receptors Ø39.2 through the top and bottom faces, QM30 ports Ø30.40 through the four cage faces; four identical pieces (print the piece 4 times), butt-jointed and screwed, no glue\"\nECHO: \"Hardware: 16x M3 x 8 set screw + nut (rods, upper from the top face, lower from the bottom face); 4x M3 x 12 set screw + nut (port locks, from the top face); 2x M3 x 12 set screw + nut (QM39 locks, top and bottom, 17.3 deg from the +X face); 8x M3 x 12 countersunk screw (ISO 10642) + nut (corner screws, nuts in from the cage faces)\"\nECHO: \"Joints: butt faces 19.50 from the axis (rod bores 1.43 from them), diagonal gap 0.2; corner screws 23.05 from the face center line at z = +-7.4, nut 15.90 to 18.30 (1.2 to the butt face, 1.25 to the port bore, 1.45 to the rod bore, 1.31 to the diagonal), hole 1.21 to the diagonal; countersink Ø6.2: 1.35 to the edge chamfer, 4.11 off the QM30 adapter flange. Cone Ø4 x 1.4 at 24.11 (socket 1.64 to the diagonal, 2.09 to the nut slots, 1.25 to the foot chamfer). Thinnest wall to a joint: rod bore +X 1.26\"\nECHO: \"QM39 locks: 22.50 from the center, nut at r 24.46, screw 29.33 from the axis to the face, out of the +X face 8.72 from its center line (5.43 off the QM30 adapter flange); a 12 mm set screw sticks out 0.57 when it bottoms in the groove. Walls (screw / nut): to the port lock nut 2.02 / 1.54, to the rod set screw nut 1.67 / 1.99, to the upper rod bore 3.05 / 2.08. Nut slot roof (print): a flat bridge 3.47 wide at 6.72 above the bed, raised up to 1.75 (45 deg ramp); walls 1.54 to the port lock nut, 2.71 to the rod set screw nut\"\nECHO: \"Walls: rod nuts to the rod hole and to the face 2.76, rod bore +Y - corner nut 1.36, port lock nut +X to the bore 1.72, cone socket to the outside 1.75, port bore to the rods 2.94, adapter flange to the rods 1.21\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Pieza del cubo (4 iguales)",
+     "n": 4,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M3 × 8",
+     "n": 16,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Prisionero M3 × 12",
+     "n": 6,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tornillo fresado M3 × 12",
+     "n": 8,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M3",
+     "n": 36,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    56,
+    56,
+    52
+   ],
+   "ctx": [
+    "Referencia",
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm cage cube: L = 56 (body 56 x 56 x 52), QM39 receptors Ø39.2 through the top and bottom faces, QM30 ports Ø30.40 through the four cage faces; four identical pieces (print the piece 4 times), butt-jointed and screwed, no glue\"\nECHO: \"Hardware: 16x M3 x 8 set screw + nut (rods, upper from the top face, lower from the bottom face); 4x M3 x 12 set screw + nut (port locks, from the top face); 2x M3 x 12 set screw + nut (QM39 locks, top and bottom, 17.3 deg from the +X face); 8x M3 x 12 countersunk screw (ISO 10642) + nut (corner screws, nuts in from the cage faces)\"\nECHO: \"Joints: butt faces 19.50 from the axis (rod bores 1.43 from them), diagonal gap 0.2; corner screws 23.05 from the face center line at z = +-7.4, nut 15.90 to 18.30 (1.2 to the butt face, 1.25 to the port bore, 1.45 to the rod bore, 1.31 to the diagonal), hole 1.21 to the diagonal; countersink Ø6.2: 1.35 to the edge chamfer, 4.11 off the QM30 adapter flange. Cone Ø4 x 1.4 at 24.11 (socket 1.64 to the diagonal, 2.09 to the nut slots, 1.25 to the foot chamfer). Thinnest wall to a joint: rod bore +X 1.26\"\nECHO: \"QM39 locks: 22.50 from the center, nut at r 24.46, screw 29.33 from the axis to the face, out of the +X face 8.72 from its center line (5.43 off the QM30 adapter flange); a 12 mm set screw sticks out 0.57 when it bottoms in the groove. Walls (screw / nut): to the port lock nut 2.02 / 1.54, to the rod set screw nut 1.67 / 1.99, to the upper rod bore 3.05 / 2.08. Nut slot roof (print): a flat bridge 3.47 wide at 6.72 above the bed, raised up to 1.75 (45 deg ramp); walls 1.54 to the port lock nut, 2.71 to the rod set screw nut\"\nECHO: \"Walls: rod nuts to the rod hole and to the face 2.76, rod bore +Y - corner nut 1.36, port lock nut +X to the bore 1.72, cone socket to the outside 1.75, port bore to the rods 2.94, adapter flange to the rods 1.21\"",
+   "caption": ""
+  },
+  "pieza": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Pieza del cubo (4 iguales)",
+     "n": 4,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M3 × 8",
+     "n": 16,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Prisionero M3 × 12",
+     "n": 6,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Tornillo fresado M3 × 12",
+     "n": 8,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M3",
+     "n": 36,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    56,
+    56,
+    52
+   ],
+   "ctx": [
+    "Referencia",
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm cage cube: L = 56 (body 56 x 56 x 52), QM39 receptors Ø39.2 through the top and bottom faces, QM30 ports Ø30.40 through the four cage faces; four identical pieces (print the piece 4 times), butt-jointed and screwed, no glue\"\nECHO: \"Hardware: 16x M3 x 8 set screw + nut (rods, upper from the top face, lower from the bottom face); 4x M3 x 12 set screw + nut (port locks, from the top face); 2x M3 x 12 set screw + nut (QM39 locks, top and bottom, 17.3 deg from the +X face); 8x M3 x 12 countersunk screw (ISO 10642) + nut (corner screws, nuts in from the cage faces)\"\nECHO: \"Joints: butt faces 19.50 from the axis (rod bores 1.43 from them), diagonal gap 0.2; corner screws 23.05 from the face center line at z = +-7.4, nut 15.90 to 18.30 (1.2 to the butt face, 1.25 to the port bore, 1.45 to the rod bore, 1.31 to the diagonal), hole 1.21 to the diagonal; countersink Ø6.2: 1.35 to the edge chamfer, 4.11 off the QM30 adapter flange. Cone Ø4 x 1.4 at 24.11 (socket 1.64 to the diagonal, 2.09 to the nut slots, 1.25 to the foot chamfer). Thinnest wall to a joint: rod bore +X 1.26\"\nECHO: \"QM39 locks: 22.50 from the center, nut at r 24.46, screw 29.33 from the axis to the face, out of the +X face 8.72 from its center line (5.43 off the QM30 adapter flange); a 12 mm set screw sticks out 0.57 when it bottoms in the groove. Walls (screw / nut): to the port lock nut 2.02 / 1.54, to the rod set screw nut 1.67 / 1.99, to the upper rod bore 3.05 / 2.08. Nut slot roof (print): a flat bridge 3.47 wide at 6.72 above the bed, raised up to 1.75 (45 deg ramp); walls 1.54 to the port lock nut, 2.71 to the rod set screw nut\"\nECHO: \"Walls: rod nuts to the rod hole and to the face 2.76, rod bore +Y - corner nut 1.36, port lock nut +X to the bore 1.72, cone socket to the outside 1.75, port bore to the rods 2.94, adapter flange to the rods 1.21\"",
+   "caption": ""
+  },
+  "corte": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Pieza del cubo (4 iguales)",
+     "n": 4,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M3 × 8",
+     "n": 16,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Prisionero M3 × 12",
+     "n": 6,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tornillo fresado M3 × 12",
+     "n": 8,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M3",
+     "n": 36,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    56,
+    56,
+    52
+   ],
+   "ctx": [
+    "Referencia",
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm cage cube: L = 56 (body 56 x 56 x 52), QM39 receptors Ø39.2 through the top and bottom faces, QM30 ports Ø30.40 through the four cage faces; four identical pieces (print the piece 4 times), butt-jointed and screwed, no glue\"\nECHO: \"Hardware: 16x M3 x 8 set screw + nut (rods, upper from the top face, lower from the bottom face); 4x M3 x 12 set screw + nut (port locks, from the top face); 2x M3 x 12 set screw + nut (QM39 locks, top and bottom, 17.3 deg from the +X face); 8x M3 x 12 countersunk screw (ISO 10642) + nut (corner screws, nuts in from the cage faces)\"\nECHO: \"Joints: butt faces 19.50 from the axis (rod bores 1.43 from them), diagonal gap 0.2; corner screws 23.05 from the face center line at z = +-7.4, nut 15.90 to 18.30 (1.2 to the butt face, 1.25 to the port bore, 1.45 to the rod bore, 1.31 to the diagonal), hole 1.21 to the diagonal; countersink Ø6.2: 1.35 to the edge chamfer, 4.11 off the QM30 adapter flange. Cone Ø4 x 1.4 at 24.11 (socket 1.64 to the diagonal, 2.09 to the nut slots, 1.25 to the foot chamfer). Thinnest wall to a joint: rod bore +X 1.26\"\nECHO: \"QM39 locks: 22.50 from the center, nut at r 24.46, screw 29.33 from the axis to the face, out of the +X face 8.72 from its center line (5.43 off the QM30 adapter flange); a 12 mm set screw sticks out 0.57 when it bottoms in the groove. Walls (screw / nut): to the port lock nut 2.02 / 1.54, to the rod set screw nut 1.67 / 1.99, to the upper rod bore 3.05 / 2.08. Nut slot roof (print): a flat bridge 3.47 wide at 6.72 above the bed, raised up to 1.75 (45 deg ramp); walls 1.54 to the port lock nut, 2.71 to the rod set screw nut\"\nECHO: \"Walls: rod nuts to the rod hole and to the face 2.76, rod bore +Y - corner nut 1.36, port lock nut +X to the bore 1.72, cone socket to the outside 1.75, port bore to the rods 2.94, adapter flange to the rods 1.21\"",
+   "caption": ""
+  }
+ },
+ "cage_cover": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cartulina",
+     "n": 2,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Medio marco",
+     "n": 2,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    41.9,
+    41.9,
+    59.5
+   ],
+   "ctx": [
+    "Referencia",
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm cage cover: half frame 41.9 x 20.85 x 5 (plate 44), groove 0.50 x 2.92, corners r 1.0 (outside r 2.7); free radius 17.29. 2 frames per lid, 2 lids close the cage. No hardware\"\nECHO: \"Card for a gap of 60: 55.3 along the rods x 76.7 (bends at 19.1 and 57.6); one of the two with a flap of 5 on each side, 3.9 shorter at both ends\"\nECHO: \"Rod snap: finger 1.2 thick, arm 5.0, opens 0.30 mm, rough upper estimate 0.9 % strain and 7.0 N sideways per rod (PETG; PETG-CF is stiffer)\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cartulina",
+     "n": 2,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Medio marco",
+     "n": 2,
+     "kind": "body",
+     "seen": true
+    }
+   ],
+   "size": [
+    41.9,
+    41.9,
+    59.5
+   ],
+   "ctx": [
+    "Referencia",
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm cage cover: half frame 41.9 x 20.85 x 5 (plate 44), groove 0.50 x 2.92, corners r 1.0 (outside r 2.7); free radius 17.29. 2 frames per lid, 2 lids close the cage. No hardware\"\nECHO: \"Card for a gap of 60: 55.3 along the rods x 76.7 (bends at 19.1 and 57.6); one of the two with a flap of 5 on each side, 3.9 shorter at both ends\"\nECHO: \"Rod snap: finger 1.2 thick, arm 5.0, opens 0.30 mm, rough upper estimate 0.9 % strain and 7.0 N sideways per rod (PETG; PETG-CF is stiffer)\"",
+   "caption": ""
+  }
+ },
+ "filter_holder_slot": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Soporte",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Tornillo Allen M3 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M3",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    42,
+    12.4,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Post Ø10",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm slot filter holder: 42 wide, 12.4 high, 10 long; optical axis 26 mm above the base\"\nECHO: \"Filter 23 x 23 x 1.8: lower edge 17.2 below the axis, upper edge at y = 5.8; grip 3.6; clear circle on the axis Ø11.6\"\nECHO: \"Note: a filter 28.7 high clears its whole width, Ø23.0\"\nECHO: \"Slot 2.24 wide, reference face 3.84 from the bed side; ribs 0.64 high, squeeze 0.20 (asked 0.20, rounded to layers of 0.16)\"\nECHO: \"Clamp: 2x M3 x 8 cap screw from the outer faces and 2x M3 nut. Post: M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: beside the clamp heads 1.75, under the clamp nuts 1.77, under the post nut 0.90, clamp nut to filter slot 1.26, clamp nut to post nut 6.48\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Soporte",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Tornillo Allen M3 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M3",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    42,
+    12.4,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Post Ø10",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm slot filter holder: 42 wide, 12.4 high, 10 long; optical axis 26 mm above the base\"\nECHO: \"Filter 23 x 23 x 1.8: lower edge 17.2 below the axis, upper edge at y = 5.8; grip 3.6; clear circle on the axis Ø11.6\"\nECHO: \"Note: a filter 28.7 high clears its whole width, Ø23.0\"\nECHO: \"Slot 2.24 wide, reference face 3.84 from the bed side; ribs 0.64 high, squeeze 0.20 (asked 0.20, rounded to layers of 0.16)\"\nECHO: \"Clamp: 2x M3 x 8 cap screw from the outer faces and 2x M3 nut. Post: M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: beside the clamp heads 1.75, under the clamp nuts 1.77, under the post nut 0.90, clamp nut to filter slot 1.26, clamp nut to post nut 6.48\"",
+   "caption": ""
+  },
+  "frente": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Soporte",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Tornillo Allen M3 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M3",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    42,
+    12.4,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Post Ø10",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm slot filter holder: 42 wide, 12.4 high, 10 long; optical axis 26 mm above the base\"\nECHO: \"Filter 23 x 23 x 1.8: lower edge 17.2 below the axis, upper edge at y = 5.8; grip 3.6; clear circle on the axis Ø11.6\"\nECHO: \"Note: a filter 28.7 high clears its whole width, Ø23.0\"\nECHO: \"Slot 2.24 wide, reference face 3.84 from the bed side; ribs 0.64 high, squeeze 0.20 (asked 0.20, rounded to layers of 0.16)\"\nECHO: \"Clamp: 2x M3 x 8 cap screw from the outer faces and 2x M3 nut. Post: M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: beside the clamp heads 1.75, under the clamp nuts 1.77, under the post nut 0.90, clamp nut to filter slot 1.26, clamp nut to post nut 6.48\"",
+   "caption": ""
+  },
+  "corte": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Soporte",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Tornillo Allen M3 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M3",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    42,
+    12.4,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Post Ø10",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm slot filter holder: 42 wide, 12.4 high, 10 long; optical axis 26 mm above the base\"\nECHO: \"Filter 23 x 23 x 1.8: lower edge 17.2 below the axis, upper edge at y = 5.8; grip 3.6; clear circle on the axis Ø11.6\"\nECHO: \"Note: a filter 28.7 high clears its whole width, Ø23.0\"\nECHO: \"Slot 2.24 wide, reference face 3.84 from the bed side; ribs 0.64 high, squeeze 0.20 (asked 0.20, rounded to layers of 0.16)\"\nECHO: \"Clamp: 2x M3 x 8 cap screw from the outer faces and 2x M3 nut. Post: M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: beside the clamp heads 1.75, under the clamp nuts 1.77, under the post nut 0.90, clamp nut to filter slot 1.26, clamp nut to post nut 6.48\"",
+   "caption": ""
+  }
+ },
+ "kinematic_platform": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Plataforma",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Vidrio 7 × 7 × 1",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø4,76",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Perno de acero Ø2 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Perno Ø2 × 8 (alambre o clavo)",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Resorte Ø4, alambre 0,5, montado 21,2",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Tornillo Allen M4 × 20",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Tuerca M4",
+     "n": 8,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    56,
+    56,
+    24.6
+   ],
+   "ctx": [
+    "Post Ø12,7"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Kinematic platform: 56 x 56, height 24.6 (plate 10, gap 1.6, body 13, at least 13); levers 42, M4: 16.7 mrad/turn; adjusters 2 x M4x20 cap screw in a thumbscrew (knob 4) + 4 M4 nuts (tilt +5.9 / -1.9 deg); nut slots 3.52 spaced 6 x 0.7; spring pins Ø2 x 8 at 21.2: cut the spring to 18.2 (spring load A 0.25 B 0.25 P 0.5; a centred load goes to A and B); balls 3 x 3/16in (A, B in a 140 deg cone Ø2 turned in each screw tip); B groove: 2 hard rods Ø2 x 8 slid in from the plate's -X edge; A flat: slide glass 7 x 7 x 1 glued in its pocket; top: M6 nut at the centre (from the +X face), 3 x M4 nut 5 from the -X / +Y edges (from those faces); screws: the part screwed on plus 7.2 to 8.8 (M6), 5.28 to 8.8 (M4); platform top 24.6 above the post top; post: M4 nut, M4 set screw 5.1 + the post thread depth long, tightened against the wall over the nut\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Plataforma",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Vidrio 7 × 7 × 1",
+     "n": 1,
+     "kind": "opt",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø4,76",
+     "n": 3,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Perno de acero Ø2 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Perno Ø2 × 8 (alambre o clavo)",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 8,
+     "name": "Resorte Ø4, alambre 0,5, montado 21,2",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 9,
+     "name": "Tornillo Allen M4 × 20",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 10,
+     "name": "Tuerca M4",
+     "n": 8,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M6",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    56,
+    56,
+    24.6
+   ],
+   "ctx": [
+    "Post Ø12,7"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Kinematic platform: 56 x 56, height 24.6 (plate 10, gap 1.6, body 13, at least 13); levers 42, M4: 16.7 mrad/turn; adjusters 2 x M4x20 cap screw in a thumbscrew (knob 4) + 4 M4 nuts (tilt +5.9 / -1.9 deg); nut slots 3.52 spaced 6 x 0.7; spring pins Ø2 x 8 at 21.2: cut the spring to 18.2 (spring load A 0.25 B 0.25 P 0.5; a centred load goes to A and B); balls 3 x 3/16in (A, B in a 140 deg cone Ø2 turned in each screw tip); B groove: 2 hard rods Ø2 x 8 slid in from the plate's -X edge; A flat: slide glass 7 x 7 x 1 glued in its pocket; top: M6 nut at the centre (from the +X face), 3 x M4 nut 5 from the -X / +Y edges (from those faces); screws: the part screwed on plus 7.2 to 8.8 (M6), 5.28 to 8.8 (M4); platform top 24.6 above the post top; post: M4 nut, M4 set screw 5.1 + the post thread depth long, tightened against the wall over the nut\"",
+   "caption": ""
+  },
+  "abajo": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Plataforma",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Vidrio 7 × 7 × 1",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø4,76",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Perno de acero Ø2 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Perno Ø2 × 8 (alambre o clavo)",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Resorte Ø4, alambre 0,5, montado 21,2",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Tornillo Allen M4 × 20",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Tuerca M4",
+     "n": 8,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    56,
+    56,
+    24.6
+   ],
+   "ctx": [
+    "Post Ø12,7"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Kinematic platform: 56 x 56, height 24.6 (plate 10, gap 1.6, body 13, at least 13); levers 42, M4: 16.7 mrad/turn; adjusters 2 x M4x20 cap screw in a thumbscrew (knob 4) + 4 M4 nuts (tilt +5.9 / -1.9 deg); nut slots 3.52 spaced 6 x 0.7; spring pins Ø2 x 8 at 21.2: cut the spring to 18.2 (spring load A 0.25 B 0.25 P 0.5; a centred load goes to A and B); balls 3 x 3/16in (A, B in a 140 deg cone Ø2 turned in each screw tip); B groove: 2 hard rods Ø2 x 8 slid in from the plate's -X edge; A flat: slide glass 7 x 7 x 1 glued in its pocket; top: M6 nut at the centre (from the +X face), 3 x M4 nut 5 from the -X / +Y edges (from those faces); screws: the part screwed on plus 7.2 to 8.8 (M6), 5.28 to 8.8 (M4); platform top 24.6 above the post top; post: M4 nut, M4 set screw 5.1 + the post thread depth long, tightened against the wall over the nut\"",
+   "caption": ""
+  },
+  "corte": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Plataforma",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Vidrio 7 × 7 × 1",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø4,76",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Perno de acero Ø2 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Perno Ø2 × 8 (alambre o clavo)",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Resorte Ø4, alambre 0,5, montado 21,2",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Tornillo Allen M4 × 20",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Tuerca M4",
+     "n": 8,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    56,
+    56,
+    24.6
+   ],
+   "ctx": [
+    "Post Ø12,7"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Kinematic platform: 56 x 56, height 24.6 (plate 10, gap 1.6, body 13, at least 13); levers 42, M4: 16.7 mrad/turn; adjusters 2 x M4x20 cap screw in a thumbscrew (knob 4) + 4 M4 nuts (tilt +5.9 / -1.9 deg); nut slots 3.52 spaced 6 x 0.7; spring pins Ø2 x 8 at 21.2: cut the spring to 18.2 (spring load A 0.25 B 0.25 P 0.5; a centred load goes to A and B); balls 3 x 3/16in (A, B in a 140 deg cone Ø2 turned in each screw tip); B groove: 2 hard rods Ø2 x 8 slid in from the plate's -X edge; A flat: slide glass 7 x 7 x 1 glued in its pocket; top: M6 nut at the centre (from the +X face), 3 x M4 nut 5 from the -X / +Y edges (from those faces); screws: the part screwed on plus 7.2 to 8.8 (M6), 5.28 to 8.8 (M4); platform top 24.6 above the post top; post: M4 nut, M4 set screw 5.1 + the post thread depth long, tightened against the wall over the nut\"",
+   "caption": ""
+  }
+ },
+ "cross_clamp": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Mitad A",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Mitad B",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Tornillo Allen M3 × 12",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tornillo Allen M3 × 14",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    19,
+    42.1,
+    19
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Post Ø10"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Cross clamp: A Ø10 (post10) x B Ø6 (rod6), axes 20.15 apart, 42.1 long, section 19.0 x 19.0, V 100 deg, rod_play 0.15\"\nECHO: \"Screws: 4x M3 cap + 4x M3 nut. Clamp A M3 x 12 (11.8 to 15.8 fits), clamp B M3 x 12 (11.8 to 15.8 fits), lap 2x M3 x 14\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Mitad A",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Mitad B",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Tornillo Allen M3 × 12",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Tornillo Allen M3 × 14",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    19,
+    42.1,
+    19
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Post Ø10"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Cross clamp: A Ø10 (post10) x B Ø6 (rod6), axes 20.15 apart, 42.1 long, section 19.0 x 19.0, V 100 deg, rod_play 0.15\"\nECHO: \"Screws: 4x M3 cap + 4x M3 nut. Clamp A M3 x 12 (11.8 to 15.8 fits), clamp B M3 x 12 (11.8 to 15.8 fits), lap 2x M3 x 14\"",
+   "caption": ""
+  }
+ },
+ "optics_organizer": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Pieza",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    83.5,
+    83.5,
+    28
+   ],
+   "ctx": [
+    "Post Ø10"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Optics organizer: posts, 2 x 2 units (83.50 x 83.50), 4 u (28 high): 36 holes (6 x 6) Ø10.40 x 15 deep + relief Ø6.5 x 7, pitch 13.5, walls 3.10 between / 2.80 outside\"",
+   "caption": ""
+  },
+  "contenidos": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Pieza",
+     "n": 4,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    83.5,
+    83.5,
+    28
+   ],
+   "ctx": [
+    "Post Ø10"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Optics organizer: posts, 2 x 2 units (83.50 x 83.50), 4 u (28 high): 36 holes (6 x 6) Ø10.40 x 15 deep + relief Ø6.5 x 7, pitch 13.5, walls 3.10 between / 2.80 outside\"",
+   "caption": ""
+  }
+ },
+ "qm_adapter": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Adaptador",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    46,
+    46,
+    10.9
+   ],
+   "ctx": [],
+   "checks": [],
+   "log": "ECHO: \"QM adapter QM42 female L39 (Ø39 x 0.976923, clearance 0.15 radial + 0.2 axial: play vs. a metal thread 0.29 mm axial, engagement 0.45 of 0.53 mm radial): lens register (top face) 3.9 mm above the receptor seat face, clear bore Ø35.4 (hub raised to 0.9 mm for the thread)\"",
+   "caption": ""
+  },
+  "corte": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Adaptador",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    46,
+    46,
+    10.9
+   ],
+   "ctx": [],
+   "checks": [],
+   "log": "ECHO: \"QM adapter QM42 female L39 (Ø39 x 0.976923, clearance 0.15 radial + 0.2 axial: play vs. a metal thread 0.29 mm axial, engagement 0.45 of 0.53 mm radial): lens register (top face) 3.9 mm above the receptor seat face, clear bore Ø35.4 (hub raised to 0.9 mm for the thread)\"",
+   "caption": ""
+  },
+  "familia": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Adaptador",
+     "n": 7,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Resorte (otra pieza)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    46,
+    46,
+    10.9
+   ],
+   "ctx": [],
+   "checks": [],
+   "log": "ECHO: \"QM adapter QM42 female L39 (Ø39 x 0.976923, clearance 0.15 radial + 0.2 axial: play vs. a metal thread 0.29 mm axial, engagement 0.45 of 0.53 mm radial): lens register (top face) 3.9 mm above the receptor seat face, clear bore Ø35.4 (hub raised to 0.9 mm for the thread)\"",
+   "caption": ""
+  }
+ },
+ "rotation_stage": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Base",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Collar con brazo tangente",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Escala (segundo color)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Índice (segundo color)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Mesa giratoria",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Arandela axial AS2542",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Arandela M3",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Arandela M5",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Bola de acero Ø4,76",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Perno Ø1,5 × 9,6 (alambre o clavo)",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Perno Ø1,5 × 13 (alambre o clavo)",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 12,
+     "name": "Resorte Ø5, alambre 0,6, montado 16,5",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 13,
+     "name": "Resorte Ø7,5, alambre 1, montado 6,8",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 14,
+     "name": "Rodamiento 608ZZ",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 15,
+     "name": "Rodamiento axial AXK2542",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 16,
+     "name": "Tornillo Allen M3 × 25",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 17,
+     "name": "Tornillo Allen M6 × 16",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 18,
+     "name": "Tornillo M3 × 20 con perilla Ø12",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 19,
+     "name": "Tornillo M3 × 25 con perilla Ø12",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 20,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 21,
+     "name": "Tuerca M6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    78.3,
+    67.9,
+    39
+   ],
+   "ctx": [
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Rotation stage: table Ø50, height 38.95 (base 18.63, table 17.92), base 67.9 square, plinth 15.04 high. Fine drive: lever 34, +-5 deg = +-2.97 mm, 0.84 deg per turn\"\nECHO: \"Hardware: 608ZZ; AXK2542 + 2 washers; preload M3 x 25 cap screw from below + washer OD 7 x 0.5 under its head + spring 8.5 long (30.0 N at 6.83, 9.0 N per turn of the screw) + washer OD <= 10 x 1 under the 608, nut in the table; fine M3 x 25 cap screw in a 4 mm knob + 2 M3 nuts 6 apart + 3/16 in ball (glued in the arm) + Ø5 extension spring, pins 16.52 apart (cut it shorter by the preload, ~8) + pins Ø1.5 x 9.6 (arm) and x 13.0 (tower); clutch M3 x 20 in a knob + M3 nut; top: M6 nut, post stud 7.68 from the top face to the wall under the nut + the post's thread depth; breadboard: 2 x M6 x 16\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Base",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Collar con brazo tangente",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Escala (segundo color)",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Índice (segundo color)",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Mesa giratoria",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Arandela axial AS2542",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 7,
+     "name": "Arandela M3",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 8,
+     "name": "Arandela M5",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 9,
+     "name": "Bola de acero Ø4,76",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 10,
+     "name": "Perno Ø1,5 × 9,6 (alambre o clavo)",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 11,
+     "name": "Perno Ø1,5 × 13 (alambre o clavo)",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 12,
+     "name": "Resorte Ø5, alambre 0,6, montado 16,5",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 13,
+     "name": "Resorte Ø7,5, alambre 1, montado 6,8",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 14,
+     "name": "Rodamiento 608ZZ",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 15,
+     "name": "Rodamiento axial AXK2542",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 16,
+     "name": "Tornillo Allen M3 × 25",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 17,
+     "name": "Tornillo Allen M6 × 16",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 18,
+     "name": "Tornillo M3 × 20 con perilla Ø12",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 19,
+     "name": "Tornillo M3 × 25 con perilla Ø12",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 20,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 21,
+     "name": "Tuerca M6",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    78.3,
+    67.9,
+    39
+   ],
+   "ctx": [
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Rotation stage: table Ø50, height 38.95 (base 18.63, table 17.92), base 67.9 square, plinth 15.04 high. Fine drive: lever 34, +-5 deg = +-2.97 mm, 0.84 deg per turn\"\nECHO: \"Hardware: 608ZZ; AXK2542 + 2 washers; preload M3 x 25 cap screw from below + washer OD 7 x 0.5 under its head + spring 8.5 long (30.0 N at 6.83, 9.0 N per turn of the screw) + washer OD <= 10 x 1 under the 608, nut in the table; fine M3 x 25 cap screw in a 4 mm knob + 2 M3 nuts 6 apart + 3/16 in ball (glued in the arm) + Ø5 extension spring, pins 16.52 apart (cut it shorter by the preload, ~8) + pins Ø1.5 x 9.6 (arm) and x 13.0 (tower); clutch M3 x 20 in a knob + M3 nut; top: M6 nut, post stud 7.68 from the top face to the wall under the nut + the post's thread depth; breadboard: 2 x M6 x 16\"",
+   "caption": ""
+  },
+  "corte": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Base",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Collar con brazo tangente",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Escala (segundo color)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Índice (segundo color)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Mesa giratoria",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Arandela axial AS2542",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Arandela M3",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Arandela M5",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Bola de acero Ø4,76",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Perno Ø1,5 × 9,6 (alambre o clavo)",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Perno Ø1,5 × 13 (alambre o clavo)",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 12,
+     "name": "Resorte Ø5, alambre 0,6, montado 16,5",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 13,
+     "name": "Resorte Ø7,5, alambre 1, montado 6,8",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 14,
+     "name": "Rodamiento 608ZZ",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 15,
+     "name": "Rodamiento axial AXK2542",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 16,
+     "name": "Tornillo Allen M3 × 25",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 17,
+     "name": "Tornillo Allen M6 × 16",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 18,
+     "name": "Tornillo M3 × 20 con perilla Ø12",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 19,
+     "name": "Tornillo M3 × 25 con perilla Ø12",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 20,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 21,
+     "name": "Tuerca M6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    78.3,
+    67.9,
+    39
+   ],
+   "ctx": [
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Rotation stage: table Ø50, height 38.95 (base 18.63, table 17.92), base 67.9 square, plinth 15.04 high. Fine drive: lever 34, +-5 deg = +-2.97 mm, 0.84 deg per turn\"\nECHO: \"Hardware: 608ZZ; AXK2542 + 2 washers; preload M3 x 25 cap screw from below + washer OD 7 x 0.5 under its head + spring 8.5 long (30.0 N at 6.83, 9.0 N per turn of the screw) + washer OD <= 10 x 1 under the 608, nut in the table; fine M3 x 25 cap screw in a 4 mm knob + 2 M3 nuts 6 apart + 3/16 in ball (glued in the arm) + Ø5 extension spring, pins 16.52 apart (cut it shorter by the preload, ~8) + pins Ø1.5 x 9.6 (arm) and x 13.0 (tower); clutch M3 x 20 in a knob + M3 nut; top: M6 nut, post stud 7.68 from the top face to the wall under the nut + the post's thread depth; breadboard: 2 x M6 x 16\"",
+   "caption": ""
+  }
+ },
+ "post_collar": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Collar",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M3 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Tuerca M3",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    18.3,
+    25.4,
+    10
+   ],
+   "ctx": [
+    "Post Ø10"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Post collar: bore Ø10.30 for a Ø10 post, Ø18.3 x 10; lug 14.5 wide (5.8 head side, 8.8 nut side), reaching 16.2 from the axis\"\nECHO: \"Clamp: M3 x 10 socket head cap screw across the 1.5 slit, 9.9 from the axis, head flush in a Ø6.5 x 3 seat, captive M3 nut (drops in from the top face, corner down); slit left when closed on the post 0.56\"\nECHO: \"Nut slot walls: outer face 3.5, lug end 3.5, bore 2.50, slit 2, floor 2.00\"\nECHO: \"Head seat walls: slit 2, top or bottom face 1.52, lug end 3.05, bore 2.08\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Collar",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M3 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Tuerca M3",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    18.3,
+    25.4,
+    10
+   ],
+   "ctx": [
+    "Post Ø10"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Post collar: bore Ø10.30 for a Ø10 post, Ø18.3 x 10; lug 14.5 wide (5.8 head side, 8.8 nut side), reaching 16.2 from the axis\"\nECHO: \"Clamp: M3 x 10 socket head cap screw across the 1.5 slit, 9.9 from the axis, head flush in a Ø6.5 x 3 seat, captive M3 nut (drops in from the top face, corner down); slit left when closed on the post 0.56\"\nECHO: \"Nut slot walls: outer face 3.5, lug end 3.5, bore 2.50, slit 2, floor 2.00\"\nECHO: \"Head seat walls: slit 2, top or bottom face 1.52, lug end 3.05, bore 2.08\"",
+   "caption": ""
+  }
+ },
+ "opm32_mount": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Montaje",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Tornillo M4 × 16 con perilla Ø16",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M4",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    43.2,
+    65.6,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"OPM32 mount: thread L39 (Ø39 x 0.977, clearance 0.15 radial + 0.2 axial); ring Ø43.15, thickness 10, base 14 wide at y = -44\"\nECHO: \"Rod Ø6 at y = -32 in a 100 deg V (apex -X), play 0.15 on the knob side. Knob: M4 screw with at least 9.3 mm past the ear face (x = 11.8), M4 nut from x = 4.975 to 8.325. Post: M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: knob nut to post nut 3.57, knob nut to rod hole 1.90, post nut to rod hole 3.75, optic to rod hole 9.35 mm\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Montaje",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Tornillo M4 × 16 con perilla Ø16",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M4",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    43.2,
+    65.6,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"OPM32 mount: thread L39 (Ø39 x 0.977, clearance 0.15 radial + 0.2 axial); ring Ø43.15, thickness 10, base 14 wide at y = -44\"\nECHO: \"Rod Ø6 at y = -32 in a 100 deg V (apex -X), play 0.15 on the knob side. Knob: M4 screw with at least 9.3 mm past the ear face (x = 11.8), M4 nut from x = 4.975 to 8.325. Post: M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: knob nut to post nut 3.57, knob nut to rod hole 1.90, post nut to rod hole 3.75, optic to rod hole 9.35 mm\"",
+   "caption": ""
+  },
+  "atras": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Montaje",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Tornillo M4 × 16 con perilla Ø16",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M4",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    43.2,
+    65.6,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"OPM32 mount: thread L39 (Ø39 x 0.977, clearance 0.15 radial + 0.2 axial); ring Ø43.15, thickness 10, base 14 wide at y = -44\"\nECHO: \"Rod Ø6 at y = -32 in a 100 deg V (apex -X), play 0.15 on the knob side. Knob: M4 screw with at least 9.3 mm past the ear face (x = 11.8), M4 nut from x = 4.975 to 8.325. Post: M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: knob nut to post nut 3.57, knob nut to rod hole 1.90, post nut to rod hole 3.75, optic to rod hole 9.35 mm\"",
+   "caption": ""
+  },
+  "lente": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro de retención",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Montaje",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 1,
+     "kind": "opt",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Tornillo M4 × 16 con perilla Ø16",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M4",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    40.7,
+    64.3,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Lens Ø25.4 x 3 (edge) -> centering bore Ø25.6 x 2.50 on a flat ledge at z = 2, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4. Ring play: radial 0.2 mm, axial 0.48 mm\"\nECHO: \"OPM32 mount: lens Ø25.4 + retaining ring M30 x 1.5; ring Ø34.2, thickness 10, base 14 wide at y = -44\"\nECHO: \"Rod Ø6 at y = -32 in a 100 deg V (apex -X), play 0.15 on the knob side. Knob: M4 screw with at least 9.3 mm past the ear face (x = 11.8), M4 nut from x = 4.975 to 8.325. Post: M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: knob nut to post nut 3.57, knob nut to rod hole 1.90, post nut to rod hole 3.75, optic to rod hole 13.83 mm\"",
+   "caption": ""
+  },
+  "variantes": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Montaje",
+     "n": 4,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Prisionero M4 × 10",
+     "n": 5,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Tornillo M4 × 16 con perilla Ø16",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tuerca M4",
+     "n": 9,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    43.2,
+    65.6,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"OPM32 mount: thread L39 (Ø39 x 0.977, clearance 0.15 radial + 0.2 axial); ring Ø43.15, thickness 10, base 14 wide at y = -44\"\nECHO: \"Rod Ø6 at y = -32 in a 100 deg V (apex -X), play 0.15 on the knob side. Knob: M4 screw with at least 9.3 mm past the ear face (x = 11.8), M4 nut from x = 4.975 to 8.325. Post: M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: knob nut to post nut 3.57, knob nut to rod hole 1.90, post nut to rod hole 3.75, optic to rod hole 9.35 mm\"",
+   "caption": ""
+  }
+ },
+ "screen_holder": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Soporte",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    40,
+    15.5,
+    18
+   ],
+   "ctx": [
+    "Post Ø12,7",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Screen holder: slot 3.30 wide (card 3 + 0.3), 7 deep; 2 ribs at x = +-14 squeeze the card by 0.3; screen centre 46.0 above the post top (card 75 high)\"\nECHO: \"Base 40 x 15 x 15.5, boss Ø18. Post: M4 x 10 cap screw from above (floor 4, counterbore Ø8): screw it before pressing the card in. Walls: beside the slot 5.85, around the counterbore 5.00\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Soporte",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    40,
+    15.5,
+    18
+   ],
+   "ctx": [
+    "Post Ø12,7",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Screen holder: slot 3.30 wide (card 3 + 0.3), 7 deep; 2 ribs at x = +-14 squeeze the card by 0.3; screen centre 46.0 above the post top (card 75 high)\"\nECHO: \"Base 40 x 15 x 15.5, boss Ø18. Post: M4 x 10 cap screw from above (floor 4, counterbore Ø8): screw it before pressing the card in. Walls: beside the slot 5.85, around the counterbore 5.00\"",
+   "caption": ""
+  },
+  "corte": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Soporte",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    40,
+    15.5,
+    18
+   ],
+   "ctx": [
+    "Post Ø12,7",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Screen holder: slot 3.30 wide (card 3 + 0.3), 7 deep; 2 ribs at x = +-14 squeeze the card by 0.3; screen centre 46.0 above the post top (card 75 high)\"\nECHO: \"Base 40 x 15 x 15.5, boss Ø18. Post: M4 x 10 cap screw from above (floor 4, counterbore Ø8): screw it before pressing the card in. Walls: beside the slot 5.85, around the counterbore 5.00\"",
+   "caption": ""
+  }
+ },
+ "cable_clip": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Clip",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    9.1,
+    16.4,
+    6
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Varilla Ø4"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Cable clip: rod Ø6 (seat Ø5.90, mouth 4.80), 1 cable seat Ø4.20 for Ø4 cable (mouth 3.20), pitch 5.80; clip 9.1 x 17.5 x 6\"",
+   "caption": ""
+  },
+  "tres": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Clip",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    }
+   ],
+   "size": [
+    19,
+    16.8,
+    6
+   ],
+   "ctx": [
+    "Varilla Ø6",
+    "Varilla Ø4"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Cable clip: rod Ø6 (seat Ø5.90, mouth 4.80), 3 cable seats Ø4.20 for Ø4 cable (mouth 3.20), pitch 5.80; clip 19.0 x 17.5 x 6\"",
+   "caption": ""
+  }
+ },
+ "mirror_mount_kinematic": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa (porta óptica)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Vidrio 7 × 7 × 1",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø4,76",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Perno de acero Ø2 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Perno Ø2 × 8 (alambre o clavo)",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M3 × 4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Resorte Ø4, alambre 0,5, montado 18,6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Tornillo Allen M3 × 20",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M3",
+     "n": 5,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 12,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    30,
+    30,
+    22
+   ],
+   "ctx": [
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Kinematic mount: 30 x 30, depth 22 (plate 6.5, gap 1.5, body 14); optic Ø12.7 clear Ø11; levers 19.8, M3: 25.3 mrad/turn (beam x2); adjusters 2 x M3x20 cap screw in a thumbscrew (knob 4) + 4 M3 nuts (tilt +9.8 / -3.4 deg); nut slots 2.56 spaced 12 x 0.5; spring pins Ø2 x 8 at 18.6: cut the spring to 15.6 (load A 0.23 B 0.23); balls 3 x 3/16in (A, B in a 140 deg cone Ø2 turned in each screw tip); B groove: 2 more pins Ø2 x 8 (hard: drill shanks) slid in from the plate's left edge (groove mouth 6.5 wide); A flat: slide glass 7 x 7 x 1 glued in its pocket; set screw M3x4 (nylon tip) + M3 nut; post: M4 nut from the body front, 1.08 off the optic axis; M4 set screw 5.2 + the post thread depth long, tightened against the wall behind the nut\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Placa (porta óptica)",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Vidrio 7 × 7 × 1",
+     "n": 1,
+     "kind": "opt",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø4,76",
+     "n": 3,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Perno de acero Ø2 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 6,
+     "name": "Perno Ø2 × 8 (alambre o clavo)",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M3 × 4",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 8,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 9,
+     "name": "Resorte Ø4, alambre 0,5, montado 18,6",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 10,
+     "name": "Tornillo Allen M3 × 20",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M3",
+     "n": 5,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 12,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    30,
+    30,
+    22
+   ],
+   "ctx": [
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Kinematic mount: 30 x 30, depth 22 (plate 6.5, gap 1.5, body 14); optic Ø12.7 clear Ø11; levers 19.8, M3: 25.3 mrad/turn (beam x2); adjusters 2 x M3x20 cap screw in a thumbscrew (knob 4) + 4 M3 nuts (tilt +9.8 / -3.4 deg); nut slots 2.56 spaced 12 x 0.5; spring pins Ø2 x 8 at 18.6: cut the spring to 15.6 (load A 0.23 B 0.23); balls 3 x 3/16in (A, B in a 140 deg cone Ø2 turned in each screw tip); B groove: 2 more pins Ø2 x 8 (hard: drill shanks) slid in from the plate's left edge (groove mouth 6.5 wide); A flat: slide glass 7 x 7 x 1 glued in its pocket; set screw M3x4 (nylon tip) + M3 nut; post: M4 nut from the body front, 1.08 off the optic axis; M4 set screw 5.2 + the post thread depth long, tightened against the wall behind the nut\"",
+   "caption": ""
+  },
+  "atras": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa (porta óptica)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Vidrio 7 × 7 × 1",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø4,76",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Perno de acero Ø2 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Perno Ø2 × 8 (alambre o clavo)",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M3 × 4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Resorte Ø4, alambre 0,5, montado 18,6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Tornillo Allen M3 × 20",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M3",
+     "n": 5,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 12,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    30,
+    30,
+    22
+   ],
+   "ctx": [
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Kinematic mount: 30 x 30, depth 22 (plate 6.5, gap 1.5, body 14); optic Ø12.7 clear Ø11; levers 19.8, M3: 25.3 mrad/turn (beam x2); adjusters 2 x M3x20 cap screw in a thumbscrew (knob 4) + 4 M3 nuts (tilt +9.8 / -3.4 deg); nut slots 2.56 spaced 12 x 0.5; spring pins Ø2 x 8 at 18.6: cut the spring to 15.6 (load A 0.23 B 0.23); balls 3 x 3/16in (A, B in a 140 deg cone Ø2 turned in each screw tip); B groove: 2 more pins Ø2 x 8 (hard: drill shanks) slid in from the plate's left edge (groove mouth 6.5 wide); A flat: slide glass 7 x 7 x 1 glued in its pocket; set screw M3x4 (nylon tip) + M3 nut; post: M4 nut from the body front, 1.08 off the optic axis; M4 set screw 5.2 + the post thread depth long, tightened against the wall behind the nut\"",
+   "caption": ""
+  },
+  "corte": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa (porta óptica)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Vidrio 7 × 7 × 1",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø4,76",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Perno de acero Ø2 × 8",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Perno Ø2 × 8 (alambre o clavo)",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M3 × 4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Resorte Ø4, alambre 0,5, montado 18,6",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Tornillo Allen M3 × 20",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M3",
+     "n": 5,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 12,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    30,
+    30,
+    22
+   ],
+   "ctx": [
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Kinematic mount: 30 x 30, depth 22 (plate 6.5, gap 1.5, body 14); optic Ø12.7 clear Ø11; levers 19.8, M3: 25.3 mrad/turn (beam x2); adjusters 2 x M3x20 cap screw in a thumbscrew (knob 4) + 4 M3 nuts (tilt +9.8 / -3.4 deg); nut slots 2.56 spaced 12 x 0.5; spring pins Ø2 x 8 at 18.6: cut the spring to 15.6 (load A 0.23 B 0.23); balls 3 x 3/16in (A, B in a 140 deg cone Ø2 turned in each screw tip); B groove: 2 more pins Ø2 x 8 (hard: drill shanks) slid in from the plate's left edge (groove mouth 6.5 wide); A flat: slide glass 7 x 7 x 1 glued in its pocket; set screw M3x4 (nylon tip) + M3 nut; post: M4 nut from the body front, 1.08 off the optic axis; M4 set screw 5.2 + the post thread depth long, tightened against the wall behind the nut\"",
+   "caption": ""
+  },
+  "variantes": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Cuerpo",
+     "n": 3,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa (porta óptica)",
+     "n": 3,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Vidrio 7 × 7 × 1",
+     "n": 3,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Bola de acero Ø4,76",
+     "n": 9,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Perno de acero Ø2 × 8",
+     "n": 6,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Perno Ø2 × 8 (alambre o clavo)",
+     "n": 6,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Prisionero M3 × 4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 8,
+     "name": "Prisionero M4 × 10",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 9,
+     "name": "Resorte Ø4, alambre 0,5, montado 18,6",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 10,
+     "name": "Tornillo Allen M3 × 20",
+     "n": 6,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 11,
+     "name": "Tuerca M3",
+     "n": 13,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 12,
+     "name": "Tuerca M4",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    30,
+    30,
+    22
+   ],
+   "ctx": [
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Kinematic mount: 30 x 30, depth 22 (plate 6.5, gap 1.5, body 14); optic Ø12.7 clear Ø11; levers 19.8, M3: 25.3 mrad/turn (beam x2); adjusters 2 x M3x20 cap screw in a thumbscrew (knob 4) + 4 M3 nuts (tilt +9.8 / -3.4 deg); nut slots 2.56 spaced 12 x 0.5; spring pins Ø2 x 8 at 18.6: cut the spring to 15.6 (load A 0.23 B 0.23); balls 3 x 3/16in (A, B in a 140 deg cone Ø2 turned in each screw tip); B groove: 2 more pins Ø2 x 8 (hard: drill shanks) slid in from the plate's left edge (groove mouth 6.5 wide); A flat: slide glass 7 x 7 x 1 glued in its pocket; set screw M3x4 (nylon tip) + M3 nut; post: M4 nut from the body front, 1.08 off the optic axis; M4 set screw 5.2 + the post thread depth long, tightened against the wall behind the nut\"",
+   "caption": ""
+  }
+ },
+ "v_clamp": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Barra",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Base",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tornillo Allen M4 × 35",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M4",
+     "n": 3,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    35.1,
+    30.3,
+    20
+   ],
+   "ctx": [
+    "Post Ø12,7",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"V clamp: cylinders Ø10 ... Ø20 (V 100 deg, 6.28 deep, 15.0 wide); gap base-bar 0.5 ... 13.6; cylinder axis 13.2 ... 19.7 above the post top (Ø15: 16.5)\"\nECHO: \"Pieces 35.1 wide x 20 long: base 13.0 high, bar 10.3. Clamp: 2x M4 x 35 cap screws (OptSys thumbscrew knobs or plain heads) at x = +-12.5, captive nuts in the base (at Ø10 they stick 11.3 out under the base, beside the post)\"\nECHO: \"Post: M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: clamp nut to V 3.85, clamp nut to top face 2, nut slot floor 5.90\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Barra",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Base",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 3,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 4,
+     "name": "Tornillo Allen M4 × 35",
+     "n": 2,
+     "kind": "hw",
+     "seen": true
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M4",
+     "n": 3,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    35.1,
+    30.3,
+    20
+   ],
+   "ctx": [
+    "Post Ø12,7",
+    "Referencia"
+   ],
+   "checks": [],
+   "log": "ECHO: \"V clamp: cylinders Ø10 ... Ø20 (V 100 deg, 6.28 deep, 15.0 wide); gap base-bar 0.5 ... 13.6; cylinder axis 13.2 ... 19.7 above the post top (Ø15: 16.5)\"\nECHO: \"Pieces 35.1 wide x 20 long: base 13.0 high, bar 10.3. Clamp: 2x M4 x 35 cap screws (OptSys thumbscrew knobs or plain heads) at x = +-12.5, captive nuts in the base (at Ø10 they stick 11.3 out under the base, beside the post)\"\nECHO: \"Post: M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: clamp nut to V 3.85, clamp nut to top face 2, nut slot floor 5.90\"",
+   "caption": ""
+  },
+  "variantes": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Barra",
+     "n": 2,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Base",
+     "n": 2,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Prisionero M4 × 10",
+     "n": 2,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Tornillo Allen M4 × 35",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Tuerca M4",
+     "n": 6,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    35.1,
+    23.7,
+    20
+   ],
+   "ctx": [
+    "Post Ø10",
+    "Post Ø12,7"
+   ],
+   "checks": [],
+   "log": "ECHO: \"V clamp: cylinders Ø10 ... Ø20 (V 100 deg, 6.28 deep, 15.0 wide); gap base-bar 0.5 ... 13.6; cylinder axis 13.2 ... 19.7 above the post top (Ø10: 13.2)\"\nECHO: \"Pieces 35.1 wide x 20 long: base 13.0 high, bar 10.3. Clamp: 2x M4 x 35 cap screws (OptSys thumbscrew knobs or plain heads) at x = +-12.5, captive nuts in the base (at Ø10 they stick 11.3 out under the base, beside the post)\"\nECHO: \"Post: M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: clamp nut to V 3.85, clamp nut to top face 2, nut slot floor 5.90\"",
+   "caption": ""
+  }
+ },
+ "thumbscrew": {
+  "armado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Perilla",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M4 + tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    16,
+    16,
+    9
+   ],
+   "ctx": [],
+   "checks": [],
+   "log": "ECHO: \"Thumbscrew: M4 cap screw (ISO 4762) + nut, knob Ø16 x 9, straight (31 ribs), web 1.85, wall 3.10\"\nECHO: \"Hardware: M4 x 16 cap screw + M4 nut. Shank out of the knob: 11.0 mm (20.0 from the outer face)\"",
+   "caption": ""
+  },
+  "explotado": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Perilla",
+     "n": 1,
+     "kind": "body",
+     "seen": true
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M4 + tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": true
+    }
+   ],
+   "size": [
+    16,
+    16,
+    9
+   ],
+   "ctx": [],
+   "checks": [],
+   "log": "ECHO: \"Thumbscrew: M4 cap screw (ISO 4762) + nut, knob Ø16 x 9, straight (31 ribs), web 1.85, wall 3.10\"\nECHO: \"Hardware: M4 x 16 cap screw + M4 nut. Shank out of the knob: 11.0 mm (20.0 from the outer face)\"",
+   "caption": ""
+  },
+  "corte": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Perilla",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M4 + tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    16,
+    16,
+    9
+   ],
+   "ctx": [],
+   "checks": [],
+   "log": "ECHO: \"Thumbscrew: M4 cap screw (ISO 4762) + nut, knob Ø16 x 9, straight (31 ribs), web 1.85, wall 3.10\"\nECHO: \"Hardware: M4 x 16 cap screw + M4 nut. Shank out of the knob: 11.0 mm (20.0 from the outer face)\"",
+   "caption": ""
+  },
+  "moleteados": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Perilla",
+     "n": 4,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Tornillo Allen M4 + tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    16,
+    16,
+    9
+   ],
+   "ctx": [],
+   "checks": [],
+   "log": "ECHO: \"Thumbscrew: M4 cap screw (ISO 4762) + nut, knob Ø16 x 9, straight (31 ribs), web 1.85, wall 3.10\"\nECHO: \"Hardware: M4 x 16 cap screw + M4 nut. Shank out of the knob: 11.0 mm (20.0 from the outer face)\"",
+   "caption": ""
+  }
+ },
+ "drawn": {
+  "lens_cage_plate_small": [
+   "79f8acf295d4",
+   "a1fba58ede78"
+  ],
+  "lens_cage_plate": [
+   "8ae806029720",
+   "a1fba58ede78"
+  ],
+  "slit_cage_plate": [
+   "40d14ab219f0",
+   "a1fba58ede78"
+  ],
+  "alignment_target": [
+   "d635c8b942c1",
+   "a1fba58ede78"
+  ],
+  "cage_adapter_plate": [
+   "a30115802353",
+   "a1fba58ede78"
+  ],
+  "cage_cube": [
+   "707abe9ba2a3",
+   "a1fba58ede78"
+  ],
+  "cage_cube_insert_rotary": [
+   "77880d75de3f",
+   "c5eae0a1886b"
+  ],
+  "cage_post_mount": [
+   "bc53a47d86a9",
+   "a1fba58ede78"
+  ],
+  "cage_bridge": [
+   "e01c1b42ae85",
+   "a1fba58ede78"
+  ],
+  "cage_cover": [
+   "09c95acfdc70",
+   "a1fba58ede78"
+  ],
+  "filter_holder_slot": [
+   "3eb1b675070a",
+   "a1fba58ede78"
+  ],
+  "qm_adapter": [
+   "8bbbe775f8e3",
+   "a1fba58ede78"
+  ],
+  "opm32_mount": [
+   "f7586bbcdd19",
+   "a1fba58ede78"
+  ],
+  "mirror_mount_kinematic": [
+   "68e167bfd305",
+   "a1fba58ede78"
+  ],
+  "kinematic_platform": [
+   "036f0ec2b21c",
+   "a1fba58ede78"
+  ],
+  "rotation_stage": [
+   "bfe8cbb6a167",
+   "a1fba58ede78"
+  ],
+  "screen_holder": [
+   "9c2a30bca971",
+   "a1fba58ede78"
+  ],
+  "v_clamp": [
+   "50f6f503df8a",
+   "a1fba58ede78"
+  ],
+  "cross_clamp": [
+   "add1e7c44e4e",
+   "a1fba58ede78"
+  ],
+  "post_collar": [
+   "9c4e256ab842",
+   "a1fba58ede78"
+  ],
+  "cable_clip": [
+   "3fdd4597070d",
+   "a1fba58ede78"
+  ],
+  "thumbscrew": [
+   "6507a3ae0781",
+   "a1fba58ede78"
+  ],
+  "optics_organizer": [
+   "3de8e84ba0bd",
+   "a1fba58ede78"
+  ],
+  "portada": [
+   "79f8acf295d4",
+   "a1fba58ede78"
+  ],
+  "xy_cage_plate": [
+   "32e4c17e8493",
+   "a1fba58ede78"
+  ]
+ }
+}
