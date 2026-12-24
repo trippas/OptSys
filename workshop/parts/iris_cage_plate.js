@@ -10,6 +10,7 @@ part('iris', {
     iris_30mm: {
       scad: 'parts/cage_plates/iris_cage_plate.scad',
       zc: 'T/2',
+      info: { base_y: 'base_y' },
       drop: /leaf_at/, // one leaf, placed by `pose` for each aperture
       code: 'color("Black") translate([-pivot_r, 0, 0]) leaf();',
       grp: { rotor: 'rotor', leaf: 'leaf' },
@@ -17,10 +18,11 @@ part('iris', {
       mat: { rotor: 'second', stator: 'third', leaf: 'dark', ring: 'body' },
     },
   },
-  P: [{ k: 'd', n: L('Aperture', 'Abertura'), u: 'mm', r: [1.5, 18, 0.1] }],
-  d: { d: 10 },
-  at: () => ['cage:30mm'],
+  P: [{ k: 'd', n: L('Aperture', 'Abertura'), u: 'mm', r: [1.5, 18, 0.1] }, PF.post],
+  d: { d: 10, post: false },
+  at: () => ['cage:30mm', 'ptop'],
   parts: () => ['iris_30mm'],
+  post: it => plateBase(it, 'iris_30mm'),
   pose: (it, g) => {
     const a = leverAngle(it.p.d);
     if (g === 'rotor') return [RZ(a)];

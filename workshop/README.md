@@ -46,7 +46,7 @@ part('pm', {
 | `at` | kinds of socket it fits in |
 | `sk` | sockets it offers: `{ k, kind, m, n }`, with `m` the place and `lin: [from, to]` if things slide along it. What goes on it looks along the Z of `m`: turn it over for a back face (`plateb`). Saved setups keep `k`, so do not rename it |
 | `root` | how it stands on the bench by itself: `beam` or `head` at the height of the beam, `plat`, `post`, `rail`, `table` |
-| `post` | point where a post enters, or null |
+| `post` | point where a post enters, or null. Its set screw shows only with a post. A cage plate uses `plateBase`, with `PF.post` in `P` and `ptop` in `at`: it goes alone on a post, or on a cage with a post of its own (*With post*) |
 | `low` | on a post, it starts at the bottom, on the post holder |
 | `parts`, `pose` | exports it shows, and the places of each group (`grp`) |
 | `extra` | glass, mirrors and bought items drawn here: `{ geo, mat, m, name, tint, tex }`. `tex` is an engraving painted on a canvas: `{ k, w, h, draw }` |
@@ -84,7 +84,7 @@ node ../workshop/build.mjs iris       # only some exports
 node ../workshop/thumbs.mjs iris      # test some parts and redraw their images
 ```
 
-The first full build takes some minutes; afterwards only what changed is exported again. `thumbs.mjs` places every variant, checks that it is saved and loaded the same, that no nut has plastic inside, and that the examples have light and no problems. GitHub Actions does all of it on every pull request that touches a part, and publishes it with the viewer.
+The first full build takes some minutes; afterwards only what changed is exported again. `thumbs.mjs` places every variant, checks that it is saved and loaded the same, that no nut has plastic inside, that every part with a post nut sits on a post, and that the examples have light and no problems. GitHub Actions does all of it on every pull request that touches a part, and publishes it with the viewer.
 
 | File | What it does |
 |---|---|

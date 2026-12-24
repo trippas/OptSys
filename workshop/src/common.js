@@ -68,7 +68,7 @@ const PF = {
     o: [[0, L('White (3 colours)', 'Blanca (3 colores)')], [1, L('White (whole spectrum)', 'Blanca (todo el espectro)')], ...[405, 450, 488, 532, 589, 633, 650].map(w => [w, w + ' nm'])],
     num: 1,
   },
-  post: { k: 'post', n: L('With post', 'Con post'), b: 1 },
+  post: { k: 'post', n: L('With post', 'Con post'), b: 1, if: (p, it) => !onTop(it) },
 };
 const ALL_CAGES = SK.map(s => 'cage:' + s);
 
@@ -76,6 +76,9 @@ const ALL_CAGES = SK.map(s => 'cage:' + s);
 let CAT = {}; // catalog.json: id -> { info, zc, box, hw }
 const info = id => CAT[id].info;
 const HOST = it => S.map.get(it.par);
+const onTop = it => !!it.par && it.sk === 'punta'; // on the top of a post of the bench
+// base of a cage plate with a post nut: on a cage, its own post is an option (PF.post)
+const plateBase = (it, id) => (it.p.post || onTop(it) ? [0, info(id).base_y, 0] : null);
 const cageEnds = it => [
   { k: 'fin', kind: 'end:' + it.p.std, m: T(0, 0, it.p.L), n: L('End of the rods', 'Punta de las varillas') },
   { k: 'ini', kind: 'end:' + it.p.std, m: RY(Math.PI), n: L('Start of the rods', 'Comienzo de las varillas') },

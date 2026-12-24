@@ -179,6 +179,103 @@ for (const [t, p, key] of list) {
 }
 console.log(`${checked.size} exports, ${nuts} nuts`);
 
+// ---- posts: each part with a post nut, on the top of a post and with a post of its own
+const onPosts = list.filter(v => v[0] !== 'poste');
+{
+  const bad = await page.evaluate(async list => {
+    const A = APP,
+      out = [],
+      v = (x, y, z) => new THREE.Vector3(x, y, z),
+      ray = new THREE.Ray();
+    let n = 0;
+    // the post reaches the base of the part, and the screw of the part goes into it
+    const stands = (no, it, x, y, z) => {
+      const W = A.world(it),
+        P = A.pieces(it).o,
+        on = P.filter(p => {
+          if (!p.hw) return false;
+          p.geo.computeBoundingBox();
+          const b = p.geo.boundingBox.clone().applyMatrix4(W.clone().multiply(p.m)),
+            c = b.getCenter(v());
+          return Math.hypot(c.x - x, c.z - z) < 0.05 && b.min.y < y - 3 && b.max.y > y + 1;
+        });
+      if (on.length !== 1) no(`${on.length} screws into the post`);
+      const near = Math.min(
+        ...P.filter(p => p.solid && !p.rod).flatMap(p =>
+          [0, 1, 2, 3].map(k => {
+            const a = (k * Math.PI) / 2 + 0.3,
+              m = W.clone().multiply(p.m).invert(),
+              far = 20;
+            ray.origin.set(x + 3.6 * Math.cos(a), y - far, z + 3.6 * Math.sin(a)).applyMatrix4(m);
+            ray.direction.set(0, 1, 0).transformDirection(m);
+            return (A.bvh(p.geo).raycastFirst(ray, THREE.DoubleSide)?.distance ?? 1e9) - far;
+          }),
+        ),
+      );
+      if (Math.abs(near) > 0.06) no(`its base is ${near.toFixed(2)} from the post`);
+    };
+    for (const [t, p, key] of list) {
+      const has = A.TYPES[t],
+        at = typeof has.at === 'function' ? has.at(A.mk(t, p)) : [];
+      if (at.includes('ptop')) {
+        const no = q => out.push(`${key} on a post: ${q}`);
+        n++;
+        A.restore(JSON.stringify({ v: 1, items: [] }));
+        A.sel(null);
+        const post = A.autoAdd('poste', {});
+        A.sel(post);
+        const it = A.autoAdd(t, { ...p, ...('post' in has.d ? { post: false } : {}) });
+        await settle();
+        if (it?.par !== post.id) no('it does not go there');
+        else {
+          const e = A.world(post).elements;
+          stands(no, it, e[12], e[13], e[14]);
+          for (const q of A.check()) no(q.t);
+        }
+      }
+      if (at[0]?.startsWith('cage:') && 'post' in has.d) {
+        const no = q => out.push(`${key} with its post, on a cage: ${q}`),
+          std = at[0].split(':')[1];
+        n++;
+        A.restore(JSON.stringify({ v: 1, items: [] }));
+        const c = A.mk('cage', { std, L: 150 }, { x: -62.5, y: 120, z: 12.5, r: 90, _had: 1 }),
+          it = A.mk(t, { ...p, post: true }, { par: c.id, sk: 'eje', s: 75, a: 90 });
+        A.S().items = [c, it];
+        A.restore(A.snap());
+        await settle();
+        A.update();
+        const now = A.S().items[1],
+          e = A.sockets(now).find(s => s.k === 'post');
+        if (!e) no('no post');
+        else {
+          const y = Math.max(...A.solids().filter(s => s.post && s.it === now).map(s => new THREE.Box3().setFromBufferAttribute(s.geo.attributes.position).applyMatrix4(s.m).max.y)),
+            x = A.world(now).elements;
+          stands(no, now, x[12], y, x[14]);
+          for (const q of A.check()) no(q.t);
+          now.p.post = false;
+          A.update();
+          if (A.sockets(now).some(s => s.k === 'post') || A.pieces(now).o.length >= A.pieces({ ...now, p: { ...now.p, post: true } }).o.length)
+            no('the post or its stud stays without it');
+        }
+      }
+      // a cage lies on its mount, and the next part leaves room for it
+      if (t === 'pm') {
+        const pm = A.S().items.find(i => i.t === 'pm');
+        A.sel(pm);
+        const c = A.autoAdd('cage', { std: p.std });
+        A.sel(c);
+        A.autoAdd('plate', { std: p.std });
+        await settle();
+        if (c?.par !== pm.id) out.push(`${key}: no cage on it`);
+        for (const q of A.check()) out.push(`${key} with a cage on it: ${q.t}`);
+      }
+    }
+    return { n, out };
+  }, onPosts);
+  for (const b of bad.out) fail(b);
+  if (!bad.out.length) console.log(`ok    ${bad.n} parts on posts`);
+}
+
 // ---- bayonet plates: an adapter on each face that has a receptor, locked, 1.8 from its seat
 if (list.some(v => v[0] === 'plateb')) {
   const bad = await page.evaluate(async () => {

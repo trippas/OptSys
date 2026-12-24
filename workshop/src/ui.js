@@ -135,7 +135,7 @@ function panel() {
     const k = varKey(it.t);
     h += field('p-' + k, { n: L('Variant', 'Variante'), o: y.v[k] }, it.p[k]);
   }
-  for (const f of y.P) if (!f.if || f.if(it.p)) h += field('p-' + f.k, f, it.p[f.k]);
+  for (const f of y.P) if (!f.if || f.if(it.p, it)) h += field('p-' + f.k, f, it.p[f.k]);
   if (it.t === 'lens') h += `<p class="nt">Ø${fmt(lensD(it))} mm, {{the size of the seat.|la medida del asiento.}}</p>`;
   if (sk) {
     if (sk.lin)
@@ -158,7 +158,7 @@ function panel() {
       h += `<label class="ck"><input type="checkbox" id="base"${it.base ? ' checked' : ''}> {{Slotted base, to slide it|Base con ranura, para correrla}}</label>`;
   }
   const can = sk && !sk.ax && !['plat', 'm6', 'ptop'].includes(sk.kind);
-  h += `<div class="act">${(can && sk.kind.startsWith('cage') && it.t !== 'pm') || (can && sk.kind === 'qm39') ? '<button data-a="rot">{{Turn 90°|Girar 90°}}</button>' : !can ? '<button data-a="rot">{{Turn 90°|Girar 90°}}</button>' : ''}${can && (sk.lin || y.flip) ? '<button data-a="flip">{{Flip|Dar vuelta}}</button>' : ''}<button data-a="dup">{{Duplicate|Duplicar}}</button><button data-a="see">{{See part|Ver pieza}}</button><button data-a="del" class="dl">{{Remove|Quitar}}</button></div>`;
+  h += `<div class="act">${(can && sk.kind.startsWith('cage') && !postOf(it)) || (can && sk.kind === 'qm39') ? '<button data-a="rot">{{Turn 90°|Girar 90°}}</button>' : !can ? '<button data-a="rot">{{Turn 90°|Girar 90°}}</button>' : ''}${can && (sk.lin || y.flip) ? '<button data-a="flip">{{Flip|Dar vuelta}}</button>' : ''}<button data-a="dup">{{Duplicate|Duplicar}}</button><button data-a="see">{{See part|Ver pieza}}</button><button data-a="del" class="dl">{{Remove|Quitar}}</button></div>`;
   const fr = sockets(it).filter(s => s.lin || !occupied(it, s));
   if (fr.length)
     h += `<h3>{{Add here|Agregar acá}}</h3><div class="sk">${fr.map(s => `<button data-k="${s.k}">${esc(s.n)}</button>`).join('')}</div>`;
@@ -653,7 +653,7 @@ const ACT = {
     const k = s.par && sockOf(s);
     if (!k || k.ax || ['plat', 'm6', 'ptop'].includes(k.kind)) turn(s, (((s.r || 0) + 90 + 180) % 360) - 180);
     else if (s.t === 'insert') s.p.lado = s.p.lado ? 0 : 90;
-    else if (k.kind.startsWith('cage') && s.t !== 'pm') s.a = ((s.a || 0) + 90) % 360;
+    else if (k.kind.startsWith('cage') && !postOf(s)) s.a = ((s.a || 0) + 90) % 360;
     else return;
     if (!s.par) {
       const m = world(s).elements;
