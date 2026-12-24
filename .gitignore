@@ -16,3 +16,6 @@ __pycache__/
 # Part viewer: dependencies and build output
 viewer/node_modules/
 viewer/_site/
+
+# Catalogue: full quality images (docs/catalog/render.py makes them; web/ is what the page uses)
+docs/catalog/img/

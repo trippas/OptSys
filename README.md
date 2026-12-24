@@ -6,6 +6,8 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
 
 **[Open the workshop](https://trippas.github.io/OptSys/workshop/)**: assemble your own setups with the parts on an M6 bench, with ray tracing, collision checks and a bill of materials. How it works: [`workshop/`](workshop/README.md).
 
+**[Illustrated catalogue (PDF, in Spanish)](docs/catalog/catalogo.pdf)**: exploded view, hardware, assembly and use of each part. How it is made: [`docs/catalog/`](docs/catalog/README.md).
+
 ## Gallery
 
 <table>
@@ -255,6 +257,7 @@ parts/<family>/          one folder per part family
   README.md              what it is, how to print, hardware
 docs/                    images
   scenes/                gallery scenes that combine parts or variants (render.sh)
+docs/catalog/            illustrated catalogue in Spanish (page and PDF), updated on request
 viewer/                  web viewer: a part assembled with its hardware (GitHub Pages)
 workshop/                web page to assemble setups with the parts (GitHub Pages)
   parts/<part>.js        what each part fits in, offers and does to light

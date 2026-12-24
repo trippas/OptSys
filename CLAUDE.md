@@ -98,6 +98,7 @@ Design work also happens in claude.ai chats; they read this repository first and
 
 - Hooks (`.claude/settings.json`): before a `git checkout / switch / pull / merge / stash / rebase / reset / restore / cherry-pick`, presets with uncommitted changes are copied to `.presets_backup/` automatically; `git commit` is blocked if meshes or `.presets_backup/` are staged or if `tools/check.sh` fails on the staged parts; after editing a part (`.scad` or `.json`) it is compiled with its presets, after editing `lib/` every part is. The backup does not replace merging presets back by key.
 - `/new-part <part>` (`.claude/skills/new-part/`): the workflow from design note to PR.
+- `/catalog [part ...]` (`.claude/skills/catalog/`): updates the illustrated catalogue (`docs/catalog/`, Spanish) for the parts that changed. **Only when the owner asks** (2026-12-24): changing, adding or printing a part does not touch the catalogue, and don't offer it each time.
 - `optsys-reviewer` agent (`.claude/agents/`): read-only review of a branch against these rules; run it before handing a part to the owner.
 - When a rule here changes, update the agent's checklist too.
 

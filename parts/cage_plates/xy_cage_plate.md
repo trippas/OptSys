@@ -29,7 +29,7 @@ The console gives every size and the screw lengths. `part = assembly` shows the 
 
 For the defaults:
 
-- 2× **M4 × 12** thumbscrew (or cap screw) + 2× M4 nut (adjusters).
+- 2× **M4 × 16** cap screw in a [thumbscrew](../thumbscrews/README.md) + 2× M4 nut (adjusters). The knob (9 thick) takes 5 mm of the screw (`knob_l`); the plate needs 9 mm out of it for the full travel. Bare screws (`knob_l` 0): M4 × 10.
 - 1× **M4 × 6** cap screw + M4 nut (plunger), 1× compression spring Ø4 (8 free by default: measure yours and set `spring_free_l`; the plunger boss follows it).
 - 3× **Ø3.97 steel ball** (5/32 in, from a 608 bearing).
 - 2× **M3 × 4** set screw (upper rods, from the side faces), 2× **M3 × 5** set screw (lower rods, from the base face), 4× M3 nut.
@@ -55,7 +55,7 @@ Assembly: drop the nuts into their slots from the front (rods, adjusters, plunge
 | Travel | `travel` 1 (pocket, carrier, skirt and lip follow from it), `carrier_clear` 0.2 |
 | Carrier | `center` (bore, RMS, custom, lens), `center_d` 18, `custom_thread_d` 20, `custom_thread_pitch` 0.75, `thread_clearance` 0.15, `thread_z_clearance` 0.2, `thread_chamfer` 0.5, `cone_angle` 22, `lip_t` 1.5, `skirt_t` 1.5, `skirt_gap` 0.25 |
 | Lens and retaining ring | `lens_d` 12.7, `lens_edge_t` 3, `lens_shape`, `lens_center_t`, `lens_flat_down`, `lens_fit` 0.2, `lens_ledge` 1.5, `seat_floor` 2, `lens_play` 0.5, `thread_margin` 1.5, `ring_thread_d_set`, `ring_thread_pitch` 1, `ring_thread_clearance` 0.2, `ring_thread_z_clearance` 0.25, `ring_h` 3, `ring_overlap` 1.5, `custom_ring_id` 0, `ring_slot_w`, `ring_slot_d`, `ring_chamfer` 0.5 |
-| Adjusters | `adjuster` (M4, M4 × 0.5, M3), `adjuster_angle` 110, `ball`, `pusher_d` 6, `pusher_l` 5, `pusher_fit` 0.2, `ball_fit` 0 |
+| Adjusters | `adjuster` (M4, M4 × 0.5, M3), `adjuster_angle` 110, `knob_l` 5 (screw length inside the knob; it changes only the screw, not the printed parts), `ball`, `pusher_d` 6, `pusher_l` 5, `pusher_fit` 0.2, `ball_fit` 0 |
 | Plunger | `spring_d` 4, `spring_free_l` 8, `spring_preload` 2 (compression with the carrier centered; it varies ±`travel`) |
 | Post mount | `post_h` 23.5, `post_hole_d` (nut 3.5 from the base face, `lib/post_mount.scad`) |
 | Rods | `rod_v_angle` 100 (play: `rod_play()` 0.15) |
