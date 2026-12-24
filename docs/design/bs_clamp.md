@@ -1,0 +1,70 @@
+# Design: BS clamp (`bs_clamp`)
+
+Status: **agreed with the owner in chat and implemented in `parts/clamps/bs_clamp.scad` (2026-12-24), not printed yet.** README: `parts/clamps/bs_clamp.md`.
+
+An arm clamped on a post, with a screw at its end that presses a beamsplitter cube down on its base. It complements the [kinematic platform](kinematic_platform.md), which has no cube holder. Reference: the Edmund Optics clamp in the owner's photo (post on the platform, arm, knob and round pad on the cube). New part in `parts/clamps/`.
+
+## Asked for by the owner (2026-12-24)
+
+- Clamps on a post and presses the BS against the base.
+- Reuses the clamp of the [cross clamp](cross_clamp.md).
+- The arm length, from the post to the screw that presses the BS, can be chosen.
+
+## How it mounts on the platform
+
+- The post screws into the **M4 nut of the free corner** of the platform, at (-23, 23), with an M4 set screw. A Ø10 post is flush with both edges there, and beams along X and Y pass through the cube without meeting it; on either of the two edge nuts it would stand in a beam.
+- That nut is **32.5** from the centre of the platform: the default `arm_l`.
+- With a Ø10 post, cubes up to about 35 sit centred. A 50 cube moves 7.5 along each axis, away from the post, and overhangs the platform by 4.5; the 32.5 arm then presses 10.6 from its centre, still well inside. One arm covers cubes of 20 to 50; one of 43 would press a 50 cube at its centre.
+- The post and the cube both stand on the platform, so the clamping force closes inside it: it loads neither the balls nor the adjusters.
+- The set screw is the weak point: 20 N on the cube gives 0.65 N·m at the foot of the post, about 130 N on the M4 nut. Tighten by hand, gently.
+
+## Agreed decisions (owner, 2026-12-24)
+
+- **Arm length as a parameter** (`arm_l`), one print per length; no slot in the arm.
+- **Swivelling pad** with felt, so tightening does not turn the cube; not a TPU cap on the screw tip.
+- **M3 clamp screw with a hex key**, the clamp of the cross clamp; no M4 knob.
+
+## Geometry
+
+Coordinates: post axis Z through the origin, the arm toward +X, its bottom face at z = 0.
+
+| Feature | Rule | Default (Ø10) |
+|---|---|---|
+| Post bore | `post_bore`: the keys of the cross clamp (`rod4` ... `post12_7`); closed 100° V seat toward the arm, `rod_play()` | `post10` |
+| Clamp | the clamp of the cross clamp (`jaw_clamp_cut`, `lib/rod_seats.scad`): slit out to the end face, M3 cap screw (head flush) and captive nut beyond the bore; plus a relief slit behind the bore, 1 wide and 6 long | end face 12 from the post axis, M3 x 12 |
+| Arm | `arm_l`, post axis to press screw; `arm_h` 14 thick; the clamp end as wide as the bore asks (16 at least), narrowing to a round end 16 wide | 32.5; 52.5 x 19 x 14 overall |
+| Press screw | M4 cap screw in a Ø16 x 7 [thumbscrew](../../parts/thumbscrews/README.md) knob (mode `head`), vertical, through one captive nut in a side slot from the round end (`kin_nut_slot`, `nut_z_fit()`), 2.08 above the bottom face: the reaction pushes the nut up against 8.4 of arm | M4 x 25, travel 4.8 (8.2 with M4 x 30) |
+| Pad | Ø14 x 8.6; an M4 nut, locked on the screw tip with the tip one turn out, turns in a slot open to one side; the tip bears on a 2.4 floor | cube top 10.6 to 15.4 below the arm |
+| Pad retention | the slot has a recess 0.48 deep around the axis: hanging, the pad drops until the nut sits in it, and cannot slide off; to take it off, lift the pad | |
+
+The coarse height is set by sliding the arm on the post; the press screw only does the last millimetres.
+
+## Print
+
+- Arm flat on its bottom face, bore vertical: the jaws and the arm bend within the layers. The press nut slot is roofed with the two bridging layers.
+- Pad on its top face, felt side up: the slot's ceiling is a bridge 8.5 wide between the side walls.
+- No supports, PETG-CF, single material.
+
+## Found while implementing (2026-12-24)
+
+- **The clamp is shared code now:** `jaw_clamp_cut`, `jaw_clamp_check` and the `jaw_*` functions in `lib/rod_seats.scad`. The cross clamp's CSG is identical before and after for its 25 pairs of bores.
+- **Relief slit.** The arm lies behind both jaws, as the lap in half B of the cross clamp, and stiffens them. Here it is as high as the jaws, so the slit goes through the whole height. 2D finite elements (plane stress, 0.25 mm, E = 3500 MPa assumed, half model): the screw force that takes up the 0.15 of play, and the highest stress at 500 N of screw force with the rod in contact. An estimate, not a test.
+
+  | Bore | Arm width | Close, relief 4 | Close, relief 6 | Stress, relief 6 |
+  |---|---|---|---|---|
+  | Ø4 | 16 | - | 117 N | 23 MPa |
+  | Ø6 | 16 | - | 85 N | 30 MPa |
+  | Ø8 | 17 | 97 N | 70 N | 33 MPa |
+  | Ø10 | 19 | 82 N | 63 N | 38 MPa |
+  | Ø12.7 | 22 | - | 55 N | 35 MPa |
+
+- **M4 x 25 in a `head` knob, not M4 x 30 in a `cap` one** (found in review): stock M4 cap screws are threaded up to the head only to 25 long; an M4 x 30 has about 10 of plain shank there, where the nut of the `cap` knob goes. In the `head` knob the whole screw comes out, so 25 gives the same travel, 4.8. Longer screws have about 20 of thread, so 30 gives 8.2 and more gives nothing.
+- **The post weighs on the platform's free corner.** The clamping force closes inside the platform, the weight does not: a 60 mm steel post and the arm (about 50 g) take about 0.5 N off the pivot P, which only half of the spring's pull holds. A 100 mm post, about 0.75 N. The spring's force is not recorded.
+
+## To check in the first print
+
+- That the clamp holds the arm level on a Ø10 post while pressing, with the M3 tightened by hand with a short key.
+- That the pad nut slides in, turns free under load and stays in its recess when the pad hangs.
+- That the threadlocker holds the pad nut: it is what keeps the tip one turn out.
+- How hard the knob can be tightened before the platform's corner nut or the post give.
+- That the platform still rests on its pivot ball with the post in the corner; if not, a shorter post or more `spring_preload`.

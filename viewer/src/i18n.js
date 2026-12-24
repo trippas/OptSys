@@ -270,6 +270,8 @@ const WORD = {
   cube: 'cubo',
   spring: 'resorte',
   clamp: 'mordaza',
+  arm: 'brazo',
+  pad: 'apoyo',
   insert: 'inserto',
   wedge: 'cuña',
   cover: 'tapa',

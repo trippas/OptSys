@@ -66,7 +66,7 @@ part('pm', {
 | `spec` | `lensSpec` of a thick lens the part carries, to warn when its curve does not exist |
 | `bom` | bars and posts it adds to the bill of materials: `[[name, count]]` |
 
-Kinds of socket: `cage:<std>`, `end:<std>`, `port:<std>`, `pair:<std>`, `opm`, `rail`, `cartop`, `pst` (on a post), `ptop` (top of a post), `m6`, `plat`, `hrod` (cross clamp, Ø6 rod; `hrod4`, `hrod8`... for the others), `cyl15`, `lens`, `rms`, `l39`, `m39`, `m25`, `cmount`, `qm42`, `qm42l`, `bq42`, `qm39`.
+Kinds of socket: `cage:<std>`, `end:<std>`, `port:<std>`, `pair:<std>`, `opm`, `rail`, `cartop`, `pst` (on a post), `pcor` (corner nut of the kinematic platform), `ptop` (top of a post), `m6`, `plat`, `hrod` (cross clamp, Ø6 rod; `hrod4`, `hrod8`... for the others), `cyl15`, `lens`, `rms`, `l39`, `m39`, `m25`, `cmount`, `qm42`, `qm42l`, `bq42`, `qm39`.
 
 Each export of `cat`:
 
