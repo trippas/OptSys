@@ -31,7 +31,7 @@ part('kplat', {
       kind: 'pcor',
       m: mul(T(-info('kplat').edge, info('kplat').top, -info('kplat').edge), RY(-Math.PI / 4)),
       ax: 'y',
-      lin: [13, 63],
+      lin: [12, 62],
       n: L('Corner M4 thread', 'Rosca M4 de la esquina'),
     },
   ],

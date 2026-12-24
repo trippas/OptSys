@@ -9,15 +9,16 @@
 //  Post clamp: the jaw clamp of the cross clamp (lib/rod_seats.scad), a
 //  closed 100 deg V seat toward the arm and an M3 cap screw with a captive
 //  nut beyond the bore. A relief slit behind the bore lets the jaws close.
-//  Press screw: an M4 cap screw pressed in a printed thumbscrew knob, through one
+//  Press screw: an M4 cap screw in a printed thumbscrew knob, through one
 //  captive nut near the bottom face: the reaction pushes the nut up against
-//  the thick side of the arm. Pad: an M4 nut locked on the screw tip turns
-//  in a slot of the pad, so the pad does not turn the cube; felt glued under
-//  it. Hanging, the nut sinks in a recess and the pad cannot slide off.
+//  the thick side of the arm. Pad: an M4 nut locked on the screw tip drops
+//  through a hexagonal mouth into a round chamber, where it turns free: the
+//  pad does not turn the cube, and hangs from the nut unless the two hexagons
+//  line up. The tip bears on the solid floor; felt glued under it.
 //  Design note: docs/design/bs_clamp.md.
 //
-//  Arm printed on its bottom face (bore vertical), pad on its top face (felt
-//  side up). No supports, single material (PETG-CF).
+//  Arm printed on its bottom face (bore vertical), pad on its felt side. No
+//  supports, single material (PETG-CF).
 //  Coordinates: post axis Z through the origin, the arm toward +X, its
 //  bottom face at z = 0.
 // =====================================================================
@@ -37,14 +38,14 @@ show_dims = true;
 arm_l = 32.5; // [16:0.5:100]
 // Post or rod the arm clamps on
 post_bore = "post10"; // [rod4:Ø4 rod, rod6:Ø6 rod, rod8:Ø8 rod, post10:Ø10 post, post12_7:Ø12.7 post (metric)]
-// Arm thickness: the grip on the post
-arm_h = 14; // [12:0.5:25]
+// Arm height: the grip on the post. Raise it for a long arm
+arm_h = 10; // [10:0.5:20]
 
 /* [Press screw] */
-// Length of the M4 cap screw in its thumbscrew knob (mode head): 25 is threaded up to the head; 30 gives more travel
+// Length of the M4 cap screw in its thumbscrew knob. Over 25 stock screws have no thread under the head: the console asks for a knob of mode head
 press_screw_l = 25; // [20:5:40]
 // Pad diameter
-pad_d = 14; // [13:0.5:30]
+pad_d = 14; // [14:0.5:30]
 
 /* [View] */
 // Side of the ghost cube in the assembly, and for the post length in the console
@@ -82,19 +83,20 @@ relief_w = 1;             // relief slit behind the bore, over the whole height
 relief_l = 6;             // its length from the bore
 // press screw
 press = "M4";
-tip_r = 8;                // round end of the arm, as the knob
+tip_r = 6.5;              // round end of the arm
+head_min = 16;            // width of the clamp end, at least: its M3 x 12
 press_skin = 2;           // arm under the press nut, at least
-knob_d = 16;              // the M4 knob of parts/thumbscrews in mode head: the whole
-knob_h = 7;               // screw comes out of it, and it needs no thread under the head
+knob_d = 16;              // the M4 knobs of parts/thumbscrews
 thread_full = 25;         // stock M4 cap screws are threaded up to the head to this length (ISO 4762)
 thread_b = 20;            // thread of the longer ones, from the tip
-// pad, from its top face (on the bed) up
-pad_roof_t = 1.6;         // over the nut: carries only the pad's weight
-pad_recess = 0.4;         // recess the nut sinks in when the pad hangs, at least
-pad_floor_t = 2.4;        // under the screw tip: carries the force
+// pad, from its felt side (on the bed) up
+pad_floor_t = 2;          // under the screw tip: carries the force
+pad_mouth_t = 0.8;        // hexagonal mouth: carries only the pad's weight
+pad_rim = 1.6;            // straight part of the side, then a cone
+pad_cone = 3;             // the top is this much smaller
 tip_out = 0.7;            // screw tip past the locked nut: one turn
-tip_room = 0.3;           // to slide the nut in
-nut_turn = 0.5;           // the nut turns free in the pad (diametral)
+tip_room = 0.3;           // over the nut in the chamber
+nut_turn = 0.3;           // the nut turns free in the chamber (diametral)
 felt_t = 2;               // felt glued under the pad (view)
 
 // ---------------------------------------------------------------------
@@ -107,7 +109,7 @@ function bore_d(k) =
 d_post = let(d = bore_d(post_bore)) assert(d != undef, str("post_bore: unknown key ", post_bore)) d;
 
 hole_r = jaw_hole_r(d_post);
-head_w = max(2 * tip_r, jaw_width(d_post, jaw_t));   // width of the clamp end
+head_w = max(head_min, jaw_width(d_post, jaw_t));   // width of the clamp end
 end_x = jaw_end_y(d_post);                    // post axis to the end face
 total = end_x + arm_l + tip_r;
 clamp_l = jaw_screw_l(d_post, head_w, layer_h);
@@ -119,22 +121,29 @@ pn_t = kin_layers(nut_t(press) + nut_z_fit, layer_h);
 pn_z0 = kin_layers(press_skin, layer_h);
 pn_roof = arm_h - pn_z0 - pn_t;               // arm over the nut: carries the force
 
-// pad, heights in its print frame (top face on the bed)
-pad_z1 = kin_layers(pad_roof_t, layer_h);                                   // bottom of the recess
-pad_z2 = pad_z1 + kin_layers(pad_recess, layer_h);                          // floor of the side slot
-pad_z3 = pad_z2 + kin_layers(nut_t(press) + tip_out + tip_room, layer_h);   // the screw tip bears here
-pad_h = pad_z3 + kin_layers(pad_floor_t, layer_h);
-pad_slot_w = nut_ac(nut_af(press)) + nut_turn;
-tip_max = pad_z3 - pad_z2 - nut_t(press);     // most the tip can stand out of its nut
+// pad, heights in its print frame (felt side on the bed)
+pad_z1 = kin_layers(pad_floor_t, layer_h);                                  // floor: the screw tip bears here
+pad_z2 = pad_z1 + kin_layers(tip_out + nut_t(press) + tip_room, layer_h);   // top of the chamber
+chamber_r = (nut_ac(nut_af(press)) + nut_turn) / 2;
+mouth_r = nut_ac(nut_af(press) + nut_fit) / 2;                              // across corners
+mouth_a = (nut_af(press) + nut_fit) / 2;                                    // to the flats
+pad_z3 = pad_z2 + chamber_r - mouth_a;                                      // 45 deg up to the mouth: no overhang
+pad_h = kin_layers(pad_z3 + pad_mouth_t, layer_h);
+pad_top_r = (pad_d - pad_cone) / 2;
+pad_hold = nut_ac(nut_af(press)) / 2 - mouth_a;                             // how far a corner of the nut goes under the mouth
+tip_max = pad_z2 - pad_z1 - nut_t(press);     // most the tip can stand out of its nut
 
 // travel of the press screw: the pad against the arm ... the knob against the arm
-out = press_screw_l;                          // shank out of the knob
+// knob: cap (Ø16 x 9, its nut under the head) up to 25, head (Ø16 x 7, the whole screw comes out) over it
+knob_cap = press_screw_l <= thread_full;
+knob_h = knob_cap ? 9 : 7;
+out = knob_cap ? press_screw_l - (knob_h - cap_head_k(press)) : press_screw_l;   // shank out of the knob
 thread_l = press_screw_l <= thread_full ? press_screw_l : thread_b;
-travel = min(out - arm_h, thread_l - pn_z0 - pn_t) - pad_z3;   // or the end of the thread in the nut
+travel = min(out - arm_h, thread_l - pn_z0 - pn_t) - (pad_h - pad_z1);   // or the end of the thread in the nut
 reach_min = pad_h + felt_t;                   // arm bottom face to the cube, screw all the way up
 reach = reach_min + travel / 2;               // in the view: half way
 z_cube = -reach;                              // top of the cube
-z_tip = z_cube + felt_t + pad_h - pad_z3;
+z_tip = z_cube + felt_t + pad_z1;
 z_knob = z_tip + out;                         // underside of the knob
 post_min = cube_size + reach_min + travel + arm_h;
 
@@ -147,8 +156,8 @@ assert(nut_bore >= wall, str("arm_l is too short: the press nut comes too close 
 assert(arm_l >= d_post / 2 + max(knob_d, pad_d) / 2 + 0.5, str("arm_l is too short: the knob or the pad meets the post; at least ",
        d_post / 2 + max(knob_d, pad_d) / 2 + 0.5));
 assert(travel >= 3, str("Travel ", fmt1(travel), ", at least 3: raise press_screw_l or lower arm_h"));
-assert((pad_d - pad_slot_w) / 2 >= 2, "pad_d is too small: under 2 of wall beside the nut slot");
-assert(pn_roof >= 5, "arm_h is too small: under 5 of arm over the press nut");
+assert(pad_top_r - mouth_r >= wall, "pad_d is too small: too little wall around the nut");
+assert(pn_roof >= 4, "arm_h is too small: under 4 of arm over the press nut");
 assert(arm_h / 2 - nut_slot_drop(nut_af(jaw_screw())) >= wall, "arm_h is too small for the clamp nut");
 
 // ---------------------------------------------------------------------
@@ -157,7 +166,7 @@ assert(arm_h / 2 - nut_slot_drop(nut_af(jaw_screw())) >= wall, "arm_h is too sma
 echo(str("BS clamp: post Ø", d_post, " (", post_bore, "), arm ", fmt1(arm_l), " from the post to the press screw, ", fmt1(total), " x ",
          fmt1(head_w), " x ", fmt1(arm_h), ", V ", rod_v_angle, " deg, rod_play ", rod_play()));
 echo(str("Screws: clamp M3 x ", clamp_l, " cap (", fmt1(clamp_r[0]), " to ", fmt1(clamp_r[1]), " fits) + nut; press M4 x ", press_screw_l,
-         " cap in a Ø", knob_d, " x ", knob_h, " thumbscrew knob (mode head) + 2 nuts (arm, pad)"));
+         " cap in a Ø", knob_d, " x ", knob_h, " thumbscrew knob, mode ", knob_cap ? "cap + 3 nuts (knob, arm, pad)" : "head + 2 nuts (arm, pad)"));
 echo(str("Press screw: travel ", fmt1(travel), ", cube top ", fmt1(reach_min), " to ", fmt1(reach_min + travel), " below the arm (felt ", felt_t,
          "). Pad Ø", pad_d, " x ", fmt1(pad_h), ": lock its nut with the tip ", tip_out, " out (one turn; ", fmt2(tip_max), " at most)"));
 echo(str("Post for a ", cube_size, " cube: at least ", ceil(post_min), " over the base"));
@@ -191,18 +200,19 @@ module arm() difference() {
 }
 
 // ---------------------------------------------------------------------
-// Pad, in its print frame: top face on the bed, the felt side up, the slot
-// open toward +X
+// Pad, in its print frame: felt side on the bed
 // ---------------------------------------------------------------------
-module u_slot(w) hull() {
-    circle(d = w);
-    translate([pad_d, 0]) circle(d = w);
-}
 module pad() difference() {
-    render(convexity = 4) chamfered_extrude(pad_h, edge_chamfer, chamfer_steps, eps) circle(d = pad_d);
-    translate([0, 0, -1]) linear_extrude(pad_z2 + 1 + eps) u_slot(clearance_d(press));
-    translate([0, 0, pad_z1]) cylinder(d = pad_slot_w, h = pad_z2 - pad_z1 + eps);
-    translate([0, 0, pad_z2]) linear_extrude(pad_z3 - pad_z2) u_slot(pad_slot_w);
+    r = pad_d / 2;
+    c = edge_chamfer;
+    rotate_extrude() polygon([[0, 0], [r - c, 0], [r, c], [r, pad_rim], [pad_top_r, pad_h - 2 * c],
+                              [pad_top_r - 2 * c, pad_h], [0, pad_h]]);
+    translate([0, 0, pad_z1]) {
+        cylinder(r = chamber_r, h = pad_z2 - pad_z1 + eps);
+        translate([0, 0, pad_z2 - pad_z1]) cylinder(r1 = chamber_r, r2 = mouth_a, h = pad_z3 - pad_z2 + eps);
+        // the mouth reaches down into the cone, or its corners would close
+        cylinder(r = mouth_r, h = pad_h, $fn = 6);
+    }
 }
 
 // ---------------------------------------------------------------------
@@ -215,11 +225,15 @@ module cap_screw(s, l) {
     }
     translate([0, 0, -l]) cylinder(d = screw_d(s), h = l + eps, $fn = 32);
 }
-z_head = z_knob;                                  // under the head of the press screw
+z_head = z_tip + press_screw_l;                   // under the head of the press screw
 z_pad_nut = z_tip + tip_out + nut_t(press) / 2;
 module knob() translate([0, 0, z_knob]) difference() {
     knurled_body(knob_d, knob_h, "straight", 1.6, 0.8);
-    translate([0, 0, -1]) cylinder(d = cap_head_d(press) + 0.3, h = cap_head_k(press) + 1, $fn = 48);
+    if (knob_cap) {
+        translate([0, 0, knob_h - cap_head_k(press)]) cylinder(d = cap_head_d(press) + 0.3, h = 10, $fn = 48);
+        translate([0, 0, -1]) cylinder(d = clearance_d(press), h = knob_h + 2, $fn = 48);
+        cylinder(d = nut_ac(nut_af(press) + nut_fit), h = nut_t(press), $fn = 6);
+    } else translate([0, 0, -1]) cylinder(d = cap_head_d(press) + 0.3, h = cap_head_k(press) + 1, $fn = 48);
 }
 
 // ---------------------------------------------------------------------
@@ -254,7 +268,7 @@ module nut_ghost(s) cylinder(d = nut_ac(nut_af(s)), h = nut_t(s), center = true,
 
 module assembly() {
     color("SteelBlue") render(convexity = 6) cut() arm();
-    color("DarkOrange") render(convexity = 6) cut() translate([arm_l, 0, z_tip + pad_z3]) rotate([180, 0, 0]) pad();
+    color("DarkOrange") render(convexity = 6) cut() translate([arm_l, 0, z_tip - pad_z1]) pad();
     color("DimGray") render(convexity = 6) cut() translate([arm_l, 0, 0]) knob();
     // the part viewer finds the nuts by itself
     if (is_undef($viewer)) {
@@ -263,6 +277,7 @@ module assembly() {
         color("Gold") {
             translate([arm_l, 0, pn_z0 + pn_t - nut_t(press) / 2]) nut_ghost(press);
             translate([arm_l, 0, z_pad_nut]) nut_ghost(press);
+            if (knob_cap) translate([arm_l, 0, z_knob + nut_t(press) / 2]) nut_ghost(press);
         }
     }
     color("Silver") {
