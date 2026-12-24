@@ -93,6 +93,9 @@ const size = () => {
 const LM = {};
 
 // ---- meshes ------------------------------------------
+// Printed parts are black here, as the owner prints them, whatever their `mat`; marks and digits stay
+// 'white'. The viewer keeps its colours (COL, viewer/src/geo.js), which tell the pieces apart.
+for (const k of ['body', 'second', 'third', 'dark']) COL[k] = '#222325';
 const PARTS = {},
   wait = {};
 const b64 = (s, A) => {
