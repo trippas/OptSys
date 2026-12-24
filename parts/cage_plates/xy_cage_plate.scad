@@ -128,6 +128,8 @@ ring_chamfer = 0.5; // [0:0.1:1.5]
 adjuster = "M4"; // [M4:M4 x 0.7, M4x0.5:M4 x 0.5 (fine), M3:M3 x 0.5]
 // Angle of each adjuster from the plunger (110: 200 and 340 deg; at 120 the nuts run into the rods)
 adjuster_angle = 110; // [100:1:125]
+// Screw length taken up by the thumbscrew knob on each adjuster (parts/thumbscrews, M4 x 9 thick: 5; 0 = bare screw): the console picks the screw length with it
+knob_l = 5; // [0:0.5:12]
 // Steel ball pressed into each pusher tip
 ball = "5/32in"; // [5/32in:5/32 in (Ø3.97\, from a 608 bearing), 3/16in:3/16 in (Ø4.76)]
 // Pusher diameter (the same pusher at the plunger and both adjusters)
@@ -193,7 +195,8 @@ pusher_floor = 0.8;         // between the ball socket and the spring hole
 pusher_chamfer = 0.3;
 spring_fit = 0.4;           // spring hole / bore over the spring diameter
 backout_min = 1;            // the plunger screw can back out this much with the nut fully engaged
-head_gap = 1;               // adjuster screw head to the boss at the innermost position
+head_gap = 1;               // adjuster knob (or head) to the boss at the innermost position
+knob_d = 14;                // knob in the assembly
 carrier_chamfer = 0.4;
 carrier_back_chamfer = 0.2; // outer edge of the back face (it seats on the lip: lip_r leaves room for it)
 boss_round = 1;
@@ -296,8 +299,8 @@ a_out   = a_in + a_t;
 a_end   = a_out + nut_end_wall;
 // the screw tip pushes the floor of the spring hole if it fits in it, else the back face
 a_tip_in = screw_d(ap) < spring_hole_d ? spring_hole_h : 0;
-a_len   = screw_len(a_end - (back_min - a_tip_in) + head_gap);
-a_gap0  = a_len - (a_end - (back_min - a_tip_in));          // head to boss, innermost
+a_len   = screw_len(a_end - (back_min - a_tip_in) + head_gap + knob_l);
+a_gap0  = a_len - knob_l - (a_end - (back_min - a_tip_in));   // knob (or head) to boss, innermost
 // each adjuster moves the carrier perpendicular to the other one's axis
 axes_angle = 360 - 2 * adjuster_angle;            // between the two adjuster axes (140)
 per_turn = pitch / sin(axes_angle);
@@ -434,7 +437,7 @@ if (lens_mode && lens_shape != "disk") echo(lens_shape_txt(lens_d, lens_shape, l
 echo(str("Wall around the center at the neck (Ø", fmt1(2 * r_neck), "): ", fmt2(wall_center), lens_mode ? str("; largest ring thread about M", floor(2 * (r_neck - min_wall) - ring_thread_clearance)) : ""));
 if (rr_custom) echo(str("Ring for the custom thread (part = ring): M", rr_d, " x ", rr_P, ", ", ring_h, " high, ID Ø", fmt1(rr_id), "; the thread is ", fmt2(Lc), " long (e.g. two rings and a disc up to ", fmt2(Lc - 2 * ring_h), " thick between them)"));
 echo(str("Adjusters ", adjuster, " at ", A_ANG[0], " / ", A_ANG[1], " deg: ", fmt2(per_turn), " mm per turn (each moves the carrier across the other's axis), each carries ", fmt2(force_adj),
-         " x the spring force. Screws: 2x ", ap, " x ", a_len, " (thumbscrew or cap screw; head ", fmt1(a_gap0), " to ", fmt1(a_gap0 + 2 * travel), " mm off the boss) + ", ap, " nut"));
+         " x the spring force. Screws: 2x ", ap, " x ", a_len, knob_l > 0 ? str(" cap screw in a thumbscrew (knob ", knob_l, "; knob ") : " (bare; head ", fmt1(a_gap0), " to ", fmt1(a_gap0 + 2 * travel), " mm off the boss) + ", ap, " nut"));
 echo(str("Pushers: 3x Ø", pusher_d, " x ", pusher_l, " in Ø", fmt2(bore_d), " bores, guided ", fmt2(guide), " to ", pusher_l, " mm; ball ", ball, " (Ø", fmt2(bd), ") pressed in the tip; spring hole Ø", fmt1(spring_hole_d), " x ", fmt2(spring_hole_h),
          a_tip_in > 0 ? " (the adjuster screw tips push its floor)" : ""));
 echo(str("Plunger: spring Ø", spring_d, " x ", spring_free_l, " free, ", fmt1(spring_l[0]), " to ", fmt1(spring_l[1]), " long over the travel (compression ", fmt1(spring_preload - travel), " to ", fmt1(spring_preload + travel),
@@ -569,7 +572,8 @@ module channel_parts(a, len, tip_in, spring) {
     t0 = spring ? tip_c : face + pusher_l - tip_in;
     color("DimGray") cut_local(a) translate([t0, 0, z_b]) rotate([0, 90, 0]) {
         cylinder(d = screw_d(spring ? plunger_screw : ap), h = len, $fn = 24);
-        translate([0, 0, len]) cylinder(d = spring ? 7 : 9, h = spring ? 4 : 3, $fn = spring ? 32 : 6);
+        if (!spring && knob_l > 0) translate([0, 0, len - knob_l]) cylinder(d = knob_d, h = knob_l + cap_head_k(ap), $fn = 48);
+        else translate([0, 0, len]) cylinder(d = spring ? 7 : 9, h = spring ? 4 : 3, $fn = spring ? 32 : 6);
     }
     if (spring) %cut_local(a) translate([tip, 0, z_b]) rotate([0, 90, 0]) difference() {
         cylinder(d = spring_d, h = tip_c - tip, $fn = 24);
