@@ -19,6 +19,11 @@ def rods(h, z0, z1, d=6, y=0):
     return [[sx * h, y + sy * h, (z0 + z1) / 2, "z", z1 - z0, d] for sx in (-1, 1) for sy in (-1, 1)]
 
 
+def BQ(lens, **k):
+    """A bayonet adapter with an enlarger lens screwed on: [part, model] of workshop/parts/enlarger*.js"""
+    return {"path": ADAPTER, "preset": "L39 enlarger lens (BQ42 bayonet)", "mat": "second", "name": "Adaptador BQ42 (rosca L39)", "lens": lens, **k}
+
+
 def cut(at=0.5, axis="x", **k):
     return {"cut": axis, "at": at, "ctx": False, "dir": {"x": [0.9, 0.3, 0.55], "z": [-0.3, 0.3, 1]}[axis], **k}
 
@@ -26,6 +31,45 @@ def cut(at=0.5, axis="x", **k):
 def row(*items, **k):
     """Variants side by side: the main one and others at their positions."""
     return {"with": list(items), "ctx": False, **k}
+
+
+# ---- lens seat: three bare lenses of Ø25.4, how they are measured and how they sit (lib/lens_seat.scad) ----
+LD, LEDGE, RING_ID = 25.4, 2, 21.4               # lens, height of the ledge, inner diameter of the ring (defaults of the 30 mm plate)
+LENSES = {"plana": dict(D=LD, e=4, top=0, bot=0), "planoconvexa": dict(D=LD, e=2.5, top=4.5, bot=0), "biconvexa": dict(D=LD, e=2.5, top=2.25, bot=2.25)}
+SHAPE = {"plana": "disk", "planoconvexa": "planoconvex", "biconvexa": "biconvex"}
+
+
+def sag(r, s, h=LD / 2):
+    """Height of a face over its rim at radius r (lens_face_sag)."""
+    R = (h * h + s * s) / (2 * s) if s else 0
+    return (R * R - r * r) ** .5 - (R * R - h * h) ** .5 if s else 0
+
+
+def seated(k):
+    """The lens in the 30 mm plate, cut through the axis, with the two places where it is held."""
+    w, ap = LENSES[k], LD / 2 - 1.5
+    rim = LEDGE + sag(ap, w["bot"])
+    ring = rim + w["e"] + sag(RING_ID / 2, w["top"])
+    hold = [(ap + LD / 2) / 2 if not w["bot"] else ap, LEDGE], [(RING_ID / 2 + LD / 2) / 2 if not w["top"] else RING_ID / 2, ring]
+    return {"ch": {"lens_shape": SHAPE[k], "lens_edge_t": w["e"], "lens_center_t": w["e"] + w["top"] + w["bot"]}, "cut": "x", "at": 0.5, "ctx": False, "hw": False,
+            "dir": [1, 0, 0], "W": 960, "H": 1200, "with": [{"slice": w, "pos": [-0.03, 0, rim]}], "fit": [[0, -17.5, -8], [0, 17.5, 18]],
+            "notes": [{"at": [0, 13.2, ring + 2], "to": [0.24, 0.2], "t": "aro"}, {"at": [0, 12.8, rim + 1], "to": [0.72, 0.13], "t": "alojamiento"}, {"at": [0, 11.6, 1.2], "to": [0.72, 0.28], "t": "escalón"}],
+            "marks": [[0, s * r, z] for r, z in hold for s in (1, -1)]}
+
+
+def measured(k):
+    """The lens from the side, with what has to be measured."""
+    w, h = LENSES[k], LD / 2
+    c = w["e"] + w["top"] + w["bot"]
+    dims = [{"a": [0, -h, w["e"] / 2], "b": [0, h, w["e"] / 2], "o": [0, 0, -11], "t": "diámetro", "tp": [125, 0]},
+            {"a": [0, h, 0], "b": [0, h, w["e"]], "o": [0, 5, 0], "t": "borde", "tp": [150, 0]}]
+    if k != "plana":
+        dims.append({"a": [0, 0, -w["bot"]], "b": [0, 0, w["e"] + w["top"]], "o": [0, -h - 5, 0], "t": "centro", "tp": [165, 0]})
+    return {"show": [], "ctx": False, "dir": [1, 0.05, 0.12], "W": 1200, "H": 1000, "with": [{"glass": w}], "fit": [[0, -19.5, -23], [0, 19.5, 21]], "dims": dims}
+
+
+def caliper(k, d, pos, rot, fit, **o):
+    return {"show": [], "ctx": False, "W": 1200, "H": 1000, "dir": [-0.35, 0.18, 1], "with": [{"caliper": d}, {"glass": LENSES[k], "pos": pos, "rot": rot}], "fit": fit, **o}
 
 
 # not in the catalogue: coupons and the parts the owner left out (2026-12-24, not ready or not tested)
@@ -44,7 +88,11 @@ SHOTS = {
         # one lens seat for every mount: two lenses in the 30 mm plate, the second one also in an OPM32
         "asiento": row({"path": SMALL, "ch": {"lens_d_set": 17}, "pos": [56, 0, 0]},
                        {"path": "parts/opm32/opm32_mount.scad", "ch": {"mount": "lens", "lens_d": 17}, "pos": [108, 0, 0], "mat": "third"},
-                       W=2000, H=900, dir=[-0.25, 0.2, 1])}},
+                       W=2000, H=900, dir=[-0.25, 0.2, 1]),
+        "medir_diametro": caliper("biconvexa", LD, [LD / 2, -25, -1.25], [0, 0, 0], [[-14, -42, 0], [44, 8, 0]]),
+        "medir_borde": caliper("biconvexa", 2.7, [0.1, -51.9, 0], [0, 90, 0], [[-24, -66, 0], [32, -18, 0]]),
+        "medir_centro": caliper("biconvexa", 7, [2.25, -30, 0], [0, 90, 0], [[-24, -50, 0], [32, -2, 0]]),
+        **{f"cotas_{k}": measured(k) for k in LENSES}, **{f"asiento_{k}": seated(k) for k in LENSES}}},
 
     "lens_cage_plate_small": part(
         "cage_plates/lens_cage_plate_small", names={"Aro": "Aro de retención"},
@@ -59,9 +107,11 @@ SHOTS = {
         e={"move": {"Lente": [0, 0, 26], "Aro de retención": [0, 0, 48], "Tuerca M4": [0, 0, 66]}},
         qm={**E, "ch": {"standard": "60mm", "lens_mount": "qm"},
             "with": [{"path": ADAPTER, "pos": [0, 0, 30], "mat": "second", "name": "Adaptador QM42 (rosca L39)"}]},
-        bayoneta={**E, "preset": "70 mm - BQ42 bayonet",
+        # the bayonet on 60 mm: one enlarger lens on its way in, two more waiting with their own adapters
+        bayoneta={**E, "preset": "60 mm - BQ42 bayonet", "hw": False, "page": 2, "W": 2000, "H": 1100, "dir": [-0.55, 0.3, 1],
                   "with": [{"path": ADAPTER, "preset": "BQ42 spring ring (TPU)", "ch": {"part": "spring"}, "pos": [0, 0, 26], "solid": True, "mat": "third", "name": "Aro resorte de TPU"},
-                           {"path": ADAPTER, "preset": "L39 enlarger lens (BQ42 bayonet)", "pos": [0, 0, 52], "mat": "second", "name": "Adaptador BQ42 (rosca L39)"}]},
+                           BQ(["nikold", "50"], pos=[0, 0, 50]), BQ(["nikold", "80"], pos=[92, 32, 30]), BQ(["nikkor", "105"], pos=[92, -32, 30])]},
+        bayoneta_puesta={"page": 2, "preset": "60 mm - BQ42 bayonet", "ctx": False, "dir": [-0.75, 0.35, 0.85], "with": [BQ(["nikold", "50"], top=14.8)], "rods": rods(30, -45, 55)},
         varillas=row({"path": CP + "lens_cage_plate.scad", "ch": {"standard": "60mm", "rod_mount": "through"}, "pos": [88, 0, 0], "mat": "third"},
                      {"path": CP + "lens_cage_plate.scad", "ch": {"standard": "60mm", "rod_mount": "mixed"}, "pos": [176, 0, 0]},
                      ch={"standard": "60mm"}, W=2000, H=900, dir=[-0.2, 0.25, 1])),

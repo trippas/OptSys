@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from chrome import Chrome
 from shots import SHOTS, SKIP
-from sources import digest, local, report
+from sources import digest, local, report, text
 
 here = Path(__file__).parent
 SITE = os.environ.get("VIEWER", "https://trippas.github.io/OptSys/")
@@ -24,6 +24,9 @@ bad = [k for k in only if k not in SHOTS] + [f"{k}:{v}" for k, vs in only.items(
 if bad or not (only or "--all" in sys.argv):
     sys.exit(f"Not in shots.py: {', '.join(bad)}" if bad else __doc__)
 FILES = json.dumps(local())
+# the enlarger lenses of the workshop, with the code that draws them
+LENSES = "\n".join([text("viewer/src/geo.js"), text("workshop/src/common.js"), text("workshop/src/shapes.js")]
+                   + [f"(() => {{\n{text(f'workshop/parts/{f}.js')}\n}})();" for f in ("enlarger", "enlarger_metal")])
 (here / "img").mkdir(exist_ok=True)
 PORT = int(os.environ.get("PORT", 9340))
 
@@ -37,6 +40,7 @@ def job(k, parts):
         c.js("VIEWER.setLang('es')")
         c.js(f"Object.assign(VIEWER.FILES(), {FILES});0")
         c.js((here / "shot.js").read_text(encoding="utf-8") + "\n;0")
+        c.js(f"CAT.load({json.dumps(LENSES)});0")
         for part in parts:
             p = SHOTS[part]
             out[part] = {}

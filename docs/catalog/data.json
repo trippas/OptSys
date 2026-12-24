@@ -281,6 +281,582 @@
    "checks": [],
    "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
    "caption": ""
+  },
+  "medir_diametro": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 2,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  },
+  "medir_borde": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 2,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  },
+  "medir_centro": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 2,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  },
+  "cotas_plana": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 2,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  },
+  "cotas_planoconvexa": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 2,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  },
+  "cotas_biconvexa": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 2,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 3 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  },
+  "asiento_plana": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 4 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 5.50 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  },
+  "asiento_planoconvexa": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 2.5 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.00 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Lens planoconvex: center 7, edge 2.5 -> face radii convex R20.2 (top), flat (bottom); the ring rests 3.93 mm above the rim bottom\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
+  },
+  "asiento_biconvexa": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Aro",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M3 × 4",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    44,
+    44,
+    10
+   ],
+   "ctx": [
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"30mm small lens plate 44 x 44 x 10: lens Ø25.4 x 2.5 (edge) in a centering bore Ø25.6 on a flat ledge, aperture Ø22.4, ring thread M30 x 1.5 (z 4.51 to 10), ring 3 high, ID Ø21.4\"\nECHO: \"Lens biconvex: center 7, edge 2.5 -> face radii convex R37 (top), convex R37 (bottom); the ring rests 3.17 mm above the rim bottom\"\nECHO: \"Rods Ø6 at 30 in 100 deg V seats, play 0.15. Rod screws: 4x M3 x 4 set screw (grub, flat or cup point; 2.6 to 4.0 mm fits, flush with the face) + M3 nut, 0 deg, all four rods. Post (22 mm below the axis): M4 nut 3.5 mm from the base face, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the base face, and leaves 4.8 for the post\"\nECHO: \"Walls: ring thread to rod holes 3.04 (2.44 at the 0.6 mm thread entry chamfer), rod nuts to thread 6.81, rod nuts to side faces 1.30, slot to rod hole slit 3.28, post nut to thread 1.72; largest lens about Ø30\"",
+   "caption": ""
   }
  },
  "slit_cage_plate": {
@@ -1730,7 +2306,7 @@
     {
      "id": 1,
      "name": "Adaptador BQ42 (rosca L39)",
-     "n": 1,
+     "n": 3,
      "kind": "body",
      "seen": true
     },
@@ -1750,36 +2326,29 @@
     },
     {
      "id": 4,
-     "name": "Prisionero M4 × 10",
+     "name": "Lente EL-Nikkor 50 mm f/2,8",
      "n": 1,
-     "kind": "hw",
+     "kind": "opt",
      "seen": true
     },
     {
      "id": 5,
-     "name": "Tornillo Allen M3 × 10",
-     "n": 4,
-     "kind": "hw",
+     "name": "Lente EL-Nikkor 80 mm f/5,6",
+     "n": 1,
+     "kind": "opt",
      "seen": true
     },
     {
      "id": 6,
-     "name": "Tuerca M3",
-     "n": 4,
-     "kind": "hw",
-     "seen": true
-    },
-    {
-     "id": 7,
-     "name": "Tuerca M4",
+     "name": "Lente EL-Nikkor 105 mm f/5,6N",
      "n": 1,
-     "kind": "hw",
+     "kind": "opt",
      "seen": true
     }
    ],
    "size": [
-    83,
-    83,
+    73,
+    73,
     10
    ],
    "ctx": [
@@ -1787,7 +2356,7 @@
     "Varilla Ø6"
    ],
    "checks": [],
-   "log": "ECHO: \"Recommended clamp screw: 4x M3 x 10 (minimum length 9.65 mm)\"\nECHO: \"BQ receptor BQ42: bore Ø42.4, groove Ø46.2, detent 0.5, seat face at z = 10 and 0 (both faces, same adapters); adapter flange 1.8 mm above the seat on a TPU spring ring (Ø47.9)\"\nECHO: \"Two adapters at once, one per face: 2.2 mm between the spigots when locked\"\nECHO: \"V rod seats 100 deg: the rod snaps past the arm tip with ~1.16965 mm interference (loosen the clamp screw to fit it)\"\nECHO: \"Rod spacing: 70 mm\"\nECHO: \"Post mount (side bottom): M4 nut 3.5 mm from the edge, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the edge, and leaves 4.8 for the post\"\nECHO: \"Standard 70mm: plate 83 x 83 mm, rods compliant, Ø6 rods at 70 mm, no magnets, recess none\"",
+   "log": "ECHO: \"Recommended clamp screw: 4x M3 x 10 (minimum length 9.65 mm)\"\nECHO: \"BQ receptor BQ42: bore Ø42.4, groove Ø46.2, detent 0.5, seat face at z = 10 and 0 (both faces, same adapters); adapter flange 1.8 mm above the seat on a TPU spring ring (Ø47.9)\"\nECHO: \"Two adapters at once, one per face: 2.2 mm between the spigots when locked\"\nECHO: \"V rod seats 100 deg: the rod snaps past the arm tip with ~1.16965 mm interference (loosen the clamp screw to fit it)\"\nECHO: \"Rod spacing: 60 mm\"\nECHO: \"Post mount (side bottom): M4 nut 3.5 mm from the edge, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the edge, and leaves 4.8 for the post\"\nECHO: \"Standard 60mm: plate 73 x 73 mm, rods compliant, Ø6 rods at 60 mm, no magnets, recess none\"",
    "caption": ""
   },
   "varillas": {
@@ -1859,6 +2428,71 @@
    ],
    "checks": [],
    "log": "ECHO: \"Recommended clamp screw: 4x M3 x 10 (minimum length 9.65 mm)\"\nECHO: \"Lens Ø38.1 x 3 (edge) -> centering bore Ø38.3 on a flat ledge at z = 2, aperture Ø35.1, thread M43x1.5 (z 4.50 to 10), ring ID Ø34.1. Ring play: radial 0.2 mm, axial 0.48 mm\"\nECHO: \"V rod seats 100 deg: the rod snaps past the arm tip with ~0.983348 mm interference (loosen the clamp screw to fit it)\"\nECHO: \"Rod spacing: 60 mm\"\nECHO: \"Post mount (side bottom): M4 nut 3.5 mm from the edge, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the edge, and leaves 4.8 for the post\"\nECHO: \"Standard 60mm: plate 73 x 73 mm, rods compliant, Ø6 rods at 60 mm, no magnets, recess none\"",
+   "caption": ""
+  },
+  "bayoneta_puesta": {
+   "list": [
+    {
+     "id": 1,
+     "name": "Adaptador BQ42 (rosca L39)",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 2,
+     "name": "Placa",
+     "n": 1,
+     "kind": "body",
+     "seen": false
+    },
+    {
+     "id": 3,
+     "name": "Lente EL-Nikkor 50 mm f/2,8",
+     "n": 1,
+     "kind": "opt",
+     "seen": false
+    },
+    {
+     "id": 4,
+     "name": "Prisionero M4 × 10",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 5,
+     "name": "Tornillo Allen M3 × 10",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 6,
+     "name": "Tuerca M3",
+     "n": 4,
+     "kind": "hw",
+     "seen": false
+    },
+    {
+     "id": 7,
+     "name": "Tuerca M4",
+     "n": 1,
+     "kind": "hw",
+     "seen": false
+    }
+   ],
+   "size": [
+    73,
+    73,
+    10
+   ],
+   "ctx": [
+    "Referencia",
+    "Varilla Ø6"
+   ],
+   "checks": [],
+   "log": "ECHO: \"Recommended clamp screw: 4x M3 x 10 (minimum length 9.65 mm)\"\nECHO: \"BQ receptor BQ42: bore Ø42.4, groove Ø46.2, detent 0.5, seat face at z = 10 and 0 (both faces, same adapters); adapter flange 1.8 mm above the seat on a TPU spring ring (Ø47.9)\"\nECHO: \"Two adapters at once, one per face: 2.2 mm between the spigots when locked\"\nECHO: \"V rod seats 100 deg: the rod snaps past the arm tip with ~1.16965 mm interference (loosen the clamp screw to fit it)\"\nECHO: \"Rod spacing: 60 mm\"\nECHO: \"Post mount (side bottom): M4 nut 3.5 mm from the edge, M4 x 10 set screw as the stud: it bottoms on the wall behind the nut, 5.2 mm from the edge, and leaves 4.8 for the post\"\nECHO: \"Standard 60mm: plate 73 x 73 mm, rods compliant, Ø6 rods at 60 mm, no magnets, recess none\"",
    "caption": ""
   }
  },

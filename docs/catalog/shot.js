@@ -30,13 +30,85 @@ window.CAT = (() => {
     if (V.cur.err) throw Error(V.cur.err);
     last = key;
   }
+  // ---- things that are not in the .scad files -----------------------------------------------
+  // the lenses of the workshop (workshop/parts/enlarger*.js), drawn with its own code: texts = its files
+  let WS = null;
+  const load = t => (WS = new Function('LANG', `${t}\nreturn { TYPES, mat, geo }`)('es'));
+  const mats = {};
+  // engraved and tinted surfaces, as the workshop draws them
+  function special(p) {
+    const k = (p.tex?.k || '') + p.mat + (p.tint || '') + (p.op || '');
+    if (mats[k]) return mats[k];
+    const m = WS.mat(p.mat).clone();
+    if (p.tex) {
+      const c = document.createElement('canvas');
+      [c.width, c.height] = [p.tex.w, p.tex.h];
+      p.tex.draw(c.getContext('2d'));
+      m.color = new THREE.Color('#ffffff');
+      m.map = new THREE.CanvasTexture(c);
+      m.map.colorSpace = THREE.SRGBColorSpace;
+      m.map.anisotropy = 8;
+    } else {
+      m.color = new THREE.Color(p.tint);
+      m.opacity = p.op || 0.45;
+      if (p.op) Object.assign(m, { envMapIntensity: 0.55, clearcoat: 0.2, roughness: 0.12, side: THREE.FrontSide });   // bare lenses: less mirror, more glass
+      if (p.op === 1) Object.assign(m, { transparent: false, depthWrite: true, envMapIntensity: 0.3, roughness: 0.9, side: THREE.DoubleSide });
+    }
+    return (mats[k] = m);
+  }
+  const thing = (kind, name, parts, M) => {
+    const box = new THREE.Box3();
+    parts = parts.map(p => ({ ...p, m: M.clone().multiply(p.m || new THREE.Matrix4()) }));
+    for (const p of parts) {
+      p.geo.computeBoundingBox();
+      box.union(p.geo.boundingBox.clone().applyMatrix4(p.m));
+    }
+    return { kind, name, parts, box, p: box.getCenter(v3()), off: v3() };
+  };
+  // enlarger lens, its flange at z = 0 and its front toward +Z: ['nikkor' | 'nikold', model]
+  function enlarger([type, m], M) {
+    const y = WS.TYPES[type], l = y.extra({ t: type, p: { ...y.d, m } });
+    return thing('glass', 'Lente ' + l.find(p => p.name).name.replace(', L39', ''), l, M);
+  }
+  // half profile [r, z] of a bare lens, rim bottom at z = 0: the shapes of lib/lens_seat.scad
+  function profile({ D, e, top, bot }) {
+    const h = D / 2, sag = (r, s) => { const R = (h * h + s * s) / (2 * s); return s ? Math.sqrt(R * R - r * r) - Math.sqrt(R * R - h * h) : 0; };
+    const r = [...Array(41)].map((_, i) => (h * i) / 40);
+    return [...r.map(x => [x, -sag(x, bot)]), ...r.reverse().map(x => [x, e + sag(x, top)])];
+  }
+  const glass = (w, M) => thing('glass', 'Lente', [{ geo: new THREE.LatheGeometry(profile(w).map(p => new THREE.Vector2(...p)), 128).rotateX(Math.PI / 2), mat: 'glass', tint: '#6fbcd0', op: 0.6 }], M);
+  // the cut face of a lens, in the plane x = 0
+  function slice(w, M) {
+    const p = profile(w), s = new THREE.Shape([...p, ...p.slice().reverse().map(([r, z]) => [-r, z])].map(([r, z]) => new THREE.Vector2(r, z)));
+    const g = new THREE.ShapeGeometry(s);
+    g.applyMatrix4(new THREE.Matrix4().makeBasis(v3(0, 1, 0), v3(0, 0, 1), v3(1, 0, 0)));
+    return thing('glass', 'bar', [{ geo: g, mat: 'glass', tint: '#86cbdc', op: 1 }], M);
+  }
+  // caliper open to d along X, the measuring faces at x = 0 and x = d, the jaws down to y = -40
+  function caliper(d, M) {
+    const ex = (pts, t) => new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), { depth: t, bevelEnabled: false }).translate(0, 0, -t / 2);
+    const jaw = [[0, 8], [0, -40], [-2.5, -40], [-9, -20], [-18, -9], [-18, 8]], box = (x0, x1, y0, y1, t, z = 0) => new THREE.BoxGeometry(x1 - x0, y1 - y0, t).translate((x0 + x1) / 2, (y0 + y1) / 2, z);
+    return thing('hw', 'bar', [
+      { geo: ex(jaw, 3.4), mat: 'aluminium' },
+      { geo: box(0, 150, -7.5, 7.5, 3), mat: 'aluminium' },
+      { geo: ex(jaw.map(([x, y]) => [d - x, y]).reverse(), 3.4), mat: 'aluminium' },
+      { geo: box(d + 1, d + 62, -11, 11.5, 7), mat: '#2b2d31' },
+      { geo: box(d + 9, d + 40, -5, 7, 0.6, 3.6), mat: '#c3cdb9' },
+    ], M);
+  }
   // other parts in the same picture: [{ path, preset, ch, pos, rot, move, mat, name, ctx }], in the frame of the main part
   async function extras(l, s) {
     const out = [];
     for (const w of l) {
-      await setup({ fine: s.fine !== false, ...w });
       const M = new THREE.Matrix4().compose(v3(...(w.pos || [0, 0, 0])), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(w.rot || [0, 0, 0]).map(a => (a * Math.PI) / 180))), v3(1, 1, 1));
-      const R = M.clone().setPosition(0, 0, 0);
+      const R = M.clone().setPosition(0, 0, 0), own = w.enlarger ? enlarger(w.enlarger, M) : w.glass ? glass(w.glass, M) : w.slice ? slice(w.slice, M) : w.caliper ? caliper(w.caliper, M) : null;
+      if (own) {
+        out.push(own);
+        continue;
+      }
+      await setup({ fine: s.fine !== false, ...w });
+      if (w.top !== undefined) M.multiply(new THREE.Matrix4().makeTranslation(0, 0, w.top - Math.max(...V.items.filter(i => i.kind === 'body').map(i => i.box.max.z)))); // its highest face at this z
+      if (w.lens) out.push(enlarger(w.lens, M.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, Math.max(...V.items.filter(i => i.kind === 'body').map(i => i.box.max.z))))));
       for (const it of V.items) {
         if (it.kind === 'beam' || (it.kind === 'ctx' && !w.ctx && !w.solid) || (it.kind === 'hw' && w.hw === false) || (w.hide || []).includes(it.name)) continue;
         const c = { ...it, off: v3(...(w.move || [0, 0, 0])).add(w.e ? it.off.clone().applyMatrix4(R).multiplyScalar(w.e) : v3()), box: it.box?.clone().applyMatrix4(M), p: it.p?.clone().applyMatrix4(M), o: null };
@@ -70,6 +142,10 @@ window.CAT = (() => {
       const b = p.geo.boundingBox || (p.geo.computeBoundingBox(), p.geo.boundingBox);
       const m = new THREE.Matrix4().makeTranslation(it.off.x * s.e, it.off.y * s.e, it.off.z * s.e).premultiply(M).multiply(p.m);
       for (let i = 0; i < 8; i++) pts.push(v3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(m));
+    }
+    if (s.fit) { // frame this box: [[x, y, z], [x, y, z]]
+      pts.length = 0;
+      for (let i = 0; i < 8; i++) pts.push(v3(s.fit[i & 1][0], s.fit[(i >> 1) & 1][1], s.fit[i >> 2][2]).applyMatrix4(M));
     }
     const c = new THREE.Box3().setFromPoints(pts).getCenter(v3()), d = v3(...(s.dir || V.VW.iso)).normalize();
     cam.aspect = W / H;
@@ -151,7 +227,7 @@ window.CAT = (() => {
     }
     const g = new Map();
     for (const it of every) {
-      if (it.name === 'bar' || it.kind === 'ctx' || it.kind === 'beam') continue;
+      if (it.name === 'bar' || (it.kind === 'hw' && s.hw === false) || it.kind === 'ctx' || it.kind === 'beam') continue;
       const n = nameOf(it, s), o = g.get(n) || { name: n, kind: it.kind === 'hw' ? 'hw' : it.kind === 'glass' ? 'opt' : 'body', n: 0, at: null };
       o.n++;
       let b = best.get(it);
@@ -208,6 +284,32 @@ window.CAT = (() => {
       g.fillText(o.id, o.box[0], o.box[1] + 2);
     }
   }
+  // dimensions, notes and contact marks over the picture, given by points of the part
+  function annotate(g, s, W, H) {
+    const G = V.scene.children.find(c => c.type === 'Group'), at = p => { const q = v3(...p).applyMatrix4(G.matrixWorld).project(V.cam); return [((q.x + 1) * W) / 2, ((1 - q.y) * H) / 2]; };
+    const line = (l, w) => { for (const [k, c] of [[w + 4, 'rgba(255,255,255,.8)'], [w, ORANGE]]) { g.lineWidth = k; g.strokeStyle = c; g.beginPath(); for (const [a, b] of l) { g.moveTo(...a); g.lineTo(...b); } g.stroke(); } };
+    const text = (t, x, y, al = 'center') => { g.font = '600 46px Barlow, sans-serif'; g.textAlign = al; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#eceded'; g.strokeText(t, x, y); g.fillStyle = INK; g.fillText(t, x, y); };
+    g.lineCap = 'round';
+    // { a, b: the measured points, o: how far the line is moved out, t: text, tp: [x, y] of the text from the middle of the line, in pixels }
+    for (const { a, b, o = [0, 0, 0], t, tp = [0, -40], al } of s.dims || []) {
+      const add = (p, k) => p.map((x, i) => x + o[i] * k), A = at(add(a, 1)), B = at(add(b, 1)), L = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], out = L < 110 ? -1 : 1;
+      const tip = (P, k) => [[-0.5, 1], [0.5, 1]].map(([n]) => [P, [P[0] + k * u[0] * 24 - u[1] * n * 20, P[1] + k * u[1] * 24 + u[0] * n * 20]]);
+      line([[at(a), at(add(a, 1.12))], [at(b), at(add(b, 1.12))]], 2);
+      line([...(out < 0 ? [[A, [A[0] - u[0] * 60, A[1] - u[1] * 60]], [B, [B[0] + u[0] * 60, B[1] + u[1] * 60]]] : [[A, B]]), ...tip(A, out), ...tip(B, -out)], 4);
+      text(t, (A[0] + B[0]) / 2 + tp[0], (A[1] + B[1]) / 2 + tp[1], al);
+    }
+    for (const p of s.marks || []) {
+      const [x, y] = at(p);
+      for (const [w, c] of [[11, '#fff'], [5, ORANGE]]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.arc(x, y, 21, 0, 7); g.stroke(); }
+    }
+    // { at: point, to: [x, y] of the text as fractions of the picture, t }
+    for (const n of s.notes || []) {
+      const p = at(n.at), q = [n.to[0] * W, n.to[1] * H], r = q[0] > p[0];
+      line([[[q[0] + (r ? -14 : 14), q[1]], p]], 3);
+      g.fillStyle = ORANGE; g.beginPath(); g.arc(...p, 7, 0, 7); g.fill();
+      n.t.split('\n').forEach((t, i, l) => text(t, q[0], q[1] + (i - (l.length - 1) / 2) * 50, r ? 'left' : 'right'));
+    }
+  }
   async function shot(s) {
     s = { e: 0, W: 1600, H: 1200, ...s };
     await document.fonts.load('600 32px Barlow');
@@ -234,6 +336,10 @@ window.CAT = (() => {
     V.items.length = 0;
     V.items.push(...keep, ...more);
     V.scene3();
+    for (const o of V.scene.children.find(c => c.type === 'Group').children) {
+      const p = o.userData.it?.parts?.find(q => q.geo === o.geometry && (q.tex || q.tint));
+      if (p) o.material = special(p);
+    }
     camera(s, s.W, s.H, side);
     V.renderer.setPixelRatio(1);
     V.renderer.setSize(s.W, s.H, false);
@@ -250,6 +356,7 @@ window.CAT = (() => {
     g.drawImage(V.renderer.domElement, s.dx || 0, 0);
     const l = labels(s, s.W, s.H, !!s.num, [...every, ...more]);
     if (s.num) callouts(g, l, s.W, s.H);
+    annotate(g, s, s.W, s.H);
     const b = new THREE.Box3();
     bodies.forEach(i => b.union(i.box));
     const z = b.isEmpty() ? [] : b.getSize(v3()).toArray();
@@ -279,5 +386,5 @@ window.CAT = (() => {
     }
     return c.toDataURL(type, q);
   };
-  return { shot, data };
+  return { shot, data, load };
 })();

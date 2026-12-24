@@ -10,8 +10,21 @@ SEAT = dict(
          "El escalón, la rosca y el aro de retención se recalculan solos.",
          "Sirve para lentes recuperadas o de medidas raras. La misma lente puede ir en un cage o en una sola varilla: son los mismos números en otra pieza."],
     build=["Medí con calibre el diámetro y el espesor en el borde.", "Cargá el diámetro en lens_d_set (placas de lente) o lens_d (OPM32 y placa XY), y el espesor en lens_edge_t.",
-           "Si la lente es curva, elegí la forma en lens_shape y cargá el espesor en el centro: así el aro apoya bien.", "Exportá la pieza y su aro, e imprimilos juntos."],
+           "Si la lente es curva, elegí la forma en lens_shape y cargá el espesor en el centro: así el aro apoya bien. Las hojas que siguen muestran cómo.", "Exportá la pieza y su aro, e imprimilos juntos."],
     cap="De izquierda a derecha: placa de 30 mm para una lente de Ø25,4, la misma placa para una de Ø17, y esa misma lente de Ø17 en un OPM32.")
+# the two sheets after it: how to measure the lens, and how each shape sits. Each: title, intro, [(view of "portada", caption)]
+SEAT_MORE = [
+    ("Cómo medir la lente", "Con un calibre alcanza. La distancia focal no hace falta. Si las mordazas son de acero, poné un papel entre ellas y el vidrio.", [
+        ("medir_diametro", "Diámetro: medí en tres o cuatro ángulos, sin apretar, y quedate con el valor más grande. Va en lens_d_set o lens_d."),
+        ("medir_borde", "Espesor en el borde: solo las puntas de las mordazas, en el último milímetro del vidrio. Va en lens_edge_t."),
+        ("medir_centro", "Espesor en el centro, solo si la lente es curva. Va en lens_center_t, nunca en lens_edge_t."),
+        ("cotas_plana", "Plana (ventana, filtro): diámetro y borde. lens_shape: disk."),
+        ("cotas_planoconvexa", "Plano-convexa: diámetro, borde y centro. lens_shape: planoconvex."),
+        ("cotas_biconvexa", "Biconvexa: diámetro, borde y centro. lens_shape: biconvex.")]),
+    ("Cómo apoya cada lente", "Cortes de la placa de 30 mm con lentes de Ø25,4. El alojamiento centra la lente, el escalón la frena y el aro roscado la aprieta. Los círculos marcan dónde se toca el vidrio.", [
+        ("asiento_plana", "Plana: la cara de atrás apoya entera en el escalón y el aro empuja sobre el borde."),
+        ("asiento_planoconvexa", "Plano-convexa: la cara plana va contra el escalón. El aro toca la cara curva con su filo interior, más arriba que el borde de la lente."),
+        ("asiento_biconvexa", "Biconvexa: atrás apoya en el filo interior del escalón y adelante la toca el filo del aro. Por eso hace falta el espesor en el centro.")])]
 FAMILIES = [
     ("Placas de cage", "Sostienen la óptica sobre cuatro varillas y la mantienen en el eje.",
      ["lens_cage_plate_small", "lens_cage_plate", "xy_cage_plate", "slit_cage_plate", "alignment_target", "cage_adapter_plate"]),
@@ -45,7 +58,8 @@ P["lens_cage_plate"] = dict(
            "Presioná la placa sobre las cuatro varillas.", "Apretá los cuatro tornillos M3."],
     data=[("Cages", "50, 60, 70 y 100 mm"), ("Óptica", "lente con aro, QM42 / QM42L o BQ42"), ("Varillas", "a presión, pasantes o mixtas")],
     cap={"qm": "Receptor QM42 en la placa de 60 mm: el adaptador entra de frente y el tornillo M4 de arriba lo traba contra la cara de apoyo.",
-         "bayoneta": "Bayoneta BQ42 en la placa de 70 mm: se empuja y se gira 45°. El aro de TPU hace de resorte. Es experimental.",
+         "bayoneta": "Bayoneta BQ42 en la placa de 60 mm, con lentes de ampliadora EL-Nikkor. Cada lente queda roscada en su propio adaptador L39: para cambiarla se gira 45°, se saca y se pone otra. El aro de TPU hace de resorte. Es experimental.",
+         "bayoneta_puesta": "La de 50 mm puesta en el cage. No hay que desenroscar la lente ni tocar los tornillos de la placa.",
          "varillas": "Tres formas de tomar las varillas en 60 mm: a presión, pasantes con prisioneros, y mixta (se saca el tramo por arriba)."})
 P["xy_cage_plate"] = dict(
     title="Placa de centrado XY", state=OK, covers="30 mm, diciembre de 2026",

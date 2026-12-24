@@ -3,7 +3,7 @@ import base64, html, json, os, sys, tempfile
 from pathlib import Path
 from chrome import Chrome
 from shots import SHOTS
-from texts import FAMILIES, OK, NEW, HOLD, P, SEAT, SYSTEM
+from texts import FAMILIES, OK, NEW, HOLD, P, SEAT, SEAT_MORE, SYSTEM
 
 here = Path(__file__).parent
 data = json.loads((here / "data.json").read_text(encoding="utf-8"))
@@ -26,14 +26,14 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{f
 .top{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:16px;align-items:start}.top.tall{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}figure img{border-radius:8px}figcaption{color:var(--ink2);font-size:15px;line-height:1.35;padding-top:6px;max-width:70ch}
 .leg{list-style:none;padding:0;columns:1;font-size:15px}.leg li{display:flex;gap:9px;align-items:center;border-top:1px solid var(--ln);padding:4px 0;line-height:1.2;break-inside:avoid}.leg i{flex:none;font-style:normal;font-weight:600;font-size:13px;width:23px;height:23px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center}.leg i.no{background:none}.leg b{flex:none;margin-left:auto;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}.top .leg{margin-top:12px}.more .leg{columns:2;column-gap:20px;margin-top:6px;font-size:14px}
 .txt{display:grid;grid-template-columns:1.25fr 1.25fr 1fr;gap:28px;margin-top:20px}.txt h3{font-size:16px;font-weight:600;margin-bottom:6px}.txt ul,.txt ol{padding-left:19px}.txt li+li{margin-top:5px}.txt ol li::marker{color:var(--ac);font-weight:600}dl div{border-top:1px solid var(--ln);padding:5px 0}dt{color:var(--ink2);font-size:14px}dd{margin:0}
-.seat .txt{grid-template-columns:1fr 1fr}.nt{margin-top:12px;color:var(--ink2)}.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;margin-top:22px;align-items:start}.more .wide{grid-column:1/-1}.end{padding-top:40px;padding-bottom:40px;color:var(--ink2);font-size:14px}
-@media screen and (max-width:900px){body{display:block}nav{display:none}.top,.top.tall,.txt,.intro,.more{grid-template-columns:minmax(0,1fr)}.cover div{position:static;padding:16px 16px 0}}
+.lens{margin-top:36px}.lens h3{font-size:24px;font-weight:600;letter-spacing:-.01em}.lens>p{max-width:80ch;margin-top:4px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px;margin-top:14px}.seat .txt{grid-template-columns:1fr 1fr}.nt{margin-top:12px;color:var(--ink2)}.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;margin-top:22px;align-items:start}.more .wide{grid-column:1/-1}.end{padding-top:40px;padding-bottom:40px;color:var(--ink2);font-size:14px}
+@media screen and (max-width:900px){body{display:block}nav{display:none}.top,.top.tall,.txt,.seat .txt,.intro,.more,.g3{grid-template-columns:minmax(0,1fr)}.cover div{position:static;padding:16px 16px 0}}
 @media print{@page{size:A4 landscape;margin:10mm 11mm}body{display:block;font-size:10.5px;print-color-adjust:exact;-webkit-print-color-adjust:exact}nav,.part header a{display:none}main>*{padding-left:0;padding-right:0}
 .cover{break-after:page;height:188mm;overflow:hidden;border-radius:8px}.cover img{height:188mm;object-fit:cover}.cover div{left:12mm;top:11mm;max-width:80mm}.cover h1{font-size:52px}.cover p{font-size:15px}
 .intro{padding-top:0;gap:24px;font-size:12px}.intro h2,.fam h2{font-size:17px;margin-bottom:4px}td,th{padding:3px 8px 3px 0}th{font-size:11px}.fam{padding-top:9px;break-inside:avoid}.fam>p{font-size:12px}.cards{grid-template-columns:repeat(9,1fr);gap:6px;margin-top:6px}.card{padding:3px 3px 5px}.card img{aspect-ratio:16/10}.card b{font-size:10px;padding-top:4px}.card .st{font-size:9px}.idx2{break-before:page;padding-top:0}
 .part{break-before:page;margin:0;padding:0;border:0}.part header{margin-bottom:7px}.part h2{font-size:23px}.part header p{font-size:13px}.st{font-size:11px}.top{gap:12px;grid-template-columns:150mm minmax(0,1fr)}.top.tall{grid-template-columns:97mm minmax(0,1fr)}.top figure+.leg,.top div>figure{max-width:none}.top div>figure{width:88mm}figcaption{font-size:12px;padding-top:4px}figure{break-inside:avoid}.top .leg{margin-top:6px;font-size:11.5px}.leg li{padding:2px 0;gap:6px}.leg i{width:16px;height:16px;font-size:9.5px}.top .leg.long{columns:2;column-gap:14px}.more .leg{font-size:10.5px}
-.seat figure{width:220mm}.txt{margin-top:9px;gap:20px;break-inside:avoid;font-size:12px;line-height:1.35}.txt h3{font-size:13px;margin-bottom:3px}.txt li+li{margin-top:2px}.txt ul,.txt ol{padding-left:14px}dl div{padding:2px 0}dt{font-size:10.5px}.nt{margin-top:6px}
-.ph{display:block;break-before:page;font-size:17px;font-weight:600;margin-bottom:6px}.more{margin-top:0;gap:10px 12px}.more.n1{grid-template-columns:170mm}.more.n3{grid-template-columns:repeat(2,88mm)}.more.n3 .wide{width:150mm}.more.n2.w{grid-template-columns:90mm}.more.n2 .wide{width:178mm}.top.mid{grid-template-columns:128mm minmax(0,1fr)}.top.tall div>figure{width:68mm}.end{padding:10px 0 0;font-size:10px}}
+.seat>figure{width:220mm}.lens{break-before:page;margin:0}.lens h3{font-size:20px}.lens>p{font-size:13px;max-width:none}.g3{grid-template-columns:repeat(3,82mm);gap:8px 12px;margin-top:8px}.txt{margin-top:9px;gap:20px;break-inside:avoid;font-size:12px;line-height:1.35}.txt h3{font-size:13px;margin-bottom:3px}.txt li+li{margin-top:2px}.txt ul,.txt ol{padding-left:14px}dl div{padding:2px 0}dt{font-size:10.5px}.nt{margin-top:6px}
+.ph{display:block;break-before:page;font-size:17px;font-weight:600;margin-bottom:6px}.more{margin-top:0;gap:10px 12px}.more.n1{grid-template-columns:170mm}.more.side{grid-template-columns:178mm 88mm}.more.side .wide{grid-column:auto}.more.n3{grid-template-columns:repeat(2,88mm)}.more.n3 .wide{width:150mm}.more.n2.w{grid-template-columns:90mm}.more.n2 .wide{width:178mm}.top.mid{grid-template-columns:128mm minmax(0,1fr)}.top.tall div>figure{width:68mm}.end{padding:10px 0 0;font-size:10px}}
 """
 
 
@@ -60,20 +60,22 @@ def section(k):
     top = fig(k, big, "" if big == "explotado" else p["cap"][big])
     side = fig(k, "armado", "Armado." if num else "") + (legend(d[big]) if num else "")
     rest = [v for v in views if v not in ("armado", big)]
-    more = "".join(fig(k, v, p["cap"][v], legend(d[v]) if views[v].get("num") else "", "wide" if views[v].get("W", 1600) > 1600 else "") for v in rest)
+    pages = [[v for v in rest if views[v].get("page", 1) == n] for n in (1, 2)]
+    more = lambda vs: "".join(fig(k, v, p["cap"][v], legend(d[v]) if views[v].get("num") else "", "wide" if views[v].get("W", 1600) > 1600 else "") for v in vs)
     ul = lambda t, x: f"<{t}>" + "".join(f"<li>{e(i)}</li>" for i in x) + f"</{t}>"
     dl = "".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in p["data"])
     return f"""<section class="part" id="{k}"><header><h2>{e(p["title"])}</h2><span class="st {p["state"]}">{STATE[p["state"]]}{cov}</span><a href="{VIEWER}{k}" target="_blank" rel="noopener">Abrir en el visor 3D</a><p>{e(p["use"])}</p></header>
 <div class="top{tall}">{top}<div>{side}</div></div>
 <div class="txt"><div><h3>Cómo funciona</h3>{ul("ul", p["how"])}</div><div><h3>Cómo se arma y se usa</h3>{ul("ol", p["build"])}</div><div><h3>Datos</h3><dl>{dl}</dl></div></div>
-{f'<p class="nt">{e(p["note"])}</p>' if p.get("note") else ""}{f'<h3 class="ph">{e(p["title"])}: cortes y variantes</h3><div class="more n{len(rest)}{" w" if "class=\"wide" in more else ""}">{more}</div>' if more else ""}</section>"""
+{f'<p class="nt">{e(p["note"])}</p>' if p.get("note") else ""}{"".join(f'<h3 class="ph">{e(p["title"])}: cortes y variantes</h3><div class="more {"side" if vs is pages[1] else f"n{3 if pages[1] else len(vs)}"}{" w" if any(views[v].get("W", 1600) > 1600 for v in vs) else ""}">{more(vs)}</div>' for vs in pages if vs)}</section>"""
 
 
 def seat():
     li = lambda t, x: f"<{t}>" + "".join(f"<li>{e(i)}</li>" for i in x) + f"</{t}>"
+    more = "".join(f'<div class="lens"><h3>{e(t)}</h3><p>{e(u)}</p><div class="g3">{"".join(fig("portada", v, c) for v, c in vs)}</div></div>' for t, u, vs in SEAT_MORE)
     return f"""<section class="part seat" id="asiento"><header><h2>{e(SEAT["title"])}</h2><p>{e(SEAT["use"])}</p></header>
 {fig("portada", "asiento", SEAT["cap"])}
-<div class="txt"><div><h3>Qué ganás</h3>{li("ul", SEAT["how"])}</div><div><h3>Cómo se hace</h3>{li("ol", SEAT["build"])}</div></div></section>"""
+<div class="txt"><div><h3>Qué ganás</h3>{li("ul", SEAT["how"])}</div><div><h3>Cómo se hace</h3>{li("ol", SEAT["build"])}</div></div>{more}</section>"""
 
 
 def page():
