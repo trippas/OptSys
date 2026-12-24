@@ -267,6 +267,9 @@ const WORD = {
   spring: 'resorte',
   clamp: 'mordaza',
   insert: 'inserto',
+  wedge: 'cuña',
+  cover: 'tapa',
+  steel: 'cuchilla',
 };
 const NOISE = ['at', 'piece', 'small', 'iris', 'solid', 'inlay', 'opm', 'xy', 'cage', 'post', 'cross'];
 function bodyName(b) {
