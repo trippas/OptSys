@@ -213,6 +213,7 @@ const tr = (k, ...a) => TEXT[LANG][k].replace(/\{(\d)\}/g, (_, i) => a[i]);
 
 const FAMILY = {
   accessories: ['Accessories', 'Accesorios'],
+  cage_covers: ['Cage covers', 'Cubiertas de cage'],
   cage_cubes: ['Cage cubes', 'Cubos'],
   cage_mounts: ['Post mounts', 'Montajes a post'],
   cage_plates: ['Cage plates', 'Placas de cage'],
@@ -251,6 +252,9 @@ const WORD = {
   mount: 'montaje',
   holder: 'soporte',
   block: 'bloque',
+  frame: 'medio marco',
+  frames: 'medios marcos',
+  card: 'cartulina',
   rack: 'cremallera',
   pinion: 'piñón',
   carriage: 'carro',
