@@ -169,7 +169,7 @@ function panel() {
       .join('')}</ul>`;
   if (it.par) h += `<p class="nt">{{On: |Sobre: }}<button class="lk" data-i="${it.par}">${esc(itemName(S.map.get(it.par)))}</button></p>`;
   if (y.screen)
-    h += `<h3>{{Spot|Mancha}}</h3><canvas id="spot" width="480" height="300"></canvas><p id="spotT" class="nt"></p><button id="foc" class="wide">{{Move to focus|Llevar al foco}}</button><div id="curveB"><h3>{{Spot along the axis|Mancha a lo largo del eje}}</h3><canvas id="curve" width="480" height="260" role="img" aria-label="{{RMS radius of the spot when the screen moves|Radio RMS de la mancha al correr la pantalla}}"></canvas><p id="curveT" class="nt"></p></div>`;
+    h += `<h3>{{Spot|Mancha}}</h3><canvas id="spot" width="480" height="300"></canvas><p id="spotT" class="nt"></p><button id="pinB" class="wide" aria-pressed="${pinned === it.id}">{{Keep in view|Dejar a la vista}}</button><button id="foc" class="wide">{{Move to focus|Llevar al foco}}</button><div id="curveB"><h3>{{Spot along the axis|Mancha a lo largo del eje}}</h3><canvas id="curve" width="480" height="260" role="img" aria-label="{{RMS radius of the spot when the screen moves|Radio RMS de la mancha al correr la pantalla}}"></canvas><p id="curveT" class="nt"></p></div>`;
   B.innerHTML = ht(h);
   if (panel.id !== it.id) {
     $('#side').scrollTop = 0;
@@ -182,23 +182,48 @@ function panel() {
   }
 }
 const len = x => (x < 0.1 ? fmt(x * 1000, x < 0.01 ? 1 : 0) + ' µm' : fmt(x, 2) + ' mm');
+// The screen in the panel. Not `sel`: while another part is dragged, the panel does not change yet.
+const shown = () => $('#spot') && S.map.get(panel.id);
+let pinned = null; // id of the screen whose spot stays in view while other parts are adjusted
 function spotDraw() {
-  const c = $('#spot');
-  if (!c || !sel) return;
+  pinDraw();
+  const it = shown();
+  if (!it) return;
+  const s = spot(it);
+  $('#foc').disabled = !s || (!sockOf(it)?.lin && !!it.par);
+  $('#curveB').hidden = !s || s.n < 3;
+  $('#spotT').textContent = spotPaint($('#spot'), it, s).join(' ');
+  if (s) curveDraw();
+}
+function pinDraw() {
+  const it = S.map.get(pinned),
+    on = !!it && !!TYPES[it.t].screen;
+  $('#pin').hidden = !on;
+  $('#pinB')?.setAttribute('aria-pressed', on && pinned === panel.id);
+  if (!on) return;
+  $('#pinN').textContent = itemName(it);
+  // only the size, the place and the light: the rest is in the panel of the screen
+  $('#pinT').textContent = spotPaint($('#pinC'), it, spot(it)).slice(0, 3).join(' ');
+}
+const pin = id => {
+  pinned = id;
+  pinDraw();
+};
+$('#pinX').onclick = () => pin(null);
+$('#pinN').onclick = () => {
+  sel = S.map.get(pinned);
+  build();
+  panel();
+};
+// draws the spot `s` of a screen, and gives its numbers as sentences
+function spotPaint(c, it, s) {
   const g = c.getContext('2d'),
-    s = spot(sel),
     W = c.width,
     H = c.height,
     ink = cssv('--ink2');
   g.clearRect(0, 0, W, H);
-  $('#foc').disabled = !s || (!sockOf(sel)?.lin && !!sel.par);
-  $('#curveB').hidden = !s || s.n < 3;
-  if (!s) {
-    $('#spotT').textContent = opts.rays
-      ? L('No light reaches it.', 'No le llega luz.')
-      : L('Turn the rays on to see it.', 'Prendé los rayos para verla.');
-    return;
-  }
+  if (!s)
+    return [opts.rays ? L('No light reaches it.', 'No le llega luz.') : L('Turn the rays on to see it.', 'Prendé los rayos para verla.')];
   // one square for each point of the object, all at the same scale; the rest do not fit
   const G = s.G.slice(0, 6),
     nc = G.length > 4 ? 3 : G.length,
@@ -257,8 +282,8 @@ function spotDraw() {
     }
     g.restore();
   });
-  const im = imaging(sel, s),
-    pc = light ? (100 * (light.on.get(sel.id) || 0)) / light.total : 0,
+  const im = imaging(it, s),
+    pc = light ? (100 * (light.on.get(it.id) || 0)) / light.total : 0,
     t = [
       L(`RMS radius ${len(s.rms)}, largest ${len(s.max)}.`, `Radio RMS ${len(s.rms)}, máximo ${len(s.max)}.`),
       s.G.length > 1
@@ -285,15 +310,15 @@ function spotDraw() {
         ) + (s.rms < ad * 0.7 ? L(' The spot is smaller: diffraction sets the limit.', ' La mancha es menor: manda la difracción.') : '')
       : L('The beam arrives parallel.', 'El haz llega paralelo.'),
   );
-  $('#spotT').textContent = t.join(' ');
-  curveDraw();
+  return t;
 }
 // RMS radius of the spot when the screen moves: one line for each colour of white light,
 // or for each point of the object
 const CURVE = ['#257de0', '#00a888', '#ec4647', '#d28e05', '#9887ef'];
 function curveDraw(at) {
   const c = $('#curve'),
-    s = sel && spot(sel);
+    it = shown(),
+    s = it && spot(it);
   if (!c || !s) return;
   const waves = [...new Set(s.h.map(q => q[8]))].sort((a, b) => a - b),
     some = s.G.length > 1 && s.G.length < 6,
@@ -411,7 +436,11 @@ function rayPanel() {
   );
   rayInfo();
 }
-// what changes with each tracing
+// what changes with each tracing: here, in the panel of a screen, and in the one left in view
+function lightInfo() {
+  rayInfo();
+  spotDraw();
+}
 function rayInfo() {
   const B = $('#ray');
   if (!B || B.hidden || !$('#lit')) return;
@@ -476,7 +505,6 @@ $('#ray').addEventListener('input', e => {
   S.rays = rayOpts({ ...S.rays, [k]: v });
   if (opts.rays) trace(1);
   else rayInfo();
-  spotDraw();
 });
 $('#ray').addEventListener('change', () => commit());
 $('#ray').addEventListener('click', e => {
@@ -487,14 +515,12 @@ $('#ray').addEventListener('click', e => {
     if (opts.rays) trace();
     commit();
     rayPanel();
-    spotDraw();
   }
 });
 const live = () => {
   refresh();
   build();
   if (opts.rays) trace(1);
-  spotDraw();
   clearTimeout(tchk);
   tchk = setTimeout(check, 260);
 };
@@ -740,6 +766,10 @@ $('#prop').addEventListener('click', e => {
     $('#cards').scrollTop = 0;
     return;
   }
+  if (b.id === 'pinB') {
+    pin(pinned === sel.id ? null : sel.id);
+    return;
+  }
   if (b.id === 'foc') {
     const it = sel;
     for (let i = 0; i < 4; i++) {
@@ -882,10 +912,7 @@ $('#iXr').onclick = () => {
 const tog = k => {
   opts[k] = !opts[k];
   document.querySelectorAll(`[data-o="${k}"]`).forEach(b => b.setAttribute('aria-pressed', opts[k]));
-  if (!insp) {
-    update();
-    spotDraw();
-  }
+  if (!insp) update();
 };
 document.querySelectorAll('[data-o]').forEach(b => {
   b.setAttribute('aria-pressed', opts[b.dataset.o]);
@@ -1093,6 +1120,7 @@ function saveDlg() {
     try {
       const v = $('#js').value;
       restore(v);
+      pin(null);
       commit();
       $('#dlg').close();
       fitView(v3(...VW.iso).normalize());
@@ -1117,6 +1145,7 @@ $('#dB').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.l) {
+    pinned = null;
     restore(saves[b.dataset.l]);
     S.name = b.dataset.l;
     commit();
@@ -1131,7 +1160,7 @@ $('#dB').addEventListener('click', e => {
     saveDlg();
   }
   if (b.dataset.e) {
-    sel = null;
+    sel = pinned = null;
     EX[b.dataset.e][1]();
     commit();
     panel();
@@ -1156,6 +1185,7 @@ $('#helpB').onclick = () =>
       <li><b>{{Connect|Conectar}}:</b> {{select a part and use “Add here” to see what goes on each output, thread or seat.|elegí una pieza y usá “Agregar acá” para ver qué va en cada salida, rosca o asiento.}}</li>
       <li><b>{{Look|Mirar}}:</b> {{drag the background to turn, right button to pan, wheel to zoom.|arrastrá el fondo para girar, botón derecho para correr, rueda para acercar.}}</li>
       <li><b>{{Light|Luz}}:</b> {{“Ray options” sets how many rays there are, their pattern and colour, and says where the light goes. In the virtual source you can give the object some size and fill the first lens.|“Opciones de rayos” define cuántos hay, su patrón y su color, y dice a dónde va la luz. En la fuente virtual podés darle tamaño al objeto y llenar la primera lente.}}</li>
+      <li><b>{{Keep a screen in view|Dejar una pantalla a la vista}}:</b> {{“Keep in view”, in the panel of a screen or a camera, leaves its spot open while you adjust other parts.|“Dejar a la vista”, en el panel de una pantalla o cámara, deja abierta su mancha mientras ajustás otras piezas.}}</li>
       <li><b>{{See one part|Ver una pieza}}:</b> {{double click opens it on its own, exploded and with its hardware.|doble clic la abre sola, con despiece y su tornillería.}}</li>
     </ul><table>
       <tr><td>R</td><td>{{Turn 90°|Girar 90°}}</td></tr>

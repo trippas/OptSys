@@ -257,7 +257,7 @@ function trace(quick) {
   clearTimeout(tfull);
   const src = [];
   for (const it of S.items) for (const e of TYPES[it.t].opt?.(it) || []) if (e.kind === 'src') src.push([it, e]);
-  if (!src.length) return rayInfo();
+  if (!src.length) return lightInfo();
   const E = elements(),
     B = blockers(),
     Q = S.rays,
@@ -268,7 +268,6 @@ function trace(quick) {
     tfull = setTimeout(() => {
       if (!opts.rays || drag) return;
       trace();
-      spotDraw();
     }, 220);
   light = { n: rays.length, beams, less: !quick && Q.n > most, total: 0, in: 0, on: new Map(), lost: new Map() };
   const A = { p: [], c: [] },
@@ -346,7 +345,7 @@ function trace(quick) {
     l.renderOrder = 2;
     gRays.add(l);
   }
-  rayInfo();
+  lightInfo();
   draw();
 }
 // one ray through the whole setup, with what the splitters divide

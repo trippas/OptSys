@@ -116,6 +116,8 @@ The virtual source can also give white light (450, 550 and 650 nm), be an object
 - the size of the image and its magnification, or the focal length if the object is far;
 - the RMS radius along the axis, for each colour or point: the best focus, the chromatic shift and the curvature of field.
 
+*Keep in view*, in the panel of a screen or a camera, leaves its spot in a window of its own: it stays open, and follows, while other parts are selected, adjusted or dragged. One screen at a time. The drawing always fills the window, so read the size of the spot in its numbers.
+
 The numbers count light, not rays: each ray weighs what it stands for. In a fan or a cross that is a length, so its RMS radius is not that of the full beam.
 
 `src/rays.js` has the patterns (`beam`), the points of the object (`FIELD`) and the analysis (`spot`, `blur`, `airy`, `imaging`). `thumbs.mjs` checks them against a lens with known numbers.

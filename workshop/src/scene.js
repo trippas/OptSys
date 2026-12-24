@@ -678,7 +678,9 @@ function update(full = true) {
   if (opts.rays) trace();
   else {
     gRays.clear();
-    rayInfo();
+    hits = new Map();
+    light = null;
+    lightInfo();
   }
   clearTimeout(tchk);
   if (full) tchk = setTimeout(check, 260);

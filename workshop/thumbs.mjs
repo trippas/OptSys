@@ -336,6 +336,43 @@ if (!only)
     if (r.said.length || !r.lit) fail(`example "${r.n}"`, r.said.join('; ') || 'no light on its screens');
     else console.log('ok   ', `example "${r.n}"`);
   }
+// ---- a screen left in view follows what is done to other parts
+if (!only) {
+  const bad = await page.evaluate(() => {
+    const A = APP,
+      out = [],
+      el = q => document.querySelector(q),
+      said = () => (el('#pin').hidden ? 'closed' : el('#pinT').textContent),
+      must = (n, ok) => ok || out.push(`${n}: ${said()}`);
+    A.opts.rays = true;
+    for (const t of ['det', 'screenh', 'cam']) {
+      A.S().items = [
+        A.mk('src', { mode: 'pt', aim: true }, { x: 0, y: 120, z: -150, _had: 1 }),
+        A.mk('nikold', { m: '80' }, { x: 0, y: 120, z: 0, _had: 1 }),
+        A.mk(t, {}, { x: 0, y: 120, z: t === 'cam' ? 150 : 171.3, _had: 1 }),
+      ];
+      A.restore(A.snap()); // puts the new parts in the index
+      const [, lens, scr] = A.S().items;
+      A.sel(scr);
+      el('#pinB').click();
+      must(`${t}, opened`, said().startsWith('RMS'));
+      const was = said();
+      A.sel(lens);
+      must(`${t}, with another part selected`, said() === was);
+      el('#z').value = 4;
+      el('#z').dispatchEvent(new Event('input', { bubbles: true }));
+      must(`${t}, after moving the lens`, said().startsWith('RMS') && said() !== was);
+      A.sel(null);
+      must(`${t}, with nothing selected`, said().startsWith('RMS'));
+      el('#pinX').click();
+      must(`${t}, closed`, said() === 'closed');
+    }
+    A.opts.rays = false;
+    return out;
+  });
+  for (const b of bad) fail('screen in view,', b);
+  if (!bad.length) console.log('ok    screen in view');
+}
 fs.writeFileSync(out, JSON.stringify(thumbs));
 await browser.close();
 server.close();
