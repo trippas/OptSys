@@ -147,7 +147,7 @@ function autoAdd(t, p, where, quiet) {
     q = pl.find(q => q.h === sel && !q.swap) || pl.find(q => rootOf(q.h) === rootOf(sel) && !q.swap);
   }
   const rk = rootKind(it);
-  if (!q && (!rk || it.t === 'src' || it.t === 'det')) q = pl.find(q => !q.swap) || null;
+  if (!q && (!rk || it.t === 'src' || it.t === 'det')) q = pl.find(q => !q.swap && q.s.kind !== 'ptop') || pl.find(q => !q.swap) || null;
   if (!q && TYPES[t].swap && sel) q = pl.find(q => q.h === sel);
   if (q) {
     if (q.swap) removeItem(q.swap);

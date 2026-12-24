@@ -1,6 +1,8 @@
 // Two designs: small (16 and 30 mm) and large (50 to 100 mm).
-const plateScad = s => `parts/cage_plates/lens_cage_plate${['16mm', '30mm'].includes(s) ? '_small' : ''}.scad`;
-const LENS_INFO = { z_rim: 'z_rim', lens_d: 'lens_d', ring_z: 'ring_z' };
+const small = s => ['16mm', '30mm'].includes(s),
+  plateScad = s => `parts/cage_plates/lens_cage_plate${small(s) ? '_small' : ''}.scad`;
+const LENS_INFO = { z_rim: 'z_rim', lens_d: 'lens_d', ring_z: 'ring_z' },
+  LARGE_BASE = '-post_edge';
 
 part('plate', {
   n: L('Lens plate', 'Placa de lente'),
@@ -17,15 +19,16 @@ part('plate', {
         lens_mount: 'thread',
         ...(s === '30mm' ? { lens_shape: 'planoconvex', lens_center_t: 5, lens_edge_t: 3 } : {}),
       },
-      zc: ['16mm', '30mm'].includes(s) ? 'T/2' : 'plate_t/2',
-      info: LENS_INFO,
+      zc: small(s) ? 'T/2' : 'plate_t/2',
+      info: { ...LENS_INFO, base_y: small(s) ? 'base_y' : LARGE_BASE },
       grp: { small_ring: 'ring', plate_ring: 'ring' },
     },
   ]),
-  P: [],
-  d: { std: '30mm' },
-  at: it => ['cage:' + it.p.std],
+  P: [PF.post],
+  d: { std: '30mm', post: false },
+  at: it => ['cage:' + it.p.std, 'ptop'],
   parts: it => [`plate_${it.p.std}_thread`],
+  post: it => plateBase(it, `plate_${it.p.std}_thread`),
   lensD: it => info(`plate_${it.p.std}_thread`).lens_d,
   ring: it => `plate_${it.p.std}_thread`,
   sk: it => [seat(info(`plate_${it.p.std}_thread`).z_rim - 5, 'lens', SEAT.lens)],
@@ -51,13 +54,14 @@ part('plateq', {
       scad: plateScad(s),
       defs: { standard: s, lens_mount: 'qm', ...(s === '50mm' ? { qm: 'QM42L' } : {}) },
       zc: 'plate_t/2',
-      info: { seat: 'qm_seat_z' },
+      info: { seat: 'qm_seat_z', base_y: LARGE_BASE },
     },
   ]),
-  P: [],
-  d: { std: '60mm' },
-  at: it => ['cage:' + it.p.std],
+  P: [PF.post],
+  d: { std: '60mm', post: false },
+  at: it => ['cage:' + it.p.std, 'ptop'],
   parts: it => [`plate_${it.p.std}_qm`],
+  post: it => plateBase(it, `plate_${it.p.std}_qm`),
   sk: it => [seat(info(`plate_${it.p.std}_qm`).seat - 5, it.p.std === '50mm' ? 'qm42l' : 'qm42', SEAT.qm)],
 });
 
@@ -77,13 +81,14 @@ part('plateb', {
       scad: plateScad(s),
       defs: { standard: s, lens_mount: 'bayonet' },
       zc: 'plate_t/2',
-      info: { seat: 'bq_seat_z', both: 'bq_both', turn: 'bay_turn(BQ)' },
+      info: { seat: 'bq_seat_z', both: 'bq_both', turn: 'bay_turn(BQ)', base_y: LARGE_BASE },
     },
   ]),
-  P: [],
-  d: { std: '70mm' },
-  at: it => ['cage:' + it.p.std],
+  P: [PF.post],
+  d: { std: '70mm', post: false },
+  at: it => ['cage:' + it.p.std, 'ptop'],
   parts: it => [`plate_${it.p.std}_bq`],
+  post: it => plateBase(it, `plate_${it.p.std}_bq`),
   sk: it => {
     const I = info(`plate_${it.p.std}_bq`);
     if (!I.both) return [seat(I.seat - 5, 'bq42', SEAT.bq)];

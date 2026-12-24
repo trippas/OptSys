@@ -135,6 +135,7 @@ async function exportPart(engine, id, c) {
     let h = { k: h0.k, d: h0.d, l: h0.l || 0, p: h0.p, u: h0.u };
     for (const k of ['ref', 'd2', 'l2', 'hh', 'hd']) if (h0[k]) h[k] = h0[k];
     if (h0.e ?? h0.knob) h.e = h0.e ?? h0.knob;
+    if (h0.stud) h.stud = 1; // the page shows it only with a post
     h.l = +h.l.toFixed(3);
     const own = kept.find(b => b.idx === h0.body)?.grp;
     const place = g => ({ ...h, p: point(M(g), h0.p), u: turn(M(g), h0.u), ...(h0.ref ? { ref: turn(M(g), h0.ref) } : {}) });

@@ -46,7 +46,7 @@ part('opm', {
   at: () => ['opm', 'ptop'],
   root: 'head',
   parts: it => ['opm_' + it.p.v],
-  post: it => (it.p.post || !it.par ? [0, info('opm_' + it.p.v).base_y, 0] : null),
+  post: it => (it.p.post || !it.par || onTop(it) ? [0, info('opm_' + it.p.v).base_y, 0] : null),
   lensD: () => 25.4,
   ring: () => 'opm_lens',
   sk: it =>

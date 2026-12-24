@@ -647,3 +647,10 @@ if (part == "plate") {
     assembly();
     if (show_dims && section == "none") %plate_dims(z_ft + 0.5);
 }
+
+// Hardware the assembly does not draw, for the part viewer (lib/hardware.scad): the
+// set screw into the post. The plunger screw is on the same axis, so it goes here too
+if (part == "assembly") viewer_hardware([
+    ["cap", screw_d(plunger_screw), pl_len, [0, pl_end, z_b], [0, -1, 0]],
+    ["grub", screw_d(post_nut()), post_screw_len(), [0, post_top, T / 2], [0, -1, 0]]
+]);

@@ -249,7 +249,8 @@ function localM(it, sk) {
     return mul(sk.kind === 'm6' ? T(0, it.y || 60, 0) : new M4(), yaw, T(-p[0], sk.kind === 'm6' ? 0 : -p[1], -p[2]));
   }
   if (sk.ax === 'y' || sk.kind === 'plat') return mul(slideM(sk, it), yaw, off);
-  return mul(slideM(sk, it), RZ((it.a || 0) * D2R), it.f ? RY(Math.PI) : new M4(), it.f && it.t === 'lens' ? T(0, 0, -3) : new M4(), off);
+  // with a post, its base stays down
+  return mul(slideM(sk, it), RZ(y.post?.(it) ? 0 : (it.a || 0) * D2R), it.f ? RY(Math.PI) : new M4(), it.f && it.t === 'lens' ? T(0, 0, -3) : new M4(), off);
 }
 const Wc = new Map();
 function world(it) {
@@ -286,7 +287,7 @@ function baseOf(it) {
 function postOf(it) {
   const y = TYPES[it.t];
   if (!y.post) return null;
-  if (it.par && it.sk === 'punta') return null;
+  if (onTop(it)) return null;
   const p = y.post(it);
   if (!p) return null;
   return v3(...p).applyMatrix4(world(it));
@@ -422,6 +423,8 @@ function fit(it, host, sk, s) {
     if (k.sk === 'fin') iv.push([sk.lin[1] - 8, 1e5]);
     if (k.sk === 'ini') iv.push([-1e5, 8]);
   }
+  const under = HOST(host);
+  if (under?.t === 'pm') iv.push(ext(under).map(z => z + host.p.L / 2)); // the mount this cage lies on
   const free = x => x >= lo - 1e-6 && x <= hi + 1e-6 && iv.every(([p, q]) => x + b <= p + 1e-6 || x + a >= q - 1e-6);
   s = Math.min(hi, Math.max(lo, s));
   if (free(s)) return s;
@@ -433,7 +436,7 @@ function fit(it, host, sk, s) {
 }
 // soporte de cage: preferir posiciones donde el post cae en un agujero
 function snapPost(it, host, sk, s, win = 7) {
-  if (!TYPES[it.t].post) return s;
+  if (!TYPES[it.t].post?.(it)) return s;
   let best = s,
     bd = win;
   for (let q = Math.round((s - win) * 2) / 2; q <= s + win; q += 0.5) {
@@ -515,7 +518,7 @@ function pieces(it) {
                       : null,
           printed: id,
         });
-    for (const h of hardware(CAT[id].hw))
+    for (const h of hardware(CAT[id].hw.filter(h => !h.stud || onTop(it) || y.post?.(it))))
       for (const m of y.pose ? y.pose(it, h.grp) : [new M4()]) {
         let g = h.geo,
           mt = h.mat,

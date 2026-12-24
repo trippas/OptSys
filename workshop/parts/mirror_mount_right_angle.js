@@ -36,7 +36,7 @@ part('mirror', {
     PF.post,
   ],
   d: { v: 'rect', lado: 'd', tx: 0, ty: 0, post: true },
-  at: () => ['end:30mm'],
+  at: () => ['end:30mm', 'ptop'],
   root: 'beam',
   off: () => T(0, 0, 24.2),
   parts: it => ['mirror_30mm_' + it.p.v],
@@ -53,7 +53,7 @@ part('mirror', {
       },
     ];
   },
-  post: it => (it.p.post ? [16 * Math.sin(mirrorTurn(it)), -26, 16 * Math.cos(mirrorTurn(it))] : null),
+  post: it => (it.p.post || onTop(it) ? [16 * Math.sin(mirrorTurn(it)), -26, 16 * Math.cos(mirrorTurn(it))] : null),
   opt: it => {
     const I = info('mirror_30mm_' + it.p.v);
     return [
@@ -68,6 +68,6 @@ part('mirror', {
   },
   sk: it => [
     port('sal', '30mm', mul(RY((it.p.lado === 'd' ? 90 : -90) * D2R), T(0, 0, 32.2)), 8, L('Output', 'Salida')),
-    ...(it.par ? [] : [port('ent', '30mm', mul(RY(Math.PI), T(0, 0, 32.2)), 8, L('Input', 'Entrada'))]),
+    ...(it.par && !onTop(it) ? [] : [port('ent', '30mm', mul(RY(Math.PI), T(0, 0, 32.2)), 8, L('Input', 'Entrada'))]),
   ],
 });
