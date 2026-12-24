@@ -1,4 +1,4 @@
-// Ø10 post in a Ø25 post holder: generic hardware, drawn by src/scene.js
+// Ø10 post in a Ø25 post holder: generic hardware with a printed M4 thumbscrew, drawn by src/scene.js
 part('poste', {
   n: L('Post with holder', 'Post con portapost'),
   fam: 'structure',
