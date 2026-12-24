@@ -16,6 +16,7 @@ const setPtr = e => {
 };
 function pick() {
   rc.firstHitOnly = true;
+  scene.updateMatrixWorld(); // it may not have been drawn since the last change
   const h = rc.intersectObjects([...gItems.children, ...gBatch.children, gBoard.children[0]], false).filter(q => q.object.visible);
   for (const q of h) {
     const it = q.object.userData.it || q.object.userData.own?.[q.instanceId];
@@ -32,6 +33,12 @@ const toScr = (p, s) => {
   return [((q.x + 1) / 2) * s.w, ((1 - q.y) / 2) * s.h, q.z];
 };
 const onPlane = y => {
+  // seen from the side, the bench is a line: things move across the view, not away from it
+  const n = cam.getWorldDirection(v3());
+  if (Math.abs(n.y) < 0.05) {
+    n.setY(0).normalize();
+    return rc.ray.at(n.dot(ctl.target.clone().sub(rc.ray.origin)) / n.dot(rc.ray.direction), v3());
+  }
   const t = (y - rc.ray.origin.y) / rc.ray.direction.y;
   return t > 0 && t < 4000 ? rc.ray.at(t, v3()) : null;
 };
@@ -99,6 +106,7 @@ function marks(it, act) {
 }
 const lensDof = h => TX(h.t, 'lensD')(h) || 25.4;
 function dragMove(e) {
+  if (drag.many) return moveMany(e);
   const s = setPtr(e),
     it = drag.it;
   if (!s.in && drag.isNew) {
@@ -238,6 +246,18 @@ function dragEnd(ok) {
   marks(null);
   tip(null);
   document.body.classList.remove('drag');
+  if (d.many) {
+    if (!ok) {
+      S.items = JSON.parse(d.before).items;
+      reindex();
+      sel = S.map.get(d.selId) || null;
+      many = d.was;
+    }
+    update();
+    commit();
+    panel();
+    return;
+  }
   if (!ok || (d.void && !d.swap) || (d.isNew && !S.items.includes(d.it))) {
     const o = JSON.parse(d.before);
     S.items = o.items.map(i => ({ ...i }));
@@ -306,6 +326,13 @@ addEventListener('pointermove', e => {
     const y = TYPES[it.t];
     const hostK = it.par && sockOf(it);
     setPtr({ clientX: down.x, clientY: down.y });
+    const u = grabbed(it);
+    if (u) {
+      startMany(u, it, down.h.p);
+      document.body.classList.add('drag');
+      moveMany(e);
+      return;
+    }
     drag = { it, before: snap(), selId: sel?.id, host: it.par, hsk: it.sk, off: 0, had: 1, sub: [] };
     const sub = [];
     for (const k of kids(it.id)) {
@@ -341,10 +368,11 @@ addEventListener('pointerup', e => {
   if (down) {
     if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5 && e.target === cv) {
       const n = down.h?.it || null;
-      if (n !== sel) {
-        sel = n;
-        build();
-        panel();
+      if (e.ctrlKey || e.metaKey || e.shiftKey || adding) n && toggle(n);
+      else {
+        const u = n ? levelOf(n) : [],
+          now = picked();
+        if (u.length !== now.length || u.some(i => !now.includes(i))) choose(u);
       }
     }
     down = null;

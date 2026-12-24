@@ -1,6 +1,7 @@
 // The bench: 3D scene, part graph, sockets, and the drawing of each part.
 let S = { board: { w: 600, d: 450 }, collar: false, items: [], map: new Map(), rays: null }, // rays: options, in rays.js
-  sel = null,
+  sel = null, // the selected part
+  many = [], // or the ids of several (group.js)
   seq = 1;
 // the page itself: {{english|español}} in its HTML
 (() => {
@@ -48,7 +49,11 @@ for (const s of [scene, scene2]) {
   s.environment = envT;
   s.environmentIntensity = 0.5;
 }
-const cam = new THREE.PerspectiveCamera(32, 1, 5, 8000);
+// two cameras: with perspective, and flat, where sizes and distances look the same near and far
+const eye = new THREE.PerspectiveCamera(32, 1, 5, 8000),
+  FLAT = { half: 200, far: 2500 }, // half the height it sees at zoom 1, and its distance to the target
+  flat = new THREE.OrthographicCamera(-1, 1, FLAT.half, -FLAT.half, 1, 8000);
+let cam = eye;
 cam.position.set(-420, 420, 620);
 const ctl = new LIB.OrbitControls(cam, cv);
 ctl.enableDamping = false;
@@ -57,6 +62,8 @@ ctl.minDistance = 40;
 ctl.maxDistance = 3500;
 ctl.target.set(0, 70, 0);
 ctl.zoomToCursor = true;
+ctl.minZoom = 0.2;
+ctl.maxZoom = 40;
 ctl.addEventListener('change', draw);
 const sun = new THREE.DirectionalLight('#fff6ea', 2.9);
 sun.position.set(-320, 720, 380);
@@ -80,17 +87,40 @@ scene.add(gBoard, gItems, gBatch, gRays, gMark);
 const size = () => {
   const r = cv.parentElement.getBoundingClientRect();
   renderer.setSize(r.width, r.height, false);
-  cam.aspect = r.width / Math.max(1, r.height);
+  eye.aspect = r.width / Math.max(1, r.height);
+  flat.right = FLAT.half * eye.aspect;
+  flat.left = -flat.right;
   if (document.body.classList.contains('insp')) {
     r.width > 620
-      ? cam.setViewOffset(r.width, r.height, -135, 0, r.width, r.height)
-      : cam.setViewOffset(r.width, r.height, 0, r.height * 0.22, r.width, r.height);
-  } else cam.clearViewOffset();
-  cam.updateProjectionMatrix();
+      ? eye.setViewOffset(r.width, r.height, -135, 0, r.width, r.height)
+      : eye.setViewOffset(r.width, r.height, 0, r.height * 0.22, r.width, r.height);
+  } else eye.clearViewOffset();
+  eye.updateProjectionMatrix();
+  flat.updateProjectionMatrix();
   for (const m of Object.values(LM)) m.resolution.set(r.width, r.height);
   draw();
 };
 const LM = {};
+// the camera at `d` (a unit vector) from the target, seeing `half` mm up and down from it
+function aim(d, half) {
+  const far = cam === flat ? FLAT.far : half / Math.tan((eye.fov * D2R) / 2);
+  cam.position.copy(ctl.target).addScaledVector(d, far);
+  if (cam === flat) {
+    flat.zoom = Math.min(ctl.maxZoom, Math.max(ctl.minZoom, FLAT.half / half));
+    flat.updateProjectionMatrix();
+  }
+  ctl.update();
+  cam.updateMatrixWorld();
+  draw();
+}
+// the other camera, looking at the same place from the same side
+function perspective(on) {
+  if (on === (cam === eye)) return;
+  const d = cam.position.clone().sub(ctl.target),
+    half = cam === flat ? FLAT.half / flat.zoom : d.length() * Math.tan((eye.fov * D2R) / 2);
+  cam = ctl.object = on ? eye : flat;
+  aim(d.normalize(), half);
+}
 
 // ---- light ------------------------------------------
 // The rays go on a layer of their own, where their light adds up: blue, green and red in one
@@ -406,15 +436,14 @@ const ext = it => {
   if (it.t === 'adapter' && y.rev(it)) [a, b] = [-b, -a];
   return it.f ? [-b, -a] : [a, b];
 };
-// free place nearest to s along a socket
-function fit(it, host, sk, s) {
-  const y = TYPES[it.t];
-  const [a, b] = ext(it),
-    lo = sk.lin[0] - (y.thin ? 0 : 0),
-    hi = sk.lin[1];
-  if (y.thin || y.over) return Math.min(hi, Math.max(lo, s));
+// where a part can be along a socket; `gone` are the parts that move with it
+function room(it, host, sk, gone = [it]) {
+  const y = TYPES[it.t],
+    [a, b] = ext(it),
+    [lo, hi] = sk.lin;
+  if (y.thin || y.over || sk.ax === 'y') return { lo, hi, free: () => true, edges: [] };
   const iv = kids(host.id)
-    .filter(k => k !== it && k.sk === sk.k && !TYPES[k.t].thin && !TYPES[k.t].over)
+    .filter(k => !gone.includes(k) && k.sk === sk.k && !TYPES[k.t].thin && !TYPES[k.t].over)
     .map(k => {
       const e = ext(k);
       return [k.s + e[0], k.s + e[1]];
@@ -425,11 +454,19 @@ function fit(it, host, sk, s) {
   }
   const under = HOST(host);
   if (under?.t === 'pm') iv.push(ext(under).map(z => z + host.p.L / 2)); // the mount this cage lies on
-  const free = x => x >= lo - 1e-6 && x <= hi + 1e-6 && iv.every(([p, q]) => x + b <= p + 1e-6 || x + a >= q - 1e-6);
+  return {
+    lo,
+    hi,
+    free: x => x >= lo - 1e-6 && x <= hi + 1e-6 && iv.every(([p, q]) => x + b <= p + 1e-6 || x + a >= q - 1e-6),
+    edges: iv.flatMap(([p, q]) => [p - b, q - a]),
+  };
+}
+// free place nearest to s along a socket
+function fit(it, host, sk, s) {
+  const { lo, hi, free, edges } = room(it, host, sk);
   s = Math.min(hi, Math.max(lo, s));
   if (free(s)) return s;
-  const c = iv
-    .flatMap(([p, q]) => [p - b, q - a])
+  const c = edges
     .filter(free)
     .sort((p, q) => Math.abs(p - s) - Math.abs(q - s));
   return c.length ? c[0] : s;
@@ -648,7 +685,9 @@ function build() {
   solids = [];
   const batch = new Map();
   let miss = false;
-  const bad = new Set(lastProb.flatMap(p => p.ids || []));
+  const bad = new Set(lastProb.flatMap(p => p.ids || [])),
+    all = sel ? [] : picked(), // several: with all they carry, as that is what moves
+    lit = it => it === sel || all.some(i => isDesc(it, i));
   const emit = (geo, mt, m, own, p) => {
     const k = geo.uuid + mt.uuid;
     let b = batch.get(k);
@@ -657,7 +696,7 @@ function build() {
   };
   for (const it of S.items) {
     const W = world(it),
-      st = (it === sel ? 's' : '') + (bad.has(it.id) ? 'b' : '') + (opts.xray ? 'x' : ''),
+      st = (lit(it) ? 's' : '') + (bad.has(it.id) ? 'b' : '') + (opts.xray ? 'x' : ''),
       r = pieces(it);
     miss = miss || r.miss;
     for (const p of r.o) {
@@ -685,7 +724,7 @@ function build() {
       z = P.p.z,
       b = P.b,
       own = P.it,
-      st = (P.it === sel ? 's' : '') + (bad.has(own.id) ? 'b' : '');
+      st = (lit(own) ? 's' : '') + (bad.has(own.id) ? 'b' : '');
     const put = (g, mn, m, sol) => {
       emit(g, mat(mn, st), m, own, {});
       if (sol) solids.push({ geo: g, m, it: own, post: 1 });

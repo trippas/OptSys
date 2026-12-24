@@ -198,7 +198,7 @@ if (!isMainThread) {
     ...['common', 'shapes'].map(f => read(here, `src/${f}.js`)),
     partText,
     'sortParts();',
-    ...['scene', 'rays', 'checks', 'fit', 'drag', 'ui', 'examples', 'boot'].map(f => read(here, `src/${f}.js`)),
+    ...['scene', 'rays', 'checks', 'fit', 'group', 'drag', 'ui', 'examples', 'boot'].map(f => read(here, `src/${f}.js`)),
   ].join('\n');
   let html = read(here, 'src/page.html');
   for (const [k, v] of Object.entries({ LIB: lib.outputFiles[0].text, APP: app }))

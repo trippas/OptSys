@@ -20,7 +20,10 @@ window.APP = {
   wait,
   opts,
   renderer,
-  cam,
+  get cam() {
+    return cam;
+  },
+  perspective,
   scene2,
   L,
   fmt,
@@ -51,12 +54,13 @@ window.APP = {
   insp: () => insp,
   sel: v => {
     if (v !== undefined) {
-      sel = v;
-      build();
-      panel();
+      choose(v ? [v] : []);
     }
     return sel;
   },
+  picked,
+  choose,
+  act: k => ACT[k](),
   check: () => {
     check();
     return lastProb;

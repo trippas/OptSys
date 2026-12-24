@@ -120,9 +120,13 @@ const field = (id, f, val, txt) =>
       : `<label class="rg"><span>${f.n}</span><input type="range" id="${id}" min="${f.r[0]}" max="${f.r[1]}" step="${f.r[2]}" value="${val}"><input type="number" id="${id}-n" min="${f.r[0]}" max="${f.r[1]}" step="any" value="${+(+val).toFixed(3)}" aria-label="${f.n}"><i>${f.u || ''}</i></label>`;
 function panel() {
   const B = $('#prop');
-  $('#side').classList.toggle('on', !!sel);
+  if (sel) many = [];
+  const u = picked();
+  $('#side').classList.toggle('on', !!u.length);
   if (!sel) {
-    B.innerHTML = '';
+    if (!u.length) adding = false;
+    B.innerHTML = u.length ? ht(manyPanel(u)) : '';
+    panel.id = null;
     where = null;
     gallery();
     return;
@@ -158,7 +162,9 @@ function panel() {
       h += `<label class="ck"><input type="checkbox" id="base"${it.base ? ' checked' : ''}> {{Slotted base, to slide it|Base con ranura, para correrla}}</label>`;
   }
   const can = sk && !sk.ax && !['plat', 'm6', 'ptop'].includes(sk.kind);
-  h += `<div class="act">${(can && sk.kind.startsWith('cage') && !postOf(it)) || (can && sk.kind === 'qm39') ? '<button data-a="rot">{{Turn 90°|Girar 90°}}</button>' : !can ? '<button data-a="rot">{{Turn 90°|Girar 90°}}</button>' : ''}${can && (sk.lin || y.flip) ? '<button data-a="flip">{{Flip|Dar vuelta}}</button>' : ''}<button data-a="dup">{{Duplicate|Duplicar}}</button><button data-a="see">{{See part|Ver pieza}}</button><button data-a="del" class="dl">{{Remove|Quitar}}</button></div>`;
+  h += `<div class="act">${(can && sk.kind.startsWith('cage') && !postOf(it)) || (can && sk.kind === 'qm39') ? '<button data-a="rot">{{Turn 90°|Girar 90°}}</button>' : !can ? '<button data-a="rot">{{Turn 90°|Girar 90°}}</button>' : ''}${can && (sk.lin || y.flip) ? '<button data-a="flip">{{Flip|Dar vuelta}}</button>' : ''}<button data-a="more" aria-pressed="${adding}">{{Add more|Sumar más}}</button><button data-a="dup">{{Duplicate|Duplicar}}</button><button data-a="see">{{See part|Ver pieza}}</button><button data-a="del" class="dl">{{Remove|Quitar}}</button></div>`;
+  if (it.g)
+    h += `<p class="nt">{{In a group of ${members(it).length}: this part moves on its own while it is selected.|Está en un grupo de ${members(it).length}: mientras está elegida, se mueve sola.}}</p><div class="act"><button data-a="all">{{Select the group|Elegir el grupo}}</button><button data-a="out">{{Take out of the group|Sacar del grupo}}</button></div>`;
   const fr = sockets(it).filter(s => s.lin || !occupied(it, s));
   if (fr.length)
     h += `<h3>{{Add here|Agregar acá}}</h3><div class="sk">${fr.map(s => `<button data-k="${s.k}">${esc(s.n)}</button>`).join('')}</div>`;
@@ -549,7 +555,7 @@ const live = () => {
 $('#prop').addEventListener('input', e => {
   const id = e.target.id.replace(/-n$/, ''),
     it = sel;
-  if (!it || !id) return;
+  if (!id || !picked().length) return;
   let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
   if (e.target.type === 'number' || e.target.type === 'range') {
     v = parseFloat(v);
@@ -558,7 +564,8 @@ $('#prop').addEventListener('input', e => {
     if (o) o.value = v;
     if (e.target.min !== '') v = Math.min(+e.target.max, Math.max(+e.target.min, v));
   }
-  if (id.startsWith('p-')) {
+  if (!it) setMany(id, v);
+  else if (id.startsWith('p-')) {
     const k = id.slice(2),
       f = TYPES[it.t].P.find(f => f.k === k);
     if (f?.num) v = +v;
@@ -585,7 +592,13 @@ $('#prop').addEventListener('input', e => {
   } else it[id] = v;
   live();
 });
-$('#prop').addEventListener('change', () => {
+$('#prop').addEventListener('change', e => {
+  if (e.target.id === 'gr') {
+    settleMany();
+    update();
+    const c = centre(picked());
+    if ($('#gx')) [$('#gx').value, $('#gz').value] = [c.x, c.z].map(v => +v.toFixed(2));
+  }
   commit();
 });
 // when the variant changes, what no longer fits is removed
@@ -647,7 +660,24 @@ function turn(it, a) {
   refresh();
 }
 const ACT = {
+  group: MANY.group,
+  // every click adds a part, or takes it out
+  more() {
+    adding = !adding;
+    panel();
+    if (adding) toast(L('Click the parts to add.', 'Tocá las piezas que quieras sumar.'));
+  },
+  all() {
+    if (sel) choose(members(sel));
+  },
+  out() {
+    if (!sel) return;
+    delete sel.g;
+    commit();
+    panel();
+  },
   rot() {
+    if (!sel && many.length) return MANY.rot();
     const s = sel;
     if (!s) return;
     const k = s.par && sockOf(s);
@@ -688,30 +718,10 @@ const ACT = {
     panel();
   },
   dup() {
+    if (!sel && many.length) return MANY.dup();
     if (!sel) return;
     const src = sel,
-      mp = {},
-      cl = (o, par) => {
-        const n = mk(
-          o.t,
-          { ...o.p },
-          { s: o.s, r: o.r, a: o.a, f: o.f, x: o.x, y: o.y, z: o.z, base: o.base, _had: 1, par, sk: par ? o.sk : null },
-        );
-        mp[o.id] = n;
-        S.items.push(n);
-        return n;
-      };
-    const n = cl(src, null);
-    const st = [src];
-    while (st.length) {
-      const o = st.pop();
-      for (const k of kids(o.id)) {
-        if (mp[k.id] || k === n) continue;
-        cl(k, mp[o.id].id);
-        st.push(k);
-      }
-    }
-    reindex();
+      [n] = copies([src]);
     if (src.par) {
       const h = S.map.get(src.par),
         s = sockets(h).find(q => q.k === src.sk);
@@ -748,6 +758,7 @@ const ACT = {
     panel();
   },
   del() {
+    if (!sel && many.length) return MANY.del();
     if (!sel) return;
     const p = S.map.get(sel.par);
     removeItem(sel);
@@ -764,9 +775,7 @@ $('#prop').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.id === 'px') {
-    sel = null;
-    build();
-    panel();
+    choose([]);
     return;
   }
   if (b.dataset.a) {
@@ -841,7 +850,8 @@ $('#prop').addEventListener('click', e => {
 let insp = null;
 function inspect(src) {
   const it = { ...src, p: { ...src.p } };
-  insp = { it, e: 0.0, cam: cam.position.clone(), tg: ctl.target.clone(), grp: new THREE.Group() };
+  insp = { it, e: 0.0, was: cam, cam: cam.position.clone(), tg: ctl.target.clone(), grp: new THREE.Group() };
+  cam = ctl.object = eye; // a part on its own is seen with perspective
   scene2.add(insp.grp);
   document.body.classList.add('insp');
   $('#iT').textContent = itemName(it);
@@ -900,11 +910,11 @@ function inspBuild(first) {
     const c = box.getCenter(v3()),
       R = box.getSize(v3()).length() / 2;
     ctl.target.copy(c);
-    const a = Math.min(1, cam.aspect * 0.9);
+    const a = Math.min(1, eye.aspect * 0.9);
     cam.position.copy(c).add(
       v3(0.75, 0.55, 1)
         .normalize()
-        .multiplyScalar((R / Math.sin((cam.fov * D2R) / 2) / a) * 1.02),
+        .multiplyScalar((R / Math.sin((eye.fov * D2R) / 2) / a) * 1.02),
     );
     ctl.update();
     insp.fit = miss;
@@ -914,6 +924,7 @@ function inspBuild(first) {
 function inspEnd() {
   if (!insp) return;
   scene2.remove(insp.grp);
+  cam = ctl.object = insp.was;
   cam.position.copy(insp.cam);
   ctl.target.copy(insp.tg);
   insp = null;
@@ -946,16 +957,18 @@ document.querySelectorAll('[data-o]').forEach(b => {
 });
 $('#undo').onclick = () => step(undo, redo);
 $('#redo').onclick = () => step(redo, undo);
-function fitView(dir) {
+const boxOf = o => {
   const b = new THREE.Box3();
-  const add = o => {
-    for (const s of o) {
-      if (!s.geo.boundingBox) s.geo.computeBoundingBox();
-      b.union(s.geo.boundingBox.clone().applyMatrix4(s.m));
-    }
-  };
-  const f = sel ? solids.filter(s => isDesc(s.it, sel)) : solids;
-  add(f.length ? f : solids);
+  for (const s of o) {
+    if (!s.geo.boundingBox) s.geo.computeBoundingBox();
+    b.union(s.geo.boundingBox.clone().applyMatrix4(s.m));
+  }
+  return b;
+};
+function fitView(dir) {
+  const u = picked(),
+    f = solids.filter(s => u.some(i => isDesc(s.it, i))),
+    b = boxOf(f.length ? f : solids);
   if (b.isEmpty()) b.set(v3(-S.board.w / 2, 0, -S.board.d / 2), v3(S.board.w / 2, 60, S.board.d / 2));
   const c = b.getCenter(v3()),
     z = b.getSize(v3()),
@@ -963,7 +976,6 @@ function fitView(dir) {
   cam.position.copy(c).add(d);
   cam.lookAt(c);
   cam.updateMatrixWorld();
-  const inv = cam.matrixWorldInverse.clone();
   let hx = 0,
     hy = 0,
     hz = 0;
@@ -972,17 +984,26 @@ function fitView(dir) {
     const p = v3(i & 1 ? z.x : -z.x, i & 2 ? z.y : -z.y, i & 4 ? z.z : -z.z)
       .multiplyScalar(0.5)
       .applyQuaternion(q);
-    const t = Math.tan((cam.fov * D2R) / 2);
-    hx = Math.max(hx, Math.abs(p.x) / (t * cam.aspect) + p.z);
-    hy = Math.max(hy, Math.abs(p.y) / t + p.z);
+    const t = Math.tan((eye.fov * D2R) / 2),
+      near = cam === flat ? 0 : p.z * t; // what is nearer looks larger
+    hx = Math.max(hx, Math.abs(p.x) / eye.aspect + near);
+    hy = Math.max(hy, Math.abs(p.y) + near);
   }
   ctl.target.copy(c);
-  cam.position.copy(c).addScaledVector(d, Math.max(hx, hy) * 1.08);
-  ctl.update();
-  draw();
+  aim(d, Math.max(hx, hy) * 1.08);
 }
 const VW = { iso: [-0.45, 0.62, 0.85], top: [0, 1, 0.0001], front: [0, 0.02, 1], side: [-1, 0.02, 0] };
-document.querySelectorAll('[data-v]').forEach(b => (b.onclick = () => fitView(v3(...VW[b.dataset.v]).normalize())));
+document.querySelectorAll('[data-v]').forEach(
+  b =>
+    (b.onclick = () => {
+      const [x, y, z] = VW[b.dataset.v];
+      fitView(v3(x, cam === flat && b.dataset.v === 'front' ? 0 : y, z).normalize()); // flat, the front is exact
+    }),
+);
+$('#persp').onclick = () => {
+  perspective(cam !== eye);
+  $('#persp').setAttribute('aria-pressed', cam === eye);
+};
 $('#fit').onclick = () => fitView();
 const status = () => {};
 function showProb() {
@@ -1187,6 +1208,7 @@ $('#dB').addEventListener('click', e => {
   }
   if (b.dataset.e) {
     sel = pinned = null;
+    many = [];
     EX[b.dataset.e][1]();
     commit();
     panel();
@@ -1208,8 +1230,9 @@ $('#helpB').onclick = () =>
     `<ul class="hp">
       <li><b>{{Add|Agregar}}:</b> {{drag a part from the gallery to the bench. The places where it fits show in light blue. You can also tap it: it goes to the first free place.|arrastrá una pieza de la galería a la mesa. Se marcan en celeste los lugares donde encaja. También podés tocarla y va al primer lugar libre.}}</li>
       <li><b>{{Move|Mover}}:</b> {{drag it on the bench. It slides along the rods, and moves to another place if you pull it away. Alt ignores the holes, Shift goes in steps of 5 mm.|arrastrala en la mesa. Corre por las varillas, y si la alejás pasa a otro lugar. Con Alt no busca los agujeros y con Mayús va de a 5 mm.}}</li>
+      <li><b>{{Group|Agrupar}}:</b> {{Ctrl + click (or “Add more”) selects several parts, and “Group” keeps them together: drag one and all move, “Turn 90°” or the angle turns them around their centre. Click a part of the group again to adjust it on its own. On the same rods, the group slides along them.|Ctrl + clic (o “Sumar más”) elige varias piezas y “Agrupar” las deja unidas: arrastrás una y se mueven todas, y “Girar 90°” o el ángulo las gira alrededor de su centro. Otro clic en una pieza del grupo la elige sola, para ajustarla. Si están en las mismas varillas, el grupo corre por ellas.}}</li>
       <li><b>{{Connect|Conectar}}:</b> {{select a part and use “Add here” to see what goes on each output, thread or seat.|elegí una pieza y usá “Agregar acá” para ver qué va en cada salida, rosca o asiento.}}</li>
-      <li><b>{{Look|Mirar}}:</b> {{drag the background to turn, right button to pan, wheel to zoom.|arrastrá el fondo para girar, botón derecho para correr, rueda para acercar.}}</li>
+      <li><b>{{Look|Mirar}}:</b> {{drag the background to turn, right button to pan, wheel to zoom.|arrastrá el fondo para girar, botón derecho para correr, rueda para acercar.}} {{Without “Perspective”, sizes and distances look the same near and far: with “Top” or “Front” it is the way to line things up.|Sin “Perspectiva”, los tamaños y las distancias se ven iguales de cerca y de lejos: con “Arriba” o “Frente” sirve para alinear con precisión.}}</li>
       <li><b>{{Light|Luz}}:</b> {{“Ray options” sets how many rays there are, their pattern and colour, and says where the light goes. In the virtual source you can give the object some size and fill the first lens.|“Opciones de rayos” define cuántos hay, su patrón y su color, y dice a dónde va la luz. En la fuente virtual podés darle tamaño al objeto y llenar la primera lente.}}</li>
       <li><b>{{Keep a screen in view|Dejar una pantalla a la vista}}:</b> {{“Keep in view”, in the panel of a screen or a camera, leaves its spot open while you adjust other parts.|“Dejar a la vista”, en el panel de una pantalla o cámara, deja abierta su mancha mientras ajustás otras piezas.}}</li>
       <li><b>{{See one part|Ver una pieza}}:</b> {{double click opens it on its own, exploded and with its hardware.|doble clic la abre sola, con despiece y su tornillería.}}</li>
@@ -1217,9 +1240,12 @@ $('#helpB').onclick = () =>
       <tr><td>R</td><td>{{Turn 90°|Girar 90°}}</td></tr>
       <tr><td>F</td><td>{{Flip|Dar vuelta}}</td></tr>
       <tr><td>D</td><td>{{Duplicate|Duplicar}}</td></tr>
+      <tr><td>Ctrl + {{click|clic}}</td><td>{{Select several|Elegir varias}}</td></tr>
+      <tr><td>G</td><td>{{Group / ungroup|Agrupar / desagrupar}}</td></tr>
       <tr><td>{{Del|Supr}}</td><td>{{Remove|Quitar}}</td></tr>
       <tr><td>← →</td><td>{{Move 1 mm (Shift, 0.1 mm)|Correr 1 mm (Mayús, 0,1 mm)}}</td></tr>
       <tr><td>Ctrl Z / Ctrl Y</td><td>{{Undo / redo|Deshacer / rehacer}}</td></tr>
+      <tr><td>P</td><td>{{With or without perspective|Con o sin perspectiva}}</td></tr>
       <tr><td>0</td><td>{{Fit view|Encuadrar}}</td></tr>
     </table>`,
   );
@@ -1252,11 +1278,7 @@ addEventListener('keydown', e => {
     } else if (where) {
       where = null;
       gallery();
-    } else if (sel) {
-      sel = null;
-      build();
-      panel();
-    }
+    } else if (sel || many.length) choose([]);
     return;
   }
   if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'checkbox') return;
@@ -1276,14 +1298,19 @@ addEventListener('keydown', e => {
   if (k === 'r') ACT.rot();
   else if (k === 'f') ACT.flip();
   else if (k === 'd') ACT.dup();
+  else if (k === 'g') ACT.group();
+  else if (k === 'p') $('#persp').click();
   else if (k === 'delete' || k === 'backspace') {
     e.preventDefault();
     ACT.del();
   } else if (k === '0') fitView();
-  else if (k.startsWith('arrow') && sel && e.target.closest('#view,body') && !e.target.closest('#gal')) {
+  else if (k.startsWith('arrow') && picked().length && e.target.closest('#view,body') && !e.target.closest('#gal')) {
     const d = (k === 'arrowleft' || k === 'arrowdown' ? -1 : 1) * (e.shiftKey ? 0.1 : 1),
-      s = sel.par && sockOf(sel);
-    if (s?.lin) {
+      s = sel?.par && sockOf(sel);
+    if (!sel) {
+      e.preventDefault();
+      keyMany(k, d, e.shiftKey);
+    } else if (s?.lin) {
       e.preventDefault();
       sel.s = s.ax ? sel.s + d : Math.min(s.lin[1], Math.max(s.lin[0], +(sel.s + d).toFixed(3)));
     } else if (!sel.par) {
