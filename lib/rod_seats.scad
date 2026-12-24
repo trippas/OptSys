@@ -219,3 +219,68 @@ module split_clamp_profile2d(g, base_y, jaw_chamfer, seat_fillet, base_r = 1) {
         translate([0, split_clamp_get(g, "arc_c")]) circle(split_clamp_get(g, "arc_R"), $fn = 360);
     }
 }
+
+// Jaw clamp (cross clamp, BS clamp): a split clamp for one rod or post, its
+// bore along Z through the origin, printed with the bore vertical so the
+// jaws bend within the layers. Closed V seat toward +Y, a slit from the bore
+// out through the end face at -Y, and an M3 cap screw along X beyond the
+// bore, its head flush in the -X face, into a captive nut whose slot opens
+// on the top face. w = width of the block along X, h = its height, centered
+// on z = 0. The part behind the bore (+Y) is the caller's.
+OPTSYS_JAW_SCREW = "M3";
+OPTSYS_JAW_BORE_WALL = 0.7;     // clamp nut slot to the bore
+OPTSYS_JAW_BORE_GAP = 1;        // clamp screw hole to the bore
+OPTSYS_JAW_END_WALL = 1.2;      // head pocket to the end face
+OPTSYS_JAW_NUT_X = 3;           // clamp nut slot from the slit plane, at least
+function jaw_screw() = OPTSYS_JAW_SCREW;
+// Radius of the bore, the closed V seat's circle.
+function jaw_hole_r(d) = d / 2 + rod_play() / 2;
+// Width of the block with jaw_t of wall beside the bore, in steps of 0.5.
+function jaw_width(d, jaw_t) = ceil(2 * (jaw_hole_r(d) + jaw_t) * 2 - 1e-6) / 2;
+// Bore axis to the clamp screw, and to the end face.
+function jaw_screw_y(d) = jaw_hole_r(d) + OPTSYS_JAW_BORE_GAP + clearance_d(jaw_screw()) / 2;
+function jaw_head_r() = cap_head_d(jaw_screw()) / 2 + 0.25;
+function jaw_end_y(d) = jaw_screw_y(d) + jaw_head_r() + OPTSYS_JAW_END_WALL;
+// Depth of the head pocket, on a layer, and its seat from the slit plane.
+function jaw_head_h(layer_h) = ceil((cap_head_k(jaw_screw()) + 0.1) / layer_h - 1e-6) * layer_h;
+function jaw_seat_x(w, layer_h) = w / 2 - jaw_head_h(layer_h);
+// Inner face of the nut slot: its corner nearest the bore keeps the wall.
+function jaw_nut_x(d) =
+    let(y = jaw_screw_y(d) - (nut_af(jaw_screw()) + nut_fit()) / 2, R = jaw_hole_r(d) + OPTSYS_JAW_BORE_WALL)
+    max(OPTSYS_JAW_NUT_X, y >= R ? 0 : sqrt(R * R - y * y));
+function jaw_nut_slot_t() = nut_t(jaw_screw()) + nut_fit();
+// Clamp screw: shortest (through the whole nut) and longest (not out of the
+// face) length, and the shortest stock one (undef if none fits).
+function jaw_screw_range(d, w, layer_h) =
+    let(s = jaw_seat_x(w, layer_h)) [s + jaw_nut_x(d) + jaw_nut_slot_t(), s + w / 2];
+function jaw_screw_l(d, w, layer_h) =
+    let(r = jaw_screw_range(d, w, layer_h), l = screw_len(r[0])) l != undef && l <= r[1] ? l : undef;
+
+// Checks; the messages name the parameters of the parts (jaw_t, slit_w).
+module jaw_clamp_check(d, w, slit_w, layer_h) {
+    assert(jaw_screw_l(d, w, layer_h) != undef, str("No stock ", jaw_screw(), " screw fits the clamp of the Ø", d, " bore: change jaw_t"));
+    assert(w / 2 - jaw_nut_x(d) - jaw_nut_slot_t() >= 1.2, str("The clamp nut of the Ø", d, " bore is too close to the face: increase jaw_t"));
+    assert(jaw_nut_x(d) - slit_w / 2 >= 1.5, "Too little wall between the clamp nut and the slit: reduce slit_w");
+    assert(jaw_seat_x(w, layer_h) - slit_w / 2 >= 2, "Too little wall under the clamp screw head: reduce slit_w");
+}
+
+module jaw_bore_end(hr, c, eps = 0.01) if (c > 0) translate([0, 0, -eps]) cylinder(r1 = hr + c + eps, r2 = hr, h = c + eps);
+
+// Cutter: everything around the bore (V seat, slit, clamp screw and nut).
+module jaw_clamp_cut(d, w, h, angle, slit_w, bore_chamfer, layer_h) {
+    hr = jaw_hole_r(d);
+    cy = -jaw_screw_y(d);
+    s = jaw_screw();
+    translate([0, 0, -h / 2 - 1]) linear_extrude(h + 2) {
+        rotate(180) rod_seat_v_closed2d(d, angle, rod_play() / 2);
+        translate([-slit_w / 2, -jaw_end_y(d) - 1]) square([slit_w, jaw_end_y(d) + 1]);
+    }
+    translate([0, 0, -h / 2]) jaw_bore_end(hr, bore_chamfer);
+    // the top chamfer leaves 0.4 of the wall to the nut slot
+    translate([0, 0, h / 2]) mirror([0, 0, 1]) jaw_bore_end(hr, min(bore_chamfer, OPTSYS_JAW_BORE_WALL - 0.4));
+    translate([0, cy, 0]) rotate([0, 90, 0]) {
+        cylinder(d = clearance_d(s), h = w + 2, center = true, $fn = 48);
+        translate([0, 0, -w / 2 - 1]) cylinder(r = jaw_head_r(), h = jaw_head_h(layer_h) + 1, $fn = 48);
+    }
+    captive_nut_slot_v([jaw_nut_x(d) + jaw_nut_slot_t() / 2, cy, 0], "x", nut_af(s), nut_t(s), h / 2, nut_fit());
+}

@@ -1,6 +1,6 @@
 # Cross clamp
 
-*Part of [OptSys](../../README.md).*
+*Part of [OptSys](../../README.md). The same clamp holds the arm of the [BS clamp](bs_clamp.md).*
 
 ![Cross clamp holding a Ø6 rod across a Ø10 post](../../docs/cross_clamp.png)
 

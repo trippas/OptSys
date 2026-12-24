@@ -12,7 +12,7 @@ A tip/tilt platform on a post, to level something screwed on top of it: first th
 - **Adjusters selectable, `adjuster` = `M4` (default) or `M3`.** M4 is the owner's usual screw and suits this size; the nut slot fits were tested with M3 only (`nut_z_fit` 0.26, `nut_fit` 0.2), so the nut coupon is printed for M4 before the part.
 - **Fixed pivot, two adjusters** (as the small one): each knob levels one axis, so a bubble level converges in one pass per axis. The height is set by the post in its post holder; a third adjuster (piston) was not chosen, since it couples the axes for ±2 mm the post already gives.
 - **Top: the hole pattern of the commercial platforms** (owner, 2026-12-18, from photos of a KM100B-style platform): a larger thread at the centre and three at the edges of one corner, "right at the edge", in the middle of two sides and at the corner between them. Captive nuts, as everywhere in OptSys.
-- **No cube holder** (owner, 2026-12-18: "for now I'll go with another system"). The first version had one (floor with three pads, a bridge on two posts pressing felt pads on the cube top); it was removed before printing, with the four M4 at (±12.5, 0), (0, ±12.5) it screwed onto.
+- **No cube holder** (owner, 2026-12-18: "for now I'll go with another system"). The first version had one (floor with three pads, a bridge on two posts pressing felt pads on the cube top); it was removed before printing, with the four M4 at (±12.5, 0), (0, ±12.5) it screwed onto. Since 2026-12-24 the [BS clamp](bs_clamp.md) does it, on a post in the corner nut.
 
 ## What carries over from the compact kinematic mount
 
