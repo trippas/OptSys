@@ -1,7 +1,6 @@
 // ---- start --------------------------------------------------------------------
 function theme() {
-  bgc = new THREE.Color(cssv('--stage'));
-  if (opts.rays && CAT.collar) trace();
+  if (CAT.collar) lightInfo();
   draw();
 }
 new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -11,7 +10,7 @@ new ResizeObserver(size).observe(cv.parentElement);
   requestAnimationFrame(loop);
   if (!dirty) return;
   dirty = false;
-  renderer.render(insp ? scene2 : scene, cam);
+  paint();
 })();
 // what thumbs.mjs and the console use
 window.APP = {
@@ -36,6 +35,7 @@ window.APP = {
   snap,
   restore,
   spot,
+  mixCol,
   trace,
   light: () => light,
   imaging,

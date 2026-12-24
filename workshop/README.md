@@ -50,7 +50,8 @@ part('pm', {
 | `low` | on a post, it starts at the bottom, on the post holder |
 | `parts`, `pose` | exports it shows, and the places of each group (`grp`) |
 | `extra` | glass, mirrors and bought items drawn here: `{ geo, mat, m, name, tint, tex }`. `tex` is an engraving painted on a canvas: `{ k, w, h, draw }` |
-| `opt` | what it does to light: `src`, `thin`, `thick`, `mirror`, `split`, `filter`, `stop`, `screen`. A `thin` lens with `pp` has its principal planes and pupils in their real places (`parts/enlarger.js`) |
+| `opt` | what it does to light: `src`, `thin`, `thick`, `mirror`, `split` (with `band: [from, to]` in nm, a dichroic coating that reflects only those), `grating`, `filter`, `stop`, `screen`. A `thin` lens with `pp` has its principal planes and pupils in their real places (`parts/enlarger.js`) |
+| `swap` | in a lens seat that is taken, it replaces what is there |
 | `spec` | `lensSpec` of a thick lens the part carries, to warn when its curve does not exist |
 | `bom` | bars and posts it adds to the bill of materials: `[[name, count]]` |
 
@@ -110,7 +111,7 @@ Texts are written in both languages where they are used: `L('english', 'español
 | Show | all the rays, those that reach a screen, or those that do not |
 | Where the light goes | how much reaches each screen, and which parts stop the rest |
 
-The virtual source can also give white light (450, 550 and 650 nm), be an object of 3 or 5 points (or a far one, by its angle), and fill the first lens it finds, through flat mirrors: then no ray is wasted. The panel of a screen shows
+The virtual source can also give white light (450, 550 and 650 nm, or the whole spectrum: 15 colours from 420 to 700 nm), be an object of 3 or 5 points (or a far one, by its angle), and fill the first lens it finds, through flat mirrors: then no ray is wasted. The panel of a screen shows
 
 - the spot of each point of the object, with the Airy disc of the central beam when it is large enough to see;
 - the size of the image and its magnification, or the focal length if the object is far;
@@ -119,6 +120,10 @@ The virtual source can also give white light (450, 550 and 650 nm), be an object
 *Keep in view*, in the panel of a screen or a camera, leaves its spot in a window of its own: it stays open, and follows, while other parts are selected, adjusted or dragged. One screen at a time. The drawing always fills the window, so read the size of the spot in its numbers.
 
 The numbers count light, not rays: each ray weighs what it stands for. In a fan or a cross that is a length, so its RMS radius is not that of the full beam.
+
+The light of all the rays adds up (`paint` in `src/scene.js`, `mixCol` for the dots of a spot): where the colours of a white source go together they look white, and where a lens, a grating or the X prism separates them each shows its own.
+
+The **X prism (3LCD)** has two crossed dichroic coatings: with white light coming in, green goes on, and red (from 595 nm) and blue (up to 505 nm) go out one to each side; the other way round it joins three sources in one beam. The **diffraction grating**, of transmission or reflection, sends order *m* to sin *a* = sin *i* + *m* λ *G*; its lines are vertical, so the colours open to the sides. How the light is shared among the orders is nominal: a real one depends on its profile. The transmission one also goes in a lens seat.
 
 `src/rays.js` has the patterns (`beam`), the points of the object (`FIELD`) and the analysis (`spot`, `blur`, `airy`, `imaging`). `thumbs.mjs` checks them against a lens with known numbers.
 

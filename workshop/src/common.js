@@ -61,11 +61,11 @@ const PF = {
     o: [405, 450, 488, 532, 589, 633, 650].map(w => [w, w + ' nm']),
     num: 1,
   },
-  // sources that can also give white light: three colours
+  // sources that can also give white light: three colours, or fifteen (see wavesOf)
   wlw: {
     k: 'wl',
     n: L('Wavelength', 'Longitud de onda'),
-    o: [[0, L('White (3 colours)', 'Blanca (3 colores)')], ...[405, 450, 488, 532, 589, 633, 650].map(w => [w, w + ' nm'])],
+    o: [[0, L('White (3 colours)', 'Blanca (3 colores)')], [1, L('White (whole spectrum)', 'Blanca (todo el espectro)')], ...[405, 450, 488, 532, 589, 633, 650].map(w => [w, w + ' nm'])],
     num: 1,
   },
   post: { k: 'post', n: L('With post', 'Con post'), b: 1 },

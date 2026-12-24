@@ -92,6 +92,71 @@ const size = () => {
 };
 const LM = {};
 
+// ---- light ------------------------------------------
+// The rays go on a layer of their own, where their light adds up: blue, green and red in one
+// place are white, whatever is drawn first. Then the layer goes over the picture: the colour
+// of the sum, as solid as that many rays drawn one over the other. Pale light gets a dark
+// edge, or it would be lost on a light background.
+const rayL = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }),
+  onlyDepth = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }),
+  rayQ = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      uniforms: { t: { value: rayL.texture }, a: { value: 1 }, px: { value: new THREE.Vector2() } },
+      vertexShader: 'varying vec2 p; void main() { p = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: `
+        uniform sampler2D t; uniform float a; uniform vec2 px; varying vec2 p;
+        float top(vec3 c) { return max(c.r, max(c.g, c.b)); }
+        float solid(vec3 c) { return 1.0 - pow(1.0 - a, top(c) / a); }
+        void main() {
+          vec3 c = texture2D(t, p).rgb;
+          float k = solid(c), e = 0.0;
+          for (int i = 0; i < 8; i++) {
+            float w = float(i) * 0.7853982;
+            vec3 q = texture2D(t, p + px * vec2(cos(w), sin(w))).rgb;
+            e = max(e, solid(q) * smoothstep(0.5, 0.85, min(q.r, min(q.g, q.b)) / max(top(q), 1e-5)));
+          }
+          e *= 0.55 * (1.0 - k);
+          if (k + e < 0.002) discard;
+          gl_FragColor = vec4((c / max(top(c), 1e-5) * k + 0.02 * e) / (k + e), k + e);
+          #include <colorspace_fragment>
+        }`,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  ),
+  rayCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
+  rayS = new THREE.Vector2();
+rayQ.frustumCulled = false;
+function paint() {
+  gRays.visible = false;
+  renderer.render(insp ? scene2 : scene, cam);
+  gRays.visible = true;
+  if (insp || !gRays.children.length) return;
+  renderer.getDrawingBufferSize(rayS);
+  if (rayL.width !== rayS.x || rayL.height !== rayS.y) rayL.setSize(rayS.x, rayS.y);
+  // what hides the rays: everything but glass and what is seen through
+  const off = [gRays, gMark];
+  scene.traverse(o => o.isMesh && [].concat(o.material)[0].transparent && off.push(o));
+  const was = off.map(o => o.visible);
+  for (const o of off) o.visible = false;
+  scene.overrideMaterial = onlyDepth;
+  renderer.setRenderTarget(rayL);
+  renderer.render(scene, cam);
+  scene.overrideMaterial = null;
+  off.forEach((o, i) => (o.visible = was[i]));
+  renderer.autoClear = false;
+  renderer.render(gRays, cam);
+  renderer.setRenderTarget(null);
+  const u = rayQ.material.uniforms;
+  u.a.value = LM.r.opacity;
+  u.px.value.set(1, 1).multiplyScalar(1.5 * renderer.getPixelRatio()).divide(rayS);
+  renderer.render(rayQ, rayCam);
+  renderer.autoClear = true;
+}
+
 // ---- meshes ------------------------------------------
 // Printed parts are black here, as the owner prints them, whatever their `mat`; marks and digits stay
 // 'white'. The viewer keeps its colours (COL, viewer/src/geo.js), which tell the pieces apart.
