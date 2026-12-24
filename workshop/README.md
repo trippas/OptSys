@@ -63,7 +63,7 @@ Each export of `cat`:
 | `scad`, `defs` | file and parameters |
 | `frame` | `z` (default): optical axis along Z. `c`: the part stands on z = 0. `r`: rail along X |
 | `zc`, `info` | expressions evaluated at the end of the `.scad` |
-| `grp`, `mat` | group and material by module name (`*`: all). Groups move with `pose` |
+| `grp`, `mat` | group and material by module name (`*`: all). Groups move with `pose`. Printed parts are all drawn black; give their marks and digits `white` |
 | `drop` | bodies to leave out |
 | `code`, `asm: false` | OpenSCAD added at the end of the file; `asm: false` keeps only what it draws |
 | `spin` | group that goes back to angle 0, because `pose` turns it |

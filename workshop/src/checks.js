@@ -131,6 +131,7 @@ function bom() {
       add('bars', `Post Ø10 × ${p.sp.L}`);
       add('bars', L('Post holder', 'Portapost') + ` Ø25 × ${p.sp.hh}`);
       add('hw', L('M6 × 12 stud', 'Espárrago M6 × 12'));
+      for (const h of postScrew(p.sp.hh)) if (h.name) add(h.knob ? 'print' : 'hw', h.name);
       if (p.it.base && !p.it.par) {
         add('bars', L('Slotted base 58 × 70 × 10', 'Base con ranura 58 × 70 × 10'));
         add('hw', cap(6, 16));

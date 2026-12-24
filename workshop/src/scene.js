@@ -93,6 +93,9 @@ const size = () => {
 const LM = {};
 
 // ---- meshes ------------------------------------------
+// Printed parts are black here, as the owner prints them, whatever their `mat`; marks and digits stay
+// 'white'. The viewer keeps its colours (COL, viewer/src/geo.js), which tell the pieces apart.
+for (const k of ['body', 'second', 'third', 'dark']) COL[k] = '#222325';
 const PARTS = {},
   wait = {};
 const b64 = (s, A) => {
@@ -517,6 +520,9 @@ const tintMat = (p, st) => {
   return (MATS[k] = m);
 };
 
+// The screw of a post holder: M4 x 16 in the printed Ø16 thumbscrew, its tip on the Ø10 post
+const postScrew = hh => hardware([{ k: 'kcap', d: 4, l: 16, e: 16, p: [0, hh - 12, 21], u: [0, 0, -1] }]);
+// [geometry (none while it loads), material, { m, name, top }, hardware]
 const postGeo = (L, hh) => [
   [
     geo('post' + L, () =>
@@ -554,29 +560,7 @@ const postGeo = (L, hh) => [
     'aluminium',
     { m: new M4() },
   ],
-  [
-    geo('phs', () =>
-      merge([
-        shaft(5, 7, -7),
-        cyl(3.5, 1.5, 0, 18),
-        (() => {
-          const s = new THREE.Shape();
-          for (let i = 0; i <= 64; i++) {
-            const a = (i / 64) * 2 * Math.PI,
-              r = 5.5 - 0.35 * (0.5 + 0.5 * Math.cos(a * 16));
-            s[i ? 'lineTo' : 'moveTo'](r * Math.cos(a), r * Math.sin(a));
-          }
-          const g = new THREE.ExtrudeGeometry(s, { depth: 7, bevelEnabled: true, bevelSize: 0.3, bevelThickness: 0.3, bevelSegments: 1 });
-          g.rotateX(-Math.PI / 2);
-          g.translate(0, 1.7, 0);
-          return g;
-        })(),
-      ]),
-    ),
-    'steel',
-    { m: mul(T(0, hh - 12, 0), RX(Math.PI / 2), T(0, 12.6, 0)) },
-    1,
-  ],
+  ...postScrew(hh).map(h => [h.knob ? loadPart(h.knob)?.[0].geo : h.geo, h.knob ? 'second' : h.mat, h, 1]),
 ];
 
 // ---- drawing ----------------------------------------
@@ -634,6 +618,7 @@ function build() {
       if (sol) solids.push({ geo: g, m, it: own, post: 1 });
     };
     postGeo(L, hh).forEach(([g, mn, m, h]) => {
+      if (!g) return void (miss = true);
       if (!h || opts.hw) put(g, mn, mul(T(x, m.top ? P.p.y - L : b, z), m.m), !h);
     });
     if (!own.par && own.base) {

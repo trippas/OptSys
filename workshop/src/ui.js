@@ -847,7 +847,11 @@ function inspBuild(first) {
   for (const [it, M, off] of all) {
     const r = pieces(it);
     miss = miss || r.miss;
-    if (TYPES[it.t].bare) postGeo(50, 50).forEach(([g, mn, q]) => r.o.push({ geo: g, mat: mn, m: mul(T(0, q.top ? -50 : -75, 0), q.m) }));
+    if (TYPES[it.t].bare)
+      postGeo(50, 50).forEach(([g, mn, q]) => {
+        if (g) r.o.push({ geo: g, mat: mn, m: mul(T(0, q.top ? -50 : -75, 0), q.m), name: q.name, out: q.out });
+        else miss = true;
+      });
     for (const p of r.o) {
       const m = mul(
         T(off.x * insp.e, off.y * insp.e, off.z * insp.e),
