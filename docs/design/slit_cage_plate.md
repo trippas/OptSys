@@ -152,4 +152,13 @@ Output (`part`: assembly, plate, wedge, cover; `opening`, view only; `section`; 
 
 Beam model of this geometry (2D, PETG-CF at the modulus that gives the 2.2 N above): 2.1 N at the pin for 0.5 mm, 0.39 % peak strain, the slit **0.05 wider at the top** than at the bottom at full opening (0.06 with friction 0.3 on the ramps), and an opening about 5 % smaller than twice the travel of a pin. A thicker bridge would lower it (0.04 with 2.6), at the cost of the wall to the rod bores.
 
+### Pins Ø3 (owner, 2026-12-26)
+
+The owner has Ø3 rod and no Ø2, so `pin_d` is **3** by default (2 to 3). It replaces the Ø2 pins above.
+
+- The pins move outward, from x 5.5 to **6.01**, so their side toward the wedge stays on the same ramp: the wedge, the cover, the travel, the screw and the spring do not change, and with `pin_d = 2` the plate is the same as before.
+- Bores Ø3.1. The jaw keeps **1.29** on the outer side of the pin (2.30 with Ø2), so Ø3 is the largest that fits; its arm ends 0.5 higher, at y 13.05.
+- The bore opens 2.37 toward the wedge, for a 3 mm pin: it is held better than the Ø2 one (1.85).
+- Checked in CAD at 0, 0.5, 1 and 1.12 (hard stop) of opening: nothing runs into anything else, and the wedge touches both pins.
+
 Still open, for the print: the force and the return of the flexures, the zero without preload, the light with the slit closed, and the fits of the pins, the magnets and the cover.
