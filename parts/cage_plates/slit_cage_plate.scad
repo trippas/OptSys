@@ -52,8 +52,8 @@ blade_l = 17.8; // [17.1:0.1:18]
 /* [Wedge] */
 // Slope of each ramp: the slit opens 2 x slope per mm of wedge travel
 slope = 0.2; // [0.16:0.01:0.24]
-// Diameter of the steel pins
-pin_d = 2; // [2:0.5:2.5]
+// Diameter of the steel pins (they move out with it, so the wedge does not change)
+pin_d = 3; // [2:0.5:3]
 // Outer diameter of the spring around the screw (ballpoint pen; its inner diameter must clear the M3 thread)
 spring_od = 4.4; // [4:0.1:4.8]
 // Spring wire diameter
@@ -117,7 +117,8 @@ blade_gap = 1.3;            // slots beside the blades
 jaw_gap = 0.7;              // slots above the jaws
 root_r = 0.3;               // fillets at the blade roots
 strain_max = 0.007;         // PETG, as in the focus plate note
-pin_c = [5.5, 10.3];        // pins
+pin_in = 4.5;               // pins: their side toward the wedge, about where it touches the ramp
+pin_y = 10.3;
 pin_l = 6;
 pin_fit = 0.1;              // on the pin diameter
 pin_wall = 1.2;             // jaw above the pin
@@ -186,6 +187,7 @@ force_g  = stiff_225 * pow(blade_t / 0.8, 3) * pow(17.8 / blade_l, 3) * jaw_h / 
 
 // wedge and pins: w(y) = half width of the wedge at height y, at zero
 ramp     = atan(slope);
+pin_c    = [pin_in + 1 + (pin_d / 2 - 1) / cos(ramp), pin_y];   // the ramp, and so the wedge, are those of a Ø2 pin at x = pin_in + 1
 wedge_b  = pin_c[0] - pin_d / 2 / cos(ramp) + slope * (pin_c[1] - wedge_y0);   // half base: it touches both pins at zero
 function wedge_w(y) = wedge_b - slope * (y - wedge_y0);
 function jaw_x(y) = wedge_w(y) + wedge_gap / cos(ramp);   // jaw face toward the wedge
@@ -196,6 +198,7 @@ pin_r    = (pin_d + pin_fit) / 2;
 pin_mouth = 2 * sqrt(max(0, pin_r * pin_r - pow(pin_d / 2 - wedge_gap, 2)));   // the bore opens toward the wedge
 arm_x    = blade_x[0] - blade_gap / 2 + 0.1;              // arm around the pin
 arm_y    = pin_c[1] + pin_r + pin_wall;
+wall_pin = arm_x - pin_c[0] - pin_r;                      // jaw on the outer side of the pin
 arm_pocket = [arm_x + delta + jaw_gap, arm_y + jaw_gap];  // pocket around the arm
 chan_y   = wedge_y1 + travel + wedge_over;                // top of the wedge channel
 chan_w   = wedge_w(arm_pocket[1] - travel) + wedge_gap;   // half width
@@ -280,6 +283,7 @@ assert(wall_wedge_nut >= 0.8, "The wedge is too narrow for its nut: reduce slope
 assert(wall_wedge_floor >= 0.6, "The wedge is too thin under its nut");
 assert(contact - travel >= wedge_y0 + 0.5, str("At full opening the pins come to ", fmt2(contact - travel - wedge_y0), " mm from the bottom of the wedge (needs 0.5): increase slope or reduce opening_max"));
 assert(pin_mouth <= pin_d - 0.15, str("The pins can fall out toward the wedge (mouth ", fmt2(pin_mouth), "): increase pin_d"));
+assert(wall_pin >= pin_wall, str("The jaw is only ", fmt2(wall_pin), " mm thick beside the pin (needs ", pin_wall, "): reduce pin_d"));
 assert(pin_z >= 2 * layer_h, "The pin bores go through the jaws");
 assert(y_top - chan_y - seat_top >= 1.5, str("The top edge is only ", fmt2(y_top - chan_y - seat_top), " mm thick under the knob (needs 1.5): increase slope or reduce opening_max"));
 assert(spring_id >= screw_d(screw) + 0.2, str("The spring inner diameter (", fmt1(spring_id), ") must clear the ", screw, " thread (at least ", screw_d(screw) + 0.2, "): use a larger spring_od or a thinner wire"));
@@ -312,7 +316,7 @@ echo(str("Rods Ø", rod_d, " at ", s, " in ", rod_v_angle, " deg V seats, play "
          post_h, " below the axis): ", post_txt()));
 echo(str("Walls: pocket to the rod bores ", fmt2(wall_bore), " (cover recess ", fmt2(wall_bore_rec), "), recess to the side faces ", fmt2(wall_side), ", bridge over the blades ", fmt2(bridge_y - y_tip),
          ", slots beside the blades ", blade_gap, " (", fmt2(slot_left), " at full opening), cover nut to the post nut ", fmt2(wall_cs_post), "; wedge: beside the spring ", fmt2(wall_wedge_seat),
-         ", beside the nut ", fmt2(wall_wedge_nut), ", under the nut ", fmt2(wall_wedge_floor), "; pin bore mouth ", fmt2(pin_mouth)));
+         ", beside the nut ", fmt2(wall_wedge_nut), ", under the nut ", fmt2(wall_wedge_floor), "; jaw beside the pin ", fmt2(wall_pin), ", pin bore mouth ", fmt2(pin_mouth)));
 
 // ---------------------------------------------------------------------
 // 2D outlines (front view)
