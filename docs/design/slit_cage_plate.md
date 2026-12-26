@@ -1,6 +1,8 @@
 # Design: adjustable slit plate, 30 mm (`slit_cage_plate`)
 
-Status: **agreed with the owner (2026-12-23), implemented in `parts/cage_plates/slit_cage_plate.scad` (README `parts/cage_plates/slit_cage_plate.md`), not printed.** Read "Found while implementing" at the end: it overrides the geometry below where they differ. The mechanism was modelled and stress tested in 3D Builds before this note; the numbers below come from that model. It is a study, not a source file: the part is written from scratch in OpenSCAD with the `lib/` modules. Values marked "≈" are estimates to confirm with the coupon.
+Status: **agreed with the owner (2026-12-23), implemented in `parts/cage_plates/slit_cage_plate.scad` (README `parts/cage_plates/slit_cage_plate.md`), printed, to improve.** Read "Found while implementing" at the end: it overrides the geometry below where they differ. The mechanism was modelled and stress tested in 3D Builds before this note; the numbers below come from that model. It is a study, not a source file: the part is written from scratch in OpenSCAD with the `lib/` modules. Values marked "≈" are estimates to confirm with the coupon.
+
+Print result (owner, 2026-12-26): the rods go in very tight. The exported STL had the right bores (r 3.075, `rod_play` 0.15). Changed: `rod_play()` 0.15 → 0.2 for every part. The flexures, the slit and the other fits were not reported.
 
 A 30 mm cage plate with a **vertical slit, 10 mm high, that opens symmetrically from 0 to 1 mm** with one knob. Two jaws hang from printed flexures; a wedge pushes them apart. It is the first OptSys part that moves on flexures, and the trial for a later fine XY plate. It shares the rod grip and post mount of the 30 mm series ([small lens plates](lens_cage_plate_small.md), [XY plate](xy_cage_plate.md)).
 
@@ -141,7 +143,7 @@ Output (`part`: assembly, plate, wedge, cover; `opening`, view only; `section`; 
   - The tips then stand 0.3 above the jaws, inside the reach of the wedge: the wedge has a **notch** over them (0.7 high, from z 6.9 up). Backed off too far, it stops on the jaws, 0.5 below zero, and not on the steel.
   - The spines reach y −14.2: the plate has room for them above z 6.72, and the narrow band of the cover is 21 wide to close it.
 - **Slots beside the blades: 1.3** (0.8 left at full opening), instead of 0.8 and 0.3. The island is 4.8 wide (x 11.1 to 15.9) and the jaw pad ends at x 7.7.
-- **Rod bores: 1.53 of wall**, all four. The pocket ends at y ±10.4; the bridge is 2.3 thick (7.4 to 9.7) with 0.7 over it. Only the cover recess, 2 deep, comes closer: 1.03.
+- **Rod bores: 1.50 of wall** (1.53 before `rod_play` 0.2), all four. The pocket ends at y ±10.4; the bridge is 2.3 thick (7.4 to 9.7) with 0.7 over it. Only the cover recess, 2 deep, comes closer: 1.00.
 - **Jaw pad from y −7.7 to 5.7**, magnets at y −5.1 and 2.5. This makes room for the cover nut, 1.42 from the post nut.
 - **Spring seats open toward the front** (U, Ø5.1): the spring goes in sideways, and there is no roof to print. 1.4 deep in the top edge, 3.65 in the wedge.
 - **Hard stop at 1.12 of opening** (0.42 % strain): the wedge channel ends 0.3 past full travel.

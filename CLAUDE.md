@@ -14,7 +14,7 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 
   | Fit | Value | Notes |
   |---|---|---|
-  | Rod in a closed V seat, Ø6 | `rod_play()` **0.15** (`lib/rod_seats.scad`) | 0.1 jams in printed parts, 0.2–0.3 is loose |
+  | Rod in a closed V seat, Ø6 | `rod_play()` **0.2** (`lib/rod_seats.scad`) | 0.1 jams, 0.15 too tight in the slit cage plate; 0.2 not printed yet in a part (a little loose on the coupon) |
   | Rod in an open round snap seat, Ø6 | `seat_clearance` **0**, `lip_h` **1.5** (snap 0.80) | cage bridge; 16 and 100 mm rods not printed |
   | Captive nut slots, every part | `nut_fit()` **0.2** (`lib/hardware.scad`) | no per-part parameter; `nut_z_fit()` **0.26** when the nut axis is along Z (adjusters) |
   | M3 nut slot opening on the bed face | `nut_fit_bed()` **0.1** (`lib/hardware.scad`) | cage cube; 0.2 was a little loose there |

@@ -33,7 +33,7 @@ The screw pushes the rod in and the nut out, so only the wall between the nut an
 | `rod_screw_angle` | `0`: screw horizontal at the rod height. `45`: the screw enters the side face 7 mm from its middle and pushes the rod diagonally toward the top / bottom face (30 mm only; the nut would break the side face of the 16 mm plate) |
 | `nut_wall` | Wall between the nut and the side face (1.2) |
 
-The play of the rod in its seat is `rod_play()` (0.15 diametral, one value for every part in `lib/rod_seats.scad`; 0.1 jammed in printed parts, owner 2026-12-18): how far the screw travels before it locks, and how loosely an unlocked rod guides.
+The play of the rod in its seat is `rod_play()` (0.2 diametral, one value for every part in `lib/rod_seats.scad`; 0.1 jammed in printed parts and 0.15 was too tight in the slit plate, owner 2026-12-18 and 2026-12-26): how far the screw travels before it locks, and how loosely an unlocked rod guides.
 
 The console gives the set screw length: the longest stock length that goes through the nut and stays flush with the face (M3 × 4 at 0°, M3 × 8 at 45°).
 
