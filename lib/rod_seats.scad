@@ -9,9 +9,9 @@
 // 2D, rod axis at the origin, V apex on -Y, opening toward +Y.
 
 // Diametral play of a rod in a closed V seat, the same for every part
-// (tested, Ø6, PETG, 0.16 layers: 0.1 jams in printed parts, 0.2 is loose;
-// parts/test_coupons/rod_hole_test.scad).
-OPTSYS_ROD_PLAY = 0.15;
+// (Ø6, 0.16 layers: 0.1 jams in printed parts, 0.15 works in the cage cube but
+// is too tight in the slit cage plate; parts/test_coupons/rod_hole_test.scad).
+OPTSYS_ROD_PLAY = 0.2;
 function rod_play() = OPTSYS_ROD_PLAY;
 
 // Distance from the rod axis to the V apex.

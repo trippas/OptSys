@@ -10,14 +10,14 @@ Holds two rods or posts crossed at 90°: a Ø6 rod hung from a Ø10 post, two po
 
 ![The two halves apart, with the lap screws](../../docs/cross_clamp_exploded.png)
 
-- **Each half is a split clamp.** An M3 screw beyond the bore closes the slit, and the jaws push the rod into a closed **V seat** (`rod_v_angle` 100°, `rod_play()` 0.15) on the side of the center.
+- **Each half is a split clamp.** An M3 screw beyond the bore closes the slit, and the jaws push the rod into a closed **V seat** (`rod_v_angle` 100°, `rod_play()` 0.2) on the side of the center.
 - **Two halves so that both print well:** each bore is vertical on the plate, so it comes out exact and its jaws bend within the layers instead of pulling them apart.
 - **The half lap sets the 90°.** Two M3 screws press the flat faces of the lap together; nothing else touches (0.2 of gap at both ends).
 - **Relief slit** behind bore B, at the height of the lap: the lap lies behind both jaws there and would make them too stiff to close.
 - **One square section for both halves**, sized by the larger bore: the assembled block has no steps. Halves with the same section can be combined freely; with different sections they still screw together, but with a step.
 - **Each bore's diameter from a dropdown** (`bore_a`, `bore_b`): `rod4` (Ø4, 16 mm cage), `rod6` (Ø6, 30 to 70 mm cages), `rod8` (Ø8, 100 mm cage), `post10` (Ø10, the owner's posts), `post12_7` (Ø12.7, metric posts). Put a Ø4 rod in A, and also a Ø6 one with a Ø12.7 post: the jaws of half B are very stiff for them (the console says so).
 
-Default (Ø10 × Ø6): 42.1 long, axes 20.15 apart, section 19 × 19. The section is 17 × 17 when the larger bore is up to Ø8, 19 × 19 for Ø10 and 22 × 22 for Ø12.7. The console gives the sizes and the screws for any pair.
+Default (Ø10 × Ø6): 42.2 long, axes 20.20 apart, section 19 × 19. The section is 17 × 17 when the larger bore is up to Ø8, 19 × 19 for Ø10 and 22 × 22 for Ø12.7. The console gives the sizes and the screws for any pair.
 
 ## Hardware
 
@@ -48,4 +48,4 @@ Assembly: put the two lap nuts in the hexagonal pockets of half A, join the halv
 
 ## To test
 
-Not printed yet. Check that the jaws close and hold the rod with the M3 tightened by hand, that the lap does not turn under load, and that the Ø10 post slides in by hand (`rod_play()` 0.15 was tested on Ø6 rods).
+Not printed yet. Check that the jaws close and hold the rod with the M3 tightened by hand, that the lap does not turn under load, and that the Ø10 post slides in by hand (`rod_play()` 0.2 was chosen on Ø6 rods).
