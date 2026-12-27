@@ -50,7 +50,7 @@ Parameters:
 - `hub_h`: raises the lens register above the receptor seat face (e.g. to set an objective's parfocal distance). The console prints where the lens flange / objective shoulder sits.
 - `bore_d_set`: clear bore under the thread (automatic = as large as the spigot walls allow, Ø35.4 for QM42).
 - `mode = sleeve` (section *Tube sleeve*): a plain bore of `tube_d` + `tube_fit` instead of a thread, `sleeve_l` deep, for a tube (cardboard, PVC, aluminium) held by friction.
-- `orientation`: `spigot_down` (as the tested adapter) or `lens_down` (lens face on the bed: the flange underside, which is the seat reference, prints as a top surface).
+- `orientation`: `spigot_down` (as the tested adapter; the flange underside overhangs on QM, not on [BQ42](#bayonet-adapters-qm--bq42-experimental)) or `lens_down` (lens face on the bed: the flange underside, the seat reference on QM, prints as a top surface).
 
 ## Receptor
 
@@ -69,7 +69,9 @@ The bore is the spigot + `qm_bore_clearance()` (0.4 diametral, tested; one value
 
 ## Bayonet adapters (`qm = BQ42`, experimental)
 
-Same Ø42 spigot and Ø46 × 3 flange, with 3 lugs at the end of the spigot (45° faces) instead of the lock-screw groove. Push the adapter into a bayonet receptor (`lens_cage_plate` with `lens_mount = bayonet`), turn it 45° clockwise (seen from the side it goes in) until it clicks; push in and turn back to release. The 60 and 70 mm plates without recesses, and the 50 mm one with `rod_mount = through`, take it on [either face, or one on each](../cage_plates/README.md#bayonet-receptor-lens_mount--bayonet-experimental). It rides 1.8 mm above the seat face on a TPU spring ring: print one per adapter with `part = spring` (defaults = the tested ring: lip `spring_t` 0.9, base `spring_base_h` 0.7, `spring_preload` 0.6), base ring down, and slip it onto the spigot against the flange.
+Same Ø42 spigot and Ø46 × 3 flange, with 3 lugs at the end of the spigot (45° faces) instead of the lock-screw groove. Push the adapter into a bayonet receptor (`lens_cage_plate` with `lens_mount = bayonet`), turn it 45° clockwise (seen from the side it goes in) until it clicks; push in and turn back to release. The 60 and 70 mm plates without recesses, and the 50 mm one with `rod_mount = through`, take it on [either face, or one on each](../cage_plates/README.md#bayonet-receptor-lens_mount--bayonet-experimental). It rides 1.8 mm above the seat face on a TPU spring ring: print one per adapter with `part = spring` (defaults = the tested ring: lip `spring_t` 0.9, base `spring_base_h` 0.7, `spring_preload` 0.6), lip down as exported, and slip it onto the spigot against the flange.
+
+**45° flange (2026-12-27).** The underside of the flange was flat and sagged when printed spigot down (owner, M42 × 1 male adapter). It is now a 45° cone from the Ø42 spigot to the Ø46 rim (rim 1 mm high), so `spigot_down` needs no supports, and the base of the spring ring has the same cone. Not printed yet. The heights, the lugs and the receptor did not change, so printed plates still fit. Print a new ring for each new adapter: a flat ring goes on, but rests only on its inner edge; a new ring does not fit an adapter with a flat flange.
 
 Without the groove, female threads can go down into the spigot: an L39 lens rests on the flange top (register 4.8 mm above the receptor seat face). Clocking: 3 positions (one per lug). Presets: `L39 enlarger lens (BQ42 bayonet)`, `BQ42 spring ring (TPU)`.
 
@@ -79,7 +81,7 @@ Without the groove, female threads can go down into the spigot: an L39 lens rest
 
 Preset `C-mount camera (BQ42 bayonet)`. Not printed yet. The male 1" × 32 TPI thread (pitch 0.794) screws into the camera, whose front face seats on a Ø30 shoulder; a 0.8 relief under the thread lets it seat fully. The rim is a **knurled grip** (the straight knurl of the [thumbscrews](../thumbscrews/README.md)) to turn the bayonet, and a **cone** carries the camera away from the plate. It needs the TPU spring ring above.
 
-- **Stand-off:** `hub_h` 10 raises the camera over the flange: 14.8 mm from the receptor seat face, grip 6 mm high, 45° cone. More `hub_h` makes the grip taller; under 7 the cone gets flatter, 0 leaves the camera on the knurled flange.
+- **Stand-off:** `hub_h` 10 raises the camera over the flange: 14.8 mm from the receptor seat face, grip 6 mm high (its lower 2 mm taper at 45° to the spigot), 45° cone. More `hub_h` makes the grip taller; under 7 the cone gets flatter, 0 leaves the camera on the knurled flange.
 - **Sensor position:** 32.3 mm above the receptor seat face (3 flange + 1.8 bayonet gap + `hub_h` 10 + 17.526 flange focal distance of C-mount). For a CS-mount camera (12.526) it is 27.3. Clear bore Ø21.4 at the thread, opening at 45° to Ø38.8 at the spigot.
 - **Thread depth:** the thread enters the camera 4 mm. Check that the camera has that much free in front of its filter or sensor before screwing it in; shorten `thread_l` if not.
 - **Print:** `spigot_down`, 0.08 mm layers (the pitch is only 5 layers at 0.16). If it does not screw in, raise `thread_z_clearance` (up to 0.35) before `thread_clearance`.

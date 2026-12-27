@@ -17,7 +17,7 @@ Status: **requested by the owner (2026-12-21), implemented in `parts/cage_plates
 
 The owner asked for the BQ42 on both faces of the 10 mm plate, and agreed to have it always on plates without recesses, with no option for it. Not printed yet.
 
-- **It fits because the grooves join.** Each receptor is 4.8 deep, 9.6 of the 10 mm; the 0.4 skin left between them would not print well and is not needed: the flange limits the push, not the groove floor.
+- **It fits because the grooves join.** Each receptor is 4.8 deep, 9.6 of the 10 mm; the 0.4 skin left between them would not print well and is not needed: the spring ring under the flange limits the push, not the groove floor (the 45° flange of 2026-12-27 stops at 2.5 without a ring; turning needs 0.65).
 - **The back receptor is turned by the lock angle (45°).** Seen from the front it turns the other way, so with that offset both grooves cover the same arcs and share the end stops. Each receptor keeps to its own 4.8, so both ledges are the tested one.
 - **Prints without supports:** the roof of the lower groove is the 45° ledge of the upper one. The back notches open on the bed, where the lugs have only 0.3 of clearance: they get a 0.3 relief at 45° against the elephant's foot.
 - **Two adapters at once:** 2.2 between the spigots, locked; 0.9 with both pushed in to turn.

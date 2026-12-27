@@ -10,7 +10,7 @@
 //  Coordinates: optical axis = Z. Receptor: back face at z = 0, seat face
 //  at z = receptor_t (print it seat face up: the groove floor is flat and
 //  its roof is a 45 deg cone). Adapter: printed grip down (its lugs face
-//  up, 45 deg). Springs: printed in TPU, base ring down.
+//  up, 45 deg). Springs: printed in TPU, lip down.
 // =====================================================================
 
 use <../../lib/optsys.scad>
@@ -62,7 +62,7 @@ arc_clearance = 0.3; // [0.1:0.05:1]
 entry_chamfer = 0.5; // [0.2:0.1:1.5]
 
 /* [Spring ring] */
-// Base ring height (sits under the flange)
+// Base ring height at the spigot (its top is a 45 deg cone that fits under the flange)
 spring_base_h = 0.7; // [0.4:0.1:2]
 // Base ring radial width
 spring_base_w = 1.4; // [0.8:0.1:3]
@@ -77,7 +77,7 @@ receptor_t = 7; // [5:0.5:12]
 // Adapter flange diameter
 flange_d = 46; // [44:0.5:60]
 // Adapter flange thickness
-flange_t = 3; // [1.5:0.5:6]
+flange_t = 3; // [2.5:0.5:6]
 // Grip ring diameter (stands in for the lens; 48 = about the widest El-Nikkor body). At least flange_d: it is printed grip down
 grip_d = 48; // [46:1:80]
 // Grip ring height
@@ -119,6 +119,7 @@ assert(bay_floor_depth(S, max(detents)) <= receptor_t - 1.2,
        str("Groove floor too deep for receptor_t (needs ", bay_floor_depth(S, max(detents)) + 1.2, " mm)"));
 assert(receptor_d >= 2 * bay_groove_r(S) + 2 * text_size + 6, "receptor_d too small for the groove and the label");
 assert(flange_d / 2 > bay_rb(S) + entry_chamfer + 0.5, "flange_d must cover the bore chamfer");
+assert(part == "receptor" || spring_base_w <= bay_flange_cone(S, flange_d, flange_t), "The spring base is wider than the cone of the flange: raise flange_t or flange_d, or lower spring_base_w");
 assert(grip_d >= flange_d, "grip_d must be at least flange_d (the adapter prints grip down)");
 assert(adapter_bore < 42 - 3, "adapter_bore leaves less than 1.5 mm of spigot wall");
 
@@ -155,7 +156,7 @@ module adapter() {
     difference() {
         union() {
             translate([0, 0, -L]) cylinder(r = 21, h = L + eps);
-            chamfered_extrude(flange_t, min(chamfer, 0.4), 4, eps) circle(d = flange_d);
+            bayonet_flange(S, flange_d, flange_t, min(chamfer, 0.4));
             translate([0, 0, flange_t - eps]) chamfered_extrude(grip_h + eps, chamfer, 4, eps) grip2d();
             bayonet_lugs(S);
         }
@@ -177,7 +178,7 @@ module print_adapter() {
 }
 module print_springs() {
     for (i = sel_s) translate([which == 0 ? i * (sod + spacing) : 0, 0, 0])
-        color("DimGray") render(convexity = 6) translate([0, 0, H]) mirror([0, 0, 1])
+        color("DimGray") render(convexity = 6)
             bayonet_spring(S, spring_t[i], preload, spring_base_h, spring_base_w, spring_fit, i + 1);
 }
 

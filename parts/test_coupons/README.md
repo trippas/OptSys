@@ -65,6 +65,7 @@ Experimental push-and-turn mount for the QM42 spigot (Ø42), to try before chang
 How it works: the adapter has 3 lugs at the end of its spigot. Push it into the receptor through the 3 notches, turn it 45° clockwise (seen from the front) under the ledge, and let go: a printed TPU spring ring between the flange and the seat face pushes the adapter forward and the lugs drop into a shallow pocket at the end of the turn (click). To release, push in and turn back, like a BNC connector.
 
 - The lug and ledge faces are 45° cones: they print without supports and, pulled together by the spring, center the adapter. The 3 lugs set position and tilt; the flange does not touch the seat.
+- The underside of the flange is a 45° cone from the spigot, and the base of the spring ring fits it. Rings and adapters from before 2026-12-27 have a flat face there: use each with its own.
 - The bore clearance (0.4, as tested with QM42) no longer sets the centering.
 - Clocking: 3 positions (one per lug), not free like QM42.
 
@@ -72,14 +73,14 @@ How it works: the adapter has 3 lugs at the end of its spigot. Push it into the 
 |---|---|---|---|
 | Receptor disc | one per value of `detents` (default 0.2, 0.35, 0.5) | detent pocket depth, engraved on the seat face | PLA, seat face up, 0.08–0.12 mm layers |
 | Adapter | 1 | lugs + flange + a fluted grip ring standing in for the lens (Ø48 × 8, about an El-Nikkor body; `grip_d`, `grip_h`) | PLA, grip down |
-| Spring ring | one per value of `spring_t` (default 0.5, 0.7, 0.9) | lip thickness; 1, 2 or 3 small notches in the bore | TPU 95A, base ring down |
+| Spring ring | one per value of `spring_t` (default 0.5, 0.7, 0.9) | lip thickness; 1, 2 or 3 small notches in the bore | TPU 95A, lip down (as exported); inside the lip the base overhangs 0.1 (0.9 lip) to 0.7 (0.5 lip) |
 
 **Test:**
 1. Slip a spring ring onto the spigot, against the flange (lip toward the lugs).
 2. Push the adapter into a receptor (lugs in the notches), turn clockwise until it clicks, let go.
 3. Check: is the click clear, does it turn back without pushing (it should not), play when locked (wiggle, rock), centering (repeat and compare against a mark), how hard the push and the turn are.
 4. Try every spring with every receptor; cycle the best pair many times and look for wear or a weaker click.
-5. Report the detent depth and lip thickness you like. (Tested 26/11: detent 0.5 with the 0.9 lip, 0.7 base and 0.6 preload; these are now the defaults of the plates and adapters.) Too stiff: thinner lip or lower `preload`. Too soft or loose: thicker lip.
+5. Report the detent depth and lip thickness you like. (Tested 26/11: detent 0.5 with the 0.9 lip, 0.7 base and 0.6 preload; these are now the defaults of the plates and adapters. That ring and flange were flat where they meet; since 2026-12-27 both are 45° cones, so that the flange prints spigot down without supports: not printed yet.) Too stiff: thinner lip or lower `preload`. Too soft or loose: thicker lip.
 
 Rough force estimate (TPU 95A, E ≈ 25–50 MPa, very uncertain): lip 0.7 ≈ 10–30 N locked, about twice that pushed in to turn. Lip force goes with the cube of the thickness.
 
