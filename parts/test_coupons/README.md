@@ -83,7 +83,7 @@ How it works: the adapter has 3 lugs at the end of its spigot. Push it into the 
 
 Rough force estimate (TPU 95A, E ≈ 25–50 MPa, very uncertain): lip 0.7 ≈ 10–30 N locked, about twice that pushed in to turn. Lip force goes with the cube of the thickness.
 
-Sizes: lug tips Ø45.6 and groove Ø46.2 with the defaults (`lug_depth` 1.8). The same values are the `BQ42` interface of the plates and adapters (`lens_mount = bayonet`, `qm = BQ42`); it fits the 70 and 100 mm plates, and the 60 mm one only with Ø4 magnets and no front recess. The receptor is 7 mm thick, the web of a 10 mm plate with 1.5 mm recesses.
+Sizes: lug tips Ø45.6 and groove Ø46.2 with the defaults (`lug_depth` 1.8). The same values are the `BQ42` interface of the plates and adapters (`lens_mount = bayonet`, `qm = BQ42`); it fits the 70 and 100 mm plates, the 60 mm one without recesses (or with Ø4 magnets and no front recess), and the 50 mm one with `rod_mount = through` and no recesses. The receptor is 7 mm thick, the web of a 10 mm plate with 1.5 mm recesses.
 
 ## Iris leaf and pin test (`iris_test.scad`)
 

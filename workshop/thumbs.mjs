@@ -284,6 +284,7 @@ if (list.some(v => v[0] === 'plateb')) {
       p = new THREE.Vector3(),
       ray = new THREE.Ray();
     for (const [std, faces] of [
+      ['50mm', ['seat', 'back']],
       ['60mm', ['seat', 'back']],
       ['70mm', ['seat', 'back']],
       ['100mm', ['seat']],

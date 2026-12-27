@@ -16,7 +16,7 @@ An OpenSCAD lens mount plate for a rod-based optical cage system. Each plate hol
   - **100 mm**: 100 × 100 mm plate, Ø8 rods at 85 mm spacing, Ø60 lens (M64×1.5 thread).
   - **60 mm**: 73 × 73 mm plate, Ø6 rods at 60 mm spacing (same rod size and spacing as the Thorlabs 60 mm cage system), Ø38.1 (1.5") lens (M43×1.5 thread). Without the bellows recess it takes a Ø50.8 (2") lens.
   - **70 mm** (OptSys): 83 × 83 mm plate, Ø6 rods at 70 mm spacing: the 60 mm layout grown 5 mm in radius (57 mm recess floor, Ø5 magnets at ±23.3). Ø48 lens (M52×1.5 thread), or a QM42 / BQ42 bayonet receptor, with room for the bayonet spring ring inside the bellows recess when it is enabled.
-  - **50 mm**: 63 × 63 mm plate, Ø6 rods at 50 mm spacing, Ø25.4 (1") lens (M30×1.5 thread), or a QM42L receptor.
+  - **50 mm**: 63 × 63 mm plate, Ø6 rods at 50 mm spacing, Ø25.4 (1") lens (M30×1.5 thread), a QM42L receptor, or a BQ42 bayonet receptor with `rod_mount = through`.
 - **Lens mount** (`lens_mount`): `thread` (lens + retaining ring), `bayonet` (BQ42, experimental: push-and-turn receptor, on both faces when the plate has no recesses, see below) or `qm`, a receptor for QM quick-mount adapters: Ø42 bore with `qm_bore_clearance()` (diametral, 0.4), M4 lock screw with a captive nut on the side you choose. The seat face is placed so the lock screw is centered in the plate thickness: with `QM42` (Ø46 flange) on a 10 mm plate it is the front recess floor (1.5 mm) of the 100 mm plate (and of the 60 / 70 mm plates with `recess_front = true`), or a Ø46.6 × 1.5 flange pocket when the front face has no recess.
 - **V rod seats**: the clamp arm pushes the rod into a V on the body side, so it touches two lines along the whole thickness and the plate cannot tilt on the rod. `rod_v_angle` (default 100°) trades centering stiffness for snap-in effort; the console prints the snap interference. (The earlier round seat with clearance was dropped: the rod touched it on a single line and the plate could rock around it.)
 - **Thread clearances**: `thread_clearance` (diametral, 0.2) plus `thread_z_clearance` (axial, 0.25), both split between plate and ring: about 0.48 mm of axial play while keeping the full radial engagement. Printed flat, the 60° thread flanks are only 30° from the bed, so layer steps and sag land on them: radial clearance alone opens the flanks by half its value and loosens the thread. The ring has 45° chamfers on both ends (`ring_chamfer`) against the elephant foot.
@@ -45,7 +45,7 @@ An OpenSCAD lens mount plate for a rod-based optical cage system. Each plate hol
 
 Ø42.4 bore with 3 notches, a groove under a 45° ledge and a detent pocket at the end of a 45° clockwise turn ([`lib/bayonet.scad`](../../lib/bayonet.scad), interface `BQ42` in `lib/standards.scad`, the same values as the [bayonet test coupon](../test_coupons/README.md)). The seat face is the front recess floor (or the front face); the adapter flange stays 1.8 mm above it on a printed TPU spring ring ([`parts/quick_mount`](../quick_mount/README.md), `part = spring`). `bq_detent` sets the pocket depth (0.5 by default, the tested value). No screw or nut.
 
-**Both faces:** a plate without bellows recesses (the 60 and 70 mm default) has the receptor on both faces, so the same adapter goes in from either side, or one from each side at once. Each adapter needs its own TPU spring ring. It turns clockwise seen from the face it goes in. Not printed yet.
+**Both faces:** a plate without bellows recesses (the 50, 60 and 70 mm default) has the receptor on both faces, so the same adapter goes in from either side, or one from each side at once. Each adapter needs its own TPU spring ring. It turns clockwise seen from the face it goes in. Not printed yet.
 
 ![60 mm bayonet plate cut in half with an L39 adapter locked on each face](../../docs/bayonet_both_faces.png)
 
@@ -53,7 +53,7 @@ An OpenSCAD lens mount plate for a rod-based optical cage system. Each plate hol
 - It needs `plate_t` ≥ 9.6 (twice the 4.8 groove depth with `bq_detent` 0.5). In a thinner plate, or with a recess on either face, only the front has the receptor; the console says which.
 - With two adapters locked in a 10 mm plate there are **2.2 mm between their spigots**: a lens that sticks out behind its adapter by more than that can touch the other one.
 
-Fits the 70 and 100 mm plates with or without recesses, and the 60 mm plate only without them (the default). With recesses on the 60 mm plate the groove (Ø46.2) needs Ø4 magnets and the spring ring (Ø47.9) does not fit on the 47 mm recess floor: keep `recess_front = false` there. The 50 mm plate is too small for the groove.
+Fits the 70 and 100 mm plates with or without recesses, and the 60 mm plate only without them (the default). With recesses on the 60 mm plate the groove (Ø46.2) needs Ø4 magnets and the spring ring (Ø47.9) does not fit on the 47 mm recess floor: keep `recess_front = false` there. The 50 mm plate takes it **only with `rod_mount = through`** and without recesses (not printed yet): the closed seats leave 9.1 mm between the groove and the rod holes, while the screw holes of the compliant clamps come within 1.1 mm of the groove (0.8 with `mixed`) (OpenSCAD stops and says so).
 
 ## Usage
 
@@ -61,6 +61,7 @@ Fits the 70 and 100 mm plates with or without recesses, and the 60 mm plate only
 2. In the Customizer, pick a preset from the drop-down at the top:
    - `50 mm - lens + retaining ring`: M30 thread for a 1 in lens
    - `50 mm - QM42L receptor` (long spigot, plate without recess)
+   - `50 mm - BQ42 bayonet, through rods`: closed rod seats, the only ones that leave room for the bayonet at this size
    - `60 mm - BQ42 bayonet`
    - `70 mm - BQ42 bayonet`, and `70 mm - BQ42 bayonet, wide hinge notch` (`notch_w` 2.6 instead of 2)
    - `100 mm - QM42 receptor`: recess on both faces

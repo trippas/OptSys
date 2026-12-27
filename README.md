@@ -214,7 +214,7 @@ Defined once in [`lib/standards.scad`](lib/standards.scad) and used by every par
 |---|---|---|---|---|
 | `16mm` | 16 mm | Ø4 | SM05 (0.535"-40) | 25 mm |
 | `30mm` | 30 mm | Ø6 | SM1 (1.035"-40) | 41 mm |
-| `50mm` (OptSys) | 50 mm | Ø6 | QM42L quick mount | 63 mm |
+| `50mm` (OptSys) | 50 mm | Ø6 | QM42L quick mount (BQ42 with closed rod seats) | 63 mm |
 | `60mm` | 60 mm | Ø6 | SM2 (2.035"-40) | 71.1 mm |
 | `70mm` (OptSys) | 70 mm | Ø6 | QM42 / BQ42 quick mounts | 83 mm |
 | `100mm` (OptSys) | 85 mm | Ø8 | M64×1.5 | 100 mm |
