@@ -9,6 +9,7 @@
 #   docs/lens_cage_plate_section.png        section with a biconvex lens
 #   docs/qm_adapters.png                    QM / BQ receptor and adapters
 #   docs/optics_organizer.png               Gridfinity bins for posts, rods, holders, screws
+#   docs/optics_organizer_plates.png        Gridfinity bin with 30 mm cage plates
 #   docs/iris_cage_plate_exploded.png       30 mm iris plate, exploded
 #   docs/slit_cage_plate_exploded.png       30 mm slit plate open, its cover beside it
 #   docs/screen_holder.png                  screen holder with a card on a post
@@ -81,6 +82,13 @@ osc -o "$build/org_rods.stl"    -D 'part="bin"' -D 'content="rods"' -D 'grid_x=1
 osc -o "$build/org_holders.stl" -D 'part="bin"' -D 'content="holders"' $org
 osc -o "$build/org_screws.stl"  -D 'part="bin"' -D 'content="screws"' -D 'grid_x=1' -D 'cells_x=1' -D 'cells_y=3' $org
 osc -o docs/optics_organizer.png ${img% --autocenter --viewall} --camera=0,0,55,62,0,24,640 -D "dir=\"$build\"" docs/scenes/optics_organizer.scad
+osc --export-format binstl -o "$build/org_plates.stl" -D 'part="bin"' -D 'content="plates"' -D 'grid_x=3' $org
+pl_part() { osc --export-format binstl -o "$build/pl_$1.stl" -D 'part="assembly"' -D show_dims=false -D chamfer_steps=2 "${@:3}" "parts/cage_plates/$2.scad"; }
+pl_part lens lens_cage_plate_small -D show_rods=false -D thread_zres=4 &
+pl_part iris iris_cage_plate -D show_rods=false -D thread_zres=4 &
+pl_part slit slit_cage_plate &
+wait
+osc -o docs/optics_organizer_plates.png --imgsize=1600,1000 --colorscheme=Tomorrow --camera=0,0,22,60,0,28,330 -D "dir=\"$build\"" docs/scenes/plate_organizer.scad
 # --- iris cage plate (the scene uses the part's modules directly) ----------------------
 osc -o docs/iris_cage_plate_exploded.png --imgsize=1600,1100 --colorscheme=Tomorrow --camera=0,0,28,58,0,205,215 docs/scenes/iris_exploded.scad
 # --- slit cage plate (the scene uses the part's modules directly) ----------------------

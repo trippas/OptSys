@@ -161,7 +161,7 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
     <td colspan="2" valign="top">
       <a href="parts/storage/README.md"><img src="docs/optics_organizer.png" alt="Optics organizer: Gridfinity bins for posts, rods, post holders and screws" width="100%"></a><br>
       <b><a href="parts/storage/README.md">Optics organizer</a></b><br>
-      Gridfinity bins that keep posts, rods and post holders standing in blind holes, and screws in compartments with a scoop; the size of the bin sets how many fit.
+      Gridfinity bins that keep posts, rods and post holders standing in blind holes, cage plates in slots, and screws in compartments with a scoop; the size of the bin sets how many fit.
     </td>
   </tr>
 </table>
@@ -202,7 +202,7 @@ All images are rendered from the `.scad` files in this repository.
 | V clamp | Not printed yet | [`parts/accessories`](parts/accessories/README.md) | post (M4), cylinders Ø10 … Ø20 (any range about 1 : 2) | Holds a laser pointer, diode module or tube on a post (Thorlabs VC1 style): base with a 100° V and a clamp bar with an inverted V, two cap screws into captive nuts in the base; one print covers a range of diameters; captive M4 post nut at the bottom |
 | Thumbscrew | Works (several, 2026-12-15) | [`parts/thumbscrews`](parts/thumbscrews/README.md) | M2 … M6 | Knurled knob on a stock screw or a thumb nut: socket head cap screw (head flush in the outer face, held and turned by a nut that clamps the web), hex head screw or nut only; straight, diamond, round groove, lobed or plain knurl; bridging layers over the head pocket printed on the bed |
 | Rail carriage | Not printed yet (the owner's original design, in PETG-CF, works) | [`parts/rails`](parts/rails/README.md) | 2020 V-slot | Rack-and-pinion carriage on PTFE tubes, XY (stackable) and Z versions, with pinion, knob and rack |
-| Optics organizer | Works (2026-12-15) | [`parts/storage`](parts/storage/README.md) | Gridfinity (42 mm grid) | Desk bins for Ø10 posts, Ø6 rods and Ø25 post holders standing in blind holes (posts with a relief for a stud left in), or screws in compartments with a front scoop; the bin size sets the quantity; optional magnet holes; no stacking lip |
+| Optics organizer | Works (2026-12-15); `plates` not printed yet | [`parts/storage`](parts/storage/README.md) | Gridfinity (42 mm grid) | Desk bins for Ø10 posts, Ø6 rods and Ø25 post holders standing in blind holes (posts with a relief for a stud left in), cage plates standing in slots (10 thick by default, any standard, 12 of 30 mm in 3 × 2 units), or screws in compartments with a front scoop; the bin size sets the quantity; optional magnet holes; no stacking lip |
 | Test coupons | Used for the values in `CLAUDE.md` | [`parts/test_coupons`](parts/test_coupons/README.md) | Ø6 / Ø8 rods, lens threads, QM42 | Rod seat test (V seats vs round seat vs tight holes), rod hole test (`rod_play` of the plates' closed V seats), internal thread test rings (L39 enlarger, RMS, M25 objectives), bayonet quick-mount test (receptors, adapter, TPU spring rings) and iris leaf and pin test (pin clearances, leaf thickness) |
 
 ## Interface standards
