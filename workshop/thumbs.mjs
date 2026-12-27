@@ -455,7 +455,8 @@ if (!only) {
 
 // ---- the examples have no problems and light reaches a screen
 if (!only)
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < (await page.evaluate('APP.EX.length')) - 1; i++) {
+    // the last one is the empty bench
     const r = await page.evaluate(async i => {
       APP.opts.rays = true;
       APP.sel(null);
@@ -475,6 +476,48 @@ if (!only)
     if (r.said.length || !r.lit) fail(`example "${r.n}"`, r.said.join('; ') || 'no light on its screens');
     else console.log('ok   ', `example "${r.n}"`);
   }
+// ---- the spectrometer: where each colour lands, how wide the slit is there, and no light but through the slit
+if (!only) {
+  const bad = await page.evaluate(async () => {
+    const A = APP,
+      out = [],
+      near = (n, x, y, e) => Math.abs(x - y) <= e || out.push(`${n}: ${x}, not ${y}`),
+      of = t => A.S().items.find(i => i.t === t),
+      rays = A.S().rays;
+    A.EX.find(e => e[0] === 'Spectrometer')[1]();
+    await settle();
+    const src = of('src'),
+      slit = of('slit'),
+      det = of('det'),
+      at = (wl, p) => {
+        Object.assign(src.p, { wl, aim: false }, p);
+        A.update();
+        return A.spot(det);
+      };
+    A.S().rays = { ...rays, n: 91, pat: 'fanh' };
+    const [b, g, r] = [400, 550, 700].map(wl => at(wl)?.x);
+    near('550 nm', g, 0, 0.01);
+    near('400 to 700 nm', Math.abs(r - b), 14.7, 0.05);
+    // the cone of the source is a little narrower than the slit: 0.049 of 0.05
+    const x = at(550).h.map(q => q[0]);
+    near('image of the slit', Math.max(...x) - Math.min(...x), (0.049 * 80 * 0.877) / 105, 0.002);
+    slit.p.w = 0;
+    for (const aim of [false, true]) if (at(550, { aim })) out.push(`light through a closed slit, ${aim ? '' : 'not '}filling the lens`);
+    // gratings and screens saved before they had a size and a format
+    const s = JSON.parse(A.snap());
+    for (const i of s.items) {
+      delete i.p.a;
+      delete i.p.fmt;
+    }
+    A.restore(JSON.stringify(s));
+    near('older grating', of('grating').p.a, 25, 0);
+    if (of('det').p.fmt !== 'sq') out.push('an older screen is not square');
+    A.S().rays = rays;
+    return out;
+  });
+  for (const b of bad) fail('spectrometer,', b);
+  if (!bad.length) console.log('ok    spectrometer');
+}
 // ---- a screen left in view follows what is done to other parts
 if (!only) {
   const bad = await page.evaluate(() => {

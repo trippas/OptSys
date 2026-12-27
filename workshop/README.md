@@ -95,7 +95,7 @@ node ../workshop/build.mjs iris       # only some exports
 node ../workshop/thumbs.mjs iris      # test some parts and redraw their images
 ```
 
-The first full build takes some minutes; afterwards only what changed is exported again. `thumbs.mjs` places every variant, checks that it is saved and loaded the same, that no nut has plastic inside, that every part with a post nut sits on a post, that groups move as one, that the view without perspective keeps distances, and that the examples have light and no problems. GitHub Actions does all of it on every pull request that touches a part, and publishes it with the viewer.
+The first full build takes some minutes; afterwards only what changed is exported again. `thumbs.mjs` places every variant, checks that it is saved and loaded the same, that no nut has plastic inside, that every part with a post nut sits on a post, that groups move as one, that the view without perspective keeps distances, that the examples have light and no problems, and where the colours of the spectrometer land. GitHub Actions does all of it on every pull request that touches a part, and publishes it with the viewer.
 
 | File | What it does |
 |---|---|
@@ -135,7 +135,26 @@ The numbers count light, not rays: each ray weighs what it stands for. In a fan 
 
 The light of all the rays adds up (`paint` in `src/scene.js`, `mixCol` for the dots of a spot): where the colours of a white source go together they look white, and where a lens, a grating or the X prism separates them each shows its own.
 
-The **X prism (3LCD)** has two crossed dichroic coatings: with white light coming in, green goes on, and red (from 595 nm) and blue (up to 505 nm) go out one to each side; the other way round it joins three sources in one beam. The **diffraction grating**, of transmission or reflection, sends order *m* to sin *a* = sin *i* + *m* λ *G*; its lines are vertical, so the colours open to the sides. How the light is shared among the orders is nominal: a real one depends on its profile. The transmission one also goes in a lens seat.
+The **X prism (3LCD)** has two crossed dichroic coatings: with white light coming in, green goes on, and red (from 595 nm) and blue (up to 505 nm) go out one to each side; the other way round it joins three sources in one beam. The **diffraction grating**, of transmission or reflection, sends order *m* to sin *a* = sin *i* + *m* λ *G*; its lines are vertical, so the colours open to the sides. How the light is shared among the orders is nominal: a real one depends on its profile. The transmission one also goes in a lens seat, as large as the lens; elsewhere its side is set in the panel (25 mm by default).
+
+The **virtual screen** is a square, or the size of an APS-C sensor (23.5 × 15.6).
+
+## The spectrometer
+
+![The spectrometer of the examples](../docs/workshop_spectrometer.png)
+
+One of the examples (*Setups*), drawn with only the rays that reach the sensor: slit of 0.05, EL-Nikkor 105 mm at f/8 as collimator, reflection grating of 600/mm and 17 × 17, EL-Nikkor 80 mm and an APS-C sensor. The arms are 40.24° apart, along (5, 2) and (3, −1) of the holes, so each has two posts on holes; 550 nm comes in at 30.24° and leaves at 10.00° on the other side of the normal, to the middle of the sensor. Traced:
+
+| | |
+|---|---|
+| 400, 550, 700 nm | −7.41, 0, +7.29 mm: 20.5 nm per mm; the sensor sees up to 791 nm |
+| Image of the slit | 0.033 mm = 0.68 nm. Geometry only: no diffraction, no aberrations of the lenses, no focusing error |
+| Light that passes the 80 mm lens | at f/8, 98 % at 550 nm and 48 % at 400 and 700; at f/11, 100 % and 54 %. All of it falls on the grating |
+| Other orders | order 0 does not reach the sensor. Order 2 does below 395 nm, where order 1 has twice its wavelength (390 nm on 780) |
+
+Those are for the middle of the slit: from a point 3 mm above or below it, 56 % passes at 550 nm.
+
+The source is a point 0.4 behind the slit, as a lamp focused there: its cone covers the slit and the lens. Move it past the slit and its light no longer goes through it. *Fill the first lens* does not go around the slit.
 
 `src/rays.js` has the patterns (`beam`), the points of the object (`FIELD`) and the analysis (`spot`, `blur`, `airy`, `imaging`). `thumbs.mjs` checks them against a lens with known numbers.
 
