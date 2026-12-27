@@ -21,7 +21,7 @@ Holds two rods or posts at 90° to each other, their axes crossed without touchi
 - Half lap: the whole section, 8 long, M3 screws 8.5 apart, 0.2 of gap at both ends so only the lap faces touch. Heads flush in half B, nuts in hexagonal pockets of half A (a corner up).
 - The lap screws are in the same place for every section, so halves of different sections still join, with a step.
 - Clamp screw: 1 mm between its hole and the bore, head flush, nut in a V slot (`captive_nut_slot_v`) open on the top face as printed, 0.7 from the bore.
-- Default: 42.2 long, axes 20.20 apart, section 19 x 19; clamp screws M3 x 12, lap screws M3 x 14.
+- Default: 42.3 long, axes 20.25 apart, section 19 x 19; clamp screws M3 x 12, lap screws M3 x 14.
 - Thin walls accepted for the small size, none of them carries the screw load: lap head pockets 0.8 from the lap end and 1.25 from the sides (at 17 x 17), lap nut pockets 1.0, clamp head pockets 1.2 from the end face.
 
 ## Jaw stiffness (3D finite elements, 2026-12-22)
@@ -57,7 +57,7 @@ Holds two rods or posts at 90° to each other, their axes crossed without touchi
 
 - That the jaws close on the rod, evenly along it in half B, and hold it with an M3 tightened by hand with a short key; tighten gradually, the Ø10 and Ø12.7 jaws are the most loaded.
 - That the lap does not slip or turn under load.
-- `rod_play()` 0.2 on the Ø10 post (0.15 until 2026-12-26; chosen on Ø6 rods).
+- `rod_play()` 0.25 on the Ø10 post (0.15 until 2026-12-26, 0.2 until 2026-12-27, when `jaw_t` went from 4.4 to 4.3 to keep the section at 19; chosen on Ø6 rods).
 
 ## Superseded: one-piece block (2026-12-18)
 

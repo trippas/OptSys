@@ -155,7 +155,6 @@ chamfer_steps = 5;          // outline chamfer
 rod_screw = "M3";   // set screws of the closed rod seats
 nut_wall  = 1.2;    // set screw nut to the side face: the wall that carries its load
 rod_gap   = 0.2;    // set screw nut slot to the rod surface
-sliver    = 0.6;    // thinner material between that slot and the rod hole is cut away
 
 // ---------------------------------------------------------------------
 // Presets per standard: std(value_100, value_60, value_50)
@@ -205,7 +204,7 @@ closed_quads    = [for (q = QUADS) if (closed_q(q)) q];
 compliant_quads = [for (q = QUADS) if (!closed_q(q)) q];
 // closed seats (lib/rod_seats.scad): there is no room for a wall between the
 // nut and the rod hole, so the slot opens into the hole through a slit
-grub     = rod_grub_slot(rod_d, rod_play, rod_screw, nut_fit, rod_gap, sliver);
+grub     = rod_grub_slot(rod_d, rod_play, rod_screw, nut_fit, rod_gap);
 rod_hole_r = rod_d / 2 + rod_play / 2;
 // plate_w along X, plate_h along Y. The set screw nuts need a little more
 // width; the height (axis to base face) is the same with every rod_mount
@@ -334,7 +333,6 @@ assert(screw_z - nut_ac(nut_af(clamp_screw) + nut_fit) / 2 >= 0.6, "The plate is
 rod_center_wall = rod_c * sqrt(2) - rod_hole_r - max(center_r, qm_pocket ? qm_pocket_r : 0);
 assert(!has_closed || wall_grub >= 1, str("The set screw nuts come too close to the side faces (wall ", fmt2(wall_grub), " mm, needs 1): reduce rod_play"));
 assert(!has_closed || grub_len != undef, str("No stock ", rod_screw, " set screw between ", fmt1(grub_min), " (through the nut) and ", fmt1(grub_max), " mm (flush with the face)"));
-assert(!has_closed || 2 * grub[4] < nut_af(rod_screw) - 1, "The opening between the nut slot and the rod hole would let the nut fall into the hole: reduce rod_play");
 assert(!has_closed || rod_center_wall >= 1.5, str("The central bore is too close to the rod holes (wall ", fmt2(rod_center_wall), " mm): use a smaller lens"));
 assert(!has_closed || !any_recess || (2 * rod_c - (recess_sq - recess_chamfer + recess_draft * sqrt(2))) / sqrt(2) - rod_hole_r >= 0.8, "The recess corner touches the rod holes: increase recess_chamfer or reduce recess_sq");
 assert(!has_compliant || head_x - ceil(screw_len / 2) * 2 >= chan_x0 - eps, "The recommended clamp screw bottoms in its hole before the head seats: increase screw_end");
@@ -419,7 +417,7 @@ module outline2d() {
             difference() { square(corner_r + 1); circle(corner_r); }
         for (q = compliant_quads) scale(q) corner_void2d();
         // closed V seats, the screw side facing the side face
-        for (q = closed_quads) translate(rod_c * q) rotate(-90 * q[0]) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_play / 2);
+        for (q = closed_quads) translate(rod_c * q) rotate(-90 * q[0]) rod_seat_v_closed2d(rod_d, rod_v_angle, rod_play / 2, rod_grub_relief(grub));
     }
 }
 

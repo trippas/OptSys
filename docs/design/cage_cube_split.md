@@ -6,7 +6,7 @@ Status: **current joint: butt joints, third pass (agreed with the owner and impl
 
 **Print result (owner, 2026-12-18): the last version (`rod_play` 0.15, `rod_nut_clearance` 0.1, L 56) works.**
 
-Changed since, not reprinted (2026-12-26): `rod_play()` 0.15 → 0.2 for every part, after the slit cage plate. L stays 56; rod bores 1.24 from the diagonal gap (1.26).
+Changed since, not reprinted (2026-12-27): `rod_play()` 0.15 → 0.25 for every part, after the slit cage plate. L stays 56; rod bores 1.23 from the diagonal gap (1.26).
 
 **Print result (owner, 2026-12-16), butt joints: the cube works very well. Two fits to improve: the rods go in too tight, and the M3 captive nuts a little loose.** Changed: `rod_play` 0.1 → 0.15, `rod_nut_clearance` 0.2 → 0.1 (every M3 nut slot of the cube), `rod_wall` 1.8 → 1.85 (L 55.8 → 56); see "Fits after the first print" at the end. Not reprinted yet.
 

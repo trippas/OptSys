@@ -4,7 +4,7 @@
 
 ![30 mm slit plate on ghost rods, slit open 1 mm behind the window of the cover, knob on the top edge](../../docs/slit_cage_plate.png)
 
-A 30 mm cage plate with a **vertical slit, 10 mm high, that opens symmetrically from 0 to 1 mm** with one knob: 0.2 mm per turn. The jaws hang from printed flexures, so there is nothing to slide or to wear. Printed once (2026-12-26): the rods went in too tight, so `rod_play()` is now 0.2. The flexures are not tested yet: **print the plate alone first**, it is its own [coupon](#coupon-first). Design note: [`docs/design/slit_cage_plate.md`](../../docs/design/slit_cage_plate.md).
+A 30 mm cage plate with a **vertical slit, 10 mm high, that opens symmetrically from 0 to 1 mm** with one knob: 0.2 mm per turn. The jaws hang from printed flexures, so there is nothing to slide or to wear. Printed three times (2026-12-27): the rods go in well since the rod holes have 0.2 of relief on the screw side and a 0.2 chamfer at both faces; `rod_play()` is now 0.25, a touch looser (not printed yet). The flexures are not tested yet: **print the plate alone first**, it is its own [coupon](#coupon-first). Design note: [`docs/design/slit_cage_plate.md`](../../docs/design/slit_cage_plate.md).
 
 ![The plate fully open, its cover beside it: bent flexure blades, wedge between the two pins, steel blades](../../docs/slit_cage_plate_exploded.png)
 
@@ -74,10 +74,10 @@ Take the cover off only to set the zero.
 | Steel blades and magnets | `steel_w` 9, `steel_l` 15, `steel_t` 0.38, `steel_angle` 60, `magnet_d` 4, `magnet_t` 2 |
 | Knob | `knob_d` 12, `knob_h` 8.5 |
 | Post mount | `post_h` 22, `post_hole_d` (nut 3.5 from the base face, `lib/post_mount.scad`) |
-| Rods | `rod_v_angle` 100 (play: `rod_play()` 0.2) |
+| Rods | `rod_v_angle` 100 (play: `rod_play()` 0.25) |
 | Plate | `corner_r`, `edge_chamfer` |
 
-The asserts check the strain (≤ 0.7 %), the slots left beside the blades at full opening, the walls to the rod bores (1.50), the jaw beside the pins (1.29 with Ø3), the wedge around its nut and spring, the spring, the screw lengths, and that the steel blades cover the slit.
+The asserts check the strain (≤ 0.7 %), the slots left beside the blades at full opening, the walls to the rod bores (1.47), the jaw beside the pins (1.29 with Ø3), the wedge around its nut and spring, the spring, the screw lengths, and that the steel blades cover the slit.
 
 Checked in CAD, at 0 and at 1 mm: no part or screw runs into another, the wedge touches both pins, and along the axis light passes only through the slit (nothing at 0, 1 × 10 at 1).
 
