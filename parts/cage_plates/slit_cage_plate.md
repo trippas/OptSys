@@ -1,6 +1,6 @@
 # Adjustable slit cage plate (30 mm)
 
-*Part of [OptSys](../../README.md). Same series as the [small lens plates](lens_cage_plate_small.md), the [XY plate](xy_cage_plate.md) and the [iris plate](iris_cage_plate.md).*
+*Part of [OptSys](../../README.md). Same series as the [small lens plates](lens_cage_plate_small.md), the [XY plate](xy_cage_plate.md) and the [iris plate](iris_cage_plate.md). For the 50 and 60 mm cages: [large slit plate](slit_cage_plate_large.md).*
 
 ![30 mm slit plate on ghost rods, slit open 1 mm behind the window of the cover, knob on the top edge](../../docs/slit_cage_plate.png)
 

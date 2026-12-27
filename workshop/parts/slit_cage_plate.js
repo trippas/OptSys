@@ -5,7 +5,7 @@ part('slit', {
   fam: 'plates',
   ord: 5.5,
   kw: 'slit rendija flexure flexura',
-  std: '30mm',
+  v: { std: stdOpts(['30mm', '50mm', '60mm']) },
   cat: {
     slit_30mm: {
       scad: 'parts/cage_plates/slit_cage_plate.scad',
@@ -14,16 +14,28 @@ part('slit', {
       grp: { steel_left: 'left', steel_right: 'right' },
       mat: { plate: 'body', wedge: 'second', cover: 'third', steel_left: 'steel', steel_right: 'steel' },
     },
+    ...each(['50mm', '60mm'], s => [
+      'slit_' + s,
+      {
+        scad: 'parts/cage_plates/slit_cage_plate_large.scad',
+        defs: { standard: s },
+        zc: 'T/2',
+        info: { z: 'z_steel - T/2', h: 'slit_h', base_y: '-post_h' },
+        grp: { steel_left: 'left', steel_right: 'right' },
+        mat: { plate: 'body', wedge: 'second', cover: 'third', steel_left: 'steel', steel_right: 'steel' },
+      },
+    ]),
   },
   P: [{ k: 'w', n: L('Opening', 'Apertura'), u: 'mm', r: [0, 1, 0.01] }, PF.post],
-  d: { w: 0.5, post: false },
-  at: () => ['cage:30mm', 'ptop'],
-  parts: () => ['slit_30mm'],
-  post: it => plateBase(it, 'slit_30mm'),
+  d: { std: '30mm', w: 0.5, post: false },
+  at: it => ['cage:' + it.p.std, 'ptop'],
+  parts: it => ['slit_' + it.p.std],
+  post: it => plateBase(it, 'slit_' + it.p.std),
   pose: (it, g) => [g === 'left' ? T(-it.p.w / 2, 0, 0) : g === 'right' ? T(it.p.w / 2, 0, 0) : new M4()],
   opt: it => {
-    const I = info('slit_30mm');
+    const I = info('slit_' + it.p.std),
+      R = it.p.std === '30mm' ? 16 : 26; // the cover
     // hw 0 would mean a round stop, without a slit
-    return [{ kind: 'stop', z: I.z, r: 16, hw: Math.max(it.p.w / 2, 1e-6), hh: I.h / 2, R: 16 }];
+    return [{ kind: 'stop', z: I.z, r: R, hw: Math.max(it.p.w / 2, 1e-6), hh: I.h / 2, R }];
   },
 });
