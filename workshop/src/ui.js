@@ -912,7 +912,7 @@ function inspBuild(first) {
     ctl.target.copy(c);
     const a = Math.min(1, eye.aspect * 0.9);
     cam.position.copy(c).add(
-      v3(0.75, 0.55, 1)
+      v3(...(TYPES[insp.it.t].look || [0.75, 0.55, 1]))
         .normalize()
         .multiplyScalar((R / Math.sin((eye.fov * D2R) / 2) / a) * 1.02),
     );

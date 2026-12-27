@@ -352,7 +352,7 @@ if (list.some(v => v[0] === 'plateb')) {
   if (!bad.length) console.log('ok    bayonet plates');
 }
 
-// ---- threaded adapters: the flange of the lens rests on their top face (a camera, on the shoulder under its thread)
+// ---- threaded adapters: the flange of the lens rests on their top face (a camera or a T2 ring, on the shoulder under its thread)
 if (list.some(v => v[0] === 'qma')) {
   const bad = await page.evaluate(() =>
     APP.variants()
@@ -360,7 +360,7 @@ if (list.some(v => v[0] === 'qma')) {
       .flatMap(([, p]) => {
         const s = APP.TYPES.qma.sk({ t: 'qma', p })[0],
           z = s?.m.elements[14],
-          top = APP.CAT()[p.v].box[1][2] - (s?.kind === 'cmount' ? 4 : 0);
+          top = APP.CAT()[p.v].box[1][2] - ({ cmount: 4, t2: 5 }[s?.kind] || 0);
         return s && Math.abs(z - top) > 0.02 ? [`${p.v}: its thread is at ${z}, not ${top}`] : [];
       }),
   );
@@ -543,7 +543,7 @@ if (!only) {
       said = () => (el('#pin').hidden ? 'closed' : el('#pinT').textContent),
       must = (n, ok) => ok || out.push(`${n}: ${said()}`);
     A.opts.rays = true;
-    for (const t of ['det', 'screenh', 'cam']) {
+    for (const t of ['det', 'screenh', 'cam', 'a6600']) {
       A.S().items = [
         A.mk('src', { mode: 'pt', aim: true }, { x: 0, y: 120, z: -150, _had: 1 }),
         A.mk('nikold', { m: '80' }, { x: 0, y: 120, z: 0, _had: 1 }),
@@ -570,6 +570,53 @@ if (!only) {
   });
   for (const b of bad) fail('screen in view,', b);
   if (!bad.length) console.log('ok    screen in view');
+}
+// ---- the Sony a6600: its sensor in place on a T2 ring, light only through the mount, and the rods stop before it
+if (list.some(v => v[0] === 'a6600')) {
+  const bad = await page.evaluate(async () => {
+    const A = APP,
+      out = [],
+      set = l => {
+        A.S().items = l;
+        A.restore(A.snap());
+        A.sel(null);
+      };
+    A.opts.rays = true;
+    set([]);
+    const c = A.autoAdd('cage', { std: '60mm', L: 100 });
+    A.sel(c);
+    const p = A.autoAdd('plateq', { std: '60mm' });
+    A.sel(p);
+    const q = A.autoAdd('qma', { v: 'qma_t2' });
+    A.sel(q);
+    const it = A.autoAdd('a6600', {});
+    await settle();
+    if (it?.par !== q.id) out.push('it does not go on the T2 adapter');
+    else {
+      const d = A.world(q).clone().invert().multiply(A.world(it)).elements[14] - (A.CAT().qma_t2.box[1][2] - 5);
+      if (Math.abs(d - 55) > 0.02) out.push(`its sensor is ${d} from the shoulder, not 55`);
+      const hit = s => {
+        p.s = s;
+        A.update();
+        return A.check().some(k => k.ids.includes(it.id) && k.ids.includes(c.id));
+      };
+      if (!hit(20)) out.push('rods that go into it are not seen');
+      if (hit(92)) out.push('it collides with rods that end before it');
+    }
+    for (const [n, z, r, lit] of [
+      ['front', -200, 0, true],
+      ['back', 200, 180, false],
+    ]) {
+      set([A.mk('src', { mode: 'col', bd: 6 }, { x: 0, y: 120, z, r, _had: 1 }), A.mk('a6600', {}, { x: 0, y: 120, z: 0, _had: 1 })]);
+      await settle();
+      A.update();
+      if (!!A.spot(A.S().items[1]) !== lit) out.push(`light from the ${n}: ${lit ? 'none' : 'some'} on the sensor`);
+    }
+    A.opts.rays = false;
+    return out;
+  });
+  for (const b of bad) fail('a6600,', b);
+  if (!bad.length) console.log('ok    a6600');
 }
 // ---- several parts chosen or grouped move and turn as one
 if (!only) {

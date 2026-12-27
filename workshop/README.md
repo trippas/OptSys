@@ -60,13 +60,14 @@ part('pm', {
 | `post` | point where a post enters, or null. Its set screw shows only with a post. A cage plate uses `plateBase`, with `PF.post` in `P` and `ptop` in `at`: it goes alone on a post, or on a cage with a post of its own (*With post*) |
 | `low` | on a post, it starts at the bottom, on the post holder |
 | `parts`, `pose` | exports it shows, and the places of each group (`grp`) |
-| `extra` | glass, mirrors and bought items drawn here: `{ geo, mat, m, name, tint, tex }`. `tex` is an engraving painted on a canvas: `{ k, w, h, draw }` |
+| `extra` | glass, mirrors and bought items drawn here: `{ geo, mat, m, name, tint, tex, solid, hw, out }`. `tex` is an engraving painted on a canvas: `{ k, w, h, draw }`. `solid` stops light and is checked for collisions, `hw` counts as hardware, `out` is its way out when exploded |
 | `opt` | what it does to light: `src`, `thin`, `thick`, `mirror`, `split` (with `band: [from, to]` in nm, a dichroic coating that reflects only those), `grating`, `filter`, `stop`, `screen`. A `thin` lens with `pp` has its principal planes and pupils in their real places (`parts/enlarger.js`) |
+| `look` | from where it is seen on its own and in the gallery, `[x, y, z]`; by default from the front, +Z |
 | `swap` | in a lens seat that is taken, it replaces what is there |
 | `spec` | `lensSpec` of a thick lens the part carries, to warn when its curve does not exist |
 | `bom` | bars and posts it adds to the bill of materials: `[[name, count]]` |
 
-Kinds of socket: `cage:<std>`, `end:<std>`, `port:<std>`, `pair:<std>`, `opm`, `rail`, `cartop`, `pst` (on a post), `pcor` (corner nut of the kinematic platform), `ptop` (top of a post), `m6`, `plat`, `hrod` (cross clamp, Ø6 rod; `hrod4`, `hrod8`... for the others), `cyl15`, `lens`, `rms`, `l39`, `m39`, `m25`, `cmount`, `qm42`, `qm42l`, `bq42`, `qm39`.
+Kinds of socket: `cage:<std>`, `end:<std>`, `port:<std>`, `pair:<std>`, `opm`, `rail`, `cartop`, `pst` (on a post), `pcor` (corner nut of the kinematic platform), `ptop` (top of a post), `m6`, `plat`, `hrod` (cross clamp, Ø6 rod; `hrod4`, `hrod8`... for the others), `cyl15`, `lens`, `rms`, `l39`, `m39`, `m25`, `t2`, `cmount`, `qm42`, `qm42l`, `bq42`, `qm39`.
 
 Each export of `cat`:
 
@@ -179,10 +180,25 @@ Latico drawers work in pairs with the curves facing each other (turn one 180°).
 
 The frame and the posts of the condensers are generic: a Ø165 lens does not fit in any OptSys plate.
 
+## Sony a6600
+
+`parts/a6600.js` is the body of the camera as a detector: its APS-C sensor sees the spot like a virtual screen, and light gets to it only through the mount. The origin is the sensor, so its height on the bench is the height of the axis. It goes
+
+- on the bench, on a Ø10 post in its tripod thread (a 1/4"-20 set screw), or on the top of a post;
+- on the *QM42 to T2 male* adapter, with a T2 ring for Sony E of 37 mm: the sensor is 55 mm from the shoulder of the thread. *With post* also holds it from below.
+
+| Number | From |
+|---|---|
+| 120 × 66.9 × 69.3, 59 from the grip to the back without the monitor, sensor 23.5 × 15.6 | [Sony's help guide](https://helpguide.sony.net/ilc/1940/v1/en/print.pdf) |
+| Flange focal distances: E 18, T2 55, so a ring of 37 | [Bresser's T2 ring](https://www.astroshop.eu/system-camera/bresser-camera-adaptor-t2-ring-for-sony-e/p,93458) |
+| Axis 30.5 over the base and 41.5 from the side of the connectors; tripod thread under the axis, 4.5 behind the sensor | **measured on [photos](https://www.photographyblog.com/reviews/sony_a6600_review)**, to 1 mm or so |
+
+A lens on its own E mount is not in the workshop, nor is the turn of the camera where the thread of the ring stops.
+
 ## Limits
 
 - Rays only: the Airy disc is a circle to compare with, diffraction is not traced. The enlarger lenses have no aberrations and no dispersion; plain lenses and condensers do, as BK7.
-- Collisions are not checked against bought items (lenses, condensers).
+- Collisions are not checked against bought items (lenses, condensers), except the Sony a6600.
 - The meshes have fixed parameters: another value needs another variant in `cat`.
 - Posts Ø10, post holders, objectives, the frame of the condensers, the plain enlarger lens, camera, laser, eyepiece, LED and beamsplitter cube are generic, not OptSys parts.
 - The adjusters of the 90° mirror move the beam but not the drawn plate; the joint between a carriage and a crossed rail is drawn without screws.

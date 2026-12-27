@@ -590,8 +590,10 @@ function pieces(it) {
       tint: e.tint,
       glow: e.glow,
       tex: e.tex,
-      optic: 1,
-      out: v3(0, 0, it.t === 'mirror' || it.t === 'kmirror' ? 44 : 12),
+      optic: !e.hw,
+      hw: e.hw,
+      solid: e.solid,
+      out: e.out || v3(0, 0, it.t === 'mirror' || it.t === 'kmirror' ? 44 : 12),
     });
   for (const r of y.rods?.(it) || []) {
     const L = r.z1 - r.z0;
@@ -703,14 +705,14 @@ function build() {
       if (p.hw && !opts.hw) continue;
       const m = mul(W, p.m),
         mt = tintMat(p, st);
-      if (p.solid) solids.push({ geo: p.geo, m, it, rod: p.rod });
+      if (p.solid) solids.push({ geo: p.geo, m, it, rod: p.rod, optic: p.optic });
       if (p.hw || p.rod) emit(p.geo, mt, m, it, p);
       else {
         const e = new THREE.Mesh(p.geo, mt);
         e.matrixAutoUpdate = false;
         e.matrix.copy(m);
         e.userData.it = it;
-        e.castShadow = (!p.optic && !opts.xray) || p.mat === 'card';
+        e.castShadow = ((!p.optic || p.solid) && !opts.xray) || p.mat === 'card';
         e.receiveShadow = p.mat !== 'glass';
         if (p.mat === 'glass') e.renderOrder = 3;
         gItems.add(e);
