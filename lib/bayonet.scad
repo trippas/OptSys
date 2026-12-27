@@ -9,13 +9,15 @@
 //   - at the end of the turn the ledge has a shallow pocket (`detent`): the
 //     spring drops the lugs into it with a click and they cannot turn back
 //     until the adapter is pushed in (like a BNC connector);
-//   - the flange does not touch the seat: the lugs are the reference.
+//   - the flange does not touch the seat: the lugs are the reference. So its
+//     underside is a 45 deg cone, which prints spigot down without supports.
 //
 // The spring is a printed TPU ring with a conical lip (bayonet_spring), so
-// no O-ring is needed.
+// no O-ring is needed. Its base fits the cone of the flange.
 //
 // Coordinates: optical axis = Z. Receptor: seat face at z = seat_z.
-// Adapter: flange underside at z = 0, spigot toward -Z (as in quickmount.scad).
+// Adapter: flange underside at z = 0 at the spigot (its cone rises outward),
+// spigot toward -Z (as in quickmount.scad).
 // Angles: locked lug i is centered at i * 360 / n; it enters through the
 // notch at that angle + turn and turns clockwise (decreasing angle) to lock.
 
@@ -31,7 +33,7 @@
 //   ledge_t           ledge thickness at the bore, at the detent pocket
 //                     (thinnest point), below the entry chamfer
 //   entry_chamfer     45 deg chamfer of the bore on the seat face
-//   gap               flange underside to seat face, locked
+//   gap               flange underside (at the spigot) to seat face, locked
 //   radial_clearance  between the lug tips and the groove wall
 //   axial_clearance   extra push needed to turn freely under the ledge
 //   floor_clearance   between the lugs (pushed fully in) and the groove floor
@@ -102,6 +104,18 @@ module bayonet_lugs(s) {
                 polygon([[R - 0.5, -l], [R + ld, -l], [R + ld, -l + h - ld], [R, -l + h], [R - 0.5, -l + h]]);
 }
 
+// Radial width (= height) of the 45 deg cone under a flange of diameter d and
+// thickness t: up to the rim, at least 1 mm high.
+function bay_flange_cone(s, d, t) = min(d / 2 - bay_R(s), t - 1);
+
+// Adapter flange (z = 0 .. t), solid, its underside a 45 deg cone from the
+// spigot: a flat one sagged when printed spigot down (owner, 2026-12-27).
+module bayonet_flange(s, d, t, chamfer = 0.4) {
+    R = bay_R(s); F = d / 2; k = bay_flange_cone(s, d, t);
+    rotate_extrude(convexity = 4) polygon([
+        [0, 0], [R, 0], [R + k, k], if (R + k < F - 0.001) [F, k], [F, t - chamfer], [F - chamfer, t], [0, t]]);
+}
+
 // Groove cross-section (r, z) with the ledge back face `raise` above its
 // pocket level; z relative to the seat face.
 module _bay_groove2d(s, detent, raise) {
@@ -138,10 +152,10 @@ module bayonet_receptor_cut(s, seat_z, detent = 0.3, z_bottom = -1) {
 // Receptor on both faces of a plate: seats at z = z0 (back) and z = z1
 // (front), the same adapters on either side, or one on each. The back one is
 // turned by `turn`, so both grooves cover the same arcs: they share the end
-// stops and run into each other, with no floor between them. The flange
-// limits the push, and the roof of the lower groove (printed flat) is the
-// 45 deg ledge above it, not a bridge. z0 is the bed face: its notches get a
-// 45 deg relief (bed_relief, in 0.1 steps) against the elephant's foot.
+// stops and run into each other, with no floor between them. The spring ring
+// under the flange limits the push, and the roof of the lower groove
+// (printed flat) is the 45 deg ledge above it, not a bridge. z0 is the bed
+// face: its notches get a 45 deg relief (bed_relief, in 0.1 steps) against the elephant's foot.
 // Shortest seat to seat distance: each receptor keeps to its own groove
 // depth (with margin: two adapters pushed in to turn need about 0.5 less).
 function bayonet_double_min(s, detent) = 2 * bay_floor_depth(s, detent);
@@ -164,13 +178,17 @@ module bayonet_receptor_cut_double(s, z0, z1, detent = 0.3, bed_relief = 0.3) {
     }
 }
 
-// Printed spring ring (TPU): a base ring that sits on the spigot under the
-// flange and a 45 deg conical lip that rests on the seat face. Seat frame:
-// seat face at z = 0, flange underside at z = bayonet_spring_h(...).
+// Printed spring ring (TPU): a base ring that sits on the spigot, its top a
+// 45 deg cone that fits under the flange (bayonet_flange), and a 45 deg
+// conical lip that rests on the seat face. Seat frame: seat face at z = 0,
+// flange underside at z = bayonet_spring_h(...) at the spigot. Print it as it
+// is, lip down: 45 deg everywhere but the base inside the lip, a ledge
+// 0.13 wide with the tested 0.9 lip (0.7 with a 0.5 lip).
 //   t        lip thickness (perpendicular to the lip); sets the force
 //   preload  compression when locked (free height = gap + preload)
-//   base_h, base_w  base ring height and radial width
-//   fit      diametral interference of the base ring on the spigot
+//   base_h, base_w  base ring height (at the spigot) and radial width
+//   fit      diametral interference of the base ring on the spigot (the cone
+//            starts at the bore, so it meets the flange once stretched)
 //   marks    small notches on the base bore, to tell the variants apart
 function bayonet_spring_h(s, preload) = bay_gap(s) + preload;
 function bayonet_spring_od(s, preload, base_h = 0.8, base_w = 1.4, fit = 0.3) =
@@ -187,8 +205,8 @@ module bayonet_spring(s, t = 0.7, preload = 0.3, base_h = 0.8, base_w = 1.4, fit
     difference() {
         rotate_extrude(convexity = 4) polygon([
             [ri, H], [ri, H - base_h], [ro - th, H - base_h],
-            [ro - th + v, 0], [ro + v, 0], [ro, H - base_h], [ro, H]]);
+            [ro - th + v, 0], [ro + v, 0], [ro, H - base_h], [ro, H + base_w]]);
         if (marks > 0) for (k = [0:marks - 1]) rotate(k * 12)
-            translate([ri - 0.4, -0.5, H - base_h - 0.01]) cube([0.8, 1, base_h + 0.02]);
+            translate([ri - 0.4, -0.5, H - base_h - 0.01]) cube([0.8, 1, base_h + 0.5]);
     }
 }

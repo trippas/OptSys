@@ -308,15 +308,16 @@ if (list.some(v => v[0] === 'plateb')) {
         const M = home.clone().multiply(A.world(it)),
           side = i ? -1 : 1,
           face = i ? I.zc : I.info.seat - I.zc; // from the middle of the plate
-        // the flange: what is wider than the spigot, outside the seat face
+        // the flange: what is wider than the spigot (Ø42), outside the seat face; its underside is a 45 deg cone from it
         let gap = 1e9;
         for (const b of A.PARTS.bqa_l39) {
           const P = b.geo.attributes.position,
             m = M.clone().multiply(b.m);
           for (let j = 0; j < P.count; j++) {
             p.fromBufferAttribute(P, j).applyMatrix4(m);
-            const d = p.z * side - face;
-            if (d > 0.1 && Math.hypot(p.x, p.y) > 21.2) gap = Math.min(gap, d);
+            const d = p.z * side - face,
+              r = Math.hypot(p.x, p.y);
+            if (d > 0.1 && r > 21.2) gap = Math.min(gap, d - (r - 21));
           }
         }
         if (Math.abs(gap - 1.8) > 0.02) no(`flange on ${faces[i]} at ${gap}, not 1.8`);

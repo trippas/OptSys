@@ -404,7 +404,7 @@ else {
         if (qm_on) %half_section(section) translate([0, 0, qm_seat_z]) qm_spigot_flange(qm);
         if (bq_on) %half_section(section) translate([0, 0, qm_seat_z + bay_gap(BQ)]) {
             translate([0, 0, -bay_spigot_l(BQ)]) cylinder(r = bay_R(BQ), h = bay_spigot_l(BQ));
-            cylinder(d = bq_flange_d(bq), h = bq_flange_t(bq));
+            bayonet_flange(BQ, bq_flange_d(bq), bq_flange_t(bq));
             bayonet_lugs(BQ);
         }
     }

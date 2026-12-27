@@ -10,7 +10,8 @@
 //  in lib/standards.scad: QM42 for OptSys plates (10 mm with 1.5 mm
 //  bellows recesses), QM42L for plates without recesses, BQ42 for
 //  the bayonet receptor (experimental: push in, turn 45 deg clockwise; it
-//  rides on a printed TPU spring ring, part = spring).
+//  rides on a printed TPU spring ring, part = spring; the underside of its
+//  flange is a 45 deg cone, printed spigot down without supports).
 //    female - the lens screws into the adapter (enlarger lenses: L39;
 //             objectives: RMS, M25, ...). The lens flange or objective
 //             shoulder rests on the top face.
@@ -69,11 +70,11 @@ qm = "QM42"; // [QM42:QM42 - Ø42 x 7 spigot, Ø46 flange (OptSys plates), QM30:
 spring_t = 0.9; // [0.3:0.05:1.5]
 // Spring compression when locked (0.6 tested)
 spring_preload = 0.6; // [0.1:0.05:1]
-// Height of the spring base ring, under the flange (0.7 tested)
+// Height of the spring base ring at the spigot, under the flange (0.7 tested)
 spring_base_h = 0.7; // [0.4:0.1:2]
 
 /* [Print] */
-// spigot_down: as the tested adapter (flange underside bridged); lens_down: lens face on the bed, flange underside printed as a top surface
+// spigot_down: as the tested adapter (flange underside overhanging on QM, a 45 deg cone on BQ); lens_down: lens face on the bed, flange underside printed as a top surface
 orientation = "spigot_down"; // [spigot_down:Spigot down (as tested), lens_down:Lens face down]
 
 /* [Quality] */
@@ -127,7 +128,7 @@ m_rmin = (thread_minor_d(d, P) - c) / 2;
 f_bottom_min = !female ? 0 :
     f_rmaj + min_wall <= R - gd ? -l + 1 :                  // fits inside the groove bottom
     f_rmaj + min_wall <= R      ? -(qm_groove_top(qm) - 0.8) :   // above the groove
-    f_rmaj + min_wall <= F      ? 0.4 :                      // inside the flange
+    f_rmaj + min_wall <= F      ? max(0.4, bq ? f_rmaj + min_wall * sqrt(2) - R : 0) :   // inside the flange (BQ: min_wall to its cone)
     1e9;
 no_hub  = female && hub_wall == 0;                          // lens rests on the flange top
 // without a hub the female thread must fit in the spigot + flange: shortened if needed
@@ -167,12 +168,16 @@ module adapter() {
     difference() {
         union() {
             if (cam) {
-                knurled_body(2 * F, cam_grip_h, "straight", cam_knurl_pitch, cam_knurl_depth, c = 0.6);
+                intersection() {
+                    knurled_body(2 * F, cam_grip_h, "straight", cam_knurl_pitch, cam_knurl_depth, c = 0.6);
+                    // bayonet: the same 45 deg underside as bayonet_flange
+                    if (bq) cylinder(r1 = R, r2 = R + cam_grip_h, h = cam_grip_h);
+                }
                 if (hub_h > 0) translate([0, 0, cam_grip_h - eps]) cylinder(r1 = cam_cone_r, r2 = cam_shoulder_r, h = cam_cone_h + eps);
             }
             if (bq) {
                 translate([0, 0, -l]) cylinder(r = R, h = l + eps);
-                if (!cam) rotate_extrude(convexity = 4) polygon([[0, 0], [F - 0.4, 0], [F, 0.4], [F, ft - 0.4], [F - 0.4, ft], [0, ft]]);
+                if (!cam) bayonet_flange(S, 2 * F, ft);
                 bayonet_lugs(S);
             }
             else qm_spigot_flange(qm);
@@ -219,10 +224,10 @@ module adapter() {
 }
 
 if (bq) echo(str("Bayonet ", qm, ": push in, turn ", bay_turn(S), " deg clockwise (seen from the front) until it clicks; spring ring: lip ",
-                 spring_t, " mm, Ø", bayonet_spring_od(S, spring_preload, spring_base_h), ", print in TPU, base ring down (part = spring)"));
+                 spring_t, " mm, Ø", bayonet_spring_od(S, spring_preload, spring_base_h), ", print in TPU, lip down as exported (part = spring)"));
 
 if (part == "spring")
-    color("DimGray") render(convexity = 6) translate([0, 0, bayonet_spring_h(S, spring_preload)]) mirror([0, 0, 1]) bayonet_spring(S, spring_t, spring_preload, spring_base_h);
+    color("DimGray") render(convexity = 6) bayonet_spring(S, spring_t, spring_preload, spring_base_h);
 else color("SteelBlue") render(convexity = 8)
     if (orientation == "lens_down") translate([0, 0, z_top]) mirror([0, 0, 1]) adapter();
     else translate([0, 0, l]) adapter();

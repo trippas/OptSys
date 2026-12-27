@@ -19,7 +19,7 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
   | Captive nut slots, every part | `nut_fit()` **0.2** (`lib/hardware.scad`) | no per-part parameter; `nut_z_fit()` **0.26** when the nut axis is along Z (adjusters) |
   | M3 nut slot opening on the bed face | `nut_fit_bed()` **0.1** (`lib/hardware.scad`) | cage cube; 0.2 was a little loose there |
   | QM receptor bore | `qm_bore_clearance()` **0.4** (`lib/quickmount.scad`) | |
-  | BQ42 bayonet | `bq_detent` **0.5**; TPU ring lip 0.9, base 0.7, preload 0.6 | |
+  | BQ42 bayonet | `bq_detent` **0.5**; TPU ring lip 0.9, base 0.7, preload 0.6 | tested with a flat flange and ring base; both are 45° cones since 2026-12-27, not printed yet |
   | 608 bearing | `bore_play` **0.1**, `hub_play` **0.1** | outer ring held without play, inner ring slides on by hand |
   | Two-colour marks and digits | `mark_w` **0.45** | single extrusion lines |
   | Card slot | `card_t` **3**, `rib_interference` **0.3** | screen holder |
