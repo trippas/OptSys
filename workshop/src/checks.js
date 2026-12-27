@@ -68,8 +68,9 @@ function check() {
       if (pa === b.it.id || pb === a.it.id) return true;
       const ga = S.map.get(pa),
         gb = S.map.get(pb);
-      if (a.rod && (isDesc(b.it, a.it) || b.it.t === 'adapter' || b.it.t === 'bridge')) return true;
-      if (b.rod && (isDesc(a.it, b.it) || a.it.t === 'adapter' || a.it.t === 'bridge')) return true;
+      // the rods go through what they carry, but not through a camera
+      if (a.rod && !b.optic && (isDesc(b.it, a.it) || b.it.t === 'adapter' || b.it.t === 'bridge')) return true;
+      if (b.rod && !a.optic && (isDesc(a.it, b.it) || a.it.t === 'adapter' || a.it.t === 'bridge')) return true;
       if (a.rod && b.rod) return isDesc(a.it, b.it) || isDesc(b.it, a.it);
       if ((a.post && !a.rod && b.it.sk === 'post') || (b.post && a.it.sk === 'post')) return true;
       return false;

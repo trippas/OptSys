@@ -206,6 +206,7 @@ const KN = {
   m39: L('an M39×1 thread', 'una rosca M39×1'),
   m25: L('an M25 adapter', 'un adaptador M25'),
   cmount: L('a BQ42 to C-mount adapter', 'un adaptador BQ42 a C-mount'),
+  t2: L('a QM42 to T2 adapter', 'un adaptador QM42 a T2'),
   qm42: L('a QM42 receptor', 'un receptor QM42'),
   qm42l: L('the QM42L receptor of the 50 mm plate', 'el receptor QM42L de la placa de 50 mm'),
   bq42: L('a BQ42 bayonet', 'una bayoneta BQ42'),

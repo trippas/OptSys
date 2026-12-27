@@ -54,8 +54,9 @@ part('qma', {
   at: it => [{ qma: 'qm42', qml: 'qm42l', bqa: 'bq42' }[it.p.v.slice(0, 3)]],
   parts: it => [it.p.v],
   sk: it => {
-    const k = { l39: 'l39', m39x1: 'm39', rms: 'rms', m25: 'm25', cmount: 'cmount' }[it.p.v.slice(4)];
-    return k ? [seat(info(it.p.v).z_top - CAT[it.p.v].zc - (k === 'cmount' ? 4 : 0), k, L('Thread', 'Rosca'))] : [];
+    const k = { l39: 'l39', m39x1: 'm39', rms: 'rms', m25: 'm25', t2: 't2', cmount: 'cmount' }[it.p.v.slice(4)],
+      male = { cmount: 4, t2: 5 }[k] || 0; // length of a male thread: what screws on it rests on its shoulder
+    return k ? [seat(info(it.p.v).z_top - CAT[it.p.v].zc - male, k, L('Thread', 'Rosca'))] : [];
   },
 });
 
