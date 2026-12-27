@@ -36,7 +36,7 @@ standard = "100mm"; // [100mm:100 mm - Ø8 rods at 85 mm (original), 70mm:70 mm 
 rod_mount = "compliant"; // [compliant:Compliant - four clamps, through:Through - four closed seats with set screws, mixed:Mixed - upper rods through\, lower rods compliant]
 
 /* [Lens mount] */
-// thread: lens + retaining ring (section below). qm: quick-mount receptor with lock screw; bayonet: push-and-turn receptor (BQ42, experimental) for lens adapters (parts/quick_mount), on both faces when the plate has no recesses
+// thread: lens + retaining ring (section below). qm: quick-mount receptor with lock screw; bayonet: push-and-turn receptor (BQ42, experimental) for lens adapters (parts/quick_mount), on both faces when the plate has no recesses. The 50 mm plate takes the bayonet only with rod_mount = through
 lens_mount = "thread"; // [thread:Lens + retaining ring thread, qm:QM quick-mount receptor (lock screw), bayonet:BQ bayonet receptor (push and turn)]
 // Depth of the detent pocket at the end of the turn (bayonet): the click. 0.5 = tested with parts/test_coupons/bayonet_test
 bq_detent = 0.5; // [0:0.05:0.8]
@@ -318,7 +318,7 @@ clamp_clear = min(norm([nut_in_x, nut_in_y]), norm([chan_x0, screw_y - screw_hol
 assert(!post_on || post_slot_in - center_r >= 1.5, str("The post nut is too close to the thread / QM bore: use a smaller lens (wall ", post_slot_in - center_r, " mm)"));
 assert(!post_on || !rec_front || post_slot_in - recess_top_half >= 0.5, "The post nut slot touches the front recess");
 assert(!post_on || plate_t / 2 - post_nut_ac / 2 >= 0.6, "The plate is too thin for the post nut");
-assert(!has_compliant || clamp_clear >= 1.5, str(qm_on ? str("The ", qm, " bore") : bq_on ? str("The ", bq, " groove") : str("Thread M", thread_d), " is too close to the clamp (wall ", clamp_clear, " mm): use a smaller lens"));
+assert(!has_compliant || clamp_clear >= 1.5, str(qm_on ? str("The ", qm, " bore") : bq_on ? str("The ", bq, " groove") : str("Thread M", thread_d), " is too close to the clamp (wall ", clamp_clear, " mm): ", bq_on ? "use rod_mount = through" : "use a smaller lens"));
 assert(!thread_on || !rec_front || thread_d / 2 + thread_clearance / 2 + 1 <= recess_sq / 2, str("The M", thread_d, " ring does not fit through the recess floor (", recess_sq, "): use a smaller lens or set recess_front = false"));
 assert(!magnets_on || magnet_offset + magnet_d / 2 + 0.5 <= recess_sq / 2 && (recess_sq - recess_chamfer - 2 * magnet_offset) / sqrt(2) >= magnet_d / 2 + 0.5, "The magnets fall outside the recess floor: reduce magnet_d_set");
 assert(!has_compliant || !any_recess || hinge_y - hinge_reach - 1 >= lobe_w / 2 + recess_draft, "The side recess notches touch the hinge: increase hinge_y_set");
@@ -343,7 +343,7 @@ assert(thread_on || part != "ring", "There is no retaining ring in QM / bayonet 
 // bayonet receptor
 assert(!bq_on || !magnets_on || magnet_offset * sqrt(2) - magnet_d / 2 - center_r >= 0.6,
        str("The bayonet groove (Ø", 2 * center_r, ") comes too close to the magnets (wall ", magnet_offset * sqrt(2) - magnet_d / 2 - center_r,
-           " mm): on the 60 mm plate leave the recesses off (auto) or use magnet_d_set = 4, or use the 70 mm standard"));
+           " mm): leave the recesses off (auto; the 60 mm plate also takes a back one with magnet_d_set = 4), or use the 70 mm standard"));
 assert(!bq_on || !rec_front || bq_spring_od / 2 + 0.3 <= recess_sq / 2,
        str("The bayonet spring ring (Ø", bq_spring_od, ") does not fit on the front recess floor (", recess_sq, "): use the 70 mm standard or set recess_front = false"));
 assert(!bq_on || bq_seat_z - bay_floor_depth(BQ, bq_detent) >= z_fb + 0.8,

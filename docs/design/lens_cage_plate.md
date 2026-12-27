@@ -25,9 +25,17 @@ The owner asked for the BQ42 on both faces of the 10 mm plate, and agreed to hav
 - Same adapters and spring rings; groove Ø46.2 as before, so the walls to the clamps and to the post nut do not change.
 - Library: `bayonet_receptor_cut_double` and `bayonet_double_min` (`lib/bayonet.scad`). The OPM32 mount keeps its single receptor.
 
+## Bayonet on the 50 mm plate (owner, 2026-12-27)
+
+The owner asked for the bayonet on the 50 mm plate when the rods go through closed seats. Not printed yet.
+
+- **Only with `rod_mount = through`.** The limit was never the plate but the compliant clamps: the inner ends of their M3 screw holes come within 1.12 mm of the groove (Ø46.2), 0.78 with `mixed`; the minimum is 1.5. With four closed seats there are 9.1 mm to the rod holes and 3.2 to the post nut slot.
+- **No geometry changed:** the plate already came out right with that choice, but nothing said so. The error with compliant clamps now says to use `rod_mount = through`, and there is a preset, `50 mm - BQ42 bayonet, through rods`.
+- Same receptor as on the 60 and 70 mm plates: both faces, same adapters and spring rings. Plate 64 x 63 x 10.
+
 ## Decisions while implementing
 
-- **`compliant` stays, as the default**: it is the printed and working version and what every preset uses.
+- **`compliant` stays, as the default**: it is the printed and working version and what every preset uses, except the 50 mm bayonet one (`through`).
 - **`mixed`: the lower rods are the compliant ones**, as `lower_rods = snap` on the small plate. Their clamps open at the bottom, so the plate goes down onto the two lower rods with the upper ones out.
 - **Closed seats** as on the small plate: V 100° with its apex toward the axis, `rod_play` 0.15, M3 set screw at the rod height from the side face, flush (M3 × 4).
 - **The nut slot opens into the rod hole** through a slit narrower than the nut (`rod_gap` 0.2): there is no room for a wall. From the rod to the side face there are 3.5 mm; the slot (2.5), the gap and the outer wall (`nut_wall` 1.2) take 3.9.
@@ -38,5 +46,6 @@ The owner asked for the BQ42 on both faces of the 10 mm plate, and agreed to hav
 ## To test
 
 - Bayonet on both faces: the adapter goes in on the bed side without trimming; click, play and centering on the bed side against the top side, and two adapters at once.
+- 50 mm bayonet plate: turning an adapter by hand between the four rods.
 - The set screw nut in its slot, and whether the 1.3 mm outer wall holds when tightened.
 - `mixed`: putting the plate on and off the two lower rods with the clamp screws loose.

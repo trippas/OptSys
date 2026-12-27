@@ -65,10 +65,10 @@ part('plateq', {
   sk: it => [seat(info(`plate_${it.p.std}_qm`).seat - 5, it.p.std === '50mm' ? 'qm42l' : 'qm42', SEAT.qm)],
 });
 
-// The groove of the bayonet does not fit in the 50 mm plate. Without recesses the
+// In the 50 mm plate the groove of the bayonet fits only with closed rod seats. Without recesses the
 // receptor is on both faces (`bq_both`): on the back the adapter is turned over, and
 // its lugs lock `turn` degrees away from those of the front.
-const BQ_STD = ['60mm', '70mm', '100mm'];
+const BQ_STD = ['50mm', '60mm', '70mm', '100mm'];
 part('plateb', {
   n: L('Plate with BQ42 bayonet', 'Placa con bayoneta BQ42'),
   fam: 'plates',
@@ -79,7 +79,7 @@ part('plateb', {
     `plate_${s}_bq`,
     {
       scad: plateScad(s),
-      defs: { standard: s, lens_mount: 'bayonet' },
+      defs: { standard: s, lens_mount: 'bayonet', ...(s === '50mm' ? { rod_mount: 'through' } : {}) },
       zc: 'plate_t/2',
       info: { seat: 'bq_seat_z', both: 'bq_both', turn: 'bay_turn(BQ)', base_y: LARGE_BASE },
     },
