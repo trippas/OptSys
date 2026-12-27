@@ -12,6 +12,7 @@
 #   docs/optics_organizer_plates.png        Gridfinity bin with 30 mm cage plates
 #   docs/iris_cage_plate_exploded.png       30 mm iris plate, exploded
 #   docs/slit_cage_plate_exploded.png       30 mm slit plate open, its cover beside it
+#   docs/slit_cage_plate_large_exploded.png 50 mm slit plate open, its cover beside it
 #   docs/screen_holder.png                  screen holder with a card on a post
 #   docs/cage_cover.png                     cage cover, the top lid lifted off
 # The parts are exported to STL in a temporary folder and placed by the
@@ -93,6 +94,7 @@ osc -o docs/optics_organizer_plates.png --imgsize=1600,1000 --colorscheme=Tomorr
 osc -o docs/iris_cage_plate_exploded.png --imgsize=1600,1100 --colorscheme=Tomorrow --camera=0,0,28,58,0,205,215 docs/scenes/iris_exploded.scad
 # --- slit cage plate (the scene uses the part's modules directly) ----------------------
 osc -o docs/slit_cage_plate_exploded.png --imgsize=1800,1000 --colorscheme=Tomorrow --camera=23,4,4,38,0,14,185 docs/scenes/slit_exploded.scad
+osc -o docs/slit_cage_plate_large_exploded.png --imgsize=1800,1000 --colorscheme=Tomorrow --camera=30,3,4,38,0,14,262 docs/scenes/slit_large_exploded.scad
 # --- screen holder (the scene uses the part's modules directly) ------------------------
 osc -o docs/screen_holder.png --imgsize=1200,900 --colorscheme=Tomorrow --camera=0,0,-10,70,0,30,260 docs/scenes/screen_holder.scad
 # --- cage cover (the scene uses the part's modules directly) ---------------------------
