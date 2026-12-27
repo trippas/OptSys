@@ -95,7 +95,7 @@ node ../workshop/build.mjs iris       # only some exports
 node ../workshop/thumbs.mjs iris      # test some parts and redraw their images
 ```
 
-The first full build takes some minutes; afterwards only what changed is exported again. `thumbs.mjs` places every variant, checks that it is saved and loaded the same, that no nut has plastic inside, that every part with a post nut sits on a post, that groups move as one, that the view without perspective keeps distances, that the examples have light and no problems, and where the colours of the spectrometer land. GitHub Actions does all of it on every pull request that touches a part, and publishes it with the viewer.
+The first full build takes some minutes; afterwards only what changed is exported again. `thumbs.mjs` places every variant, checks that it is saved and loaded the same, that no nut has plastic inside, that lenses rest on the top face of their adapters, that every part with a post nut sits on a post, that groups move as one, that the view without perspective keeps distances, that the examples have light and no problems, and where the colours of the spectrometer land. GitHub Actions does all of it on every pull request that touches a part, and publishes it with the viewer.
 
 | File | What it does |
 |---|---|
@@ -149,10 +149,10 @@ One of the examples (*Setups*), drawn with only the rays that reach the sensor: 
 |---|---|
 | 400, 550, 700 nm | −7.41, 0, +7.29 mm: 20.5 nm per mm; the sensor sees up to 791 nm |
 | Image of the slit | 0.033 mm = 0.68 nm. Geometry only: no diffraction, no aberrations of the lenses, no focusing error |
-| Light that passes the 80 mm lens | at f/8, 98 % at 550 nm and 48 % at 400 and 700; at f/11, 100 % and 54 %. All of it falls on the grating |
+| Light that passes the 80 mm lens | at f/8, 97 % at 550 nm and 54 % at 400 and 700; at f/11, 100 % and 61 %. All of it falls on the grating |
 | Other orders | order 0 does not reach the sensor. Order 2 does below 395 nm, where order 1 has twice its wavelength (390 nm on 780) |
 
-Those are for the middle of the slit: from a point 3 mm above or below it, 56 % passes at 550 nm.
+Those are for the middle of the slit: from a point 3 mm above or below it, 59 % passes at 550 nm.
 
 The source is a point 0.4 behind the slit, as a lamp focused there: its cone covers the slit and the lens. Move it past the slit and its light no longer goes through it. *Fill the first lens* does not go around the slit.
 

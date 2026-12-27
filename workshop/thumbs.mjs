@@ -352,6 +352,22 @@ if (list.some(v => v[0] === 'plateb')) {
   if (!bad.length) console.log('ok    bayonet plates');
 }
 
+// ---- threaded adapters: the flange of the lens rests on their top face (a camera, on the shoulder under its thread)
+if (list.some(v => v[0] === 'qma')) {
+  const bad = await page.evaluate(() =>
+    APP.variants()
+      .filter(v => v[0] === 'qma')
+      .flatMap(([, p]) => {
+        const s = APP.TYPES.qma.sk({ t: 'qma', p })[0],
+          z = s?.m.elements[14],
+          top = APP.CAT()[p.v].box[1][2] - (s?.kind === 'cmount' ? 4 : 0);
+        return s && Math.abs(z - top) > 0.02 ? [`${p.v}: its thread is at ${z}, not ${top}`] : [];
+      }),
+  );
+  for (const b of bad) fail('adapter,', b);
+  if (!bad.length) console.log('ok    adapters');
+}
+
 // ---- the tracing gives known results, with every pattern of rays
 if (!only) {
   const bad = await page.evaluate(() => {
