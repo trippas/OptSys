@@ -282,19 +282,36 @@ part('src', {
   },
 });
 
+const detSize = p => (p.fmt === 'apsc' ? [23.5, 15.6] : [p.w, p.w]);
 part('det', {
   n: L('Virtual screen', 'Pantalla virtual'),
   fam: 'optics',
   ord: 8,
   kw: 'pantalla screen detector',
-  P: [{ k: 'w', n: L('Side', 'Lado'), u: 'mm', r: [5, 120, 1] }],
-  d: { w: 24 },
+  P: [
+    {
+      k: 'fmt',
+      n: L('Format', 'Formato'),
+      o: [
+        ['sq', L('Square', 'Cuadrada')],
+        ['apsc', L('APS-C sensor, 23.5 × 15.6', 'Sensor APS-C, 23,5 × 15,6')],
+      ],
+    },
+    { k: 'w', n: L('Side', 'Lado'), u: 'mm', r: [5, 120, 1], if: p => p.fmt === 'sq' },
+  ],
+  d: { fmt: 'sq', w: 24 },
   at: () => [...ALL_CAGES, 'opm'],
   root: 'beam',
   thin: 1,
   virt: 1,
-  extra: it => [{ geo: boxG('det' + it.p.w, it.p.w, it.p.w, 0.4, [0, 0, 0]), mat: 'glass', tint: '#ffffff' }],
-  opt: it => [{ kind: 'screen', z: 0, hw: it.p.w / 2, hh: it.p.w / 2, two: 1 }],
+  extra: it => {
+    const [w, h] = detSize(it.p);
+    return [{ geo: boxG(`det${w},${h}`, w, h, 0.4, [0, 0, 0]), mat: 'glass', tint: '#ffffff' }];
+  },
+  opt: it => {
+    const [w, h] = detSize(it.p);
+    return [{ kind: 'screen', z: 0, hw: w / 2, hh: h / 2, two: 1 }];
+  },
   screen: 1,
 });
 
@@ -398,6 +415,7 @@ part('grating', {
   },
   P: [
     { k: 'G', n: L('Lines', 'Líneas'), u: '/mm', r: [50, 2400, 10] },
+    { k: 'a', n: L('Side', 'Lado'), u: 'mm', r: [5, 50, 0.5], if: (p, it) => !inSeat(it) }, // in a lens seat it is as large as the lens
     {
       k: 'M',
       n: L('Orders', 'Órdenes'),
@@ -409,22 +427,23 @@ part('grating', {
       num: 1,
     },
   ],
-  d: { v: 't', G: 600, M: 1 },
+  d: { v: 't', G: 600, a: 25, M: 1 },
   at: it => (it.p.v === 't' ? ['plat', 'lens'] : ['plat']),
   swap: 1,
   // on a platform it turns about its lines
-  off: (it, sk) => (sk.kind === 'plat' ? T(0, 12.5, it.p.v === 't' ? -1.5 : 0) : T(0, 0, 0)),
+  off: (it, sk) => (sk.kind === 'plat' ? T(0, it.p.a / 2, it.p.v === 't' ? -1.5 : 0) : T(0, 0, 0)),
   yaw: 1,
   extra: it => {
     const D = inSeat(it) ? lensD(it) : 0,
+      a = it.p.a,
       t = it.p.v === 't',
       name =
         L(t ? 'Transmission grating' : 'Reflection grating', t ? 'Red de transmisión' : 'Red de reflexión') +
-        ` ${it.p.G}/mm, ${D ? 'Ø' + fmt(D) : '25 × 25'}`;
+        ` ${it.p.G}/mm, ${D ? 'Ø' + fmt(D) : `${fmt(a)} × ${fmt(a)}`}`;
     return [
-      { geo: D ? discZ('grd' + D, D, 3) : t ? boxG('grt', 25, 25, 3, [0, 0, 1.5]) : boxG('grr', 25, 25, 6, [0, 0, -3.02]), mat: 'glass', name },
+      { geo: D ? discZ('grd' + D, D, 3) : t ? boxG('grt' + a, a, a, 3, [0, 0, 1.5]) : boxG('grr' + a, a, a, 6, [0, 0, -3.02]), mat: 'glass', name },
       {
-        geo: geo('grf' + D, () => (D ? new THREE.CircleGeometry(D / 2, 48) : new THREE.PlaneGeometry(25, 25))),
+        geo: geo(D ? 'grfd' + D : 'grf' + a, () => (D ? new THREE.CircleGeometry(D / 2, 48) : new THREE.PlaneGeometry(a, a))),
         mat: t ? 'glass' : 'mirror',
         m: T(0, 0, t ? 1.5 : 0),
         tex: { ...RAINBOW, k: 'rainbow' + it.p.v },
@@ -432,7 +451,7 @@ part('grating', {
     ];
   },
   opt: it => {
-    const r = inSeat(it) ? lensD(it) / 2 : 12.5,
+    const r = (inSeat(it) ? lensD(it) : it.p.a) / 2,
       t = it.p.v === 't';
     return [{ kind: 'grating', z: t ? 1.5 : 0, G: it.p.G, M: it.p.M, refl: !t, hw: r, hh: r, round: inSeat(it) }];
   },

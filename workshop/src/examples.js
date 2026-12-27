@@ -83,5 +83,54 @@ const EX = [
         add('det', { w: 30 }, d, 'eje', 160);
       }),
   ],
+  // White light -> slit -> 105 mm lens -> reflection grating -> 80 mm lens -> APS-C sensor.
+  // From the grating, one arm goes along (5, 2) of the holes and the other along (3, -1): each
+  // has two posts on holes, and they are 40.24° apart.
+  [
+    L('Spectrometer', 'Espectrómetro'),
+    () =>
+      sceneOf(add => {
+        const X = 112.5,
+          Z = 12.5,
+          G = 600,
+          side = 17, // of the grating
+          h = 50, // from the rotation stage to the platform
+          y = info('rstage').top + h + info('kplat').top + side / 2,
+          arm = (i, j) => {
+            const d = Math.hypot(i, j);
+            // hole: from the grating to the first post; the second is as far again
+            return { hole: 25 * d, r: Math.atan2(i, j) / D2R, at: q => ({ x: X - (i / d) * q, y, z: Z - (j / d) * q }) };
+          },
+          A = arm(5, 2),
+          B = arm(3, -1),
+          // 550 nm leaves along the second arm: sin i + sin d = λ G, with i - d the angle between the arms
+          V = B.r - A.r,
+          i = Math.asin((550e-6 * G) / 2 / Math.cos((V / 2) * D2R)) / D2R + V / 2,
+          // place of a lens along a cage: its flange
+          on = (c, l) => world(c).clone().invert().multiply(world(l)).elements[14];
+        // collimator, its thread toward the slit
+        const c = add('cage', { std: '30mm', L: 100 }, null, null, 0, { ...A.at(280), r: A.r });
+        add('pm', { std: '30mm' }, c, 'eje', 280 - 2 * A.hole);
+        const a = add('adapter', { ab: '30mm_60mm' }, c, 'eje', 95),
+          c2 = add('cage', { std: '60mm', L: 50 }, a, 'sal'),
+          p = add('plateq', { std: '60mm', post: true }, c2, 'eje', 180 - A.hole),
+          l = add('nikold', { m: '105', N105: 8 }, add('qma', { v: 'qma_l39' }, p, 'seat'), 'seat'),
+          slit = on(c, l) - 90; // flange focal distance of the 105 mm
+        add('slit', { w: 0.05 }, c, 'eje', slit - info('slit_30mm').z);
+        // a lamp focused on the slit: 0.4 behind it, its cone covers the 0.05 of the slit and the lens at f/8
+        add('src', { mode: 'pt', wl: 1, ang: 3.5 }, c, 'eje', slit - 0.4);
+        // grating, on the axis of the stage; the clamp holds it from above
+        const st = add('rstage', {}, null, null, 0, { x: X, y: 0, z: Z }),
+          k = add('kplat', {}, add('poste', {}, st, 'm6', 0, { y: h }), 'punta', 0, { r: A.r + 180 + i - 45 });
+        add('grating', { v: 'r', G, a: side, M: 2 }, k, 'tapa', 0, { r: 45 });
+        add('bsclamp', {}, k, 'esq', side - info('bsclamp').felt);
+        // camera lens, its thread toward the sensor
+        const e = add('cage', { std: '60mm', L: 95 }, null, null, 0, { ...B.at(170), r: B.r });
+        add('pm', { std: '60mm' }, e, 'eje', 170 - 2 * B.hole);
+        const q = add('plateq', { std: '60mm', post: true }, e, 'eje', 170 - B.hole),
+          l2 = add('nikold', { m: '80', N80: 5.6 }, add('qma', { v: 'qma_l39' }, q, 'seat'), 'seat');
+        add('det', { fmt: 'apsc' }, e, 'eje', on(e, l2) - 70); // 80 - 10: its focus for a far object
+      }),
+  ],
   [L('Empty bench', 'Mesa vacía'), () => sceneOf(() => {})],
 ];
