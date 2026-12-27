@@ -22,7 +22,7 @@ const qaCat = list =>
       scad: QA,
       defs: { thread_n: 72, thread_zres: 6, orientation: 'spigot_down', ...defs },
       zc: 'l - seat_off',
-      info: { z_top: 'z_top' },
+      info: { z_top: 'z_top + l' }, // z_top is from the flange; the part is drawn standing on its spigot, `l` long
       mat: { '*': 'third' },
     },
   ]);
