@@ -168,7 +168,6 @@ eps = 0.01;
 wall = 0.8;                 // minimum wall between cuts and to the faces
 post_thread_wall = 1;       // post nut to the ring thread
 rod_gap = 0.2;              // nut slot face outside the rod surface
-sliver = 0.6;               // thinner material between nut slot and rod hole is cut away
 rod_screw = "M3";           // set screws on both standards
 is16 = str(standard) == "16mm";
 ang  = str(rod_screw_angle) == "45" ? 45 : 0;
@@ -239,12 +238,12 @@ slot_d = n_t + nut_fit;                     // thickness along the screw axis
 // Along the screw axis, from the rod center. The nut slot is open toward
 // the rod: its face sits rod_gap outside the rod surface (the screw pushes
 // the rod in and the nut out, so only the outer wall carries load).
-s_in   = rod_d / 2 + rod_gap;                     // nut slot, rod side
+rod_g  = rod_grub_slot(rod_d, rod_play, rod_screw, nut_fit, rod_gap);
+s_in   = rod_g[0];                                // nut slot, rod side
 s_out  = s_in + slot_d;                           // nut slot, face side
-// material thinner than `sliver` between the slot and the rod hole is cut
-// away: the slot opens into the hole through a slit this wide (the nut,
-// M3: 5.4 across flats, cannot pass it)
-slit_hw = sqrt(max(0, hole_r * hole_r - (s_in - sliver) * (s_in - sliver)));
+// the slot opens into the hole through a slit this wide (half; the nut
+// cannot pass it)
+slit_hw = rod_g[4];
 // corners of a rod's nut slot (world XY)
 function slot_corners(q) = let(p = sx * q, u = rod_u(q), v = rod_perp(q))
     [for (a = [s_in, s_out], b = [-slot_w / 2, slot_w / 2]) p + a * u + b * v];
@@ -322,7 +321,6 @@ assert(cyl || wall_thread_rod >= wall, str("The lens is too large for the ", sta
                                     "). Largest lens about Ø", max_lens_d, " (thread M", max_ring_d, "), or a smaller thread_margin_set"));
 assert(cyl || wall_nut_thread >= wall, str("The rod screw nuts come too close to the ring thread (wall ", fmt2(wall_nut_thread), " mm): use a smaller lens"));
 assert(wall_nut_side >= 1, str("The rod screw nuts come too close to the side faces (outer wall ", fmt2(wall_nut_side), " mm, needs 1): increase plate_w_set (", W_need, " gives nut_wall)"));
-assert(2 * slit_hw < n_af - 1, str("The opening between the nut slot and the rod hole (", fmt2(2 * slit_hw), " mm) would let the nut fall into the hole: reduce rod_play"));
 assert(grub_len != undef, str("No stock ", rod_screw, " set screw between ", fmt1(grub_min), " (through the nut) and ", fmt1(grub_max), " mm (flush with the face): increase plate_w_set"));
 assert(wall_nut_floor >= 0.6, "The plate is too thin for the rod screw nuts: increase plate_t_set");
 assert(-base_y <= W / 2 + eps, "post_h is larger than half the plate");
@@ -387,7 +385,7 @@ module outline2d() {
         }
         // closed V rod seats (lib: apex on -Y, screw side +Y), turned so the screw side faces +u
         for (q = QUADS) if (!snapped(q)) translate(sx * q) rotate(atan2(rod_u(q)[1], rod_u(q)[0]) - 90)
-            rod_seat_v_closed2d(rod_d, rod_v_angle, hole_c);
+            rod_seat_v_closed2d(rod_d, rod_v_angle, hole_c, locked(q) ? rod_grub_relief(rod_g) : 0);
         for (q = QUADS) if (snapped(q)) translate(sx * q) scale([q[0], 1]) snap_seat2d();
     }
 }

@@ -337,7 +337,7 @@ module plate() {
         translate([0, screw_y, -1]) cylinder(d = guide6_d, h = z_w + 2, $fn = 48);
         // rods: V seat, set screw from the side face, captive nut open on the front face
         for (q = QUADS) translate(sx * q) rotate(rod_a(q) - 90)
-            rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, nut_fit, -1, T, T / 2, T, rod_face + 1);
+            rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, nut_fit, -1, T, T / 2, T, rod_face + 1, c_end = edge_chamfer, ends = [[0, -1], [T, 1]]);
         // post: stud hole (stops at the nut) and captive nut
         translate([0, -post_h, T / 2]) post_mount_cut(post_hole_d, T / 2);
     }

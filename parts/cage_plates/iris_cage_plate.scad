@@ -168,7 +168,6 @@ pin_tip = 0.2;              // chamfer at the tip of each pin
 slot_margin = 1;            // slots and windows run this many leaf degrees past both stops
 
 rod_gap = 0.2;              // nut slot face outside the rod surface
-sliver = 0.6;
 rod_screw = "M3";
 QUADS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 
@@ -234,9 +233,9 @@ n_af = nut_af(rod_screw); n_t = nut_t(rod_screw);
 screw_hole_d = clearance_d(rod_screw);
 slot_w = n_af + nut_fit;
 slot_d = n_t + nut_fit;
-s_in   = rod_d / 2 + rod_gap;
+rod_g  = rod_grub_slot(rod_d, rod_play, rod_screw, nut_fit, rod_gap);
+s_in   = rod_g[0];
 s_out  = s_in + slot_d;
-slit_hw = sqrt(max(0, rod_hr * rod_hr - (s_in - sliver) * (s_in - sliver)));
 s_face = W / 2 - sx;
 grub_max = s_face - rod_d / 2;
 grub_min = s_out - nut_fit / 2 - rod_d / 2;
@@ -282,7 +281,6 @@ assert(ring_bore < stator_out - 0.8, "The ring bottoms on less than 0.8 mm of st
 assert(wall_thread_rod >= wall, str("The ring thread M", ring_thread_d, " leaves ", fmt2(wall_thread_rod), " mm to the rod holes (needs ", wall, "): reduce ring_thread_d"));
 assert(wall_nut_side >= 1, str("The rod screw nuts leave ", fmt2(wall_nut_side), " mm to the side faces (needs 1)"));
 assert(grub_len != undef, str("No stock M3 set screw between ", fmt1(grub_min), " and ", fmt1(grub_max), " mm"));
-assert(2 * slit_hw < n_af - 1, str("The opening between the nut slot and the rod hole (", fmt2(2 * slit_hw), " mm) would let the nut fall into the hole: reduce rod_play"));
 assert(wall_nut_floor >= 0.6, "The plate is too thin for the rod screw nuts: increase plate_t");
 assert(!post_mount || wall_post_thread >= 1.2, str("The post nut comes ", fmt2(wall_post_thread), " mm from the ring thread (needs 1.2): increase post_h"));
 assert(!post_mount || wall_post_base >= wall, "The post nut is too close to the base face");
@@ -313,7 +311,7 @@ function iris_stack() = [z_rotor, z_stator, z_leaves, beta_stop, k];
 module outline2d() {
     difference() {
         offset(r = corner_r) offset(delta = -corner_r) translate([-W / 2, base_y]) square([W, W / 2 - base_y]);
-        for (q = QUADS) translate(sx * q) rotate(q[0] > 0 ? -90 : 90) rod_seat_v_closed2d(rod_d, rod_v_angle, hole_c);
+        for (q = QUADS) translate(sx * q) rotate(q[0] > 0 ? -90 : 90) rod_seat_v_closed2d(rod_d, rod_v_angle, hole_c, rod_grub_relief(rod_g));
     }
 }
 
@@ -323,7 +321,7 @@ module hardware_cuts() {
         translate([0, 0, nut_z]) rotate([0, 90, 0]) cylinder(d = screw_hole_d, h = s_face + 2, $fn = 48);
         // captive nut, corner first, open on the front face
         captive_nut_slot_v([(s_in + s_out) / 2, 0, nut_z], "x", n_af, n_t, T, nut_fit);
-        translate([0, 0, nut_z]) rotate(-90) rod_grub_slit(s_in, slit_hw, n_af, T - nut_z, nut_fit, eps);
+        translate([0, 0, nut_z]) rotate(-90) rod_grub_slit(s_in, rod_g[4], n_af, T - nut_z, nut_fit, eps);
     }
     if (post_mount) {
         translate([0, base_y, nut_z]) post_mount_cut(post_hole_d, T - nut_z);

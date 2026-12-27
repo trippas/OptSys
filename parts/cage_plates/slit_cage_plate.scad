@@ -111,7 +111,7 @@ eps = 0.01;
 T = 10;                     // plate thickness
 screw = "M3";               // knob, cover and rod screws
 min_wall = 1.2;
-bore_wall = 1.5;            // flexure pocket to the rod bores
+bore_wall = 1.45;           // flexure pocket to the rod bores
 blade_x = [9.4, 17.6];      // mid planes of the two blades of a jaw
 blade_gap = 1.3;            // slots beside the blades
 jaw_gap = 0.7;              // slots above the jaws
@@ -410,7 +410,7 @@ module frame() {
         translate([0, cs_y, cs_roof - eps]) bridge_layers(screw_hd, layer_h) circle(d = nut_ac(nut_af(screw) + nut_fit_bed()), $fn = 6);
         // rods: V seat, set screw from the side face, captive nut open on the front face
         for (q = QUADS) translate(sx * q) rotate(rod_a(q) - 90)
-            rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, screw, nut_fit, -1, T, T / 2, T, rod_face + 1);
+            rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, screw, nut_fit, -1, T, T / 2, T, rod_face + 1, c_end = edge_chamfer, ends = [[0, -1], [T, 1]]);
         // post: stud hole (stops at the nut) and captive nut
         translate([0, -post_h, T / 2]) post_mount_cut(post_hole_d, T / 2);
     }

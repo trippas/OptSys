@@ -4,6 +4,16 @@ Status: **agreed with the owner (2026-12-23), implemented in `parts/cage_plates/
 
 Print result (owner, 2026-12-26): the rods go in very tight. The exported STL had the right bores (r 3.075, `rod_play` 0.15). Changed: `rod_play()` 0.15 → 0.2 for every part. The flexures, the slit and the other fits were not reported.
 
+Print result (owner, 2026-12-26), second plate, `rod_play` 0.2: the rods are still tight, also with the nuts taken out, while the plain hole of the `rod_hole_test` coupon is right at 0.15. The STL and the sliced walls were right (r 3.10). What differs from the coupon, none of it confirmed as the cause yet:
+
+- **The nut slot opens into the rod hole**, and its walls end in two fingers beside the rod, 0.6 thick at the tip, which the coupon does not have. They may print into the hole. Against it: `lens_cage_plate_small` had the same fingers and works.
+- **The rod holes had no edge chamfer** (owner's question, 2026-12-26), so the elephant's foot of the first layers narrows the hole at the bed face. The coupon has 0.4 at both ends, and the small lens plate 0.2. Only the slit, focus, XY and adapter plates lacked it.
+- The rod also rests on the V, so `rod_play` 0.2 was only 0.085 of real play (0.15: 0.063): a few hundredths jam it, and more `rod_play` adds little.
+
+Changed in `lib/rod_seats.scad`, for every plate whose nut slot opens into the hole (`rod_grub_relief`): the hole is stretched **0.2 toward the screw** (`rod_relief()`), fading out at the sides, and the slit is **4.4** wide (was 3.4), so the fingers are about 0.8 thick at the tip and stand back from the rod. (Other rods: Ø4, slit 3.15 and tip 0.6; Ø8, slit 4.4 and tip 0.54, a little thinner than before, so there only the relief helps.) The V and the sides stay as they were; the real play is now the whole 0.2. The rod holes of the four plates above also have the edge chamfer (`edge_chamfer`, 0.2) at both faces (`c_end`, `ends` of `rod_grub_seat_cut`).
+
+Print result (owner, 2026-12-27), third plate, `rod_play` 0.2 with the relief and the 0.2 hole chamfer (checked in the exported STL): **the rods go in well; they could be very slightly looser.** Which of the two changes did it is not known, so both stay. Changed: `rod_play()` 0.2 → 0.25 for every part, not reprinted; `bore_wall` 1.5 → 1.45, so the flexures stay where they were. The flexures and the slit are still not reported.
+
 A 30 mm cage plate with a **vertical slit, 10 mm high, that opens symmetrically from 0 to 1 mm** with one knob. Two jaws hang from printed flexures; a wedge pushes them apart. It is the first OptSys part that moves on flexures, and the trial for a later fine XY plate. It shares the rod grip and post mount of the 30 mm series ([small lens plates](lens_cage_plate_small.md), [XY plate](xy_cage_plate.md)).
 
 ## Agreed with the owner
@@ -143,7 +153,7 @@ Output (`part`: assembly, plate, wedge, cover; `opening`, view only; `section`; 
   - The tips then stand 0.3 above the jaws, inside the reach of the wedge: the wedge has a **notch** over them (0.7 high, from z 6.9 up). Backed off too far, it stops on the jaws, 0.5 below zero, and not on the steel.
   - The spines reach y −14.2: the plate has room for them above z 6.72, and the narrow band of the cover is 21 wide to close it.
 - **Slots beside the blades: 1.3** (0.8 left at full opening), instead of 0.8 and 0.3. The island is 4.8 wide (x 11.1 to 15.9) and the jaw pad ends at x 7.7.
-- **Rod bores: 1.50 of wall** (1.53 before `rod_play` 0.2), all four. The pocket ends at y ±10.4; the bridge is 2.3 thick (7.4 to 9.7) with 0.7 over it. Only the cover recess, 2 deep, comes closer: 1.00.
+- **Rod bores: 1.47 of wall** (1.50 with `rod_play` 0.2), all four. The pocket ends at y ±10.4; the bridge is 2.3 thick (7.4 to 9.7) with 0.7 over it. Only the cover recess, 2 deep, comes closer: 0.97.
 - **Jaw pad from y −7.7 to 5.7**, magnets at y −5.1 and 2.5. This makes room for the cover nut, 1.42 from the post nut.
 - **Spring seats open toward the front** (U, Ø5.1): the spring goes in sideways, and there is no roof to print. 1.4 deep in the top edge, 3.65 in the wedge.
 - **Hard stop at 1.12 of opening** (0.42 % strain): the wedge channel ends 0.3 past full travel.

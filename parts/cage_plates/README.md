@@ -24,7 +24,7 @@ An OpenSCAD lens mount plate for a rod-based optical cage system. Each plate hol
 - **Magnetic bellows recess** on the front, back, both or neither face (`recess_front`, `recess_back`): 45° walls for self-centering, pry notches for removal, and magnet pockets. `auto` (the default) gives both recesses on the 100 mm plate and none on the 70, 60 and 50 mm plates; `true` / `false` force them.
 - **Rod mount** (`rod_mount`), always on V seats:
   - `compliant` (default): four slotted arms with a flexure hinge that snap onto the rods from outside, each locked with an M3 screw into a captive nut.
-  - `through`: the rods slide through four closed seats, each locked by a flush M3 × 4 set screw through a captive nut from the side face, as on the [small plate](lens_cage_plate_small.md) (`rod_play` 0.2).
+  - `through`: the rods slide through four closed seats, each locked by a flush M3 × 4 set screw through a captive nut from the side face, as on the [small plate](lens_cage_plate_small.md) (`rod_play` 0.25).
   - `mixed`: closed seats for the two upper rods, compliant clamps (open at the bottom) for the two lower ones. With the upper rods out, a section goes on and off the cage from above; then the upper rods slide through and their set screws lock them.
 
   The set screw nuts need a slightly wider plate: with `through` and `mixed` it is 64 / 74 / 84 / 101 mm wide (50 / 60 / 70 / 100 mm standard) instead of 63 / 73 / 83 / 100. The height, and so the axis above a post at the bottom, does not change. Two such plates face to face on a [cage bridge](../cage_mounts/cage_bridge.md) lose its 1 mm gap: raise its `plate_gap`.

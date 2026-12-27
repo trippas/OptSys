@@ -89,7 +89,7 @@ min_wall = 2;               // rod holes closer than this: blind rods
 post_wall = 1;              // post nut and stud hole to the rod cuts
 post_bore_wall = 1.5;       // post nut to the bore: the wall the stud locks against
 rod_gap = 0.2;              // nut slot face outside the rod surface
-sliver = 0.6;               // thinner material between nut slot and rod hole is cut away
+sliver = 0.6;               // where the wall between nut slot and rod hole would be thinner, the slot opens into the hole
 rod_screw = "M3";           // set screws on every standard
 post_tab_r = 2;             // corner radius of the post tab
 post_dia = 12.7;            // metric post (OPTSYS_POST_D, lib/standards.scad)
@@ -201,7 +201,6 @@ assert(T >= t_min_nut, str("plate_t_set is too thin for the rod screw nuts: use 
 assert(through || T / 2 >= 6, "plate_t_set is too thin for blind rods: each cage needs 6 mm of seat (plate_t_set >= 12)");
 assert(wall_bore >= wall, str("The bore comes too close to the inner rods (wall ", fmt2(wall_bore), " mm, needs ", wall, "): reduce bore_d"));
 assert(min(WALL_FLANK) >= 1 && wall_tip >= 1, str("The arms are too narrow for the rod screw nuts (wall ", fmt2(min(min(WALL_FLANK), wall_tip)), "): increase nut_wall or arm_taper"));
-assert(2 * G[0][4] < n_af - 1 && 2 * G[1][4] < n_af - 1, "The opening between a nut slot and its rod hole would let the nut fall into the hole: reduce rod_play");
 assert(GRUB[0] != undef && GRUB[1] != undef, str("No stock ", rod_screw, " set screw fits flush in the arms (", fmt1(GRUB_MIN[0]), " ... ", fmt1(GRUB_MAX[0]), " / ",
                                                    fmt1(GRUB_MIN[1]), " ... ", fmt1(GRUB_MAX[1]), " mm): increase nut_wall or arm_taper"));
 assert(!post || post_h_auto != undef || post_h > 0, "No post_h keeps the post nut clear of the rod cuts: use post_mount = none");
@@ -250,9 +249,11 @@ module seat_cut(i) {
     reach = screw_reach(i);
     translate([R[i], 0]) rotate(SIG[i] > 0 ? 0 : 180)
         if (through || i == 1)
-            rod_grub_seat_cut(RD[i], rod_v_angle, rod_play, rod_screw, nut_fit, Z0[i], Z1[i], ZS[i], T, reach, rod_gap, sliver, eps);
+            rod_grub_seat_cut(RD[i], rod_v_angle, rod_play, rod_screw, nut_fit, Z0[i], Z1[i], ZS[i], T, reach, rod_gap, sliver, eps,
+                              c_end = edge_chamfer, ends = through ? [[0, -1], [T, 1]] : [[T, 1]]);
         else // blind, back set: the slots open on the back face (z = 0)
-            mirror([0, 0, 1]) rod_grub_seat_cut(RD[i], rod_v_angle, rod_play, rod_screw, nut_fit, -Z1[i], 0, -ZS[i], 0, reach, rod_gap, sliver, eps);
+            mirror([0, 0, 1]) rod_grub_seat_cut(RD[i], rod_v_angle, rod_play, rod_screw, nut_fit, -Z1[i], 0, -ZS[i], 0, reach, rod_gap, sliver, eps,
+                                                   c_end = edge_chamfer, ends = [[0, 1]]);
 }
 
 module bore_cut() {

@@ -57,7 +57,7 @@ rod_v_angle = 100; // [60:1:150]
 // Width of the slit that closes
 slit_w = 1.5; // [0.8:0.1:3]
 // Wall beside the bore: thinner closes more easily, thicker stands more screw force
-jaw_t = 4.4; // [3:0.1:7]
+jaw_t = 4.3; // [3:0.1:7]
 
 /* [Edges] */
 // 45 deg chamfer of the edges (0 = none)

@@ -85,6 +85,7 @@ Overrides the plate sizes above (the earlier numbers assumed a 0.8 mm wall betwe
 
 - The set screw pushes the rod inward; the reaction pushes the nut **outward**, against the wall between the nut and the side face. Only that **outer wall** carries load: keep it at **1.2 mm** (`nut_wall`, not below 1). On the rod side the nut needs no wall: its slot face sits **0.2 mm outside the rod surface** (so the rod, even with its play, never touches the nut), and if the material left between the slot and the rod hole is thinner than ~0.6 mm, cut it away so the slot opens cleanly into the hole (no unprintable sliver).
 - **The nut cannot fall into the rod hole:** the opening between slot and hole is only a narrow slit (the chord of the hole at the slot face, a fraction of a millimetre to ~1 mm), much narrower than the nut (M3: 5.5 across flats). Assert it: opening < nut across flats − 1.
+- **Changed (2026-12-26):** the slit is now 4.4 wide (nut − 1; 3.2 on 16 mm), set in `rod_grub_slot`, and the hole has 0.2 of relief toward the screw: the rods jammed in the slit cage plate (see its [note](slit_cage_plate.md)). No assert needed.
 - Resulting sizes (checked numerically, M3 nut + 0.2 slot clearance, 1.2 outer wall, ≥ 0.8 to the lens thread):
   - **30 mm: 44 × 44** at 0°. At **45°** the oblique entry needs **46** (the nut corner reaches the side face first): with `rod_screw_angle = 45` the plate grows to 46 with a `Note:`.
   - **16 mm: 28 × 28** with M3 (0° only). M2 would give 26; Thorlabs' 25 would need M2 with a ~0.8 mm outer wall, too weak in PLA: not offered.

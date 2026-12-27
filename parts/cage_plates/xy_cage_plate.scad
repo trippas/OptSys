@@ -481,7 +481,7 @@ module plate() {
         translate([0, 0, -1]) cylinder(r = lip_r, h = T + 2, $fn = 180);
         // rods: V seat, set screw, captive nut open on the front face
         for (q = QUADS) translate(sx * q) rotate(rod_a(q) - 90)
-            rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, nut_fit, -1, T, T / 2, T, rod_face(q) + 1);
+            rod_grub_seat_cut(rod_d, rod_v_angle, rod_play, rod_screw, nut_fit, -1, T, T / 2, T, rod_face(q) + 1, c_end = edge_chamfer, ends = [[0, -1], [T, 1]]);
         // plunger and adjusters
         rotate(90) channel(pl_in, plunger_screw, pl_end, true);
         for (a = A_ANG) rotate(a) channel(a_in, ap, a_end, false);

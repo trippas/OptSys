@@ -9,10 +9,22 @@
 // 2D, rod axis at the origin, V apex on -Y, opening toward +Y.
 
 // Diametral play of a rod in a closed V seat, the same for every part
-// (Ø6, 0.16 layers: 0.1 jams in printed parts, 0.15 works in the cage cube but
-// is too tight in the slit cage plate; parts/test_coupons/rod_hole_test.scad).
-OPTSYS_ROD_PLAY = 0.2;
+// (Ø6, 0.16 layers: 0.1 jams in printed parts, 0.15 works in the cage cube; in
+// the slit cage plate, with the relief below and chamfered holes, 0.2 goes in
+// well but a touch tight; parts/test_coupons/rod_hole_test.scad).
+OPTSYS_ROD_PLAY = 0.25;
 function rod_play() = OPTSYS_ROD_PLAY;
+
+// Seats whose nut slot opens into the rod hole: the hole is stretched this
+// much toward the screw (nothing at the sides), and the slit leaves only
+// this much of the nut held on each side. The walls between the slot and the
+// hole end in thin fingers beside the rod, which may print into the hole: the
+// rods jammed at play 0.2 without relief or hole chamfer, and went in well
+// with both (slit cage plate, owner, 2026-12-26 and 27). The V and
+// the sides, which locate the rod, stay as they are.
+OPTSYS_ROD_RELIEF = 0.2;
+OPTSYS_ROD_NUT_HOLD = 0.5;
+function rod_relief() = OPTSYS_ROD_RELIEF;
 
 // Distance from the rod axis to the V apex.
 function rod_seat_v_depth(rod_d, angle) = rod_d / 2 / sin(angle / 2);
@@ -33,12 +45,17 @@ module rod_seat_v2d(rod_d, angle = 90, top = 0) {
 // Closed V seat, for a part threaded onto the rod from its end: the V
 // above cut by a circle of radius rod_d / 2 + clearance around the rod
 // axis. The rod touches both flanks; the opposite side (+Y, where a screw
-// pushes it into the V) keeps `clearance` of radial play.
-module rod_seat_v_closed2d(rod_d, angle = 100, clearance = 0.4) {
+// pushes it into the V) keeps `clearance` of radial play, plus `relief`
+// toward +Y (the circle stretched that way, so it fades out at the sides).
+module rod_seat_v_closed2d(rod_d, angle = 100, clearance = 0.4, relief = 0) {
     assert(clearance > 0, "rod_seat_v_closed2d: clearance must be > 0 (the rod must slide in)");
     intersection() {
-        circle(rod_d / 2 + clearance);
-        rod_seat_v2d(rod_d, angle, rod_d / 2 + clearance + 1);
+        if (relief > 0) hull() {
+            circle(rod_d / 2 + clearance);
+            translate([0, relief]) circle(rod_d / 2 + clearance);
+        }
+        else circle(rod_d / 2 + clearance);
+        rod_seat_v2d(rod_d, angle, rod_d / 2 + clearance + relief + 1);
     }
 }
 
@@ -51,22 +68,32 @@ module rod_seat_v_closed2d(rod_d, angle = 100, clearance = 0.4) {
 //    (across flats + clearance, along X), nut height in the slot (corner to
 //    corner, along Z: half of it is the depth below the screw), half width
 //    of the slit that opens the slot into the rod hole]
-// rod_gap: slot face outside the rod surface; material thinner than
-// `sliver` between the slot and the rod hole is cut away (a slit narrower
-// than the nut, so the nut cannot fall into the hole).
+// rod_gap: slot face outside the rod surface. Where the wall between the
+// slot and the rod hole would be thinner than `sliver`, the slot opens into
+// the hole through a slit OPTSYS_ROD_NUT_HOLD narrower than the nut on each
+// side, so the nut cannot fall into the hole (3/4 of the hole at most, for
+// thin rods: its sides must stay).
 function rod_grub_slot(rod_d, play, screw, nut_clearance, rod_gap = 0.2, sliver = 0.6) =
     let(s_in = rod_d / 2 + rod_gap, s_out = s_in + nut_t(screw) + nut_clearance,
         hole_r = rod_d / 2 + play / 2)
     [s_in, s_out, nut_af(screw) + nut_clearance, 2 * nut_slot_drop(nut_af(screw), nut_clearance),
-     sqrt(max(0, hole_r * hole_r - (s_in - sliver) * (s_in - sliver)))];
+     s_in - hole_r < sliver - 1e-6 ? min(nut_af(screw) / 2 - OPTSYS_ROD_NUT_HOLD, 0.75 * hole_r) : 0];
+// Relief of the rod hole of a slot g = rod_grub_slot(...): only where the
+// slot opens into the hole.
+function rod_grub_relief(g) = g[4] > 0 ? rod_relief() : 0;
 
 // Cutter: closed V seat (apex -Y, `play` diametral) from z0 to z1 (+1 above
 // for a clean cut), the round screw hole along +Y at z = zs up to y = reach,
 // and the nut slot (corner first, captive_nut_slot_v) open toward +Z up to `top`.
+// ends: the faces where the hole comes out, [z, side] with side 1 for a face
+// looking +Z and -1 for -Z; the hole gets a 45 deg chamfer `c_end` there (on
+// the bed face it also takes the elephant's foot, which narrows the hole).
 module rod_grub_seat_cut(rod_d, angle, play, screw, nut_clearance, z0, z1, zs, top, reach,
-                         rod_gap = 0.2, sliver = 0.6, eps = 0.01) {
+                         rod_gap = 0.2, sliver = 0.6, eps = 0.01, c_end = 0, ends = []) {
     g = rod_grub_slot(rod_d, play, screw, nut_clearance, rod_gap, sliver);
-    translate([0, 0, z0]) linear_extrude(z1 - z0 + 1) rod_seat_v_closed2d(rod_d, angle, play / 2);
+    translate([0, 0, z0]) linear_extrude(z1 - z0 + 1) rod_seat_v_closed2d(rod_d, angle, play / 2, rod_grub_relief(g));
+    if (c_end > 0) for (e = ends) translate([0, 0, e[0]]) mirror([0, 0, e[1] < 0 ? 1 : 0]) translate([0, 0, -c_end])
+        drafted_convex(c_end, c_end, eps) rod_seat_v_closed2d(rod_d, angle, play / 2, rod_grub_relief(g));
     translate([0, 0, zs]) rotate([-90, 0, 0]) cylinder(d = clearance_d(screw), h = reach, $fn = 48);
     captive_nut_slot_v([0, (g[0] + g[1]) / 2, zs], "y", nut_af(screw), nut_t(screw), top, nut_clearance);
     translate([0, 0, zs]) rod_grub_slit(g[0], g[4], nut_af(screw), top - zs, nut_clearance, eps);

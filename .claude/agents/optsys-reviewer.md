@@ -33,7 +33,9 @@ Owner preferences:
   Same for `rod_play()`, `qm_bore_clearance()` and `nut_z_fit()`: read from `lib/`, never a
   Customizer parameter.
 - Captive nuts beside a rod or bore are fully enclosed (solid wall between the slot and
-  the hole) wherever there is room; a slot opening into the hole only where there is not.
+  the hole) wherever there is room; a slot opening into the hole only where there is not,
+  and then the hole has its relief toward the screw (`rod_grub_relief`, `lib/rod_seats.scad`).
+- Rod holes are chamfered where they come out of a face (`edge_chamfer` at least).
 - Post mount at the bottom by default; magnets in blind holes by default.
 - Post mount: the screw hole stops at the captive nut (solid wall behind it, the set
   screw bottoms there and locks); the set screw length is echoed. Made with

@@ -23,7 +23,7 @@ Same system as the [OPM32 mounts](../opm32/README.md) ([`lib/lens_seat.scad`](..
 
 Each rod sits in a closed **100° V seat**; an **M3 set screw** (grub, flat or cup point, ISO 4026 / 4029) through a **captive M3 nut** pushes it into the V. The screw enters from the side face and stays flush with it: tighten it with a hex key through the face. The nut slots open on the front face, and end in a V: the nut goes in corner first, wedges and cannot turn. The post nut slot too, except in plates thinner than 9.4 mm, where the corner does not fit and the slot has a flat floor.
 
-The screw pushes the rod in and the nut out, so only the wall between the nut and the side face carries load: `nut_wall` 1.2 (not below 1). On the rod side the slot has no wall: its face sits 0.2 mm outside the rod surface, and the thin material left between the slot and the rod hole (under 0.6 mm) is cut away, so the slot opens into the hole through a slit about 3.4 mm wide (2.7 on 16 mm). The nut (5.4 across flats, 2.5 deep slot) cannot pass it; an assert checks the slit against the nut. The plate is sized from that: the standard width, grown to whole mm until every nut keeps `nut_wall` (46 at 45°, with a `Note:`).
+The screw pushes the rod in and the nut out, so only the wall between the nut and the side face carries load: `nut_wall` 1.2 (not below 1). On the rod side the slot has no wall: its face sits 0.2 mm outside the rod surface, and it opens into the hole through a slit 4.4 mm wide (3.2 on 16 mm), 0.5 narrower than the nut (5.4 across flats) on each side, so the nut cannot pass it. The walls beside the slit are thin and may print a little into the hole, so the hole is stretched 0.2 toward the screw (`rod_relief()`, `lib/rod_seats.scad`; owner, 2026-12-26); the V and the sides, which locate the rod, are not touched. The plate is sized from that: the standard width, grown to whole mm until every nut keeps `nut_wall` (46 at 45°, with a `Note:`).
 
 **Assembly:** drop the nuts in, start the set screws a couple of turns, then slide the rods in.
 
@@ -33,7 +33,7 @@ The screw pushes the rod in and the nut out, so only the wall between the nut an
 | `rod_screw_angle` | `0`: screw horizontal at the rod height. `45`: the screw enters the side face 7 mm from its middle and pushes the rod diagonally toward the top / bottom face (30 mm only; the nut would break the side face of the 16 mm plate) |
 | `nut_wall` | Wall between the nut and the side face (1.2) |
 
-The play of the rod in its seat is `rod_play()` (0.2 diametral, one value for every part in `lib/rod_seats.scad`; 0.1 jammed in printed parts and 0.15 was too tight in the slit plate, owner 2026-12-18 and 2026-12-26): how far the screw travels before it locks, and how loosely an unlocked rod guides.
+The play of the rod in its seat is `rod_play()` (0.25 diametral, one value for every part in `lib/rod_seats.scad`; 0.1 jammed in printed parts and 0.2 was a touch tight in the slit plate, owner 2026-12-18 and 2026-12-27): how loosely an unlocked rod guides. A rod with a screw also has the 0.2 of relief above, so its screw travels a little more before it locks.
 
 The console gives the set screw length: the longest stock length that goes through the nut and stays flush with the face (M3 × 4 at 0°, M3 × 8 at 45°).
 
