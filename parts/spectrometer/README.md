@@ -13,7 +13,7 @@ A light-tight case that holds the two arms of a lens-and-grating spectrometer, e
 - **Focus:** loosen the set screws of the lens plate and slide it on the rods. The console gives how far each one goes.
 - **Baffles:** two [cage baffles](../cage_plates/cage_baffle.md) in the slit arm. They snap onto the upper rods, between 137.5 and 167.5 from the grating.
 - **Camera:** it hangs from the camera plate; nothing goes under it.
-- **Grating:** the base has a Ø40 seat with a pivot hole and two arc slots, with the screw heads inside the base. Its mount is not designed yet.
+- **Grating:** the base has a Ø40 seat with a pivot hole and two arc slots, with the screw heads inside the base. Its mount is a separate part: [grating mount](grating_mount.md).
 
 ## Printing
 
@@ -30,6 +30,7 @@ Flat, without supports: the base as it is, the lid with its roof on the bed (exp
 - 4× rod Ø6 × 111 (slit arm) and 4× Ø6 × 65 (camera arm), flush with the outer faces of the case. With the sliding mount nearer the grating the camera rods are longer: the console gives the length.
 - 2× [`cage_baffle`](../cage_plates/cage_baffle.md) 50 mm, with its default opening.
 - Plates: 1× `slit_cage_plate_large` 50 mm; 3× `lens_cage_plate` 50 mm, `lens_mount = bayonet`, `rod_mount = through`: two for the lenses, one for the camera.
+- 1× [grating mount](grating_mount.md), with its 2× M4 × 10 from under the base.
 - 2× [`qm_adapter`](../quick_mount/README.md) `BQ42` to L39 for the enlarger lenses, and a TPU spring ring for each adapter, the one of the camera included.
 
 ## Assembly
