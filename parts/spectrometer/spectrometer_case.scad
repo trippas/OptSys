@@ -118,7 +118,7 @@ lid_block = [10.1, 12];     // their blocks: depth from the outside of the wall,
 // where they go: side of outline_pts, distance along it (negative: from its end).
 // Camera arm, behind the grating, slit arm, between the arms
 LID_SCREWS = [[0, 41], [1, 38], [2, -60.5], [5, -14]];
-boss_h = 3.04;              // seat of the grating mount: room for the screw heads under it
+boss_h = 3.04;              // seat of the grating mount: room for the screw heads under it. grating_mount.scad copies its heights (case_*), so change them there with base_t
 
 // ---------------------------------------------------------------------
 // Derived values

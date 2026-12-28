@@ -76,4 +76,4 @@ With the meshes of the 50 mm plates, slit plate and post mount, and cylinders fo
 
 ## Not done
 
-- The grating mount and the ring for the camera lens.
+- The ring for the camera lens. The grating mount has its own note: [`grating_mount.md`](grating_mount.md).
