@@ -224,6 +224,7 @@ const FAMILY = {
   quick_mount: ['Quick mount', 'Montaje rápido'],
   rails: ['Rails', 'Rieles'],
   screens: ['Screens', 'Pantallas'],
+  spectrometer: ['Spectrometer', 'Espectrómetro'],
   stages: ['Stages', 'Platinas'],
   storage: ['Storage', 'Organizadores'],
   test_coupons: ['Test coupons', 'Probetas'],
