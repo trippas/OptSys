@@ -44,6 +44,9 @@ OPTSYS_THREADS = [
     ["M39x1",    39,           1],
     ["M42x1",    42,           1],
     ["T2",       42,           0.75],
+    // Rear thread of enlarger lenses under their removable L39 ring (metal
+    // barrel EL-Nikkor 80 and 105 mm): the front thread of a size 0 shutter.
+    ["M32.5x0.5", 32.5,        0.5],
     ["M64x1.5",  64,           1.5],   // series thread of the 100 mm cage
     // OptSys tube thread of the 30 mm cage: the same as the retaining ring
     // thread of lens_cage_plate_small for a 1 in lens, so a printed tube

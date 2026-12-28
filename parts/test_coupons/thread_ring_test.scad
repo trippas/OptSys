@@ -19,7 +19,7 @@ use <../../lib/optsys.scad>
 
 /* [Thread] */
 // Thread (from lib/standards.scad)
-thread = "L39"; // [L39:L39 - 39 mm x 26 TPI (enlarger lenses), M39x1:M39 x 1, M42x1:M42 x 1, T2:T2 - M42 x 0.75, RMS:RMS - 0.8 in x 36 TPI (objectives), M25x0.75:M25 x 0.75 (Leica / Nikon objectives), M27x0.75:M27 x 0.75 (Zeiss objectives), M26x36TPI:M26 x 36 TPI (Mitutoyo objectives)]
+thread = "L39"; // [L39:L39 - 39 mm x 26 TPI (enlarger lenses), M39x1:M39 x 1, M32.5x0.5:M32.5 x 0.5 (enlarger lenses without their L39 ring), M42x1:M42 x 1, T2:T2 - M42 x 0.75, RMS:RMS - 0.8 in x 36 TPI (objectives), M25x0.75:M25 x 0.75 (Leica / Nikon objectives), M27x0.75:M27 x 0.75 (Zeiss objectives), M26x36TPI:M26 x 36 TPI (Mitutoyo objectives)]
 // Diametral clearances to test, one ring each
 clearances = [0.05, 0.15, 0.25, 0.35, 0.45];
 // Axial clearance (play along Z between flanks) added to every ring: printed flat, the flanks are 30 deg from the bed, so FDM threads mostly need axial play. Max = pitch / 2
