@@ -36,6 +36,7 @@ Three interfaces with the same groove profile, **not interchangeable**:
 | `M25 x 0.75 objective (QM42)` | female | M25 × 0.75 | Leica / Nikon objectives |
 | `M42 x 1 male - Pentax bellows / helicoid (QM42)` | male | M42 × 1 | Screws into an M42 bellows, helicoid or extension tube |
 | `T2 male - M42 x 0.75 (QM42)` | male | M42 × 0.75 | T2 accessories |
+| `M32.5 x 0.5 enlarger lens without its L39 ring (BQ42 bayonet)` | female | M32.5 × 0.5 | Metal-barrel EL-Nikkor 80 and 105 mm with the L39 ring taken off, see [below](#enlarger-lens-without-its-l39-ring-m325--05) |
 | `C-mount camera (BQ42 bayonet)` | male | 1" × 32 TPI | A C-mount camera on the bayonet, see [below](#c-mount-camera-on-the-bayonet) |
 | `M30 x 1.5 OptSys tube (QM30)` | female | M30 × 1.5 | Printed tube between the mirror mount and other cage parts; the same thread as the 1 in retaining ring of the small lens plate. Clear bore Ø23.8 |
 | `Tube sleeve Ø25 (QM30)` | sleeve | – | A Ø25 tube pushed in 10 mm onto a 45° shoulder (`tube_d`, `tube_fit` 0.2, `sleeve_l`) |
@@ -73,7 +74,18 @@ Same Ø42 spigot and Ø46 × 3 flange, with 3 lugs at the end of the spigot (45�
 
 **45° flange (2026-12-27).** The underside of the flange was flat and sagged when printed spigot down (owner, M42 × 1 male adapter). It is now a 45° cone from the Ø42 spigot to the Ø46 rim (rim 1 mm high), so `spigot_down` needs no supports, and the base of the spring ring has the same cone. Not printed yet. The heights, the lugs and the receptor did not change, so printed plates still fit. Print a new ring for each new adapter: a flat ring goes on, but rests only on its inner edge; a new ring does not fit an adapter with a flat flange.
 
-Without the groove, female threads can go down into the spigot: an L39 lens rests on the flange top (register 4.8 mm above the receptor seat face). Clocking: 3 positions (one per lug). Presets: `L39 enlarger lens (BQ42 bayonet)`, `BQ42 spring ring (TPU)`.
+Without the groove, female threads can go down into the spigot: an L39 lens rests on the flange top (register 4.8 mm above the receptor seat face). Clocking: 3 positions (one per lug). Presets: `L39 enlarger lens (BQ42 bayonet)`, `M32.5 x 0.5 enlarger lens without its L39 ring (BQ42 bayonet)`, `BQ42 spring ring (TPU)`.
+
+### Enlarger lens without its L39 ring (M32.5 × 0.5)
+
+![M32.5 x 0.5 female thread on the BQ42 bayonet adapter](../../docs/qm_adapter_m32_5.png)
+
+Preset `M32.5 x 0.5 enlarger lens without its L39 ring (BQ42 bayonet)`. This adapter is not printed yet; the owner has printed this thread before at 0.08 mm layers and it worked (2026-12-28, clearances not recorded). The metal-barrel EL-Nikkor 80 and 105 mm f/5.6 carry their L39 thread on a ring that unscrews; under it is the front thread of a size 0 shutter, M32.5 × 0.5. That size comes from users of the 80 mm, not from a Nikon document: measure the lens first (about Ø32.4 outside, 10 threads in 5 mm).
+
+- **Seat:** the shoulder of the lens rests on the flange top, 4.8 mm above the receptor seat face, as with the L39 adapter. Without its ring the lens sits closer to the plate, by the thickness of the ring: refocus.
+- **Thread depth:** 7.5 mm, about all that fits without raising the seat. If the thread of the lens is longer, it bottoms out before the shoulder seats: raise `thread_l`, and the seat rises with it. Clear bore Ø31.1.
+- **Clearances:** `thread_clearance` 0.15 and `thread_z_clearance` 0.12. The thread is only 0.27 mm deep and 0.2 of it engages: if it is hard to screw in, raise `thread_z_clearance` first (maximum 0.25). The [thread test rings](../test_coupons/README.md) have this thread too.
+- **Print:** `spigot_down`, 0.08 mm layers (6 per turn; at 0.16 only 3). It needs the TPU spring ring above.
 
 ### C-mount camera on the bayonet
 

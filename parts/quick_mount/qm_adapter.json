@@ -50,6 +50,16 @@
             "thread_l": 5,
             "thread_z_clearance": 0.2
         },
+        "M32.5 x 0.5 enlarger lens without its L39 ring (BQ42 bayonet)": {
+            "hub_h": 0,
+            "mode": "female",
+            "part": "adapter",
+            "qm": "BQ42",
+            "thread": "M32.5x0.5",
+            "thread_clearance": 0.15,
+            "thread_l": 7.5,
+            "thread_z_clearance": 0.12
+        },
         "C-mount camera (BQ42 bayonet)": {
             "entry_chamfer": 0.5,
             "hub_h": 10,
