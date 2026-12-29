@@ -45,7 +45,7 @@ function shape(it, th, px) {
   }
   const real = Diagram.real(it);
   if (real) {
-    // cut along its axis: barrel, end glasses, blades and principal planes
+    // cut along its axis: barrel, its glasses (the end ones, without a formula), blades and principal planes
     const z0 = Diagram.mid(real),
       { front: a, rear: b } = real,
       path = p => 'M' + p.map(([z, r]) => `${f3(z - z0)} ${f3(r)}`).join('L') + 'Z',
@@ -55,12 +55,26 @@ function shape(it, th, px) {
           R = (r * r + s * s) / (2 * s);
         return `<path d="M${f3(e - k * 1.5)} ${f3(-r)}H${f3(e)}A${f3(R)} ${f3(R)} 0 0 ${k > 0 ? 1 : 0} ${f3(e)} ${f3(r)}H${f3(e - k * 1.5)}Z" fill="${th.glass}" fill-opacity=".75" stroke="${th.glassInk}" stroke-width="${f3(px)}" stroke-linejoin="round"/>`;
       },
-      o = Diagram.iris(real, it.N),
+      arc = (i, q) => {
+        // the surface i, up (q = 1) or down
+        const [R, , , h] = real.glass[i];
+        return `A${f3(Math.abs(R))} ${f3(Math.abs(R))} 0 0 ${R * q > 0 ? 1 : 0} ${edge(i)} ${f3(q * h)}`;
+      },
+      edge = i => {
+        const [R, , , h] = real.glass[i];
+        return f3(real.zs[i] - z0 - Math.sign(R) * (Math.abs(R) - Math.sqrt(R * R - h * h)));
+      },
+      element = ([, , g, h], i) => {
+        if (!g) return '';
+        const H = real.glass[i + 1][3],
+          m = f3(Math.max(h, H)); // the narrower face has a flat ring around it
+        return `<path d="M${edge(i)} ${f3(-h)}${arc(i, 1)}V${m}H${edge(i + 1)}V${f3(H)}${arc(i + 1, -1)}V${-m}H${edge(i)}Z" fill="${th.glass}" fill-opacity=".75" stroke="${th.glassInk}" stroke-width="${f3(px)}" stroke-linejoin="round"/>`;
+      },
+      o = irisOf(real, it.N),
       top = Math.min(a[1], b[1]) + 0.1,
       zi = real.iris - z0;
     return (
-      cap(a, 1) +
-      cap(b, -1) +
+      (real.glass ? real.glass.map(element).join('') : cap(a, 1) + cap(b, -1)) +
       [-1, 1].map(q => ln(zi, q * o, zi, q * top, th.ink, 2)).join('') +
       `<path d="${path(wall)}${path(wall.map(([z, r]) => [z, -r]))}" fill="${th.metal}" stroke="${th.metal}" stroke-width="${f3(px)}" stroke-linejoin="round"/>` +
       [-1, 1].map(q => ln((q * it.hh) / 2, -top, (q * it.hh) / 2, top, th.glassInk, 1, dash(4, 3))).join('')

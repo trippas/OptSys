@@ -10,6 +10,42 @@
 //   scale: [z0, z1, r] of the aperture numbers, dot: [z, r] of their index
 //   t: name on the lens, without its brand; stops: its apertures
 
+// The EL-Nikkor have their glass, and the numbers above come from it (solveLens): their formulas are
+// a reconstruction, see "Formulas" in diagram/README.md. In them:
+//   D: Ø of the entrance pupil wide open; clear: radius that the front and the rear mount leave free
+//   z: vertex of the front surface; stop: from it to the iris
+//   glass: surfaces from the front to the rear, [radius (+ with its centre to the rear), distance to
+//     the next, glass after it, radius of its edge]
+// Glasses: Sellmeier coefficients of Schott, B1 B2 B3 C1 C2 C3 (µm²)
+const GLASS = {
+  BAF10: [1.5851495, 0.143559385, 1.08521269, 0.009266813, 0.04244898, 105.613573],
+  BK7: [1.03961212, 0.231792344, 1.01046945, 0.006000699, 0.020017914, 103.560653],
+  F5: [1.3104463, 0.19603426, 0.96612977, 0.00958633, 0.045762763, 115.011883],
+  FK5: [0.844309338, 0.344147824, 0.910790213, 0.00475112, 0.014981485, 97.8600293],
+  K10: [1.15687082, 0.064262544, 0.872376139, 0.008094243, 0.038605128, 104.74773],
+  KF9: [1.19286778, 0.089334657, 0.920819805, 0.008391547, 0.040401079, 112.572446],
+  LAF2: [1.80984227, 0.15729555, 1.0930037, 0.010171162, 0.044243177, 100.687748],
+  LAF7: [1.74028764, 0.226710554, 1.32525548, 0.010792558, 0.053862664, 106.268665],
+  LAK12: [1.17365704, 0.588992398, 0.978014394, 0.005770318, 0.020040168, 95.4873482],
+  LAK21: [1.22718116, 0.420783743, 1.01284843, 0.006020757, 0.019686289, 88.4370099],
+  LAK22: [1.14229781, 0.535138441, 1.04088385, 0.005857786, 0.019854615, 100.834017],
+  LAK7: [1.23679889, 0.445051837, 1.01745888, 0.006101055, 0.020138833, 90.638038],
+  LAK8: [1.33183167, 0.546623206, 1.19084015, 0.006200239, 0.021646544, 82.5827736],
+  LF5: [1.28035628, 0.163505973, 0.893930112, 0.009298544, 0.044913577, 110.493685],
+  LLF1: [1.21640125, 0.13366454, 0.883399468, 0.008578072, 0.0420143, 107.59306],
+  PSK3: [0.88727211, 0.489592425, 1.04865296, 0.004698241, 0.016181846, 104.374975],
+  SF1: [1.60865158, 0.237725916, 1.51530653, 0.011965488, 0.059058972, 135.521676],
+  SF4: [1.67780282, 0.282849893, 1.63539276, 0.012679345, 0.060203842, 145.760496],
+  SF8: [1.55075812, 0.209816918, 1.46205491, 0.011433834, 0.058272565, 133.24165],
+  SK11: [1.17963631, 0.229817295, 0.935789652, 0.006802821, 0.02197372, 101.513232],
+  SK14: [0.936155374, 0.594052018, 1.04374583, 0.004617165, 0.016885927, 103.736265],
+  SK16: [1.34317774, 0.241144399, 0.994317969, 0.007046873, 0.0229005, 92.7508526],
+  SK2: [1.28189012, 0.257738258, 0.96818604, 0.007271916, 0.024282353, 110.377773],
+  SK4: [1.32993741, 0.228542996, 0.988465211, 0.007168741, 0.024645589, 100.886364],
+  SK5: [0.991463823, 0.495982121, 0.987393925, 0.005227305, 0.017273365, 98.3594579],
+  SSK8: [1.44857867, 0.117965926, 1.06937528, 0.008693101, 0.042156659, 111.300666],
+};
+
 // The three EL-Nikkor of the N series share the barrel: Ø51, 27 mm. Its rings have two columns
 // more: fluted, and the window over the aperture numbers.
 const N_BARREL = {
@@ -61,51 +97,73 @@ const RODAGON = {
 
 // REAL[part of the workshop][its variant `m`]
 const REAL = {
-  // From Nikon's drawings of the 50 mm f/2.8N and 105 mm f/5.6N (redbook-jp.com).
-  // 75 mm f/4N: no drawing found. Flange focal distance 64.9 and the rest of the optics
-  // from the drawing of the older 75 mm f/4 (4 elements); its rear end measured on photos.
+  // From Nikon's drawings (redbook-jp.com).
   nikkor: {
     50: {
       t: '50 mm f/2.8N',
       f: 52,
       stops: [2.8, 4, 5.6, 8, 11, 16],
-      H: -4.8,
-      H1: 9.1,
-      E: [-1.4, 18.6],
-      E1: [12.7, 20.2],
-      iris: 5.8,
-      front: [24.1, 14.6, 5.9],
-      rear: [-11.6, 12.8, 3.5],
+      D: 18.6,
+      clear: [14.6, 12.8],
+      z: 24.1,
+      stop: 18.56,
+      glass: [
+        [23.3, 4.841, 'LAK7', 15.2],
+        [58.099, 0.32, '', 15.2],
+        [16.64, 4.851, 'SK14', 12.2],
+        [55.749, 0.93, 'LF5', 12.2],
+        [11.19, 14.793, '', 8.4],
+        [-12.04, 1.17, 'SF1', 7.7],
+        [-177.997, 4.801, 'LAK8', 11],
+        [-16.8, 0.33, '', 11],
+        [-248.995, 3.661, 'LAF7', 13.1],
+        [-30.279, 0, '', 13.1],
+      ],
       ...N_BARREL,
       tail: [14.75, -12],
       coat: '#3d2a70',
     },
     75: {
       t: '75 mm f/4N',
-      f: 75,
+      f: 74.9,
       stops: [4, 5.6, 8, 11, 16, 22],
-      H: 12.8,
-      H1: 10.1,
-      E: [8, 18.8],
-      E1: [6.2, 17.9],
-      iris: 7.8,
-      front: [19.9, 9.8, 2.4],
-      rear: [-3, 8.8, 1.3],
+      D: 18.9,
+      clear: [9.7, 8.6],
+      z: 18.1,
+      stop: 12.52,
+      glass: [
+        [22.324, 6.558, 'LAK8', 10.1],
+        [494.957, 2.329, '', 10.1],
+        [-61.697, 0.96, 'F5', 10.1],
+        [18.617, 4.889, '', 7.3],
+        [-248.927, 1.43, 'LF5', 8.6],
+        [19.576, 5.719, 'BAF10', 8.6],
+        [-37.744, 0, '', 8.6],
+      ],
       ...N_BARREL,
-      tail: [18.2, -6.4],
+      tail: [18.2, -6],
       coat: '#5a3d20',
     },
     105: {
       t: '105 mm f/5.6N',
       f: 105.5,
       stops: [5.6, 8, 11, 16, 22, 32],
-      H: 5.9,
-      H1: 5,
-      E: [6.1, 18.7],
-      E1: [5.2, 18.8],
-      iris: 5.6,
-      front: [22, 12.6, 4.4],
-      rear: [-12.3, 12.6, 3.4],
+      D: 18.7,
+      clear: [12.6, 12.6],
+      z: 22,
+      stop: 16.05,
+      glass: [
+        [21.537, 6.829, 'SK11', 12.9],
+        [-120.135, 2.182, 'KF9', 12.9],
+        [16.355, 2.283, '', 8.9],
+        [24.128, 2.323, 'FK5', 8.4],
+        [39.322, 5.626, '', 7.6],
+        [-45.133, 3.164, 'LAK8', 7.6],
+        [-30.158, 2.212, '', 8.2],
+        [-19.035, 3.184, 'LF5', 9.1],
+        [101.13, 6.536, 'SSK8', 12.9],
+        [-25.797, 0, '', 12.9],
+      ],
       ...N_BARREL,
       tail: [14.75, -13],
       coat: '#30295f',
@@ -113,20 +171,29 @@ const REAL = {
   },
   // From Nikon's leaflet 8230-01 (EL-Nikkor Lenses): every optical number is dimensioned
   // there; heights and diameters of the rings without a dimension are measured on it.
-  // In the leaflet's 50 mm f/2.8 the front focus and the length of the glass are swapped:
-  // 31.2 is the front focus (52.1 - 20.9) and 33.9 the length.
+  // Its places of the entrance pupil of the 50 mm f/2.8 and the 63 mm, and of the exit pupil of the
+  // 50 mm f/4, are wrong (pupils are at x x' = f^2 from the focal points): they come from the glass.
   nikold: {
     50: {
       t: '50 mm f/2.8',
       f: 52.1,
       stops: [2.8, 4, 5.6, 8, 11, 16],
-      H: 2.4,
-      H1: 7.3,
-      E: [2, 18.5],
-      E1: [9.2, 19.2],
-      iris: 6.5,
-      front: [23.3, 13.5, 3],
-      rear: [-10.6, 10, 3.1],
+      D: 18.5,
+      clear: [13.5, 10],
+      z: 23.3,
+      stop: 16.44,
+      glass: [
+        [29.141, 3.744, 'FK5', 13.5],
+        [130.163, 0.591, '', 13.5],
+        [17.344, 6.13, 'LAK22', 10.6],
+        [-566.737, 1.892, 'F5', 10.6],
+        [11.487, 6.43, '', 5.3],
+        [-27.222, 5.087, 'LAK8', 6.7],
+        [-16.205, 1.421, '', 7.1],
+        [-10.997, 2.353, 'LLF1', 6.4],
+        [59.573, 6.271, 'LAK21', 10],
+        [-16.415, 0, '', 9.9],
+      ],
       rim: [27.7, 21],
       fi: 20,
       thr: 4.8,
@@ -146,13 +213,19 @@ const REAL = {
       t: '50 mm f/4',
       f: 51.6,
       stops: [4, 5.6, 8, 11, 16],
-      H: 9.1,
-      H1: 7.6,
-      E: [4.6, 12.9],
-      E1: [13.7, 12],
-      iris: 5.3,
-      front: [14.6, 7, 1.2],
-      rear: [-1.7, 6.2, 0.6],
+      D: 12.9,
+      clear: [7, 6.2],
+      z: 14.6,
+      stop: 9.08,
+      glass: [
+        [15.101, 3.822, 'SK16', 6.9],
+        [-949.538, 2.241, '', 7.4],
+        [-35.741, 0.92, 'LF5', 6.6],
+        [13.361, 3.291, '', 5.6],
+        [492.219, 0.81, 'SSK8', 6.5],
+        [11.801, 5.202, 'LAK12', 6.4],
+        [-27.431, 0, '', 6.4],
+      ],
       rim: [23.5, 18],
       fi: 17,
       thr: 3.6,
@@ -172,13 +245,22 @@ const REAL = {
       t: '63 mm f/3.5',
       f: 63,
       stops: [3.5, 4, 5.6, 8, 11, 16],
-      H: 2.5,
-      H1: 8,
-      E: [-0.1, 18.1],
-      E1: [8.2, 18.2],
-      iris: 5.4,
-      front: [25.7, 15.6, 3.7],
-      rear: [-14.2, 12.6, 4.7],
+      D: 18.1,
+      clear: [15.6, 12.6],
+      z: 25.7,
+      stop: 20.24,
+      glass: [
+        [35.692, 4.781, 'BK7', 16],
+        [163.059, 0.49, '', 16],
+        [21.718, 7.431, 'LAF7', 13.1],
+        [-840.105, 2.48, 'SF4', 13.1],
+        [14.535, 8.182, '', 7.9],
+        [-39.024, 5.191, 'LAK7', 7.9],
+        [-19.147, 1.38, '', 8.4],
+        [-13.095, 3.48, 'KF9', 7.9],
+        [70.046, 6.442, 'SK16', 12.9],
+        [-19.617, 0, '', 12.7],
+      ],
       rim: [28.6, 21],
       fi: 20,
       thr: 5.7,
@@ -198,13 +280,19 @@ const REAL = {
       t: '75 mm f/4',
       f: 75,
       stops: [4, 5.6, 8, 11, 16, 22, 32, 45],
-      H: 14.7,
-      H1: 12,
-      E: [9.9, 18.8],
-      E1: [8.1, 17.9],
-      iris: 9.6,
-      front: [21.8, 9.75, 2.3],
-      rear: [-1.1, 8.75, 1.4],
+      D: 18.8,
+      clear: [9.75, 8.75],
+      z: 21.8,
+      stop: 11.89,
+      glass: [
+        [21.737, 6.092, 'LAF2', 10.3],
+        [298.54, 2.547, '', 10.3],
+        [-70.165, 1.208, 'SF8', 9.6],
+        [18.237, 4.344, '', 8],
+        [-243.652, 1.648, 'SK4', 9.2],
+        [17.977, 6.99, 'LAK8', 9.2],
+        [-36.342, 0, '', 9.2],
+      ],
       rim: [28, 18],
       fi: 17,
       thr: 3.2,
@@ -224,13 +312,22 @@ const REAL = {
       t: '80 mm f/5.6',
       f: 80,
       stops: [5.6, 8, 11, 16, 22, 32, 45],
-      H: 11.3,
-      H1: 10,
-      E: [10.7, 14.3],
-      E1: [9.9, 14.3],
-      iris: 9.7,
-      front: [22.7, 9.5, 2.7],
-      rear: [-3.3, 9.9, 1.9],
+      D: 14.3,
+      clear: [9.5, 9.9],
+      z: 22.7,
+      stop: 12.21,
+      glass: [
+        [17.414, 5.007, 'SK5', 9.8],
+        [-73.529, 1.562, 'KF9', 9.8],
+        [12.842, 1.441, '', 6.4],
+        [18.466, 1.928, 'FK5', 6.5],
+        [30.831, 3.957, '', 5.5],
+        [-28.066, 2.983, 'LAK8', 5.5],
+        [-19.847, 1.318, '', 6.6],
+        [-14.874, 3.015, 'KF9', 6.2],
+        [56.622, 4.81, 'PSK3', 10.6],
+        [-21.363, 0, '', 10.6],
+      ],
       rim: [29, 18],
       fi: 17,
       thr: 3.9,
@@ -255,13 +352,22 @@ const REAL = {
       t: '105 mm f/5.6',
       f: 105,
       stops: [5.6, 8, 11, 16, 22, 32, 45],
-      H: 16.7,
-      H1: 15,
-      E: [15.8, 18.8],
-      E1: [14.7, 18.8],
-      iris: 15.8,
-      front: [31.6, 12.5, 3.9],
-      rear: [-2.5, 13, 3],
+      D: 18.8,
+      clear: [12.5, 13],
+      z: 31.6,
+      stop: 15.91,
+      glass: [
+        [22.543, 6.59, 'SK5', 12.8],
+        [-143.054, 2.27, 'KF9', 12.8],
+        [17.344, 2.179, '', 7.8],
+        [27.961, 2.62, 'SK5', 8.2],
+        [40.248, 4.6, '', 7.6],
+        [-43.066, 3.65, 'K10', 7.9],
+        [-25.782, 1.969, '', 8.2],
+        [-18.204, 4.121, 'LLF1', 7.7],
+        [109.964, 6.051, 'SK2', 13.1],
+        [-26.291, 0, '', 13.1],
+      ],
       rim: [35.5, 18],
       fi: 17,
       thr: 3.9,
@@ -287,13 +393,22 @@ const REAL = {
       t: '135 mm f/5.6',
       f: 135,
       stops: [5.6, 8, 11, 16, 22, 32, 45],
-      H: 14.2,
-      H1: 12,
-      E: [13.5, 24.1],
-      E1: [12, 24.1],
-      iris: 13.7,
-      front: [33.4, 16.5, 4.7],
-      rear: [-10, 17, 4.9],
+      D: 24.1,
+      clear: [16.5, 17],
+      z: 33.4,
+      stop: 20.15,
+      glass: [
+        [28.242, 8.383, 'SK11', 17],
+        [-97.061, 2.64, 'KF9', 17],
+        [21.569, 2.421, '', 10.2],
+        [30.72, 4.152, 'FK5', 10.8],
+        [48.23, 6.03, '', 9.8],
+        [-53.189, 4.539, 'PSK3', 9.9],
+        [-32.723, 2.187, '', 11],
+        [-23.798, 4.802, 'KF9', 10.4],
+        [108.022, 8.24, 'SK5', 17.4],
+        [-35.371, 0, '', 17.4],
+      ],
       rim: [36.9, 22.5],
       fi: 21.3,
       thr: 6.6,
@@ -411,6 +526,117 @@ const REAL = {
     },
   },
 };
+// ---- rays through the glass of a real lens -------------------------------------------
+const nGlass = (g, wl) => {
+  if (!g) return 1;
+  const [a, b, c, p, q, r] = GLASS[g],
+    x = (wl / 1000) ** 2;
+  return Math.sqrt(1 + (a * x) / (x - p) + (b * x) / (x - q) + (c * x) / (x - r));
+};
+// A ray through a lens with its aperture at f/N, in the axes of its flange: o a point of it, d its
+// direction. { ok, pts: where it bends, and where it ends if something stops it, d: how it leaves }
+function lensRay(k, N, o, d, wl) {
+  const fwd = d[2] < 0, // it comes in by the front
+    S = k.glass,
+    pts = [],
+    n = S.length;
+  let [x, y, z] = o,
+    [u, v, w] = d;
+  const to = zp => {
+    const t = (zp - z) / w;
+    x += u * t;
+    y += v * t;
+    z = zp;
+  };
+  for (let j = 0; j < n; j++) {
+    const i = fwd ? j : n - 1 - j,
+      [R, , g] = S[i];
+    if (i === k.si + (fwd ? 1 : 0)) {
+      to(k.iris);
+      if (N && Math.hypot(x, y) > (k.ri * k.stops[0]) / N) return { ok: false, pts: [...pts, [x, y, z]] };
+    }
+    to(k.zs[i]);
+    const c = -1 / R,
+      F = c * (x * x + y * y),
+      G = w - c * (x * u + y * v),
+      D = G * G - c * F;
+    const t = F / (G + Math.sign(w) * Math.sqrt(D));
+    if (D < 0 || Math.hypot(x + u * t, y + v * t) > k.h[i]) {
+      // past its edge: it ends in the plane of it, or before the lens
+      to(k.zs[i] - R + Math.sign(R) * Math.sqrt(R * R - k.h[i] ** 2));
+      return { ok: false, pts: j ? [...pts, [x, y, z]] : pts };
+    }
+    x += u * t;
+    y += v * t;
+    z += w * t;
+    pts.push([x, y, z]);
+    const before = i ? S[i - 1][2] : '',
+      m = fwd ? nGlass(before, wl) / nGlass(g, wl) : nGlass(g, wl) / nGlass(before, wl),
+      a = -c * x,
+      b = -c * y,
+      e = 1 - c * (z - k.zs[i]),
+      q = u * a + v * b + w * e,
+      r = 1 - m * m * (1 - q * q);
+    if (r < 0) return { ok: false, pts }; // it is reflected inside
+    const s = Math.sign(q) * Math.sqrt(r) - m * q;
+    [u, v, w] = [m * u + s * a, m * v + s * b, m * w + s * e];
+  }
+  return { ok: true, pts, d: [u, v, w] };
+}
+// Principal points, pupils, iris and end glasses, from the formula and for the d line
+function solveLens(k) {
+  const S = k.glass,
+    n = S.length,
+    wl = 587.6;
+  k.zs = S.map((_, i) => k.z - S.slice(0, i).reduce((a, s) => a + s[1], 0));
+  k.iris = k.z - k.stop;
+  k.si = k.zs.findLastIndex(z => z > k.iris); // the last surface before the iris
+  const go = (list, y, m, z, fwd) => {
+      // height y and slope m per mm of way, from the plane z
+      for (const i of list) {
+        y += m * Math.abs(k.zs[i] - z);
+        z = k.zs[i];
+        const a = nGlass(i ? S[i - 1][2] : '', wl),
+          b = nGlass(S[i][2], wl),
+          [n1, n2, R] = fwd ? [a, b, S[i][0]] : [b, a, -S[i][0]];
+        m = (n1 * m - (y * (n2 - n1)) / R) / n2;
+      }
+      return [y, m, z];
+    },
+    up = S.map((_, i) => i),
+    down = [...up].reverse(),
+    [y1, m1, zr] = go(up, 1, 0, k.z, 1),
+    [y2, m2, zf] = go(down, 1, 0, k.zs[n - 1], 0),
+    // the images of the iris: the crossing of a ray from its centre, and the size by a parallel one
+    pupil = fwd => {
+      const l = fwd ? up.slice(k.si + 1) : down.slice(n - 1 - k.si),
+        [y, m, z] = go(l, 0, 0.01, k.iris, fwd),
+        t = -y / m,
+        [Y, M] = go(l, 1, 0, k.iris, fwd);
+      return [z - (fwd ? t : -t), Y + M * t];
+    };
+  k.efl = -1 / m1;
+  k.H1 = zr - (1 - y1) / m1; // where the ray that comes in at height 1 would bend
+  k.H = zf + (1 - y2) / m2;
+  const [e, a] = pupil(0),
+    [e1, b] = pupil(1);
+  k.E = [e, k.D];
+  k.E1 = [e1, (k.D * b) / a];
+  // its radius wide open: where the edge of a beam as wide as the entrance pupil goes through it. A lens
+  // lets that beam through, even where the bevels of the drawing would not
+  const edge = lensRay({ ...k, h: S.map(() => 1e3) }, 0, [0, k.D / 2, k.z + 1], [0, 0, -1], wl).pts,
+    [[, ya, za], [, yb, zb]] = [edge[k.si], edge[k.si + 1]];
+  k.ri = (ya + ((yb - ya) * (k.iris - za)) / (zb - za)) * 1.001;
+  k.h = S.map((s, i) => Math.max(i ? (i === n - 1 ? k.clear[1] : s[3]) : k.clear[0], edge[i][1] * 1.03));
+  const end = (i, r) => [k.zs[i], r, Math.abs(S[i][0]) - Math.sqrt(S[i][0] ** 2 - r * r)];
+  k.front = end(0, k.clear[0]);
+  k.rear = end(n - 1, k.clear[1]);
+}
+for (const t of Object.values(REAL)) for (const k of Object.values(t)) if (k.glass) solveLens(k);
+
+// radius of its opening at f/N; without a formula, about 0.8 of the pupils
+const irisOf = (k, N) => ((k.ri || Math.min(k.E[1], k.E1[1]) * 0.4) * k.stops[0]) / N;
+
 // a lens in a diagram: 'nikold-105', the part and its variant
 const realLens = id => {
     const [, t, m] = /^(\w+)-([\w.]+)$/.exec(id || '') || [];

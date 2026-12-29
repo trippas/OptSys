@@ -54,7 +54,7 @@ const lensParts = (key, k, N, name) => [
       `mir${key},${N}`,
       k.iris,
       Math.min(k.front[1], k.rear[1]) + 0.1,
-      ((Math.min(k.E[1], k.E1[1]) / 2) * 0.8 * k.stops[0]) / N,
+      irisOf(k, N),
       k.nb || 8,
     ),
     mat: '#3a3b3e',
@@ -93,6 +93,8 @@ const lensOf = (k, N, R = 25) => {
     z,
     R,
     f: k.f,
+    lens: k,
+    N,
     // light coming in through the front, and through the thread
     pp: { front: [k.H - z, k.H1 - z, ...pupil(k.E)], back: [k.H1 - z, k.H - z, ...pupil(k.E1)] },
   };

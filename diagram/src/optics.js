@@ -101,7 +101,6 @@ const Diagram = (() => {
         .flatMap(([a, b, r, q]) => [[a, r], [b, q]]),
       [R.rim[0], R.rim[1]],
     ],
-    iris = (R, N) => (Math.min(R.E[1], R.E1[1]) * 0.4 * R.stops[0]) / N, // radius of its opening, as the workshop draws it
     rim = it => (it.t === 'lens' && !it.m ? RIM : 0),
     half = it => {
       const R = real(it);
@@ -152,12 +151,20 @@ const Diagram = (() => {
         if (axis || Math.abs(y) <= it.d / 2) pass();
         return r;
       }
+      const spot = (z, s) => add(add([it.x, it.y], n, z - mid(R)), u, s);
+      if (R.glass && !axis) {
+        // surface by surface; its principal planes are only for the distances
+        const g = lensRay(R, it.N, [h.s, 0, mid(R)], [x, 0, z], wl),
+          e = f < 0 ? R.rim[0] : R.tail[1]; // what misses the glass ends at the barrel
+        r.v = g.pts.length ? g.pts.map(([s, , z]) => spot(z, s)) : [spot(e, h.s + m * (e - mid(R)) * f)];
+        if (g.ok) go('', add([n[0] * g.d[2], n[1] * g.d[2]], u, g.d[0]), 1, r.v.at(-1));
+        return r;
+      }
       // its pupil says what goes through, as in the workshop
       const [E, a, b] = f < 0 ? [R.E, R.front, R.rear] : [R.E1, R.rear, R.front],
         z0 = mid(R),
         rE = (E[1] / 2) * (R.stops[0] / it.N),
         e = h.s + m * (E[0] - z0) * f,
-        spot = (z, s) => add(add([it.x, it.y], n, z - z0), u, s),
         ok = Math.abs(e) <= rE + 1e-6;
       if (ok || axis) pass();
       if (axis) return r;
@@ -170,7 +177,7 @@ const Diagram = (() => {
         [zi, si] = glass(a, -f, h.s, z0, m),
         way = [spot(zi, si)],
         inside = Math.abs(si) <= a[1];
-      if (ok || inside) way.push(spot(R.iris, (e / rE) * iris(R, it.N)));
+      if (ok || inside) way.push(spot(R.iris, (e / rE) * irisOf(R, it.N)));
       else way[0] = spot(f < 0 ? R.rim[0] : R.tail[1], h.s + m * ((f < 0 ? R.rim[0] : R.tail[1]) - z0) * f); // the barrel stops it
       if (ok) way.push(spot(...glass(b, f, y, f < 0 ? R.H1 : R.H, q)));
       r.v = way;
@@ -215,6 +222,8 @@ const Diagram = (() => {
   const WHITE = [450, 550, 650],
     SPECTRUM = [...Array(15)].map((_, i) => 420 + 20 * i),
     wavesOf = s => (s.wl > 1 ? [s.wl] : s.wl ? SPECTRUM : WHITE), // 0: three colours, 1: all
+    NEAR = (l, a, b) => far(l.a, a) < 0.15 && far(l.b, b) < 0.15 + far(a, b) / 400, // mm
+    far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
     TAIL = 250; // what is drawn of a ray that leaves
   const rgb = w => {
     let r = 0,
@@ -229,10 +238,10 @@ const Diagram = (() => {
     return [Math.min(1, r), g, b];
   };
   // n rays from each point of each source: { segs: [{ a, b, c, I, ok: it goes to a screen }], hits: Map id -> [{ s, m, I, wl, key }] }.
-  // Where the colours of a white source go together there is one line, with the sum of them.
+  // Where the colours of a white source go together (within NEAR) there is one line, with the sum of them.
   function trace(doc, n = 9) {
     const list = solid(doc),
-      segs = new Map(),
+      segs = [],
       hits = new Map();
     doc.items
       .filter(i => i.t === 'src')
@@ -250,15 +259,20 @@ const Diagram = (() => {
               c = 1 / Math.hypot(1, m),
               o = add(base, U, col ? (v * src.bd) / 2 : (e * src.oh) / 2),
               d = [(D[0] + U[0] * m) * c, (D[1] + U[1] * m) * c],
-              wt = n > 1 && (i === 0 || i === n - 1) ? 0.5 : 1;
+              wt = n > 1 && (i === 0 || i === n - 1) ? 0.5 : 1,
+              mine = []; // of this ray
             for (const wl of W) {
               const C = W.length > 1 ? rgb(wl).map((x, k) => x / sum[k]) : rgb(wl),
                 draw = (a, b, I, up) => {
-                  const k = [src.id, e, i, ...a, ...b].map(x => (typeof x === 'number' ? x.toFixed(3) : x)).join();
-                  const g = segs.get(k) || { a, b, c: [0, 0, 0], I: 0, e };
+                  let g = mine.find(g => NEAR(g, a, b) && !g.w.has(wl));
+                  if (!g) {
+                    g = { a, b, c: [0, 0, 0], I: 0, e, w: new Set() };
+                    mine.push(g);
+                    segs.push(g);
+                  }
+                  g.w.add(wl);
                   g.c = g.c.map((x, j) => x + C[j]);
                   g.I = Math.max(g.I, I);
-                  segs.set(k, g);
                   return { g, up };
                 },
                 st = [{ o, d, I: 1, from: null, k: 0, up: null }];
@@ -282,7 +296,7 @@ const Diagram = (() => {
             }
           }
       });
-    return { segs: [...segs.values()], hits };
+    return { segs, hits };
   }
 
   // ---- the axis: the central ray of each source, and what it meets ----------------
@@ -416,5 +430,5 @@ const Diagram = (() => {
   };
   const angleFor = (n, turn) => tidy(norm180(angOf(n.d) + turn / 2 + (turn < 0 ? -90 : 90)));
 
-  return { TYPES, rim, real, mid, barrel, iris, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, rgb };
+  return { TYPES, rim, real, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, rgb };
 })();

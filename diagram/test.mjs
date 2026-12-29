@@ -37,26 +37,51 @@ const report = (name, bad) => {
   for (const h of D.trace(d, 9).hits.get('e3')) near('principal planes, focus', h.s, 0);
   d = make(['src', 0, 0, 180, { mode: 'pt', ang: 3 }], ['lens', -160, 0, 0, { f: 100, hh: 20, d: 40 }], ['screen', -470, 0, 0, { d: 40 }]);
   for (const h of D.trace(d, 9).hits.get('e3')) near('principal planes, the other way', h.s, 0);
-  // real lenses: their flange focal distance. 64.9, 128 and 143.1 are their makers' (the Comparon has a ring
-  // of 3 mm behind its flange); in the others, f less the place of the rear principal point
+  // real lenses. The numbers that come out of their formulas against Nikon's: focal length, front and back focus
+  // from the end glasses, places of the pupils from them and Ø of the exit pupil. Three places are wrong in the leaflet
+  for (const [m, q] of Object.entries({
+    'nikkor-50': [52, 23.1, 31.3, 25.5, 24.3, 20.2],
+    'nikkor-75': [74.9, 69.2, 61.1, 12.7, 7.3, 17.4],
+    'nikkor-105': [105.5, 89.4, 88.2, 15.9, 17.5, 18.8],
+    'nikold-50': [52.1, 31.2, 34.2, , 19.8, 19.2],
+    'nikold-50.4': [51.6, 46.1, 42.3, 10, , 12],
+    'nikold-63': [63, 39.8, 40.8, , 22.4, 18.2],
+    'nikold-75': [75, 67.9, 61.9, 11.9, 9.2, 17.9],
+    'nikold-80': [80, 68.6, 66.7, 12, 13.2, 14.3],
+    'nikold-105': [105, 90.1, 87.5, 15.8, 17.2, 18.8],
+    'nikold-135': [135, 115.8, 113, 19.9, 22, 24.1],
+  })) {
+    const R = realLens(m),
+      rear = R.zs.at(-1),
+      got = [R.efl, R.efl + R.H - R.z, R.efl - R.H1 + rear, R.z - R.E[0], R.E1[0] - rear, R.E1[1]];
+    q.forEach((x, i) => near(`${m}, number ${i} of Nikon`, got[i], x, i < 3 ? 0.2 : 0.7));
+  }
+  // flange focal distance. 64.9, 128 and 143.1 are their makers' (the Comparon has a ring of 3 mm
+  // behind its flange); in the others, f less the place of the rear principal point
   for (const [m, F] of Object.entries({ 'nikkor-50': 42.9, 'nikkor-75': 64.9, 'nikkor-105': 100.5, 'nikold-50': 44.8, 'nikold-80': 70, 'nikold-105': 90, 'nikold-135': 123, 'german-rodagon': 128, 'german-comparon': 143.1 - 3 }))
     for (const N of [realLens(m).stops[0], 11]) {
       // from far, by its front: the flange at x = 0 and the screen at its distance
       const R = realLens(m);
-      d = make(['src', -200, 0, 0, { bd: 60 }], ['lens', -(R.H + R.H1) / 2, 0, 180, { m, N }], ['screen', F, 0, 180, { d: 40 }]);
+      near(`${m}, flange focal distance`, R.f - R.H1, F, 0.25);
+      d = make(['src', -200, 0, 0, { bd: 60, wl: 588 }], ['lens', -(R.H + R.H1) / 2, 0, 180, { m, N }], ['screen', R.f - R.H1, 0, 180, { d: 40 }]);
       const h = D.trace(d, 601).hits.get('e3');
-      for (const q of h) near(`${m}, flange focal distance`, q.s, 0);
-      near(`${m}, light at f/${N}`, (h.length * 60) / 600, (R.E[1] * R.stops[0]) / N, 0.2);
+      // with its glass it has the aberrations of a lens; closed, hardly any
+      for (const q of h) near(`${m} at f/${N}, focus`, q.s, 0, R.glass ? (N === 11 ? 0.02 : 0.15) : 1e-6);
+      near(`${m}, light at f/${N}`, (h.length * 60) / 600, (R.E[1] * R.stops[0]) / N, 0.3);
     }
   for (const m of REAL_IDS)
     for (const a of [0, 180]) {
       // twice its focal length to each side of its principal planes, both ways
       const R = realLens(m);
-      d = make(['src', 0, 0, 0, { mode: 'pt', ang: 1, pts: 3, oh: 4 }], ['lens', 2 * R.f + (R.H - R.H1) / 2, 0, a, { m }], ['screen', 4 * R.f + R.H - R.H1, 0, 180, { d: 40 }]);
+      d = make(['src', 0, 0, 0, { mode: 'pt', ang: 1, pts: 3, oh: 4, wl: 588 }], ['lens', 2 * R.f + (R.H - R.H1) / 2, 0, a, { m }], ['screen', 4 * R.f + R.H - R.H1, 0, 180, { d: 40 }]);
       const h = D.trace(d, 9).hits.get('e3') || [];
       near(`${m} at ${a}, rays`, h.length, 27);
-      for (const q of h) near(`${m} at ${a}, image`, Math.abs(q.s), q.key === 'e10' ? 0 : 2);
-      for (const g of D.trace(d, 9).segs) if (![...g.a, ...g.b].every(isFinite)) bad.push(`${m}: a ray without a place`);
+      for (const q of h) near(`${m} at ${a}, image`, Math.abs(q.s), q.key === 'e10' ? 0 : 2, R.glass ? 0.04 : 1e-6);
+      // white light: the colours part inside the glass, and come together again
+      d.items[0].wl = 0;
+      const w = D.trace(d, 9);
+      if (R.glass) for (const q of w.hits.get('e3')) near(`${m} at ${a}, colours`, Math.abs(q.s), q.key === 'e10' ? 0 : 2, 0.13);
+      for (const g of w.segs) if (![...g.a, ...g.b].every(isFinite)) bad.push(`${m}: a ray without a place`);
     }
   // two lenses: 1/f = 1/100 + 1/50 - 50/5000
   d = make(['src', 0, 0, 0, {}], ['lens', 100, 0, 0, { f: 100 }], ['lens', 150, 0, 0, { f: 50 }]);
@@ -228,8 +253,9 @@ async function drawing() {
   await p.drawn();
   k = await items();
   must('real lens', k[1].m === 'nikold-105' && k[1].N === 11 && k[1].f === 105 && same(Math.abs(k[1].a), 180) && (await L2()) === was, JSON.stringify([k[1], was, await L2()]));
-  // H is 16.7 in front of the flange: it is that much farther from the source
-  must('its flange', (await p.innerText('#side')).includes(`Flange: at ${+(k[1].x - k[0].x - k[1].hh / 2 + 16.7).toFixed(2)} mm from S1`), await p.innerText('#side'));
+  // H is in front of the flange: it is that much farther from the source
+  const H = await p.evaluate(() => DIA.Diagram.real(DIA.doc.items[1]).H);
+  must('its flange', (await p.innerText('#side')).includes(`Flange: at ${+(k[1].x - k[0].x - k[1].hh / 2 + H).toFixed(2)} mm from S1`), await p.innerText('#side'));
   await p.selectOption('#p-m', '');
   k = await items();
   must('thin again, with its numbers', !k[1].m && !k[1].N && k[1].f === 105 && (await L2()) === was, JSON.stringify(k[1]));

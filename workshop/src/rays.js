@@ -166,8 +166,10 @@ function firstLens(O, dir, E) {
     }
     let z = 0,
       r = el.r;
-    if (el.pp) [, , z, r] = side < 0 ? el.pp.front : el.pp.back;
-    else if (el.kind === 'thick') {
+    if (el.pp) {
+      [, , z, r] = side < 0 ? el.pp.front : el.pp.back;
+      if (el.lens.glass) r *= 0.99; // the pupil has its aberrations too: its very edge does not go through
+    } else if (el.kind === 'thick') {
       z = side > 0 ? 0 : el.L.ed;
       r *= 0.985;
     }
@@ -478,6 +480,20 @@ function follow({ it, o, d, wt, main, col, key, wl, ng, tree, E, B, lose }) {
         a = w;
       }
       next(a, q.d.transformDirection(el.mt));
+      continue;
+    }
+    if (el.lens?.glass) {
+      // a real lens with its formula: surface by surface, in the axes of its flange
+      const q = lensRay(el.lens, el.N, [lo.x, lo.y, el.z], [ld.x, ld.y, ld.z], wl);
+      let a = r.o;
+      for (const [x, y, z] of q.pts) {
+        const w = v3(x, y, z - el.z).applyMatrix4(el.mt);
+        push(a, w);
+        a = w;
+      }
+      if (!q.pts.length) push(a, a.clone().addScaledVector(r.d, best)); // it misses the glass
+      if (q.ok) next(a, v3(...q.d).transformDirection(el.mt));
+      else end(itemName(el.it));
       continue;
     }
     const P = r.o.clone().addScaledVector(r.d, best);
