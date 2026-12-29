@@ -3,6 +3,9 @@
 # line-ending-only changes (e.g. when OpenSCAD rewrites a presets .json).
 * text=auto eol=lf
 
+# cmd.exe misses labels in batch files with LF.
+*.bat text eol=crlf
+
 # Binary files: never convert.
 *.png binary
 *.jpg binary

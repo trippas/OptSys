@@ -269,6 +269,8 @@ viewer/                  web viewer: a part assembled with its hardware (GitHub 
 workshop/                web page to assemble setups with the parts (GitHub Pages)
   parts/<part>.js        what each part fits in, offers and does to light
 diagram/                 web page to draw optical setups in 2D, to and from the workshop (GitHub Pages)
+spectrometer/            program for the spectrometer: calibrates it and measures light sources and
+                         filters from the RAW photos of the camera (Python, runs on the computer)
 ROADMAP.md               pending ideas and the state of each one
 tools/check.sh           compiles every part and preset, fails on errors
 tools/iris_check.py      checks the iris leaf geometry (Python + shapely): light leaks, roundness, stack

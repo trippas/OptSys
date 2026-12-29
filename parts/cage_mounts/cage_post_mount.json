@@ -8,6 +8,9 @@
             "standard": "30mm"
         },
         "OptSys 50": {
+            "hinge_t": 2.3,
+            "jaw_w": 3,
+            "lip_h": 2,
             "standard": "50mm"
         },
         "60 mm (Thorlabs)": {

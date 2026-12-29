@@ -1,0 +1,37 @@
+{
+    "fileFormatVersion": "1",
+    "parameterSets": {
+        "New set 1": {
+            "$fn": 96,
+            "blade_l": 17.8,
+            "blade_t": 0.8,
+            "chamfer_steps": 5,
+            "corner_r": 2,
+            "edge_chamfer": 0.2,
+            "knob_d": 12,
+            "knob_h": 8.5,
+            "layer_h": 0.16,
+            "magnet_d": 4,
+            "magnet_t": 2,
+            "opening": 0,
+            "opening_max": 1,
+            "part": "plate",
+            "pin_d": 3,
+            "post_h": 22,
+            "post_hole_d": 4.5,
+            "rod_v_angle": 100,
+            "section": "none",
+            "show_dims": "true",
+            "slit_h": 10,
+            "slope": 0.2,
+            "spring_free_l": 12,
+            "spring_od": 4.4,
+            "spring_wire": 0.4,
+            "standard": "30mm",
+            "steel_angle": 60,
+            "steel_l": 15,
+            "steel_t": 0.38,
+            "steel_w": 9
+        }
+    }
+}
