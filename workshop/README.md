@@ -19,6 +19,15 @@ A part that is moved to another place leaves its group.
 
 *Perspective* (P) turns the perspective off: distances look the same near and far, so *Top* and *Front* serve to line things up. Seen from the front, dragging moves things only across the view.
 
+## Diagrams
+
+*Diagram* draws the optics of the setup in two dimensions, seen from above, with its distances along the beam, in [another page](../diagram/README.md). From there *To 3D* brings a diagram back
+
+- **as a guide**, drawn over the bench at the height of the beam. *Take to the guide*, in the panel of a part, moves its optics to the element nearest to it; on rods it only slides. *Guide*, at the bottom, shows and hides it; it is saved with the setup, and *Setups* removes it;
+- **or with parts on posts**, one mount for each element.
+
+A new kind of `opt` needs its line in `opticsOf` (`src/diagram.js`) to appear in the diagrams.
+
 ## Where everything comes from
 
 Nothing is exported by hand. `build.mjs` runs each `.scad` through the engine of the viewer (`viewer/src/core.js`, `engine.js`) and takes the bodies **and the hardware** from its assembly. A change to a part reaches the workshop when it is merged. What the viewer shows for a part is what the workshop gets, so missing hardware is fixed in the `.scad` (see *Where the hardware comes from* in the viewer's README).
@@ -107,6 +116,7 @@ The first full build takes some minutes; afterwards only what changed is exporte
 | `src/checks.js` | checks, bill of materials, undo, saving |
 | `src/group.js` | several parts at once: choosing, moving, turning, copying |
 | `src/fit.js`, `src/drag.js` | which part goes where, dragging |
+| `src/diagram.js` | setups to diagrams, the guide, diagrams to parts. The optics are in `../diagram/src/optics.js` |
 | `src/ui.js`, `src/page.html` | gallery, properties, dialogs |
 | `src/examples.js`, `src/boot.js` | example setups, start |
 

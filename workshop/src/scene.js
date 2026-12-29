@@ -1,5 +1,5 @@
 // The bench: 3D scene, part graph, sockets, and the drawing of each part.
-let S = { board: { w: 600, d: 450 }, collar: false, items: [], map: new Map(), rays: null }, // rays: options, in rays.js
+let S = { board: { w: 600, d: 450 }, collar: false, items: [], map: new Map(), rays: null, guide: null }, // rays: options, in rays.js; guide: a diagram, in diagram.js
   sel = null, // the selected part
   many = [], // or the ids of several (group.js)
   seq = 1;
@@ -18,7 +18,7 @@ let S = { board: { w: 600, d: 450 }, collar: false, items: [], map: new Map(), r
 })();
 const $ = s => document.querySelector(s),
   esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const opts = { rays: true, hw: true, xray: false, chk: true };
+const opts = { rays: true, hw: true, xray: false, chk: true, guide: true };
 // A colour of the page as rgb(...): canvas and three.js do not read light-dark()
 const probe = document.body.appendChild(document.createElement('i'));
 probe.hidden = true;
@@ -82,8 +82,9 @@ const gBoard = new THREE.Group(),
   gItems = new THREE.Group(),
   gBatch = new THREE.Group(),
   gRays = new THREE.Group(),
-  gMark = new THREE.Group();
-scene.add(gBoard, gItems, gBatch, gRays, gMark);
+  gMark = new THREE.Group(),
+  gGuide = new THREE.Group();
+scene.add(gBoard, gItems, gBatch, gRays, gMark, gGuide);
 const size = () => {
   const r = cv.parentElement.getBoundingClientRect();
   renderer.setSize(r.width, r.height, false);
@@ -168,7 +169,7 @@ function paint() {
   renderer.getDrawingBufferSize(rayS);
   if (rayL.width !== rayS.x || rayL.height !== rayS.y) rayL.setSize(rayS.x, rayS.y);
   // what hides the rays: everything but glass and what is seen through
-  const off = [gRays, gMark];
+  const off = [gRays, gMark, gGuide];
   scene.traverse(o => o.isMesh && [].concat(o.material)[0].transparent && off.push(o));
   const was = off.map(o => o.visible);
   for (const o of off) o.visible = false;

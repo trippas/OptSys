@@ -2,6 +2,7 @@
 function sceneOf(f, b) {
   S.board = b || { w: 600, d: 450 };
   S.collar = false;
+  S.guide = null;
   S.items = [];
   sel = null;
   many = [];
@@ -21,6 +22,7 @@ function sceneOf(f, b) {
   reindex();
   board();
   lastProb = [];
+  guideDraw();
   update();
 }
 const EX = [
