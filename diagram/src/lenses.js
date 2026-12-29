@@ -35,6 +35,7 @@ const GLASS = {
   LLF1: [1.21640125, 0.13366454, 0.883399468, 0.008578072, 0.0420143, 107.59306],
   PSK3: [0.88727211, 0.489592425, 1.04865296, 0.004698241, 0.016181846, 104.374975],
   SF1: [1.60865158, 0.237725916, 1.51530653, 0.011965488, 0.059058972, 135.521676],
+  SF5: [1.46141885, 0.247713019, 0.949995832, 0.0111826126, 0.0508594669, 112.041888],
   SF4: [1.67780282, 0.282849893, 1.63539276, 0.012679345, 0.060203842, 145.760496],
   SF8: [1.55075812, 0.209816918, 1.46205491, 0.011433834, 0.058272565, 133.24165],
   SK11: [1.17963631, 0.229817295, 0.935789652, 0.006802821, 0.02197372, 101.513232],
@@ -533,6 +534,8 @@ const nGlass = (g, wl) => {
     x = (wl / 1000) ** 2;
   return Math.sqrt(1 + (a * x) / (x - p) + (b * x) / (x - q) + (c * x) / (x - r));
 };
+// How far behind its vertex a surface [radius, , , , conic constant] is, at a height r from the axis
+const sag = ([R, , , , K = 0], r) => (r * r) / (R * (1 + Math.sqrt(1 - (1 + K) * (r / R) ** 2)));
 // A ray through a lens with its aperture at f/N, in the axes of its flange: o a point of it, d its
 // direction. { ok, pts: where it bends, and where it ends if something stops it, d: how it leaves }
 function lensRay(k, N, o, d, wl) {
@@ -550,7 +553,7 @@ function lensRay(k, N, o, d, wl) {
   };
   for (let j = 0; j < n; j++) {
     const i = fwd ? j : n - 1 - j,
-      [R, , g] = S[i];
+      [R, , g, , K = 0] = S[i];
     if (i === k.si + (fwd ? 1 : 0)) {
       to(k.iris);
       if (N && Math.hypot(x, y) > (k.ri * k.stops[0]) / N) return { ok: false, pts: [...pts, [x, y, z]] };
@@ -559,11 +562,11 @@ function lensRay(k, N, o, d, wl) {
     const c = -1 / R,
       F = c * (x * x + y * y),
       G = w - c * (x * u + y * v),
-      D = G * G - c * F;
+      D = G * G - c * (1 + K * w * w) * F;
     const t = F / (G + Math.sign(w) * Math.sqrt(D));
     if (D < 0 || Math.hypot(x + u * t, y + v * t) > k.h[i]) {
       // past its edge: it ends in the plane of it, or before the lens
-      to(k.zs[i] - R + Math.sign(R) * Math.sqrt(R * R - k.h[i] ** 2));
+      to(k.zs[i] - sag(S[i], k.h[i]));
       return { ok: false, pts: j ? [...pts, [x, y, z]] : pts };
     }
     x += u * t;
@@ -572,9 +575,11 @@ function lensRay(k, N, o, d, wl) {
     pts.push([x, y, z]);
     const before = i ? S[i - 1][2] : '',
       m = fwd ? nGlass(before, wl) / nGlass(g, wl) : nGlass(g, wl) / nGlass(before, wl),
-      a = -c * x,
-      b = -c * y,
-      e = 1 - c * (z - k.zs[i]),
+      e0 = 1 - c * (1 + K) * (z - k.zs[i]),
+      l = K ? Math.hypot(c * x, c * y, e0) : 1, // in a sphere it is 1 already
+      a = (-c * x) / l,
+      b = (-c * y) / l,
+      e = e0 / l,
       q = u * a + v * b + w * e,
       r = 1 - m * m * (1 - q * q);
     if (r < 0) return { ok: false, pts }; // it is reflected inside
@@ -633,6 +638,102 @@ function solveLens(k) {
   k.rear = end(n - 1, k.clear[1]);
 }
 for (const t of Object.values(REAL)) for (const k of Object.values(t)) if (k.glass) solveLens(k);
+
+// ---- simple lenses, with thickness ------------------------------------------------------
+// By shape: curvature of each surface against that of the first one, from the front to the rear, and
+// their glasses. The front goes to the side where the light is more parallel. A negative focal length
+// turns every curve around: `pc` is then plano-concave and `bc` biconcave.
+//   edge, mid: the least thickness of each glass at its edge and at its middle, for Ø25 or more
+//   (3 at the edge, as the lenses of the workshop). In the doublet they grow with the diameter
+//   asph: the front is a conic without spherical aberration for parallel light that comes in by it
+// The doublet: the curves that leave least colour and spherical aberration at f/4.
+const SIMPLE = {
+    pc: { q: [1, 0], glass: ['BK7'], edge: [3], mid: [1.5] },
+    bc: { q: [1, -1], glass: ['BK7'], edge: [3], mid: [1.5] },
+    me: { q: [1, 0.4], glass: ['BK7'], edge: [3], mid: [1.5] },
+    as: { q: [1, 0], glass: ['BK7'], edge: [3], mid: [1.5], asph: 1 },
+    ac: { q: [1, -1.4, -0.49], glass: ['BK7', 'SF5'], edge: [0.9, 0.9], mid: [2.5, 2.5], grows: 1 },
+  },
+  solved = new Map();
+// A lens of that shape, focal length and diameter, as lensRay and the drawing want it, with z = 0 at the
+// vertex of its front. null: with that diameter its curves do not exist
+function simpleLens(shape, f, D) {
+  const key = [shape, f, D].join();
+  if (!solved.has(key)) {
+    if (solved.size > 500) solved.clear();
+    solved.set(key, solveSimple(SIMPLE[shape], f, D));
+  }
+  return solved.get(key);
+}
+function solveSimple({ q, glass, edge, mid, grows, asph }, f, D) {
+  const h = D / 2,
+    wl = 587.6,
+    scale = grows ? D / 25 : Math.min(1, D / 25),
+    N = [...glass.map(g => nGlass(g, wl)), 1],
+    // the surfaces, with c the curvature of the first one and K its conic constant
+    build = (c, K) => {
+      const S = q.map((x, i) => [1 / (x * c), 0, glass[i] || '', h, i ? 0 : K]);
+      glass.forEach((_, i) => (S[i][1] = Math.max(mid[i] * scale, edge[i] * scale + sag(S[i], h) - sag(S[i + 1], h))));
+      return S;
+    },
+    // a parallel ray near the axis: its height and slope at the end, for a height of 1. rev: from the rear
+    near = (S, rev) => {
+      let y = 1,
+        m = 0;
+      const n = [1, ...N];
+      for (let j = 0; j < S.length; j++) {
+        const i = rev ? S.length - 1 - j : j,
+          [a, b, R] = rev ? [n[i + 1], n[i], -S[i][0]] : [n[i], n[i + 1], S[i][0]];
+        m = (a * m - (y * (b - a)) / R) / b;
+        if (j < S.length - 1) y += m * S[rev ? i - 1 : i][1];
+      }
+      return [y, m];
+    },
+    lens = S => ({ glass: S, zs: S.map((_, i) => -S.slice(0, i).reduce((a, s) => a + s[1], 0)), h: S.map(() => h + 1e-6) }),
+    curve = K => {
+      let c = 1 / (f * q.reduce((a, x, i) => a + x * (N[i] - (i ? N[i - 1] : 1)), 0));
+      for (let i = 0; i < 40; i++) c *= -1 / (f * near(build(c, K))[1]);
+      return c;
+    };
+  let K = 0;
+  if (asph) {
+    // the parabola bends the edge too little and the sphere, if there is one, too much
+    let lo = -1,
+      hi = 0;
+    for (let i = 0; i < 40; i++) {
+      K = (lo + hi) / 2;
+      const S = build(curve(K), K),
+        k = { ...lens(S), h: S.map(() => 1e3) }, // the light of its edge, also where a concave lens opens it
+        r = lensRay(k, 0, [h, 0, 1], [0, 0, -1], wl),
+        [y, m] = near(S),
+        [x, , z] = r.pts.at(-1) || [];
+      if (r.ok && x - (r.d[0] / r.d[2]) * (z - (k.zs.at(-1) + y / m)) > 0) lo = K;
+      else hi = K;
+    }
+    if (lo === -1) return null; // its edge reflects the light inside
+    K = lo;
+  }
+  const S = build(curve(K), K),
+    k = lens(S);
+  // no curve reaches its edge almost upright
+  if (!S.every(s => 1 - (1 + (s[4] || 0)) * ((1.03 * h) / s[0]) ** 2 > 0 && isFinite(s[1]))) return null;
+  const [y1, m1] = near(S),
+    [y2, m2] = near(S, 1),
+    r = [0, S.length - 1].map(i => k.zs[i] - sag(S[i], h));
+  return Object.assign(k, { K, H: (1 - y2) / m2, H1: k.zs.at(-1) - (1 - y1) / m1, rim: [r[0], h], tail: [h, r[1]] });
+}
+// 'pc-': plano-concave, for a list or a name
+const shapeOf = (k, f) => k + (f < 0 && (k === 'pc' || k === 'bc') ? '-' : ''),
+  SHAPES = {
+    '': L('Ideal, thin', 'Ideal, delgada'),
+    pc: L('Plano-convex', 'Plano-convexa'),
+    bc: L('Biconvex', 'Biconvexa'),
+    'pc-': L('Plano-concave', 'Plano-cóncava'),
+    'bc-': L('Biconcave', 'Bicóncava'),
+    me: L('Meniscus', 'Menisco'),
+    as: L('Aspheric', 'Asférica'),
+    ac: L('Achromatic doublet', 'Doblete acromático'),
+  };
 
 // radius of its opening at f/N; without a formula, about 0.8 of the pupils
 const irisOf = (k, N) => ((k.ri || Math.min(k.E[1], k.E1[1]) * 0.4) * k.stops[0]) / N;

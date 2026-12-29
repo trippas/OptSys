@@ -12,7 +12,7 @@ const f3 = x => +x.toFixed(3) + 0;
 const specOf = it =>
   ({
     src: () => (it.wl > 1 ? num(it.wl, 1) + ' nm' : L('white', 'blanca')),
-    lens: () => (it.m ? `${realName(it.m)}${it.N > realLens(it.m).stops[0] ? L(', at ', ', a ') + fStop(it.N) : ''}` : 'f ' + num(it.f)),
+    lens: () => (it.m ? `${realName(it.m)}${it.N > realLens(it.m).stops[0] ? L(', at ', ', a ') + fStop(it.N) : ''}` : 'f ' + num(it.f) + (it.k ? ', ' + SHAPES[shapeOf(it.k, it.f)].toLowerCase() : '')),
     split: () => (it.kind === 'part' ? `${num(it.R)}:${num(100 - it.R)}` : L('reflects ', 'refleja ') + (it.kind === 'lo' ? '< ' : '> ') + num(it.cut) + ' nm'),
     grating: () => num(it.G) + '/mm',
     stop: () => num(it.w, 3) + ' mm',
@@ -78,6 +78,24 @@ function shape(it, th, px) {
       [-1, 1].map(q => ln(zi, q * o, zi, q * top, th.ink, 2)).join('') +
       `<path d="${path(wall)}${path(wall.map(([z, r]) => [z, -r]))}" fill="${th.metal}" stroke="${th.metal}" stroke-width="${f3(px)}" stroke-linejoin="round"/>` +
       [-1, 1].map(q => ln((q * it.hh) / 2, -top, (q * it.hh) / 2, top, th.glassInk, 1, dash(4, 3))).join('')
+    );
+  }
+  const cut = Diagram.simple(it);
+  if (cut) {
+    // its section, with its real curves; the mount holds its edge
+    const z0 = Diagram.mid(cut),
+      side = (i, q) => {
+        const n = isFinite(cut.glass[i][0]) ? 12 : 1,
+          p = [];
+        for (let j = -n; j <= n; j++) p.push(`${f3(cut.zs[i] - sag(cut.glass[i], (h * j) / n) - z0)} ${f3((q * h * j) / n)}`);
+        return p.join('L');
+      },
+      x = (cut.rim[0] + cut.tail[1]) / 2 - z0;
+    return (
+      cut.glass
+        .slice(1)
+        .map((_, i) => `<path d="M${side(i, 1)}L${side(i + 1, -1)}Z" fill="${th.glass}" fill-opacity="${i ? 0.9 : 0.55}" stroke="${th.glassInk}" stroke-width="${f3(1.3 * px)}" stroke-linejoin="round"/>`)
+        .join('') + [-1, 1].map(q => ln(x, q * h, x, q * (h + Diagram.rim(it)), th.metal, 3)).join('')
     );
   }
   if (it.t === 'lens') {
@@ -228,8 +246,8 @@ function drawing(doc, o) {
   for (const it of doc.items) {
     if (it.t === 'text') continue;
     const h = it.t === 'src' ? Math.max(8, it.mode === 'col' ? it.bd / 2 : 6) : Diagram.half(it) + Diagram.rim(it),
-      real = Diagram.real(it),
-      [x0, x1] = real ? [real.tail[1], real.rim[0]].map(z => z - Diagram.mid(real)) : [0, 0]; // a barrel is long
+      real = Diagram.glassOf(it),
+      [x0, x1] = real ? [Math.min(real.tail[1], real.zs?.at(-1) ?? 0), Math.max(real.rim[0], real.zs?.[0] ?? 0)].map(z => z - Diagram.mid(real)) : [0, 0]; // a barrel is long
     see(it.x, it.y, h);
     for (const x of real ? [x0, x1] : []) see(it.x + x * Math.cos(it.a * Diagram.RAD), it.y - x * Math.sin(it.a * Diagram.RAD));
     out.push(`<g class="el" data-id="${it.id}" transform="translate(${f3(it.x)} ${f3(it.y)}) rotate(${f3(-it.a)})">`);
@@ -250,7 +268,7 @@ function drawing(doc, o) {
       // above a beam that goes to the sides; beside one that goes up or down
       const d = n?.d || Diagram.dir(it.a),
         turn = (it.a - (Math.abs(d[0]) > 0.7 ? 0 : 90)) * Diagram.RAD,
-        R = Diagram.real(it),
+        R = Diagram.glassOf(it),
         long = R ? (R.rim[0] - R.tail[1]) / 2 : 0,
         r = it.t === 'src' ? Math.max(5, it.mode === 'col' ? it.bd / 2 : 5) : it.t === 'split' && it.cube ? it.d / 2 : Diagram.half(it) * Math.abs(Math.cos(turn)) + long * Math.abs(Math.sin(turn)) + Diagram.rim(it);
       if (Math.abs(d[0]) > 0.7 || it.t === 'src') y -= r + 8 * px + (b ? F * 1.15 : 0);

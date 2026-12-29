@@ -40,15 +40,17 @@ function opticsOf(it, wl = 550) {
       put('lens', REAL[it.t] ? { m: `${it.t}-${it.p.m}`, N: it.p['N' + it.p.m] } : { f: e.f, d: 2 * r, hh: zi - zo }, (zi + zo) / 2);
     } else if (e.kind === 'thick') {
       // its principal planes, for rays near the axis
+      // a plain lens keeps its shape there; a concave one, by its negative focal length
       const { R1, R2, s1, s2, ed } = e.L,
-        n = nBK7(wl),
+        k = it.t === 'lens' && !e.L.bad ? { pc: 'pc', pv: 'pc', bc: 'bc', bv: 'bc' }[it.p.shape] : '',
+        n = nBK7(k ? 587.6 : wl),
         p1 = R1 ? (n - 1) / R1 : 0,
         p2 = R2 ? (n - 1) / R2 : 0,
         t = ed + s1 + s2,
         P = p1 + p2 - (p1 * p2 * t) / n,
         H = -s1 + (t * p2) / (P * n),
         H1 = ed + s2 - (t * p1) / (P * n);
-      put('lens', { f: 1 / P, d: 2 * e.r, hh: H1 - H }, (H + H1) / 2);
+      put('lens', { k, f: 1 / P, d: 2 * e.r, hh: H1 - H }, (H + H1) / 2);
     } else if (e.kind === 'mirror') put('mirror', { d: wide(e.hw, e.round ? e.hw : e.hh) });
     else if (e.kind === 'split') {
       const cube = it.t === 'bscube' || it.t === 'xcube',
@@ -193,7 +195,7 @@ function guideNear(it) {
         d = Math.hypot(dx, dz),
         // the two sides of these are the same
         a = Diagram.norm180(g.a - e.a),
-        da = (['lens', 'stop', 'filter', 'split'].includes(e.t) && !(e.m && g.m)) || e.thru ? Diagram.norm180(2 * a) / 2 : a;
+        da = (['lens', 'stop', 'filter', 'split'].includes(e.t) && !(e.m && g.m) && !(e.k && g.k)) || e.thru ? Diagram.norm180(2 * a) / 2 : a;
       if (!b || d < b.d) b = { e, g, d, dx, dz, dy: S.guide.h - e.h, da };
     }
   return b;
@@ -298,10 +300,22 @@ function toParts(d) {
     } else if (g.t === 'lens') {
       const D = s => info(`plate_${s}_thread`).lens_d,
         std = ['30mm', '50mm', '60mm', '70mm', '100mm'].find(s => D(s) >= g.d - 1) || '100mm',
-        plate = on('plate', { std, post: false }, { r });
-      it = put('lens', { shape: (Math.abs(g.f) < 30 ? 'b' : 'p') + (g.f > 0 ? 'c' : 'v'), f: Math.abs(g.f), model: 'ideal' }, plate, 'seat');
+        plate = on('plate', { std, post: false }, { r }),
+        glass = Diagram.simple(g),
+        // the focal length that gives the same curve there
+        p = { shape: (g.k ? g.k === 'bc' : Math.abs(g.f) < 30) ? 'b' : 'p', f: Math.abs(g.f), model: 'ideal' };
+      p.shape += g.f > 0 ? 'c' : 'v';
+      if (glass && ['pc', 'bc'].includes(g.k)) {
+        const q = { ...p, f: +(Math.abs(glass.glass[0][0]) / (GN - 1) / (g.k === 'bc' ? 2 : 1)).toFixed(2), model: 'real' };
+        const s = lensSpec(q, D(std));
+        if (!s.bad && s.ed + s.s1 + s.s2 > 0.5) Object.assign(p, q); // a wide concave one has nothing left in its middle there
+      }
+      it = put('lens', p, plate, 'seat');
       if (Math.abs(D(std) - g.d) > 1) no(`Ø${fmt(D(std))} instead of Ø${fmt(g.d)}, the lens of its plate.`, `Ø${fmt(D(std))} en lugar de Ø${fmt(g.d)}, la lente de su placa.`);
-      if (Math.abs(g.hh) > 0.05) no('a thin lens between its two principal planes.', 'una lente delgada, en el medio de sus dos planos principales.');
+      if (g.k && p.model === 'ideal') {
+        const s = SHAPES[shapeOf(g.k, g.f)].toLowerCase();
+        no(`an ideal lens instead of the real one (${s}).`, `una lente ideal en lugar de la real (${s}).`);
+      } else if (!g.k && Math.abs(g.hh) > 0.05) no('a thin lens between its two principal planes.', 'una lente delgada, en el medio de sus dos planos principales.');
     } else if (g.t === 'mirror') {
       it = on('kmirror', { v: 'flat' }, { r });
       if (Math.abs(g.d - 28) > 1) no(`mirror of 28 × 28 instead of ${fmt(g.d)}.`, `espejo de 28 × 28 en lugar de ${fmt(g.d)}.`);

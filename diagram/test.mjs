@@ -18,7 +18,7 @@ const report = (name, bad) => {
 // ---- the optics against numbers known beforehand
 {
   const src = f => fs.readFileSync(path.join(here, `src/${f}.js`), 'utf8'),
-    [D, REAL_IDS, realLens] = new Function('L', `${src('lenses')}\n${src('optics')}\nreturn [Diagram, REAL_IDS, realLens]`)(en => en),
+    [D, REAL_IDS, realLens, simpleLens] = new Function('L', `${src('lenses')}\n${src('optics')}\nreturn [Diagram, REAL_IDS, realLens, simpleLens]`)(en => en),
     bad = [],
     near = (n, x, y, e = 1e-6) => (x !== undefined && x !== null && Math.abs(x - y) <= e) || bad.push(`${n}: ${x}, not ${y}`),
     make = (...items) => D.clean({ items: items.map(([t, x, y, a, p], i) => ({ t, x, y, a, ...p, id: 'e' + (i + 1) })) }),
@@ -83,6 +83,48 @@ const report = (name, bad) => {
       if (R.glass) for (const q of w.hits.get('e3')) near(`${m} at ${a}, colours`, Math.abs(q.s), q.key === 'e10' ? 0 : 2, 0.13);
       for (const g of w.segs) if (![...g.a, ...g.b].every(isFinite)) bad.push(`${m}: a ray without a place`);
     }
+  // simple lenses with a shape. A parallel ray near the axis crosses it at the focal length from the rear
+  // principal plane, whatever side it comes in by
+  for (const k of ['pc', 'bc', 'me', 'as', 'ac'])
+    for (const f of [50, 100, 1000, -60])
+      for (const a of [0, 180]) {
+        d = make(['src', -50, 0, 0, { bd: 0.02, wl: 587.6 }], ['lens', 0, 0, a, { k, f, d: 25 }], ['screen', 60, 0, 180, { d: 60 }]);
+        const l = d.items[1];
+        if (!D.simple(l)) bad.push(`${k} ${f}: it has no curves`);
+        near(`${k} ${f} at ${a}, image`, im(d, 'e2').z, f, 1e-6);
+        const h = D.trace(d, 2).hits.get('e3') || [];
+        near(`${k} ${f} at ${a}, rays`, h.length, 2);
+        for (const q of h) near(`${k} ${f} at ${a}, focal length`, Math.abs(q.s), 0.01 * Math.abs(1 - (60 - Math.abs(l.hh / 2) * Math.sign(l.hh)) / f), 2e-7);
+      }
+  {
+    const lens = (k, a, o = {}) => {
+        const { wl = 587.6, f = 100, bd = 20 } = o,
+          d = make(['src', -50, 0, 0, { bd, wl }], ['lens', 0, 0, a, { k, f, d: 25 }], ['screen', 0, 0, 180, { d: 40 }]);
+        d.items[2].x = d.items[1].hh / 2 + f;
+        return Math.max(...D.trace(d, 21).hits.get('e3').map(q => Math.abs(q.s)));
+      },
+      R = (k, f, i = 0) => simpleLens(k, f, 25).glass[i][0];
+    near('plano-convex, radius', R('pc', 100), 51.68, 0.01);
+    near('plano-concave, radius', R('pc', -100), -51.68, 0.01);
+    near('biconvex, the same curves', R('bc', 100), -R('bc', 100, 1), 1e-9);
+    // third order, thin lens of index 1.517: the edge of the beam lands at 1.10 h³/f² from the focus with the
+    // curved side first, and at 4.31 h³/f² with the flat one. The rest is thickness and higher orders
+    near('plano-convex, curved side first', lens('pc', 180), (1.1 * 10 ** 3) / 100 ** 2, 0.02);
+    near('plano-convex, flat side first', lens('pc', 0), (4.31 * 10 ** 3) / 100 ** 2, 0.05);
+    near('aspheric', lens('as', 180), 0, 0.001);
+    near('aspheric, conic constant', simpleLens('as', 100, 25).K, -0.583, 0.005);
+    near('aspheric at f/1.2', lens('as', 180, { f: 30, bd: 24 }), 0, 0.03);
+    near('achromat', lens('ac', 180), 0, 0.01);
+    for (const wl of [486.1, 656.3]) {
+      near(`achromat at ${wl}`, lens('ac', 180, { wl }), 0, 0.012);
+      if (!(lens('as', 180, { wl }) > 0.04)) bad.push(`the aspheric has no colour at ${wl}`);
+    }
+    // curves that do not exist: it goes on as an ideal one
+    d = make(['src', -50, 0, 0, { bd: 20 }], ['lens', 0, 0, 0, { k: 'pc', f: 20, d: 25, hh: 9 }], ['screen', 20, 0, 180, {}]);
+    near('impossible curves', D.simple(d.items[1]) === null && d.items[1].hh === 0 ? 1 : 0, 1);
+    for (const q of D.trace(d, 9).hits.get('e3')) near('impossible curves, focus', q.s, 0);
+    near('ideal, as before', JSON.stringify(D.make('lens', { id: 'e1', f: 50 })) === '{"id":"e1","t":"lens","x":0,"y":0,"a":0,"f":50,"d":25,"hh":0}' ? 1 : 0, 1);
+  }
   // two lenses: 1/f = 1/100 + 1/50 - 50/5000
   d = make(['src', 0, 0, 0, {}], ['lens', 100, 0, 0, { f: 100 }], ['lens', 150, 0, 0, { f: 50 }]);
   near('focal length of two', im(d, 'e3').f, 50);
@@ -285,6 +327,25 @@ async function drawing() {
   await p.selectOption('#p-m', '');
   k = await items();
   must('thin again, with its numbers', !k[1].m && !k[1].N && k[1].f === 105 && (await L2()) === was, JSON.stringify(k[1]));
+  // a type for it: the distances stay, its front looks at the parallel light, and concave is a negative focal length
+  await p.selectOption('#p-k', 'pc');
+  await p.drawn();
+  k = await items();
+  must('plano-convex', k[1].k === 'pc' && k[1].f === 105 && k[1].hh > 0 && same(Math.abs(k[1].a), 180) && (await L2()) === was, JSON.stringify([k[1], was, await L2()]));
+  must('its glass', /BK7/.test(await p.innerText('#side')) && /Glass: at [\d.]+ mm from S1/.test(await p.innerText('#side')), await p.innerText('#side'));
+  await type('p-f', '60');
+  must('another focal length, distances', (await items())[1].f === 60 && (await L2()) === was, await L2());
+  await p.selectOption('#p-k', 'bc-');
+  k = await items();
+  must('biconcave', k[1].k === 'bc' && k[1].f === -60 && (await p.inputValue('#p-k')) === 'bc-', JSON.stringify(k[1]));
+  await type('p-f', '20');
+  must('it says that it cannot be', /do not exist/.test(await p.innerText('#side')) === !(await p.evaluate(() => DIA.Diagram.simple(DIA.doc.items[1]))), await p.innerText('#side'));
+  await type('p-f', '3');
+  must('impossible, and says it', /do not exist/.test(await p.innerText('#side')), await p.innerText('#side'));
+  await p.selectOption('#p-k', '');
+  await type('p-f', '105');
+  k = await items();
+  must('ideal again', !('k' in k[1]) && (await L2()) === was, JSON.stringify([k[1], await L2()]));
   // undo to the start and back
   const end = JSON.stringify(await items());
   for (let n = 0; n < 40 && (await p.isEnabled('#undo')); n++) await p.click('#undo');
@@ -379,9 +440,9 @@ async function toWorkshop() {
       { id: 'e1', t: 'src', x: -230.3, y: 33.1, a: 7, bd: 8 },
       ...[
         ['filter', 60, { kind: 'lp', cut: 510, T: 95 }, 0],
-        ['lens', 60, { f: 80 }, 0],
+        ['lens', 60, { f: 80, d: 40, k: 'as' }, 0],
         ['stop', 60, { w: 0.5 }, 0],
-        ['lens', 80, { f: -120, d: 50 }, 0],
+        ['lens', 80, { f: -120, k: 'pc' }, 0],
         ['mirror', 90, {}, 100],
         ['stop', 60, { w: 9 }, 0],
         ['lens', 70, { m: 'german-rodagon', N: 8 }, 0],
@@ -414,12 +475,13 @@ async function toWorkshop() {
   };
   await send('parts');
   const r = await p.evaluate(() => ({ d: APP.toDiagram(), g: APP.S().guide, said: APP.check().filter(q => /hole|post with|support/.test(q.t)).map(q => q.t), open: document.querySelector('#dlg').open, text: document.querySelector('#dB').innerText }));
-  must('it says what is different', r.open && /Ø/.test(r.text), r.text);
+  must('it says what is different', r.open && /Ø/.test(r.text) && /ideal lens instead of the real one \(aspheric\)/.test(r.text), r.text);
   for (const g of r.g.items) {
     const e = r.d.items.find(i => i.t === g.t && Math.hypot(i.x - g.x, i.y - g.y) < 1e-3);
     must(`${g.t} in its place`, e, JSON.stringify([g, r.d.items.filter(i => i.t === g.t)]));
     if (e && g.t === 'filter') must('the filter as it is', ['kind', 'cut', 'lo', 'hi', 'T', 'mirrors'].every(k => e[k] === g[k]), JSON.stringify([g, e]));
     if (e && g.m) must(`${g.m} as it is`, e.m === g.m && e.N === g.N && same(Math.cos(((e.a - g.a) * Math.PI) / 180), 1), JSON.stringify([g, e]));
+    if (e && g.k === 'pc') must('plano-concave, with its curve', e.k === 'pc' && same(e.f, g.f, 0.02) && same(Math.cos(((e.a - g.a) * Math.PI) / 180), 1), JSON.stringify([g, e]));
     if (e) must(`${g.t} turned to the beam`, Math.abs(((((e.a - g.a) % 180) + 270) % 180) - 90) < 1e-3, `${e.a}, not ${g.a}`);
   }
   must('all of them', r.d.items.length === d.items.length, `${r.d.items.length} of ${d.items.length}`);
