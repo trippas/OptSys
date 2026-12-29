@@ -24,7 +24,8 @@ const Diagram = (() => {
     split: { code: 'BS', p: { d: N(25, 0.5, 1000), cube: { d: true }, kind: OF('part', ['part', 'lo', 'hi']), R: N(50, 0, 100), cut: N(550, 200, 2000) } },
     grating: { code: 'G', p: { d: N(25, 0.5, 1000), G: N(600, 1, 10000), M: OF(1, [1, 2, 3]), refl: { d: false } } },
     stop: { code: 'A', p: { w: N(5, 0, 1000), d: N(30, 0.5, 1200) } },
-    filter: { code: 'F', p: { d: N(25, 0.5, 1000), T: N(90, 0, 100) } },
+    // nd: the same for every colour. lp, sp, bp: dichroic, longpass, shortpass and bandpass, with T where it lets light through
+    filter: { code: 'F', p: { d: N(25, 0.5, 1000), T: N(90, 0, 100), kind: OF('nd', ['nd', 'lp', 'sp', 'bp']), cut: N(550, 200, 2000), lo: N(500, 200, 2000), hi: N(570, 200, 2000), mirrors: { d: false } } },
     screen: { code: 'D', p: { d: N(25, 0.5, 2000), thru: { d: false } } },
     text: { code: '', p: { s: { d: '', s: 200 } } },
   };
@@ -198,8 +199,13 @@ const Diagram = (() => {
       for (const [m, y, w] of l) go(String(m), add([u[0] * y, u[1] * y], n, Math.sqrt(1 - y * y) * f * (it.refl ? -1 : 1)), w / W);
     } else if (it.t === 'stop') {
       if (axis || Math.abs(h.s) <= it.w / 2) go('', d, 1);
-    } else if (it.t === 'filter') go('', d, it.T / 100);
-    else if (it.t === 'screen' && it.thru) go('', d, 0.999);
+    } else if (it.t === 'filter') {
+      // a dichroic one reflects what it does not let through; it is followed only if asked
+      const ok = passes(it, wl),
+        m = it.mirrors && it.kind !== 'nd';
+      if (ok || axis) go(m ? 't' : '', d, ok ? it.T / 100 : 0);
+      if (m && (!ok || axis)) go('r', back(), ok ? 0 : 1);
+    } else if (it.t === 'screen' && it.thru) go('', d, 0.999);
     return r;
   }
   const solid = doc => doc.items.filter(i => i.t !== 'src' && i.t !== 'text');
@@ -237,6 +243,15 @@ const Diagram = (() => {
     else r = 1;
     return [Math.min(1, r), g, b];
   };
+  // ---- filters: { kind, cut, lo, hi }, the same in the workshop
+  const passes = (q, wl) => ({ lp: wl >= q.cut, sp: wl < q.cut, bp: wl >= Math.min(q.lo, q.hi) && wl <= Math.max(q.lo, q.hi) })[q.kind] ?? true,
+    bandOf = (q, f = String) => (q.kind === 'bp' ? `BP ${f(Math.min(q.lo, q.hi))}–${f(Math.max(q.lo, q.hi))} nm` : q.kind === 'nd' ? '' : `${q.kind.toUpperCase()} ${f(q.cut)} nm`),
+    // the colour white light has after it, the strongest of its three at 1; black if nothing of what is seen goes through
+    tintOf = q => {
+      const c = [0, 1, 2].map(k => SPECTRUM.reduce((a, w) => a + rgb(w)[k] * passes(q, w), 0) / SPECTRUM.reduce((a, w) => a + rgb(w)[k], 0)),
+        top = Math.max(...c);
+      return top ? c.map(x => x / top) : c;
+    };
   // n rays from each point of each source: { segs: [{ a, b, c, I, ok: it goes to a screen }], hits: Map id -> [{ s, m, I, wl, key }] }.
   // Where the colours of a white source go together (within NEAR) there is one line, with the sum of them.
   function trace(doc, n = 9) {
@@ -430,5 +445,5 @@ const Diagram = (() => {
   };
   const angleFor = (n, turn) => tidy(norm180(angOf(n.d) + turn / 2 + (turn < 0 ? -90 : 90)));
 
-  return { TYPES, rim, real, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, rgb };
+  return { TYPES, rim, real, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, rgb, passes, bandOf, tintOf };
 })();

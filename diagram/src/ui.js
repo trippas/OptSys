@@ -450,7 +450,18 @@ const FIELDS = {
     ]),
   ],
   stop: i => [number('p-w', L('Opening', 'Apertura'), i.w), number('p-d', L('Outside', 'Exterior'), i.d)],
-  filter: i => [number('p-T', L('Transmission', 'Transmisión'), i.T, '%'), number('p-d', L('Width', 'Ancho'), i.d)],
+  filter: i => [
+    choice('p-kind', L('Type', 'Tipo'), i.kind, [
+      ['nd', L('Neutral', 'Neutro')],
+      ['lp', L('LP: long wavelengths pass', 'LP: pasan las ondas largas')],
+      ['sp', L('SP: short wavelengths pass', 'SP: pasan las ondas cortas')],
+      ['bp', L('BP: a band passes', 'BP: pasa una banda')],
+    ], 'tall'),
+    ...(i.kind === 'bp' ? [number('p-lo', L('From', 'Desde'), i.lo, 'nm'), number('p-hi', L('To', 'Hasta'), i.hi, 'nm')] : i.kind === 'nd' ? [] : [number('p-cut', L('Cut', 'Corte'), i.cut, 'nm')]),
+    number('p-T', L('Transmission', 'Transmisión'), i.T, '%'),
+    number('p-d', L('Width', 'Ancho'), i.d),
+    ...(i.kind === 'nd' ? [] : [check('p-mirrors', L('Follow the light it reflects', 'Seguir la luz que refleja'), i.mirrors)]),
+  ],
   screen: i => [number('p-d', L('Width', 'Ancho'), i.d), check('p-thru', L('The light goes on', 'La luz sigue de largo'), i.thru)],
   text: i => [`<label class="f"><span>${L('Text', 'Texto')}</span><input type="text" class="wide" id="p-s" value="${esc(i.s)}"></label>`],
 };
@@ -478,7 +489,7 @@ function panel() {
     h += FIELDS[it.t](it).join('');
     h += '<h3>{{Place|Lugar}}</h3>';
     if (on) h += number('g-L', L('Distance from ', 'Distancia desde ') + `<b>${esc(Diagram.nameOf(doc, item(n.up.id)))}</b>`, n.L);
-    const turn = on && (it.t === 'mirror' || it.t === 'split') ? Diagram.turnOf(n) : null;
+    const turn = on ? Diagram.turnOf(n) : null; // what reflects
     if (turn !== null) h += number('g-turn', L('Turns the beam', 'Desvía el haz'), turn, '°');
     h += `<div class="two">${[
       ['g-x', 'X', it.x],

@@ -70,7 +70,7 @@ part('pm', {
 | `low` | on a post, it starts at the bottom, on the post holder |
 | `parts`, `pose` | exports it shows, and the places of each group (`grp`) |
 | `extra` | glass, mirrors and bought items drawn here: `{ geo, mat, m, name, tint, tex, solid, hw, out }`. `tex` is an engraving painted on a canvas: `{ k, w, h, draw }`. `solid` stops light and is checked for collisions, `hw` counts as hardware, `out` is its way out when exploded |
-| `opt` | what it does to light: `src`, `thin`, `thick`, `mirror`, `split` (with `band: [from, to]` in nm, a dichroic coating that reflects only those), `grating`, `filter`, `stop`, `screen`. A `thin` lens with `pp` has its principal planes and pupils in their real places (`parts/enlarger.js`) |
+| `opt` | what it does to light: `src`, `thin`, `thick`, `mirror`, `split` (with `band: [from, to]` in nm, a dichroic coating that reflects only those), `grating`, `filter` (with `q: { kind, cut, lo, hi, mirrors }`, see `passes` in `../diagram/src/optics.js`), `stop`, `screen`. A `thin` lens with `pp` has its principal planes and pupils in their real places (`parts/enlarger.js`) |
 | `look` | from where it is seen on its own and in the gallery, `[x, y, z]`; by default from the front, +Z |
 | `swap` | in a lens seat that is taken, it replaces what is there |
 | `spec` | `lensSpec` of a thick lens the part carries, to warn when its curve does not exist |
@@ -147,6 +147,8 @@ The numbers count light, not rays: each ray weighs what it stands for. In a fan 
 The light of all the rays adds up (`paint` in `src/scene.js`, `mixCol` for the dots of a spot): where the colours of a white source go together they look white, and where a lens, a grating or the X prism separates them each shows its own.
 
 The **X prism (3LCD)** has two crossed dichroic coatings: with white light coming in, green goes on, and red (from 595 nm) and blue (up to 505 nm) go out one to each side; the other way round it joins three sources in one beam. The **diffraction grating**, of transmission or reflection, sends order *m* to sin *a* = sin *i* + *m* λ *G*; its lines are vertical, so the colours open to the sides. How the light is shared among the orders is nominal: a real one depends on its profile. The transmission one also goes in a lens seat, as large as the lens; elsewhere its side is set in the panel (25 mm by default).
+
+The filter of the **slot filter holder** is neutral or **dichroic**: LP (longpass), SP (shortpass) or BP (bandpass), with its edges in nm, and takes the colour it lets through. The rest ends at the filter or, with *Follow the light it reflects*, goes on from it: turn the holder 45° on a post and it separates two beams. [How to tell them apart](../diagram/README.md#filters), and why to measure them at the angle of use.
 
 The **virtual screen** is a square, or the size of an APS-C sensor (23.5 × 15.6).
 

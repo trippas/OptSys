@@ -124,6 +124,32 @@ const report = (name, bad) => {
   d = make(['src', 0, 0, 0, { wl: 0, bd: 4 }], ['grating', 100, 0, 0, {}]);
   near('white light', D.trace(d, 1).segs.length, 1 + 1 + 2 * 3);
   near('white', Math.min(...D.trace(d, 1).segs[0].c), 1, 1e-9);
+  // filters: what goes through, and what a dichroic one at 45 degrees sends aside if it is followed
+  const colours = (p, a = 0) => {
+    d = make(['src', 0, 0, 0, { wl: 0, bd: 4 }], ['filter', 100, 0, a, { d: 40, T: 80, ...p }], ['screen', 200, 0, 180, {}], ['screen', 100, -100, -90, {}]);
+    const h = D.trace(d, 1).hits;
+    return ['e3', 'e4'].map(k => (h.get(k) || []).map(q => `${q.wl}:${+q.I.toFixed(3)}`).join()).join(' ');
+  };
+  const all = '450:0.8,550:0.8,650:0.8';
+  for (const [n, got, want] of [
+    ['neutral', colours({}), all + ' '],
+    ['neutral, with nothing to follow', colours({ mirrors: true }, 135), all + ' '],
+    ['LP', colours({ kind: 'lp', cut: 500 }), '550:0.8,650:0.8 '],
+    ['SP', colours({ kind: 'sp', cut: 500 }), '450:0.8 '],
+    ['BP', colours({ kind: 'bp', lo: 500, hi: 600 }), '550:0.8 '],
+    ['BP, its ends the other way round', colours({ kind: 'bp', lo: 600, hi: 500 }), '550:0.8 '],
+    ['LP at 45', colours({ kind: 'lp', cut: 500 }, 135), '550:0.8,650:0.8 '],
+    ['LP at 45, followed', colours({ kind: 'lp', cut: 500, mirrors: true }, 135), '550:0.8,650:0.8 450:1'],
+    ['BP at 45, followed', colours({ kind: 'bp', lo: 500, hi: 600, mirrors: true }, 135), '550:0.8 450:1,650:1'],
+  ])
+    if (got !== want) bad.push(`filter ${n}: ${got}, not ${want}`);
+  // both ways are in the distances, and turning it takes along what is on each
+  near('filter, its two ways', node(d, 'e2').kids.map(k => k.k + k.id).join() === 'te3,re4' ? 1 : 0, 1);
+  near('filter, turns the beam', D.turnOf(node(d, 'e2')), 90);
+  q = D.change(d, 'e2', i => (i.a = D.angleFor(node(d, 'e2'), 60)), true);
+  near('filter turned, distances', dist(q) === '100,100,100' ? 1 : 0, 1);
+  near('colour of a filter', D.tintOf({ kind: 'lp', cut: 600 }).join() === '1,' + D.tintOf({ kind: 'lp', cut: 600 })[1] + ',0' ? 1 : 0, 1);
+  near('colour of one for infrared', Math.max(...D.tintOf({ kind: 'lp', cut: 800 })), 0);
   // what comes from outside is made valid, or refused
   const c = D.clean({ items: [{ t: 'lens', x: 'a', f: 0, d: -4, n: 'x'.repeat(200), id: '"><b>' }, { t: 'src', wl: 1e9, mode: 'zz' }] });
   near('made valid', c.items[0].x === 0 && c.items[0].f === 100 && c.items[0].d === 0.5 && c.items[0].n.length === 80 && /^\w+$/.test(c.items[0].id) && c.items[1].wl === 2000 && c.items[1].mode === 'col' ? 1 : 0, 1);
@@ -352,7 +378,7 @@ async function toWorkshop() {
     items = [
       { id: 'e1', t: 'src', x: -230.3, y: 33.1, a: 7, bd: 8 },
       ...[
-        ['filter', 60, {}, 0],
+        ['filter', 60, { kind: 'lp', cut: 510, T: 95 }, 0],
         ['lens', 60, { f: 80 }, 0],
         ['stop', 60, { w: 0.5 }, 0],
         ['lens', 80, { f: -120, d: 50 }, 0],
@@ -392,6 +418,7 @@ async function toWorkshop() {
   for (const g of r.g.items) {
     const e = r.d.items.find(i => i.t === g.t && Math.hypot(i.x - g.x, i.y - g.y) < 1e-3);
     must(`${g.t} in its place`, e, JSON.stringify([g, r.d.items.filter(i => i.t === g.t)]));
+    if (e && g.t === 'filter') must('the filter as it is', ['kind', 'cut', 'lo', 'hi', 'T', 'mirrors'].every(k => e[k] === g[k]), JSON.stringify([g, e]));
     if (e && g.m) must(`${g.m} as it is`, e.m === g.m && e.N === g.N && same(Math.cos(((e.a - g.a) * Math.PI) / 180), 1), JSON.stringify([g, e]));
     if (e) must(`${g.t} turned to the beam`, Math.abs(((((e.a - g.a) % 180) + 270) % 180) - 90) < 1e-3, `${e.a}, not ${g.a}`);
   }

@@ -17,6 +17,22 @@ They go **along the beam**, from each element to the next, also after a mirror o
 - *Move to focus* takes a screen or an aperture to the image.
 - *Bench* draws the holes of an M6 bench, at 25 mm.
 
+## Filters
+
+*Type*, in the panel of a filter: **neutral**, the same for every colour, or one of the three of a **dichroic** filter, as those salvaged from LCD and 3LCD projectors. The drawing shows it in the colour it lets through.
+
+| Type | Lets through | Looking through it at a white light |
+|---|---|---|
+| **LP**, longpass | from its cut up | yellow, orange or red, as the cut goes up |
+| **SP**, shortpass | below its cut | blue or cyan |
+| **BP**, bandpass | between *From* and *To* | the colour of its band: green, blue... |
+
+LP and SP are in **wavelength**, as makers of filters write them; *low pass* and *high pass* in frequency are the other way round. *Transmission* is that of the colours it lets through.
+
+A dichroic filter does not absorb the rest: it reflects it. With *Follow the light it reflects* the drawing has both beams, each with its distances, for a filter at 45°; without it, that light ends at the filter. A beam splitter that reflects the short or the long wavelengths is the same as an LP or an SP.
+
+The edges are vertical, and they are the ones the filter has **at the angle where it is used**: when it is tilted they move to the blue, some tens of nm from 0 to 45°. The projector's mirrors were made for 45° and its trim filters for 0°, so measure each as it will be used.
+
 ## Enlarger lenses
 
 *Enlarger lens*, or *Model* in the panel of any lens, puts a real one: the EL-Nikkor (N series and metal barrel), Rodagon, Comparon and Ysaron of the workshop, 14 in all. Each has
@@ -76,7 +92,7 @@ What was in the other page is one *Undo* away.
 - The horizontal plane only, and ideal elements: the lenses have no aberrations and no dispersion, except the EL-Nikkor. Distances, images and *Move to focus* always go by the principal planes and focal length, for rays near the axis and yellow light (588 nm). The condensers have no model here: they come from the workshop as a lens with principal planes. A thick lens of the workshop comes with its principal planes and focal length for rays near the axis; its aberrations are seen in the workshop.
 - Geometry only: no diffraction, no interference.
 - Mounts, holders and bores do not stop light here, and do not collide. The workshop checks that.
-- A dichroic splitter has no part of its own in the workshop: it goes in the guide, not among the parts.
+- A dichroic splitter has no part of its own in the workshop: it goes in the guide, not among the parts. A dichroic filter does the same and has one, the [slot filter holder](../parts/filter_holders/README.md), on a post.
 
 ## Building it
 

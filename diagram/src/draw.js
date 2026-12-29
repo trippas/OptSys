@@ -16,7 +16,7 @@ const specOf = it =>
     split: () => (it.kind === 'part' ? `${num(it.R)}:${num(100 - it.R)}` : L('reflects ', 'refleja ') + (it.kind === 'lo' ? '< ' : '> ') + num(it.cut) + ' nm'),
     grating: () => num(it.G) + '/mm',
     stop: () => num(it.w, 3) + ' mm',
-    filter: () => num(it.T) + ' %',
+    filter: () => Diagram.bandOf(it, x => num(x, 1)) || num(it.T) + ' %',
   })[it.t]?.() || '';
 // colour of a line of light: the pure colours are too pale for a white page
 const lightCol = (c, th) => {
@@ -122,7 +122,10 @@ function shape(it, th, px) {
       out = Math.max(h, w + 4 * px);
     return [-1, 1].map(q => ln(0, q * w, 0, q * out, th.ink, 4) + ln(-3 * px, q * w, 3 * px, q * w, th.ink, 1.4)).join('');
   }
-  if (it.t === 'filter') return `<rect x="${f3(-2.5 * px)}" y="${f3(-h)}" width="${f3(5 * px)}" height="${f3(2 * h)}" fill="${th.dim}" fill-opacity=".45" stroke="${th.dim}" stroke-width="${1.2 * px}"/>`;
+  if (it.t === 'filter') {
+    const c = it.kind === 'nd' ? th.dim : lightCol(Diagram.tintOf(it), th); // a dichroic one, of the colour it lets through
+    return `<rect x="${f3(-2.5 * px)}" y="${f3(-h)}" width="${f3(5 * px)}" height="${f3(2 * h)}" fill="${c}" fill-opacity=".45" stroke="${c}" stroke-width="${1.2 * px}"/>`;
+  }
   if (it.t === 'screen') {
     const t = 7 * px;
     return (it.thru ? '' : `<path d="M0 ${f3(-h)}H${f3(-t)}V${f3(h)}H0Z" fill="${th.metal}" fill-opacity=".35"/>`) + ln(0, -h, 0, h, th.ink, 3, it.thru ? dash(6, 4) : '');
@@ -178,7 +181,7 @@ function drawing(doc, o) {
     for (const all of T)
       for (const n of all) {
         if (n.o) d += `M${f3(n.o[0])} ${f3(n.o[1])}L${f3(n.p[0])} ${f3(n.p[1])}`;
-        for (const t of n.tails) if (n.src || (of(n.id).t !== 'grating' && of(n.id).t !== 'split')) d += `M${f3(t.o[0])} ${f3(t.o[1])}l${f3(t.d[0] * 30)} ${f3(t.d[1] * 30)}`;
+        for (const t of n.tails) if (n.src || (n.out.length === 1 && !['grating', 'split'].includes(of(n.id).t))) d += `M${f3(t.o[0])} ${f3(t.o[1])}l${f3(t.d[0] * 30)} ${f3(t.d[1] * 30)}`;
       }
     if (d) out.push(`<path d="${d}" fill="none" stroke="${th.ink}" stroke-width="${f3(px)}" stroke-dasharray="${[12, 4, 2, 4].map(x => f3(x * px)).join(' ')}" stroke-opacity=".75"/>`);
   }
