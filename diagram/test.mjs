@@ -105,9 +105,13 @@ const open = async () => {
     await p.goto(URL + where);
     await p.ready();
   };
+  // the pages draw in the next frame, which a slow computer delays: wait for it before
+  // looking at the drawing or using the mouse on it
+  p.drawn = () => p.evaluate(() => new Promise(done => requestAnimationFrame(() => done())));
   p.ready = async () => {
     await p.waitForFunction('window.READY || window.FAIL', null, { timeout: 60000 });
     if (await p.evaluate('window.FAIL')) throw Error(await p.evaluate('window.FAIL'));
+    await p.drawn();
   };
   return p;
 };
@@ -129,6 +133,7 @@ async function drawing() {
         [x, y],
       ),
     drag = async (a, b, keys = []) => {
+      await p.drawn();
       for (const k of keys) await p.keyboard.down(k);
       await p.mouse.move(...a);
       await p.mouse.down();
@@ -136,6 +141,7 @@ async function drawing() {
       await p.mouse.move(...b, { steps: 3 });
       await p.mouse.up();
       for (const k of keys) await p.keyboard.up(k);
+      await p.drawn();
     },
     icon = async t => {
       const b = await p.locator(`#pal [data-t=${t}]`).boundingBox();
@@ -144,6 +150,7 @@ async function drawing() {
     type = async (id, v) => {
       await p.fill('#' + id, v);
       await p.press('#' + id, 'Enter');
+      await p.drawn();
     };
   await p.go('diagram/');
   must('empty at first', !(await items()).length && (await p.isVisible('#none')));
@@ -208,6 +215,7 @@ async function drawing() {
     DIA.open(d);
     DIA.pick('e2');
   });
+  await p.drawn();
   must('names are text', !(await p.locator('#sv script, #sv img, #side script, #side img').count()));
   // the file: valid SVG, in mm
   for (const e of await p.evaluate(() =>
