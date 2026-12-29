@@ -393,7 +393,23 @@ const fill = (el, html) => {
 const number = (id, n, v, u = 'mm', d = 3) => `<label class="f"><span>${n}</span><input type="text" inputmode="decimal" id="${id}" value="${show(v, d)}"><i>${u}</i></label>`,
   choice = (id, n, v, o, c = '') => `<label class="f ${c}"><span>${n}</span><select id="${id}">${o.map(([k, t]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`,
   check = (id, n, v) => `<label class="ck"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${n}</label>`;
-const lensFields = i => [number('p-f', 'Focal', i.f), number('p-d', L('Diameter', 'Diámetro'), i.d), number('p-hh', L('Between principal planes', 'Entre planos principales'), i.hh)];
+const lensFields = i => [
+  choice('p-k', L('Type', 'Tipo'), shapeOf(i.k || '', i.f), Object.entries(SHAPES), 'tall'),
+  number('p-f', 'Focal', i.f),
+  number('p-d', L('Diameter', 'Diámetro'), i.d),
+  i.k ? `<p class="nt">${glassSays(i)}</p>` : number('p-hh', L('Between principal planes', 'Entre planos principales'), i.hh),
+];
+// curves, glasses and thickness of a lens with a shape
+const glassSays = i => {
+  const S = Diagram.simple(i);
+  if (!S) return `<b>${L('Those curves do not exist', 'Esas curvas no existen')}</b>${L(': use a longer focal length or a smaller diameter. Until then it is traced as an ideal lens.', ': usá una focal más larga o un diámetro menor. Mientras tanto se traza como lente ideal.')}`;
+  const R = S.glass.map(s => (isFinite(s[0]) ? num(Math.abs(s[0])) : L('flat', 'plana'))),
+    t = S.glass.slice(0, -1);
+  return [
+    `${L('Radii, from its front', 'Radios, desde su frente')}: ${R.join(' / ')}${S.K ? L(`, the first one a conic, K ${num(S.K, 3)}`, `, el primero una cónica, K ${num(S.K, 3)}`) : ''}.`,
+    `${L('Glass', 'Vidrio')} ${t.map(s => s[2]).join(' + ')}, ${t.map(s => num(s[1])).join(' + ')} mm ${L('thick in the middle', 'de espesor en el centro')}.`,
+  ].join(' ');
+};
 const FIELDS = {
   src: i => [
     choice('p-mode', L('Beam', 'Haz'), i.mode, [
@@ -414,7 +430,7 @@ const FIELDS = {
     i.pts === 3 ? (i.mode === 'pt' ? number('p-oh', L('Size of the object', 'Tamaño del objeto'), i.oh) : number('p-fa', L('Field, to each side', 'Campo, a cada lado'), i.fa, '°')) : '',
   ],
   lens: i => [
-    choice('p-m', L('Model', 'Modelo'), i.m || '', [['', L('Thin lens', 'Lente delgada')], ...REAL_IDS.map(m => [m, realName(m)])], 'tall'),
+    choice('p-m', L('Model', 'Modelo'), i.m || '', [['', L('Simple lens', 'Lente simple')], ...REAL_IDS.map(m => [m, realName(m)])], 'tall'),
     ...(i.m
       ? [
           choice('p-N', L('Aperture', 'Diafragma'), i.N, realLens(i.m).stops.map(n => [n, fStop(n)])),
@@ -498,7 +514,20 @@ function panel() {
       const src = root(n),
         im = Diagram.image(src, n.at);
       list.push(im && Math.abs(im.z) < 5000 ? (Math.abs(im.z) < 0.005 ? L('It is in focus.', 'Está en foco.') : im.z > 0 ? L(`It converges ${num(im.z)} mm ahead.`, `Converge ${num(im.z)} mm más adelante.`) : L(`It diverges from ${num(-im.z)} mm before.`, `Diverge desde ${num(-im.z)} mm antes.`)) : im ? L('It gets almost parallel light.', 'Le llega luz casi paralela.') : L('It gets parallel light.', 'Le llega luz paralela.'));
-      const R = Diagram.real(it);
+      const R = Diagram.real(it),
+        S = Diagram.simple(it);
+      if (S) {
+        // distances to the glass itself: the ones of the table go to its principal planes
+        const front = n.d[0] * Diagram.dir(it.a)[0] + n.d[1] * Diagram.dir(it.a)[1] < 0,
+          next = n.kids[0],
+          [z, z1] = [S.zs[0], S.zs.at(-1)],
+          [p, q] = front ? [S.H - z, z1 - S.H1] : [z1 - S.H1, S.H - z]; // from each principal plane out to its vertex, against the light
+        if (it.k !== 'bc') list.push(front ? L('The light comes in by its front.', 'La luz le entra por el frente.') : L('The light comes in by its back.', 'La luz le entra por atrás.'));
+        list.push(
+          `<b>${L('Glass', 'Vidrio')}</b>: ${L('at', 'a')} <b>${num(n.L + p)} mm</b> ${L('from', 'de')} ${esc(Diagram.nameOf(doc, item(n.up.id)))}` +
+            (next ? ` ${L('and', 'y')} <b>${num(next.L + q)} mm</b> ${L('from', 'de')} ${esc(Diagram.nameOf(doc, item(next.id)))}` : '') + '.',
+        );
+      }
       if (R) {
         // distances to its flange, for its mount. The light comes in by the front (k = -1) or by the thread
         const k = n.d[0] * Diagram.dir(it.a)[0] + n.d[1] * Diagram.dir(it.a)[1] < 0 ? -1 : 1,
@@ -577,8 +606,8 @@ function edit(e, final) {
     const k = id.slice(2),
       q = Diagram.TYPES[was.t].p[k],
       text = k === 'n' || k === 's',
-      on = k === 'm' ? nodeAt(base, was.id) : null,
-      val = text ? raw : typeof q.d === 'boolean' ? raw === true || raw === 'true' : q.o ? raw : v;
+      on = k === 'm' || k === 'k' || was.k ? nodeAt(base, was.id) : null,
+      val = text || k === 'k' ? raw : typeof q.d === 'boolean' ? raw === true || raw === 'true' : q.o ? raw : v;
     if (val === null || (k === 'f' && !val) || (q?.a !== undefined && (val < q.a || val > q.b))) to = null;
     else
       to = Diagram.change(
@@ -591,11 +620,23 @@ function edit(e, final) {
             if (!val) delete i.m;
             else if (!was.m && on && Math.cos((was.a - Diagram.angOf(on.d)) * Diagram.RAD) > 0) i.a += 180; // its front to where the light comes from
           }
+          if (k === 'k') {
+            // 'pc-' is a plano-concave: the same shape with its focal length negative
+            i.k = val.replace('-', '');
+            if (['pc', 'bc'].includes(i.k)) i.f = Math.abs(i.f) * (val.endsWith('-') ? -1 : 1);
+            if (!was.k && on) {
+              // its front to where the light is more parallel: before it, or after
+              const far = q => (q ? Math.abs(q.z) : Infinity),
+                src = root(on),
+                o = Diagram.angOf(on.d) + (far(Diagram.image(src, on.at)) >= far(Diagram.image(src, on.after)) ? 180 : 0);
+              if (Math.cos((i.a - o) * Diagram.RAD) < 0) i.a += 180;
+            }
+          }
           if (k === 'refl') i.a += 180; // it keeps looking at the light
         },
         opts.carry,
       );
-    // another lens in its place: its first principal plane stays where it was
+    // another lens in its place, or other curves: its first principal plane stays where it was
     if (to && on) to = Diagram.setDistance(to, was.id, on.L, opts.carry);
   }
   if (to) doc = to;
@@ -878,6 +919,7 @@ $('#helpB').onclick = () =>
       <li><b>{{Carry what follows|Llevar lo que sigue}}:</b> {{when an element moves or turns, all that the light meets after it goes along, with its distances. Without it, only that element moves. Shift while dragging does the opposite.|cuando un elemento se mueve o gira, todo lo que la luz encuentra después va con él, con sus distancias. Sin eso, se mueve solo. Con Mayús al arrastrar hace lo contrario.}}</li>
       <li><b>{{Turn|Girar}}:</b> {{drag the circle of the selected element (5° steps), or type the angle. In a mirror, “Turns the beam” is what the light is deviated.|arrastrá el circulito del elegido (de a 5°), o escribí el ángulo. En un espejo, “Desvía el haz” es cuánto cambia de dirección la luz.}}</li>
       <li><b>{{Image|Imagen}}:</b> {{under each lens, where the image is and its size. “Move to focus” takes a screen or an aperture there.|debajo de cada lente dice dónde está la imagen y su tamaño. “Llevar al foco” lleva ahí una pantalla o un diafragma.}}</li>
+      <li><b>{{Type of lens|Tipo de lente}}:</b> {{in the panel of a lens: ideal, plano-convex, biconvex, plano-concave, biconcave, meniscus, aspheric or achromatic doublet. All but the ideal one have thickness and the aberrations and colours of their glass. Their front goes to the side where the light is more parallel; F turns them around.|en el panel de una lente: ideal, plano-convexa, biconvexa, plano-cóncava, bicóncava, menisco, asférica o doblete acromático. Todas menos la ideal tienen espesor, y las aberraciones y los colores de su vidrio. El frente va del lado donde la luz es más paralela; F las da vuelta.}}</li>
       <li><b>{{Enlarger lenses|Lentes de ampliadora}}:</b> {{choose the model and its aperture in the panel. It has its real barrel, principal planes and pupils, and the rays go through the glass of the EL-Nikkor; the panel says where the flange goes. F turns it around.|elegí el modelo y el diafragma en el panel. Tiene su barril, sus planos principales y sus pupilas reales, y los rayos atraviesan los vidrios de los EL-Nikkor; el panel dice dónde va la brida. F la da vuelta.}}</li>
       <li><b>{{Workshop|Taller}}:</b> {{“To 3D” takes the diagram there, and its “Diagram” button makes one from a setup.|“Pasar a 3D” lleva el diagrama, y el botón “Diagrama” del taller hace uno a partir de un montaje.}}</li>
     </ul><table>

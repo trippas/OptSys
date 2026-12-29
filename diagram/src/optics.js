@@ -19,7 +19,7 @@ const Diagram = (() => {
     OF = (d, o) => ({ d, o });
   const TYPES = {
     src: { code: 'S', p: { mode: OF('col', ['col', 'pt']), wl: N(633, 0, 2000), bd: N(12, 0.01, 500), ang: N(8, 0.01, 80), pts: OF(1, [1, 3]), oh: N(10, 0.01, 500), fa: N(5, 0.01, 60) } },
-    lens: { code: 'L', p: { m: OF('', ['', ...REAL_IDS]), N: N(0, 0, 1000), f: N(100, -1e5, 1e5), d: N(25, 0.5, 1000), hh: N(0, -500, 500) } }, // m: a real one, at f/N
+    lens: { code: 'L', p: { m: OF('', ['', ...REAL_IDS]), N: N(0, 0, 1000), k: OF('', ['', ...Object.keys(SIMPLE)]), f: N(100, -1e5, 1e5), d: N(25, 0.5, 1000), hh: N(0, -500, 500) } }, // m: a real one, at f/N; k: the shape of a simple one
     mirror: { code: 'M', p: { d: N(28, 0.5, 1000) } },
     split: { code: 'BS', p: { d: N(25, 0.5, 1000), cube: { d: true }, kind: OF('part', ['part', 'lo', 'hi']), R: N(50, 0, 100), cut: N(550, 200, 2000) } },
     grating: { code: 'G', p: { d: N(25, 0.5, 1000), G: N(600, 1, 10000), M: OF(1, [1, 2, 3]), refl: { d: false } } },
@@ -45,10 +45,15 @@ const Diagram = (() => {
         // it looks with its front where its angle says; its place is between its principal points
         if (!R.stops.includes(it.N)) it.N = R.stops[0];
         Object.assign(it, { f: R.f, d: tidy((R.E[1] * R.stops[0]) / it.N), hh: tidy(R.H - R.H1) });
+        delete it.k;
       } else {
         delete it.m;
         delete it.N;
         it.f ||= 100;
+        if (it.k) {
+          const S = simple(it);
+          it.hh = S ? tidy(S.H - S.H1) : 0;
+        } else delete it.k;
       }
     }
     if (typeof o.n === 'string' && o.n.trim()) it.n = o.n.trim().slice(0, 80);
@@ -90,7 +95,9 @@ const Diagram = (() => {
   // half of the element across its axis; `rim` more of a lens is its mount, that stops light
   const RIM = 4,
     real = it => (it.t === 'lens' && realLens(it.m)) || null,
-    mid = R => (R.H + R.H1) / 2, // from the flange to the place of a real lens
+    simple = it => (it.t === 'lens' && it.k && simpleLens(it.k, it.f, it.d)) || null, // with a shape, if its curves exist
+    glassOf = it => real(it) || simple(it),
+    mid = R => (R.H + R.H1) / 2, // from the flange (in a simple one, the front vertex) to the place of the lens
     // [z, radius] of the outside of a barrel, from the rear end to the front edge
     barrel = R => [
       [R.tail[1], R.tail[0]],
@@ -145,14 +152,14 @@ const Diagram = (() => {
       r.p = at(y, -1);
       r.t = h.t - it.hh / 2 / Math.abs(z);
       r.s = y;
-      const R = real(it),
+      const R = glassOf(it),
         pass = () => go('', add([n[0] * f * c, n[1] * f * c], u, q * c), 1, at(y, 1));
-      if (!R) {
+      if (!R || axis) {
         if (axis || Math.abs(y) <= it.d / 2) pass();
         return r;
       }
       const spot = (z, s) => add(add([it.x, it.y], n, z - mid(R)), u, s);
-      if (R.glass && !axis) {
+      if (R.glass) {
         // surface by surface; its principal planes are only for the distances
         const g = lensRay(R, it.N, [h.s, 0, mid(R)], [x, 0, z], wl),
           e = f < 0 ? R.rim[0] : R.tail[1]; // what misses the glass ends at the barrel
@@ -166,8 +173,7 @@ const Diagram = (() => {
         rE = (E[1] / 2) * (R.stops[0] / it.N),
         e = h.s + m * (E[0] - z0) * f,
         ok = Math.abs(e) <= rE + 1e-6;
-      if (ok || axis) pass();
-      if (axis) return r;
+      if (ok) pass();
       // the glass bulges to the side of its vertex: g is one of its ends, k the slope of the ray there
       const glass = (g, side, s0, zp, k) => {
           const s = z => s0 + k * (z - zp) * f,
@@ -430,5 +436,5 @@ const Diagram = (() => {
   };
   const angleFor = (n, turn) => tidy(norm180(angOf(n.d) + turn / 2 + (turn < 0 ? -90 : 90)));
 
-  return { TYPES, rim, real, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, rgb };
+  return { TYPES, rim, real, simple, glassOf, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, rgb };
 })();
