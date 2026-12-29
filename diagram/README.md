@@ -17,6 +17,43 @@ They go **along the beam**, from each element to the next, also after a mirror o
 - *Move to focus* takes a screen or an aperture to the image.
 - *Bench* draws the holes of an M6 bench, at 25 mm.
 
+## Enlarger lenses
+
+*Enlarger lens*, or *Model* in the panel of any lens, puts a real one: the EL-Nikkor (N series and metal barrel), Rodagon, Comparon and Ysaron of the workshop, 14 in all. Each has
+
+- its barrel, cut along the axis, in true size, with its glasses, the principal planes and the blades;
+- its focal length, principal planes and pupils, with the aperture chosen in the panel. The rays that do not go through end at the blades, a glass or the barrel;
+- a front and a thread: *Turn 180°* (F) turns it around. From the palette it comes with its front to the light;
+- *Flange*, in the panel: how far it is from the elements before and after, to place its mount.
+
+Changing the model keeps the distance to the element before it. In the ten EL-Nikkor each ray goes through the glass, surface by surface and colour by colour, so they have aberrations, dispersion and vignetting. The Rodenstock and the Schneider have no formula: they are ideal lenses with the principal planes and pupils of the real ones, and the path inside is only a drawing. Where the numbers come from, and which ones are estimated, is in the [README of the workshop](../workshop/README.md#real-lenses).
+
+### Formulas
+
+![The ten EL-Nikkor, cut along the axis](../docs/diagram_lenses.png)
+
+Nikon did not publish the formulas of these lenses: no patent and no table with their radii and glasses was found. What there is are its sections, to scale and with dimensions, in the [Red Book Nikkor](https://redbook-jp.com/redbook-e/index.html). The ones here (`src/lenses.js`) are a **reconstruction** from them:
+
+1. **From the drawing**: number of glasses and which are cemented, and radius, thickness and edge of each surface, by fitting a circle to each line. Error of some 1–2 % in the radii.
+2. **Inferred**: the glasses. From the Schott catalogue, those that with those curves give the focal length, the front and back focus and the pupils of Nikon's dimensions, and an image corrected for colour and aberrations at the magnification the lens is made for (8× the 50 and 63 mm, 5× the rest). Radii and thicknesses were free to move about the error of the drawing, except two radii (below). Nikon's own glasses may be others with similar indices.
+
+| EL-Nikkor | Glasses, from the front (`+` cemented) | Radii against the drawing |
+|---|---|---|
+| 50 mm f/2.8N | LAK7, SK14+LF5, SF1+LAK8, LAF7 | 3 % |
+| 75 mm f/4N | LAK8, F5, LF5+BAF10 | 14 % in the third surface, the rest 5 % |
+| 105 mm f/5.6N | SK11+KF9, FK5, LAK8, LF5+SSK8 | 4 % |
+| 50 mm f/2.8 | FK5, LAK22+F5, LAK8, LLF1+LAK21 | 4 % |
+| 50 mm f/4 | SK16, LF5, SSK8+LAK12 | 2 % |
+| 63 mm f/3.5 | BK7, LAF7+SF4, LAK7, KF9+SK16 | 4 % |
+| 75 mm f/4 | LAF2, SF8, SK4+LAK8 | 7 % |
+| 80 mm f/5.6 | SK5+KF9, FK5, LAK8, KF9+PSK3 | 9 %, except **the fifth** (31 instead of 14.3) and the sixth (15 %) |
+| 105 mm f/5.6 | SK5+KF9, SK5, K10, LLF1+SK2 | 9 % |
+| 135 mm f/5.6 | SK11+KF9, FK5, PSK3, KF9+SK5 | 10 %, except **the sixth** (−53 instead of −35) |
+
+(Almost flat surfaces are left out: there the drawing does not tell.) The focal length is exact, the front and back focus are within 0.2 mm of Nikon's and the pupils within 0.7: `test.mjs` checks them. The aberrations are of the right size and kind for each lens, not a measurement of it: do not use them to choose between two lenses.
+
+In the 80 and the 135 mm one radius does not follow the drawing. With it, no set of glasses was found that gives the focal length and a corrected image. Left free, it goes to the value of the 105 mm f/5.6N, of the same design, at their size (30 and −56), and the glasses come out nearly the same: the line is probably badly drawn.
+
 ## Export
 
 *Export* gives an SVG in real millimetres (printed at 100 %, 1 mm is 1 mm) or a PNG, as it is seen: with or without rays, dimensions and bench.
@@ -30,13 +67,13 @@ They go **along the beam**, from each element to the next, also after a mirror o
 | | |
 |---|---|
 | **As a guide** | the diagram drawn over the bench, at the height of the beam, and the parts that are there stay. Put a part near an element and *Take to the guide*, in its panel, moves its optics exactly there; on the rods of a cage it only slides, and the panel says how far it stays. The guide is saved with the setup; the *Guide* button hides it |
-| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter |
+| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter. An enlarger lens goes as it is, on an OPM32 mount with L39 thread (the Ysaron, on its own board) |
 
 What was in the other page is one *Undo* away.
 
 ## Limits
 
-- The horizontal plane only, and ideal elements: the lenses have no aberrations and no dispersion. A thick lens of the workshop comes with its principal planes and focal length for rays near the axis; its aberrations are seen in the workshop.
+- The horizontal plane only, and ideal elements: the lenses have no aberrations and no dispersion, except the EL-Nikkor. Distances, images and *Move to focus* always go by the principal planes and focal length, for rays near the axis and yellow light (588 nm). The condensers have no model here: they come from the workshop as a lens with principal planes. A thick lens of the workshop comes with its principal planes and focal length for rays near the axis; its aberrations are seen in the workshop.
 - Geometry only: no diffraction, no interference.
 - Mounts, holders and bores do not stop light here, and do not collide. The workshop checks that.
 - A dichroic splitter has no part of its own in the workshop: it goes in the guide, not among the parts.
@@ -58,6 +95,7 @@ node ../diagram/test.mjs --optics       # only the optics, without a browser
 
 | File | What it does |
 |---|---|
+| `src/lenses.js` | the real lenses: optics and barrels. The workshop draws and traces the same numbers |
 | `src/optics.js` | elements, rays, distances along the beam, images. No page: the workshop and the tests use it too |
 | `src/draw.js` | the drawing, as SVG: the same on the screen and in the export |
 | `src/ui.js`, `src/page.html` | dragging, panel, dialogs, examples |

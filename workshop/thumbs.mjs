@@ -387,18 +387,18 @@ if (!only) {
     A.opts.rays = true;
     for (const pat of ['rings', 'disc', 'grid', 'fanv', 'fanh', 'cross', 'edge'])
       for (const n of [3, 19, 500]) {
-        // 80 mm lens, twice its focal length to each side of its principal points
+        // 80 mm lens at f/8, twice its focal length to each side of its principal points
         const d = put(
             { pat, n },
             ['src', { mode: 'pt', aim: true, pts: '3v', oh: 10 }, { z: -150 }],
-            ['nikold', { m: '80' }],
+            ['nikold', { m: '80', N80: 8 }],
             ['det', { w: 60 }, { z: 171.3 }],
           ),
           s = A.spot(d);
         if (!s) out.push(`${pat} ${n}: no light`);
         else {
-          near(`${pat} ${n}, image`, A.imaging(d, s).size, 10, 1e-6);
-          near(`${pat} ${n}, spot`, s.rms, 0, 1e-6);
+          near(`${pat} ${n}, image`, A.imaging(d, s).size, 10, 0.03); // the lens has its aberrations
+          near(`${pat} ${n}, spot`, s.rms, 0, 0.02);
           near(`${pat} ${n}, light`, A.light().in / A.light().total, 1, 1e-9);
         }
       }
@@ -410,7 +410,7 @@ if (!only) {
         ['det', { w: 60 }, { z: -44.8 }],
       ),
       s = A.spot(d);
-    near('focal length', A.imaging(d, s).f, 52.1, 1e-6);
+    near('focal length', A.imaging(d, s).f, 52.1, 0.3); // its distortion
     near('Airy disc', A.airy(s) * 1000, 0.61 * 0.532 * 2 * 2.8, 0.06);
     // blue focuses nearer than red, by the dispersion of BK7
     const [b, r] = [450, 650].map(
@@ -516,9 +516,8 @@ if (!only) {
     const [b, g, r] = [400, 550, 700].map(wl => at(wl)?.x);
     near('550 nm', g, 0, 0.01);
     near('400 to 700 nm', Math.abs(r - b), 14.7, 0.05);
-    // the cone of the source is a little narrower than the slit: 0.049 of 0.05
     const x = at(550).h.map(q => q[0]);
-    near('image of the slit', Math.max(...x) - Math.min(...x), (0.049 * 80 * 0.877) / 105, 0.002);
+    near('image of the slit', Math.max(...x) - Math.min(...x), 0.053, 0.004); // 0.033 without the aberrations of the lenses
     slit.p.w = 0;
     for (const aim of [false, true]) if (at(550, { aim })) out.push(`light through a closed slit, ${aim ? '' : 'not '}filling the lens`);
     // gratings and screens saved before they had a size and a format

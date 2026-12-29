@@ -14,6 +14,7 @@ const $ = s => document.querySelector(s),
 const NAMES = {
   src: L('Source', 'Fuente'),
   lens: L('Lens', 'Lente'),
+  real: L('Enlarger lens', 'Lente de ampliadora'), // a lens with a model
   mirror: L('Mirror', 'Espejo'),
   split: L('Beam splitter', 'Divisor de haz'),
   grating: L('Grating', 'Red de difracción'),
@@ -181,12 +182,13 @@ function place(d, it, p, s, was) {
   it.x = Diagram.tidy(b.o[0] + b.d[0] * t);
   it.y = Diagram.tidy(b.o[1] + b.d[1] * t);
   if (it.t === 'lens' && it.hh) [it.x, it.y] = [it.x + (b.d[0] * it.hh) / 2, it.y + (b.d[1] * it.hh) / 2];
-  it.a = Diagram.tidy(Diagram.norm180(was ? was.a + a - was.beam : a + (it.t === 'grating' && it.refl ? 160 : FACE[it.t] || 0)));
+  it.a = Diagram.tidy(Diagram.norm180(was ? was.a + a - was.beam : a + (it.t === 'grating' && it.refl ? 160 : it.m ? 180 : FACE[it.t] || 0)));
 }
-const defaults = t => ({ ...(t === 'text' ? { s: L('Text', 'Texto') } : {}) });
+// a new element, from its button of the palette
+const fresh = (t, id) => Diagram.make(t === 'real' ? 'lens' : t, { id, ...(t === 'text' ? { s: L('Text', 'Texto') } : t === 'real' ? { m: 'nikkor-50' } : {}) });
 // without a place: on the beam, after what is selected or after the last element
 function addOne(t) {
-  const it = Diagram.make(t, { id: Diagram.freshId(doc), ...defaults(t) }),
+  const it = fresh(t, Diagram.freshId(doc)),
     T = Diagram.trees(doc),
     n = (sel && Diagram.nodeOf(T, sel)) || T[0]?.at(-1);
   let p = [view.x, view.y];
@@ -204,8 +206,9 @@ function addOne(t) {
 $('#pal').innerHTML =
   Object.keys(NAMES)
     .map(t => {
-      const it = Diagram.make(t, { a: { mirror: 150, split: 45, screen: 180 }[t] || 0, d: t === 'split' ? 15 : 24, bd: 10, f: 40, w: 6, s: 'T' }),
-        g = t === 'text' ? '<text y="6" text-anchor="middle" font-size="19" fill="currentColor">T</text>' : `<g transform="rotate(${-it.a})">${shape(it, dark.matches ? DARK : LIGHT, 0.9)}</g>`;
+      const real = t === 'real',
+        it = Diagram.make(real ? 'lens' : t, { m: real ? 'nikkor-50' : '', a: { mirror: 150, split: 45, screen: 180 }[t] || 0, d: t === 'split' ? 15 : 24, bd: 10, f: 40, w: 6, s: 'T' }),
+        g = t === 'text' ? '<text y="6" text-anchor="middle" font-size="19" fill="currentColor">T</text>' : `<g transform="rotate(${-it.a})${real ? ' scale(.62)' : ''}">${shape(it, dark.matches ? DARK : LIGHT, 0.9)}</g>`;
       return `<button data-t="${t}" title="${esc(NAMES[t])}"><svg viewBox="-17 -17 34 34" aria-hidden="true">${g}</svg><span>${esc(NAMES[t])}</span></button>`;
     })
     .join('') + `<p class="nt">${L('Drag it to the beam, or tap to add it after the selected one.', 'Arrastralo al haz, o tocalo para sumarlo después del elegido.')}</p>`;
@@ -284,7 +287,7 @@ addEventListener('pointermove', e => {
     doc = drag.before;
     if (inView(e)) {
       const id = Diagram.freshId(doc),
-        it = Diagram.make(drag.t, { id, ...defaults(drag.t) });
+        it = fresh(drag.t, id);
       doc = { ...doc, items: [...doc.items, it] };
       place(doc, it, p, s);
       sel = id;
@@ -388,8 +391,9 @@ const fill = (el, html) => {
   morph(el, n);
 };
 const number = (id, n, v, u = 'mm', d = 3) => `<label class="f"><span>${n}</span><input type="text" inputmode="decimal" id="${id}" value="${show(v, d)}"><i>${u}</i></label>`,
-  choice = (id, n, v, o) => `<label class="f"><span>${n}</span><select id="${id}">${o.map(([k, t]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`,
+  choice = (id, n, v, o, c = '') => `<label class="f ${c}"><span>${n}</span><select id="${id}">${o.map(([k, t]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`,
   check = (id, n, v) => `<label class="ck"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${n}</label>`;
+const lensFields = i => [number('p-f', 'Focal', i.f), number('p-d', L('Diameter', 'Diámetro'), i.d), number('p-hh', L('Between principal planes', 'Entre planos principales'), i.hh)];
 const FIELDS = {
   src: i => [
     choice('p-mode', L('Beam', 'Haz'), i.mode, [
@@ -409,7 +413,15 @@ const FIELDS = {
     ]),
     i.pts === 3 ? (i.mode === 'pt' ? number('p-oh', L('Size of the object', 'Tamaño del objeto'), i.oh) : number('p-fa', L('Field, to each side', 'Campo, a cada lado'), i.fa, '°')) : '',
   ],
-  lens: i => [number('p-f', 'Focal', i.f), number('p-d', L('Diameter', 'Diámetro'), i.d), number('p-hh', L('Between principal planes', 'Entre planos principales'), i.hh)],
+  lens: i => [
+    choice('p-m', L('Model', 'Modelo'), i.m || '', [['', L('Thin lens', 'Lente delgada')], ...REAL_IDS.map(m => [m, realName(m)])], 'tall'),
+    ...(i.m
+      ? [
+          choice('p-N', L('Aperture', 'Diafragma'), i.N, realLens(i.m).stops.map(n => [n, fStop(n)])),
+          `<p class="nt">f ${num(i.f)}. ${L('Entrance pupil', 'Pupila de entrada')} Ø${num(i.d)}. ${L('Between principal planes', 'Entre planos principales')} ${num(i.hh)}.</p>`,
+        ]
+      : lensFields(i)),
+  ],
   mirror: i => [number('p-d', L('Width', 'Ancho'), i.d)],
   split: i => [
     choice('p-cube', L('Shape', 'Forma'), i.cube, [
@@ -461,7 +473,7 @@ function panel() {
   if (it) {
     const n = Diagram.nodeOf(T, it.id),
       on = n && !n.src;
-    h += `<header><h2>${NAMES[it.t]}</h2><button id="px" class="x" aria-label="{{Close|Cerrar}}">✕</button></header>`;
+    h += `<header><h2>${NAMES[it.m ? 'real' : it.t]}</h2><button id="px" class="x" aria-label="{{Close|Cerrar}}">✕</button></header>`;
     if (it.t !== 'text') h += `<label class="f"><span>{{Name|Nombre}}</span><input type="text" class="wide" id="p-n" value="${esc(it.n || '')}" placeholder="${Diagram.codeOf(doc, it)}"></label>`;
     h += FIELDS[it.t](it).join('');
     h += '<h3>{{Place|Lugar}}</h3>';
@@ -486,6 +498,17 @@ function panel() {
       const src = root(n),
         im = Diagram.image(src, n.at);
       list.push(im && Math.abs(im.z) < 5000 ? (Math.abs(im.z) < 0.005 ? L('It is in focus.', 'Está en foco.') : im.z > 0 ? L(`It converges ${num(im.z)} mm ahead.`, `Converge ${num(im.z)} mm más adelante.`) : L(`It diverges from ${num(-im.z)} mm before.`, `Diverge desde ${num(-im.z)} mm antes.`)) : im ? L('It gets almost parallel light.', 'Le llega luz casi paralela.') : L('It gets parallel light.', 'Le llega luz paralela.'));
+      const R = Diagram.real(it);
+      if (R) {
+        // distances to its flange, for its mount. The light comes in by the front (k = -1) or by the thread
+        const k = n.d[0] * Diagram.dir(it.a)[0] + n.d[1] * Diagram.dir(it.a)[1] < 0 ? -1 : 1,
+          next = n.kids[0];
+        list.push(k < 0 ? L('The light comes in by its front.', 'La luz le entra por el frente.') : L('The light comes in by its thread.', 'La luz le entra por la rosca.'));
+        list.push(
+          `<b>${L('Flange', 'Brida')}</b>: ${L('at', 'a')} <b>${num(n.L - k * (k < 0 ? R.H : R.H1))} mm</b> ${L('from', 'de')} ${esc(Diagram.nameOf(doc, item(n.up.id)))}` +
+            (next ? ` ${L('and', 'y')} <b>${num(next.L + k * (k < 0 ? R.H1 : R.H))} mm</b> ${L('from', 'de')} ${esc(Diagram.nameOf(doc, item(next.id)))}` : '') + '.',
+        );
+      }
       if (it.t === 'grating') {
         list.push(L(`Incidence ${num(Math.acos(Math.min(1, n.cos)) / Diagram.RAD)}°.`, `Incidencia ${num(Math.acos(Math.min(1, n.cos)) / Diagram.RAD)}°.`));
         list.push(...n.out.filter(q => q.k !== '0').map(q => L('Order ', 'Orden ') + `${q.k.replace('-', '−')} ${L('at', 'a')} ${num(Diagram.norm180(Diagram.angOf(q.d) - Diagram.angOf(n.d)))}° ${L('from the beam', 'del haz')} (${num(n.wl)} nm).`));
@@ -554,6 +577,7 @@ function edit(e, final) {
     const k = id.slice(2),
       q = Diagram.TYPES[was.t].p[k],
       text = k === 'n' || k === 's',
+      on = k === 'm' ? nodeAt(base, was.id) : null,
       val = text ? raw : typeof q.d === 'boolean' ? raw === true || raw === 'true' : q.o ? raw : v;
     if (val === null || (k === 'f' && !val) || (q?.a !== undefined && (val < q.a || val > q.b))) to = null;
     else
@@ -562,10 +586,17 @@ function edit(e, final) {
         was.id,
         i => {
           i[k] = val;
+          if (k === 'm') {
+            delete i.N;
+            if (!val) delete i.m;
+            else if (!was.m && on && Math.cos((was.a - Diagram.angOf(on.d)) * Diagram.RAD) > 0) i.a += 180; // its front to where the light comes from
+          }
           if (k === 'refl') i.a += 180; // it keeps looking at the light
         },
         opts.carry,
       );
+    // another lens in its place: its first principal plane stays where it was
+    if (to && on) to = Diagram.setDistance(to, was.id, on.L, opts.carry);
   }
   if (to) doc = to;
   e.target.dataset.typing = final ? '' : 1;
@@ -847,6 +878,7 @@ $('#helpB').onclick = () =>
       <li><b>{{Carry what follows|Llevar lo que sigue}}:</b> {{when an element moves or turns, all that the light meets after it goes along, with its distances. Without it, only that element moves. Shift while dragging does the opposite.|cuando un elemento se mueve o gira, todo lo que la luz encuentra después va con él, con sus distancias. Sin eso, se mueve solo. Con Mayús al arrastrar hace lo contrario.}}</li>
       <li><b>{{Turn|Girar}}:</b> {{drag the circle of the selected element (5° steps), or type the angle. In a mirror, “Turns the beam” is what the light is deviated.|arrastrá el circulito del elegido (de a 5°), o escribí el ángulo. En un espejo, “Desvía el haz” es cuánto cambia de dirección la luz.}}</li>
       <li><b>{{Image|Imagen}}:</b> {{under each lens, where the image is and its size. “Move to focus” takes a screen or an aperture there.|debajo de cada lente dice dónde está la imagen y su tamaño. “Llevar al foco” lleva ahí una pantalla o un diafragma.}}</li>
+      <li><b>{{Enlarger lenses|Lentes de ampliadora}}:</b> {{choose the model and its aperture in the panel. It has its real barrel, principal planes and pupils, and the rays go through the glass of the EL-Nikkor; the panel says where the flange goes. F turns it around.|elegí el modelo y el diafragma en el panel. Tiene su barril, sus planos principales y sus pupilas reales, y los rayos atraviesan los vidrios de los EL-Nikkor; el panel dice dónde va la brida. F la da vuelta.}}</li>
       <li><b>{{Workshop|Taller}}:</b> {{“To 3D” takes the diagram there, and its “Diagram” button makes one from a setup.|“Pasar a 3D” lleva el diagrama, y el botón “Diagrama” del taller hace uno a partir de un montaje.}}</li>
     </ul><table>
       <tr><td>← →</td><td>{{Move one step along the beam (Shift, 0.1 mm)|Correr un paso por el haz (Mayús, 0,1 mm)}}</td></tr>
@@ -868,6 +900,7 @@ function chain(name, src, list) {
       id = Diagram.freshId(d),
       it = Diagram.make(t, { ...p, id, x: b.o[0] + b.d[0] * dist, y: b.o[1] + b.d[1] * dist, a: Diagram.angOf(b.d) + (t === 'screen' ? 180 : p.da || 0) });
     if (turn) it.a = Diagram.angleFor({ d: b.d }, turn);
+    if (it.hh) [it.x, it.y] = [it.x + (b.d[0] * it.hh) / 2, it.y + (b.d[1] * it.hh) / 2]; // from its principal plane
     d.items.push(it);
   }
   return d;
@@ -902,9 +935,9 @@ const EX = [
     L('Spectrometer', 'Espectrómetro'),
     () =>
       chain(L('Spectrometer', 'Espectrómetro'), { x: -200, y: 60, mode: 'pt', ang: 3.2, wl: 1 }, [
-        ['lens', 105, { f: 105, d: 25 }],
+        ['lens', 105, { m: 'nikold-105', N: 8 }],
         ['grating', 90, { G: 600, d: 25, refl: true, da: 180 - 30.24 }],
-        ['lens', 95, { f: 80, d: 25, by: '1' }],
+        ['lens', 95, { m: 'nikold-80', da: 180, by: '1' }],
         ['screen', 80, { d: 23.5 }],
       ]),
   ],

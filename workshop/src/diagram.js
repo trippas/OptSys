@@ -37,7 +37,7 @@ function opticsOf(it, wl = 550) {
       put('src', p);
     } else if (e.kind === 'thin') {
       const [zi, zo, , r] = e.pp?.front || [0, 0, 0, e.r];
-      put('lens', { f: e.f, d: 2 * r, hh: zi - zo }, (zi + zo) / 2);
+      put('lens', REAL[it.t] ? { m: `${it.t}-${it.p.m}`, N: it.p['N' + it.p.m] } : { f: e.f, d: 2 * r, hh: zi - zo }, (zi + zo) / 2);
     } else if (e.kind === 'thick') {
       // its principal planes, for rays near the axis
       const { R1, R2, s1, s2, ed } = e.L,
@@ -63,7 +63,7 @@ function opticsOf(it, wl = 550) {
   const k = varKey(it.t),
     v = k && y.v[k].find(q => q[0] === it.p[k])?.[1],
     n =
-      { obj: L('Objective ', 'Objetivo ') + v, enl: y.n, objm: y.n, nikkor: 'EL-Nikkor ' + v, nikold: 'EL-Nikkor ' + v, german: v, latico: 'Latico ' + it.p[k] }[it.t] ||
+      { obj: L('Objective ', 'Objetivo ') + v, enl: y.n, objm: y.n, latico: 'Latico ' + it.p[k] }[it.t] ||
       (y.screen && !['det', 'screenh'].includes(it.t) ? y.n : '');
   if (n && o.length === 1) o[0].n = n;
   return o;
@@ -190,7 +190,7 @@ function guideNear(it) {
         d = Math.hypot(dx, dz),
         // the two sides of these are the same
         a = Diagram.norm180(g.a - e.a),
-        da = ['lens', 'stop', 'filter', 'split'].includes(e.t) || e.thru ? Diagram.norm180(2 * a) / 2 : a;
+        da = (['lens', 'stop', 'filter', 'split'].includes(e.t) && !(e.m && g.m)) || e.thru ? Diagram.norm180(2 * a) / 2 : a;
       if (!b || d < b.d) b = { e, g, d, dx, dz, dy: S.guide.h - e.h, da };
     }
   return b;
@@ -287,7 +287,12 @@ function toParts(d) {
       on = (t, p, o) => put(t, p, post(), 'punta', o);
     let it;
     if (g.t === 'src') it = put('src', { mode: g.mode, wl: g.wl, bd: clamp(g.bd, 0.5, 60), ang: clamp(g.ang, 0.5, 40), pts: g.pts === 3 ? '3h' : '1', oh: g.oh, fa: g.fa }, null, null, { ...at, r });
-    else if (g.t === 'lens') {
+    else if (g.m) {
+      // the real lens, on an L39 mount; the Ysaron brings its board and its posts
+      const [t, m] = g.m.split('-'),
+        p = { m, ['N' + m]: g.N };
+      it = m === 'ysaron' ? put(t, p, null, null, { ...at, r }) : put(t, p, on('opm', { v: 'l39', post: false }, { r }), 'seat');
+    } else if (g.t === 'lens') {
       const D = s => info(`plate_${s}_thread`).lens_d,
         std = ['30mm', '50mm', '60mm', '70mm', '100mm'].find(s => D(s) >= g.d - 1) || '100mm',
         plate = on('plate', { std, post: false }, { r });

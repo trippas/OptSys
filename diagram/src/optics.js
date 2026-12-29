@@ -19,7 +19,7 @@ const Diagram = (() => {
     OF = (d, o) => ({ d, o });
   const TYPES = {
     src: { code: 'S', p: { mode: OF('col', ['col', 'pt']), wl: N(633, 0, 2000), bd: N(12, 0.01, 500), ang: N(8, 0.01, 80), pts: OF(1, [1, 3]), oh: N(10, 0.01, 500), fa: N(5, 0.01, 60) } },
-    lens: { code: 'L', p: { f: N(100, -1e5, 1e5), d: N(25, 0.5, 1000), hh: N(0, -500, 500) } },
+    lens: { code: 'L', p: { m: OF('', ['', ...REAL_IDS]), N: N(0, 0, 1000), f: N(100, -1e5, 1e5), d: N(25, 0.5, 1000), hh: N(0, -500, 500) } }, // m: a real one, at f/N
     mirror: { code: 'M', p: { d: N(28, 0.5, 1000) } },
     split: { code: 'BS', p: { d: N(25, 0.5, 1000), cube: { d: true }, kind: OF('part', ['part', 'lo', 'hi']), R: N(50, 0, 100), cut: N(550, 200, 2000) } },
     grating: { code: 'G', p: { d: N(25, 0.5, 1000), G: N(600, 1, 10000), M: OF(1, [1, 2, 3]), refl: { d: false } } },
@@ -39,7 +39,18 @@ const Diagram = (() => {
     for (const k of ['x', 'y', 'a']) if (isFinite(+o[k])) it[k] = +o[k];
     it.a = norm180(it.a);
     for (const [k, q] of Object.entries(TYPES[t].p)) it[k] = value(q, o[k]);
-    if (t === 'lens' && !it.f) it.f = 100;
+    if (t === 'lens') {
+      const R = realLens(it.m);
+      if (R) {
+        // it looks with its front where its angle says; its place is between its principal points
+        if (!R.stops.includes(it.N)) it.N = R.stops[0];
+        Object.assign(it, { f: R.f, d: tidy((R.E[1] * R.stops[0]) / it.N), hh: tidy(R.H - R.H1) });
+      } else {
+        delete it.m;
+        delete it.N;
+        it.f ||= 100;
+      }
+    }
     if (typeof o.n === 'string' && o.n.trim()) it.n = o.n.trim().slice(0, 80);
     if (Array.isArray(o.l) && o.l.length === 2 && o.l.every(v => isFinite(+v))) it.l = o.l.map(Number); // where its label was moved
     return it;
@@ -78,7 +89,23 @@ const Diagram = (() => {
   // ---- one ray and one element -------------------------------------------------
   // half of the element across its axis; `rim` more of a lens is its mount, that stops light
   const RIM = 4,
-    half = it => (it.t === 'split' && it.cube ? it.d * Math.SQRT1_2 : (it.d || 0) / 2),
+    real = it => (it.t === 'lens' && realLens(it.m)) || null,
+    mid = R => (R.H + R.H1) / 2, // from the flange to the place of a real lens
+    // [z, radius] of the outside of a barrel, from the rear end to the front edge
+    barrel = R => [
+      [R.tail[1], R.tail[0]],
+      ...(R.thr ? [[-R.thr, R.tail[0]], [-R.thr, 19.5], [0, 19.5]] : []),
+      ...[...R.black, ...(R.chrome || [])]
+        .filter(b => b[4] !== 'zebra2') // under the other
+        .sort((a, b) => a[0] - b[0])
+        .flatMap(([a, b, r, q]) => [[a, r], [b, q]]),
+      [R.rim[0], R.rim[1]],
+    ],
+    rim = it => (it.t === 'lens' && !it.m ? RIM : 0),
+    half = it => {
+      const R = real(it);
+      return R ? Math.max(...barrel(R).map(p => p[1])) : it.t === 'split' && it.cube ? it.d * Math.SQRT1_2 : (it.d || 0) / 2;
+    },
     ORDER = [1, 0.8, 0.3, 0.15]; // light of each order of a grating, as in the workshop
   // distance t to its plane and place s across it. open: as if it had no end
   function hit(it, o, d, open) {
@@ -90,12 +117,13 @@ const Diagram = (() => {
     const p = add(o, d, t),
       u = dir(it.a + 90),
       s = (p[0] - it.x) * u[0] + (p[1] - it.y) * u[1];
-    if (!open && Math.abs(s) > half(it) + (it.t === 'lens' ? RIM : 0)) return null;
+    if (!open && Math.abs(s) > half(it) + rim(it)) return null;
     return { t, s, p };
   }
   // What an element does to a ray: { p: where it comes in, s: how far from the centre,
   // out: [{ k, p, d, I }] } with k the branch: '' goes on, 'r' reflected, 't' through, or an order.
   // axis: only the direction counts, not the size of the openings.
+  // In a real lens, also v: the points by which the ray is drawn inside it, up to where it leaves or ends.
   function meet(it, o, d, wl, axis) {
     const h = hit(it, o, d, axis);
     if (!h) return null;
@@ -117,7 +145,42 @@ const Diagram = (() => {
       r.p = at(y, -1);
       r.t = h.t - it.hh / 2 / Math.abs(z);
       r.s = y;
-      if (axis || Math.abs(y) <= it.d / 2) go('', add([n[0] * f * c, n[1] * f * c], u, q * c), 1, at(y, 1));
+      const R = real(it),
+        pass = () => go('', add([n[0] * f * c, n[1] * f * c], u, q * c), 1, at(y, 1));
+      if (!R) {
+        if (axis || Math.abs(y) <= it.d / 2) pass();
+        return r;
+      }
+      const spot = (z, s) => add(add([it.x, it.y], n, z - mid(R)), u, s);
+      if (R.glass && !axis) {
+        // surface by surface; its principal planes are only for the distances
+        const g = lensRay(R, it.N, [h.s, 0, mid(R)], [x, 0, z], wl),
+          e = f < 0 ? R.rim[0] : R.tail[1]; // what misses the glass ends at the barrel
+        r.v = g.pts.length ? g.pts.map(([s, , z]) => spot(z, s)) : [spot(e, h.s + m * (e - mid(R)) * f)];
+        if (g.ok) go('', add([n[0] * g.d[2], n[1] * g.d[2]], u, g.d[0]), 1, r.v.at(-1));
+        return r;
+      }
+      // its pupil says what goes through, as in the workshop
+      const [E, a, b] = f < 0 ? [R.E, R.front, R.rear] : [R.E1, R.rear, R.front],
+        z0 = mid(R),
+        rE = (E[1] / 2) * (R.stops[0] / it.N),
+        e = h.s + m * (E[0] - z0) * f,
+        ok = Math.abs(e) <= rE + 1e-6;
+      if (ok || axis) pass();
+      if (axis) return r;
+      // the glass bulges to the side of its vertex: g is one of its ends, k the slope of the ray there
+      const glass = (g, side, s0, zp, k) => {
+          const s = z => s0 + k * (z - zp) * f,
+            z = g[0] - side * g[2] * Math.min(1, (s(g[0]) / g[1]) ** 2);
+          return [z, s(z)];
+        },
+        [zi, si] = glass(a, -f, h.s, z0, m),
+        way = [spot(zi, si)],
+        inside = Math.abs(si) <= a[1];
+      if (ok || inside) way.push(spot(R.iris, (e / rE) * irisOf(R, it.N)));
+      else way[0] = spot(f < 0 ? R.rim[0] : R.tail[1], h.s + m * ((f < 0 ? R.rim[0] : R.tail[1]) - z0) * f); // the barrel stops it
+      if (ok) way.push(spot(...glass(b, f, y, f < 0 ? R.H1 : R.H, q)));
+      r.v = way;
     } else if (it.t === 'mirror') {
       if (z < 0) go('r', back(), 0.96);
     } else if (it.t === 'split') {
@@ -159,6 +222,8 @@ const Diagram = (() => {
   const WHITE = [450, 550, 650],
     SPECTRUM = [...Array(15)].map((_, i) => 420 + 20 * i),
     wavesOf = s => (s.wl > 1 ? [s.wl] : s.wl ? SPECTRUM : WHITE), // 0: three colours, 1: all
+    NEAR = (l, a, b) => far(l.a, a) < 0.15 && far(l.b, b) < 0.15 + far(a, b) / 400, // mm
+    far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
     TAIL = 250; // what is drawn of a ray that leaves
   const rgb = w => {
     let r = 0,
@@ -173,10 +238,10 @@ const Diagram = (() => {
     return [Math.min(1, r), g, b];
   };
   // n rays from each point of each source: { segs: [{ a, b, c, I, ok: it goes to a screen }], hits: Map id -> [{ s, m, I, wl, key }] }.
-  // Where the colours of a white source go together there is one line, with the sum of them.
+  // Where the colours of a white source go together (within NEAR) there is one line, with the sum of them.
   function trace(doc, n = 9) {
     const list = solid(doc),
-      segs = new Map(),
+      segs = [],
       hits = new Map();
     doc.items
       .filter(i => i.t === 'src')
@@ -194,15 +259,20 @@ const Diagram = (() => {
               c = 1 / Math.hypot(1, m),
               o = add(base, U, col ? (v * src.bd) / 2 : (e * src.oh) / 2),
               d = [(D[0] + U[0] * m) * c, (D[1] + U[1] * m) * c],
-              wt = n > 1 && (i === 0 || i === n - 1) ? 0.5 : 1;
+              wt = n > 1 && (i === 0 || i === n - 1) ? 0.5 : 1,
+              mine = []; // of this ray
             for (const wl of W) {
               const C = W.length > 1 ? rgb(wl).map((x, k) => x / sum[k]) : rgb(wl),
                 draw = (a, b, I, up) => {
-                  const k = [src.id, e, i, ...a, ...b].map(x => (typeof x === 'number' ? x.toFixed(3) : x)).join();
-                  const g = segs.get(k) || { a, b, c: [0, 0, 0], I: 0, e };
+                  let g = mine.find(g => NEAR(g, a, b) && !g.w.has(wl));
+                  if (!g) {
+                    g = { a, b, c: [0, 0, 0], I: 0, e, w: new Set() };
+                    mine.push(g);
+                    segs.push(g);
+                  }
+                  g.w.add(wl);
                   g.c = g.c.map((x, j) => x + C[j]);
                   g.I = Math.max(g.I, I);
-                  segs.set(k, g);
                   return { g, up };
                 },
                 st = [{ o, d, I: 1, from: null, k: 0, up: null }];
@@ -210,23 +280,23 @@ const Diagram = (() => {
                 const r = st.pop(),
                   el = next(list, r.o, r.d, r.from);
                 if (!el) {
-                  draw(r.o, add(r.o, r.d, TAIL), r.I, r.up);
+                  draw(r.v || r.o, add(r.o, r.d, TAIL), r.I, r.up);
                   continue;
                 }
                 const q = meet(el, r.o, r.d, wl),
-                  way = draw(r.o, q.p, r.I, r.up);
+                  way = [r.v || r.o, ...(q.v || [q.p])].reduce((up, p, i, l) => (i ? draw(l[i - 1], p, r.I, up) : up), r.up);
                 if (el.t === 'screen') for (let w = way; w; w = w.up) w.g.ok = 1;
                 if (!hits.has(el.id)) hits.set(el.id, []);
                 hits.get(el.id).push({ s: q.s, m: dot(r.d, dir(el.a + 90)) / dot(r.d, dir(el.a)), I: r.I * wt, wl, key: src.id + e });
                 for (const b of q.out) {
-                  const up = el.t === 'lens' && el.hh ? draw(q.p, b.p, r.I, way) : way;
-                  if (r.k < 24 && r.I * b.I > 0.02) st.push({ o: b.p, d: b.d, I: r.I * b.I, from: el.id, k: r.k + 1, up });
+                  const up = el.t === 'lens' && el.hh && !q.v ? draw(q.p, b.p, r.I, way) : way;
+                  if (r.k < 24 && r.I * b.I > 0.02) st.push({ o: b.p, v: q.v?.at(-1), d: b.d, I: r.I * b.I, from: el.id, k: r.k + 1, up });
                 }
               }
             }
           }
       });
-    return { segs: [...segs.values()], hits };
+    return { segs, hits };
   }
 
   // ---- the axis: the central ray of each source, and what it meets ----------------
@@ -308,7 +378,9 @@ const Diagram = (() => {
       it = to.items.find(i => i.id === id),
       n = carry && nodeOf(trees(doc), id);
     fn(it);
-    Object.assign(it, make(it.t, it));
+    const made = make(it.t, it);
+    for (const k in it) delete it[k]; // what it no longer has, like the model of a lens
+    Object.assign(it, made);
     if (!n) return to;
     const now = n.src ? [{ k: '', p: [it.x, it.y], d: dir(it.a) }] : meet(it, n.o, n.d, n.wl, 1)?.out || [],
       above = new Set(),
@@ -358,5 +430,5 @@ const Diagram = (() => {
   };
   const angleFor = (n, turn) => tidy(norm180(angOf(n.d) + turn / 2 + (turn < 0 ? -90 : 90)));
 
-  return { TYPES, RIM, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, rgb };
+  return { TYPES, rim, real, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, rgb };
 })();

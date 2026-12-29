@@ -159,11 +159,11 @@ One of the examples (*Setups*), drawn with only the rays that reach the sensor: 
 | | |
 |---|---|
 | 400, 550, 700 nm | −7.41, 0, +7.29 mm: 20.5 nm per mm; the sensor sees up to 791 nm |
-| Image of the slit | 0.033 mm = 0.68 nm. Geometry only: no diffraction, no aberrations of the lenses, no focusing error |
-| Light that passes the 80 mm lens | at f/8, 97 % at 550 nm and 54 % at 400 and 700; at f/11, 100 % and 61 %. All of it falls on the grating |
+| Image of the slit | 0.053 mm = 1.1 nm at 550 nm, 0.03 at 400 and 700. The geometry gives 0.033; the rest are the aberrations of the two lenses, by their reconstructed formulas. No diffraction and no focusing error |
+| Light that passes the 80 mm lens | with the collimator at f/8, 99 % at 550 nm, 55 % at 400 and 60 % at 700; at f/11, 100, 62 and 69 %. All of it falls on the grating |
 | Other orders | order 0 does not reach the sensor. Order 2 does below 395 nm, where order 1 has twice its wavelength (390 nm on 780) |
 
-Those are for the middle of the slit: from a point 3 mm above or below it, 59 % passes at 550 nm.
+Those are for the middle of the slit: from a point 3 mm above or below it, 60 % passes at 550 nm.
 
 The source is a point 0.4 behind the slit, as a lamp focused there: its cone covers the slit and the lens. Move it past the slit and its light no longer goes through it. *Fill the first lens* does not go around the slit.
 
@@ -171,13 +171,12 @@ The source is a point 0.4 behind the slit, as a lamp focused there: its cone cov
 
 ## Real lenses
 
-`parts/enlarger.js`, `parts/enlarger_metal.js` and `parts/latico.js` have lenses that copy real ones, in looks and in tracing:
+`parts/enlarger.js`, `parts/enlarger_metal.js` and `parts/latico.js` have lenses that copy real ones, in looks and in tracing. The numbers of the first two are in `../diagram/src/lenses.js`: a lens added there appears in the workshop and in the [diagram](../diagram/README.md#enlarger-lenses).
 
 | Part | Where its numbers come from |
 |---|---|
-| EL-Nikkor 50 mm f/2.8N and 105 mm f/5.6N | Nikon's drawings, in the [Red Book Nikkor](https://redbook-jp.com/redbook-e/en/058n/k1.html): barrel, thread, flange focal distance, principal planes and pupils |
-| EL-Nikkor 75 mm f/4N | no drawing found: barrel of the other two, [flange focal distance 64.9](https://deltalenses.com/product/nikon-el-nikkor-n-75-4/), optics of the [older 75 mm f/4](https://redbook-jp.com/redbook-e/en/075/n1.html), rear end measured on photos |
-| EL-Nikkor with metal barrel: 50 mm f/2.8 and f/4, 63 mm f/3.5, 75 mm f/4, 80, 105 and 135 mm f/5.6 | Nikon's [leaflet 8230-01](https://www.savazzi.net/download/manuals/El-Nikkor-2.pdf): focal length, flange focal distance, principal points, pupils and glass are dimensioned there; rings without a dimension are measured on it |
+| EL-Nikkor 50 mm f/2.8N, 75 mm f/4N and 105 mm f/5.6N | Nikon's drawings, in the Red Book Nikkor ([50](https://redbook-jp.com/redbook-e/en/058n/k1.html), [75](https://redbook-jp.com/redbook-e/en/075n/j1.html), [105](https://redbook-jp.com/redbook-e/en/105n/n1.html)): barrel, thread, flange focal distance, and the glass. The front ring of the 75 is the one of the other two |
+| EL-Nikkor with metal barrel: 50 mm f/2.8 and f/4, 63 mm f/3.5, 75 mm f/4, 80, 105 and 135 mm f/5.6 | Nikon's [leaflet 8230-01](https://www.savazzi.net/download/manuals/El-Nikkor-2.pdf): focal length, flange focal distance, principal points, pupils and length of the glass are dimensioned there; rings without a dimension are measured on it. The curves come from the same sections in the Red Book, larger. Three of its dimensions do not agree with the rest (entrance pupil of the 50 mm f/2.8 and the 63 mm, exit pupil of the 50 mm f/4) and are not used |
 | Rodenstock Rodagon 135 mm f/5.6, modern and zebra | [Rodenstock's table](https://www.photocornucopia.com/archive/37/rodenstock_enlargering_lenses_manual_eng.pdf): flange focal distance 128, length 45.5, Ø50, 14.5 behind the flange. HH' −2.45 from a [list of scan lenses](https://www.sukhamburg.com/products/linescancamera/equipment/lenses/scan.html). Pupils taken at the principal points. The zebra has the same numbers and its rings from [a 1977 leaflet](https://www.photocornucopia.com/archive/80/Rodenstock_EL_1977.pdf), not to scale |
 | Schneider Comparon 150 mm f/5.6 | [Schneider's leaflet of 1983](https://www.photocornucopia.com/archive/79/cpr.pdf): f 150.1, HH' 0.9, flange focal distance 143.1, Ø52 × 35.5. Pupils estimated. Its thread is M32.5×0.5: drawn with a ring to L39 that moves it 3 mm forward |
 | Rodenstock Ysaron 210 mm f/4.5 | **estimated**: only [Ø79 × 77](https://kamerastore.com/en-us/products/rodenstock-210mm-f4-5-ysaron-enlarger) is published. Rings measured on photos; principal points and pupils scaled from other 4-element lenses (some 5 mm of error). It does not fit an L39 thread: it comes on a generic board with two posts |
@@ -207,7 +206,7 @@ A lens on its own E mount is not in the workshop, nor is the turn of the camera 
 
 ## Limits
 
-- Rays only: the Airy disc is a circle to compare with, diffraction is not traced. The enlarger lenses have no aberrations and no dispersion; plain lenses and condensers do, as BK7.
+- Rays only: the Airy disc is a circle to compare with, diffraction is not traced. The Rodenstock and Schneider lenses have no aberrations and no dispersion; the EL-Nikkor do, by [formulas reconstructed](../diagram/README.md#formulas) from Nikon's drawings, and plain lenses and condensers too, as BK7.
 - Collisions are not checked against bought items (lenses, condensers), except the Sony a6600.
 - The meshes have fixed parameters: another value needs another variant in `cat`.
 - Posts Ø10, post holders, objectives, the frame of the condensers, the plain enlarger lens, camera, laser, eyepiece, LED and beamsplitter cube are generic, not OptSys parts.

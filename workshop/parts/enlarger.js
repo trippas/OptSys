@@ -1,60 +1,15 @@
 // Real enlarger optics: EL-Nikkor lenses and the big condensers. None is printed.
 
 // ---- EL-Nikkor, N series ---------------------------------------------------
-// From Nikon's drawings of the 50 mm f/2.8N and 105 mm f/5.6N (redbook-jp.com).
-// z = 0 is the flange, +Z the front. The three share the barrel: Ø51, 27 mm.
-//   H, H1: front and rear principal points; E, E1: entrance and exit pupils, [z, Ø wide open]
-//   front, rear: [z of the vertex, radius, sagitta] of the glass
-// 75 mm f/4N: no drawing found. Flange focal distance 64.9 and the rest of the optics
-// from the drawing of the older 75 mm f/4 (4 elements); its rear end measured on photos.
-const NIKKOR = {
-  50: {
-    f: 52,
-    stops: [2.8, 4, 5.6, 8, 11, 16],
-    H: -4.8,
-    H1: 9.1,
-    E: [-1.4, 18.6],
-    E1: [12.7, 20.2],
-    iris: 5.8,
-    front: [24.1, 14.6, 5.9],
-    rear: [-11.6, 12.8, 3.5],
-    tail: [14.75, -12],
-    coat: '#3d2a70',
-  },
-  75: {
-    f: 75,
-    stops: [4, 5.6, 8, 11, 16, 22],
-    H: 12.8,
-    H1: 10.1,
-    E: [8, 18.8],
-    E1: [6.2, 17.9],
-    iris: 7.8,
-    front: [19.9, 9.8, 2.4],
-    rear: [-3, 8.8, 1.3],
-    tail: [18.2, -6.4],
-    coat: '#5a3d20',
-  },
-  105: {
-    f: 105.5,
-    stops: [5.6, 8, 11, 16, 22, 32],
-    H: 5.9,
-    H1: 5,
-    E: [6.1, 18.7],
-    E1: [5.2, 18.8],
-    iris: 5.6,
-    front: [22, 12.6, 4.4],
-    rear: [-12.3, 12.6, 3.4],
-    tail: [14.75, -13],
-    coat: '#30295f',
-  },
-};
+// Their numbers are in diagram/src/lenses.js, shared with the diagram.
+const NIKKOR = REAL.nikkor;
 const BLACK = '#232427',
   WIN = 24, // half angle of the window over the aperture numbers, in degrees
   RSKIRT = 23,
   stopOf = it => it.p['N' + it.p.m],
   dec = n => L(String(n), String(n).replace('.', ','));
 
-// Closed surface around Z from bands [z0, z1, r0, r1, fluted, window]
+// Closed surface around Z from its bands
 const barrel = () =>
   geo('nikkor', () => {
     const n = 720,
@@ -88,23 +43,7 @@ const barrel = () =>
           idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3);
         }
       };
-    // bands from the flange to the front
-    const B = [
-      [0, 0.5, 21, 21],
-      [0.5, 4.9, 24.9, 25.1],
-      [4.9, 5.5, 25.1, 25.5],
-      [5.5, 6.4, 25.5, 25.45],
-      [6.4, 11.3, 25.45, 25.2, 1],
-      [11.3, 15.1, 25.2, 25, 1, 1],
-      [15.1, 15.8, 25, 24.5, 1, 1],
-      [15.8, 16.8, 22.6, 22.6],
-      [16.8, 18.3, 24, 24],
-      [18.3, 19.2, 24, 24.8],
-      [19.2, 19.8, 24.8, 24.8],
-      [19.8, 25, 24.8, 24.6, 2],
-      [25, 26.3, 24.6, 22.8, 2],
-      [26.3, 27, 21, 21],
-    ];
+    const B = NIKKOR[50].black; // [z0, z1, r0, r1, fluted, window]
     B.forEach((b, j) => {
       const side = k => i => {
         const R = r(b, k, i),
@@ -156,7 +95,7 @@ const blades = (m, N) => {
     `nikiris${m},${N}`,
     k.iris,
     Math.min(k.front[1], k.rear[1]) + 0.1,
-    ((k.E[1] / 2) * 0.8 * k.stops[0]) / N,
+    irisOf(k, N),
     8,
   );
 };
@@ -300,6 +239,8 @@ part('nikkor', {
         z,
         R: 25,
         f: k.f,
+        lens: k,
+        N: stopOf(it),
         // light coming in through the front, and through the thread
         pp: { front: [k.H - z, k.H1 - z, ...pupil(k.E)], back: [k.H1 - z, k.H - z, ...pupil(k.E1)] },
       },
