@@ -17,6 +17,17 @@ They go **along the beam**, from each element to the next, also after a mirror o
 - *Move to focus* takes a screen or an aperture to the image.
 - *Bench* draws the holes of an M6 bench, at 25 mm.
 
+## Enlarger lenses
+
+*Enlarger lens*, or *Model* in the panel of any lens, puts a real one: the EL-Nikkor (N series and metal barrel), Rodagon, Comparon and Ysaron of the workshop, 14 in all. Each has
+
+- its barrel, cut along the axis, in true size, with the end glasses, the principal planes and the blades;
+- its focal length, principal planes and pupils, with the aperture chosen in the panel. The pupil says which rays go through; a ray that does not ends at the blades or the barrel;
+- a front and a thread: *Turn 180°* (F) turns it around. From the palette it comes with its front to the light;
+- *Flange*, in the panel: how far it is from the elements before and after, to place its mount.
+
+Changing the model keeps the distance to the element before it. Between the end glasses the rays are drawn to show the aperture: the path inside the lens is not calculated. Where the numbers come from, and which ones are estimated, is in the [README of the workshop](../workshop/README.md#real-lenses).
+
 ## Export
 
 *Export* gives an SVG in real millimetres (printed at 100 %, 1 mm is 1 mm) or a PNG, as it is seen: with or without rays, dimensions and bench.
@@ -30,13 +41,13 @@ They go **along the beam**, from each element to the next, also after a mirror o
 | | |
 |---|---|
 | **As a guide** | the diagram drawn over the bench, at the height of the beam, and the parts that are there stay. Put a part near an element and *Take to the guide*, in its panel, moves its optics exactly there; on the rods of a cage it only slides, and the panel says how far it stays. The guide is saved with the setup; the *Guide* button hides it |
-| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter |
+| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter. An enlarger lens goes as it is, on an OPM32 mount with L39 thread (the Ysaron, on its own board) |
 
 What was in the other page is one *Undo* away.
 
 ## Limits
 
-- The horizontal plane only, and ideal elements: the lenses have no aberrations and no dispersion. A thick lens of the workshop comes with its principal planes and focal length for rays near the axis; its aberrations are seen in the workshop.
+- The horizontal plane only, and ideal elements: the lenses have no aberrations and no dispersion, the enlarger ones neither. The condensers have no model here: they come from the workshop as a lens with principal planes. A thick lens of the workshop comes with its principal planes and focal length for rays near the axis; its aberrations are seen in the workshop.
 - Geometry only: no diffraction, no interference.
 - Mounts, holders and bores do not stop light here, and do not collide. The workshop checks that.
 - A dichroic splitter has no part of its own in the workshop: it goes in the guide, not among the parts.
@@ -58,6 +69,7 @@ node ../diagram/test.mjs --optics       # only the optics, without a browser
 
 | File | What it does |
 |---|---|
+| `src/lenses.js` | the real lenses: optics and barrels. The workshop draws and traces the same numbers |
 | `src/optics.js` | elements, rays, distances along the beam, images. No page: the workshop and the tests use it too |
 | `src/draw.js` | the drawing, as SVG: the same on the screen and in the export |
 | `src/ui.js`, `src/page.html` | dragging, panel, dialogs, examples |

@@ -171,7 +171,7 @@ The source is a point 0.4 behind the slit, as a lamp focused there: its cone cov
 
 ## Real lenses
 
-`parts/enlarger.js`, `parts/enlarger_metal.js` and `parts/latico.js` have lenses that copy real ones, in looks and in tracing:
+`parts/enlarger.js`, `parts/enlarger_metal.js` and `parts/latico.js` have lenses that copy real ones, in looks and in tracing. The numbers of the first two are in `../diagram/src/lenses.js`: a lens added there appears in the workshop and in the [diagram](../diagram/README.md#enlarger-lenses).
 
 | Part | Where its numbers come from |
 |---|---|

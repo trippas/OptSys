@@ -12,7 +12,7 @@ const f3 = x => +x.toFixed(3) + 0;
 const specOf = it =>
   ({
     src: () => (it.wl > 1 ? num(it.wl, 1) + ' nm' : L('white', 'blanca')),
-    lens: () => 'f ' + num(it.f),
+    lens: () => (it.m ? `${realName(it.m)}${it.N > realLens(it.m).stops[0] ? L(', at ', ', a ') + fStop(it.N) : ''}` : 'f ' + num(it.f)),
     split: () => (it.kind === 'part' ? `${num(it.R)}:${num(100 - it.R)}` : L('reflects ', 'refleja ') + (it.kind === 'lo' ? '< ' : '> ') + num(it.cut) + ' nm'),
     grating: () => num(it.G) + '/mm',
     stop: () => num(it.w, 3) + ' mm',
@@ -43,10 +43,33 @@ function shape(it, th, px) {
       ? `<rect x="${f3(-r * 2.6)}" y="${f3(-b)}" width="${f3(r * 2.6)}" height="${f3(2 * b)}" rx="${1.5 * px}" fill="${th.metal}"/>` + arrow
       : (b ? ln(0, -b, 0, b, th.ink, 2) : '') + `<circle r="${f3(r * 0.6)}" fill="${th.ink}"/>`;
   }
+  const real = Diagram.real(it);
+  if (real) {
+    // cut along its axis: barrel, end glasses, blades and principal planes
+    const z0 = Diagram.mid(real),
+      { front: a, rear: b } = real,
+      path = p => 'M' + p.map(([z, r]) => `${f3(z - z0)} ${f3(r)}`).join('L') + 'Z',
+      wall = [...Diagram.barrel(real), [real.rim[0], real.fi], [a[0] - a[2], a[1]], [b[0] + b[2], b[1]]],
+      cap = ([z, r, s], k) => {
+        const e = z - k * s - z0, // its edge
+          R = (r * r + s * s) / (2 * s);
+        return `<path d="M${f3(e - k * 1.5)} ${f3(-r)}H${f3(e)}A${f3(R)} ${f3(R)} 0 0 ${k > 0 ? 1 : 0} ${f3(e)} ${f3(r)}H${f3(e - k * 1.5)}Z" fill="${th.glass}" fill-opacity=".75" stroke="${th.glassInk}" stroke-width="${f3(px)}" stroke-linejoin="round"/>`;
+      },
+      o = Diagram.iris(real, it.N),
+      top = Math.min(a[1], b[1]) + 0.1,
+      zi = real.iris - z0;
+    return (
+      cap(a, 1) +
+      cap(b, -1) +
+      [-1, 1].map(q => ln(zi, q * o, zi, q * top, th.ink, 2)).join('') +
+      `<path d="${path(wall)}${path(wall.map(([z, r]) => [z, -r]))}" fill="${th.metal}" stroke="${th.metal}" stroke-width="${f3(px)}" stroke-linejoin="round"/>` +
+      [-1, 1].map(q => ln((q * it.hh) / 2, -top, (q * it.hh) / 2, top, th.glassInk, 1, dash(4, 3))).join('')
+    );
+  }
   if (it.t === 'lens') {
     const e = Math.max(1.2, h * 0.07),
       s = Math.min(h * 0.32, Math.max(1.6, (h * h) / Math.max(30, Math.abs(it.f)) + 1)), // the stronger, the rounder
-      m = Diagram.RIM,
+      m = Diagram.rim(it),
       R = (h * h + s * s) / (2 * s),
       k = it.f > 0 ? 1 : 0,
       x = k ? e / 2 : e / 2 + s;
@@ -159,7 +182,7 @@ function drawing(doc, o) {
         const a = of(n.up.id),
           b = of(n.id),
           u = Math.abs(n.d[0]) > 0.35 ? [-n.d[1] * Math.sign(n.d[0]), Math.abs(n.d[0])] : [Math.abs(n.d[1]), -n.d[0] * Math.sign(n.d[1])], // below, or to the right
-          reach = q => (q.t === 'src' ? (q.mode === 'col' ? q.bd / 2 : 3) : Diagram.half(q) * Math.max(0.5, Math.abs(Math.sin((q.a - Diagram.angOf(u)) * Diagram.RAD + Math.PI / 2)))),
+          reach = q => (q.t === 'src' ? (q.mode === 'col' ? q.bd / 2 : 3) : q.m ? Diagram.half(q) : Diagram.half(q) * Math.max(0.5, Math.abs(Math.sin((q.a - Diagram.angOf(u)) * Diagram.RAD + Math.PI / 2)))),
           off = Math.min(70, Math.max(reach(a), reach(b)) + 5) + 16 * px,
           A = [n.o[0] + u[0] * off, n.o[1] + u[1] * off],
           B = [n.p[0] + u[0] * off, n.p[1] + u[1] * off],
@@ -187,12 +210,15 @@ function drawing(doc, o) {
   }
   for (const it of doc.items) {
     if (it.t === 'text') continue;
-    const h = it.t === 'src' ? Math.max(8, it.mode === 'col' ? it.bd / 2 : 6) : Diagram.half(it) + (it.t === 'lens' ? Diagram.RIM : 0);
+    const h = it.t === 'src' ? Math.max(8, it.mode === 'col' ? it.bd / 2 : 6) : Diagram.half(it) + Diagram.rim(it),
+      real = Diagram.real(it),
+      [x0, x1] = real ? [real.tail[1], real.rim[0]].map(z => z - Diagram.mid(real)) : [0, 0]; // a barrel is long
     see(it.x, it.y, h);
+    for (const x of real ? [x0, x1] : []) see(it.x + x * Math.cos(it.a * Diagram.RAD), it.y - x * Math.sin(it.a * Diagram.RAD));
     out.push(`<g class="el" data-id="${it.id}" transform="translate(${f3(it.x)} ${f3(it.y)}) rotate(${f3(-it.a)})">`);
     if (o.live)
       out.push(
-        `<rect x="${f3(-9 * px)}" y="${f3(-h - 3 * px)}" width="${f3(18 * px)}" height="${f3(2 * h + 6 * px)}" fill="${o.sel === it.id ? th.sel : 'transparent'}" fill-opacity=".16" rx="${f3(3 * px)}"/>`,
+        `<rect x="${f3(Math.min(x0 - 3 * px, -9 * px))}" y="${f3(-h - 3 * px)}" width="${f3(Math.max(x1 + 3 * px, 9 * px) - Math.min(x0 - 3 * px, -9 * px))}" height="${f3(2 * h + 6 * px)}" fill="${o.sel === it.id ? th.sel : 'transparent'}" fill-opacity=".16" rx="${f3(3 * px)}"/>`,
       );
     out.push(shape(it, th, px), '</g>');
   }
@@ -206,7 +232,10 @@ function drawing(doc, o) {
     else if (!own) {
       // above a beam that goes to the sides; beside one that goes up or down
       const d = n?.d || Diagram.dir(it.a),
-        r = it.t === 'src' ? Math.max(5, it.mode === 'col' ? it.bd / 2 : 5) : it.t === 'split' && it.cube ? it.d / 2 : Diagram.half(it) * Math.abs(Math.cos((it.a - (Math.abs(d[0]) > 0.7 ? 0 : 90)) * Diagram.RAD)) + (it.t === 'lens' ? Diagram.RIM : 0);
+        turn = (it.a - (Math.abs(d[0]) > 0.7 ? 0 : 90)) * Diagram.RAD,
+        R = Diagram.real(it),
+        long = R ? (R.rim[0] - R.tail[1]) / 2 : 0,
+        r = it.t === 'src' ? Math.max(5, it.mode === 'col' ? it.bd / 2 : 5) : it.t === 'split' && it.cube ? it.d / 2 : Diagram.half(it) * Math.abs(Math.cos(turn)) + long * Math.abs(Math.sin(turn)) + Diagram.rim(it);
       if (Math.abs(d[0]) > 0.7 || it.t === 'src') y -= r + 8 * px + (b ? F * 1.15 : 0);
       else {
         x -= r + 10 * px + Math.max(textWidth(a, F), textWidth(b, F)) / 2;

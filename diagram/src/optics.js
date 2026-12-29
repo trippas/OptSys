@@ -19,7 +19,7 @@ const Diagram = (() => {
     OF = (d, o) => ({ d, o });
   const TYPES = {
     src: { code: 'S', p: { mode: OF('col', ['col', 'pt']), wl: N(633, 0, 2000), bd: N(12, 0.01, 500), ang: N(8, 0.01, 80), pts: OF(1, [1, 3]), oh: N(10, 0.01, 500), fa: N(5, 0.01, 60) } },
-    lens: { code: 'L', p: { f: N(100, -1e5, 1e5), d: N(25, 0.5, 1000), hh: N(0, -500, 500) } },
+    lens: { code: 'L', p: { m: OF('', ['', ...REAL_IDS]), N: N(0, 0, 1000), f: N(100, -1e5, 1e5), d: N(25, 0.5, 1000), hh: N(0, -500, 500) } }, // m: a real one, at f/N
     mirror: { code: 'M', p: { d: N(28, 0.5, 1000) } },
     split: { code: 'BS', p: { d: N(25, 0.5, 1000), cube: { d: true }, kind: OF('part', ['part', 'lo', 'hi']), R: N(50, 0, 100), cut: N(550, 200, 2000) } },
     grating: { code: 'G', p: { d: N(25, 0.5, 1000), G: N(600, 1, 10000), M: OF(1, [1, 2, 3]), refl: { d: false } } },
@@ -39,7 +39,18 @@ const Diagram = (() => {
     for (const k of ['x', 'y', 'a']) if (isFinite(+o[k])) it[k] = +o[k];
     it.a = norm180(it.a);
     for (const [k, q] of Object.entries(TYPES[t].p)) it[k] = value(q, o[k]);
-    if (t === 'lens' && !it.f) it.f = 100;
+    if (t === 'lens') {
+      const R = realLens(it.m);
+      if (R) {
+        // it looks with its front where its angle says; its place is between its principal points
+        if (!R.stops.includes(it.N)) it.N = R.stops[0];
+        Object.assign(it, { f: R.f, d: tidy((R.E[1] * R.stops[0]) / it.N), hh: tidy(R.H - R.H1) });
+      } else {
+        delete it.m;
+        delete it.N;
+        it.f ||= 100;
+      }
+    }
     if (typeof o.n === 'string' && o.n.trim()) it.n = o.n.trim().slice(0, 80);
     if (Array.isArray(o.l) && o.l.length === 2 && o.l.every(v => isFinite(+v))) it.l = o.l.map(Number); // where its label was moved
     return it;
@@ -78,7 +89,24 @@ const Diagram = (() => {
   // ---- one ray and one element -------------------------------------------------
   // half of the element across its axis; `rim` more of a lens is its mount, that stops light
   const RIM = 4,
-    half = it => (it.t === 'split' && it.cube ? it.d * Math.SQRT1_2 : (it.d || 0) / 2),
+    real = it => (it.t === 'lens' && realLens(it.m)) || null,
+    mid = R => (R.H + R.H1) / 2, // from the flange to the place of a real lens
+    // [z, radius] of the outside of a barrel, from the rear end to the front edge
+    barrel = R => [
+      [R.tail[1], R.tail[0]],
+      ...(R.thr ? [[-R.thr, R.tail[0]], [-R.thr, 19.5], [0, 19.5]] : []),
+      ...[...R.black, ...(R.chrome || [])]
+        .filter(b => b[4] !== 'zebra2') // under the other
+        .sort((a, b) => a[0] - b[0])
+        .flatMap(([a, b, r, q]) => [[a, r], [b, q]]),
+      [R.rim[0], R.rim[1]],
+    ],
+    iris = (R, N) => (Math.min(R.E[1], R.E1[1]) * 0.4 * R.stops[0]) / N, // radius of its opening, as the workshop draws it
+    rim = it => (it.t === 'lens' && !it.m ? RIM : 0),
+    half = it => {
+      const R = real(it);
+      return R ? Math.max(...barrel(R).map(p => p[1])) : it.t === 'split' && it.cube ? it.d * Math.SQRT1_2 : (it.d || 0) / 2;
+    },
     ORDER = [1, 0.8, 0.3, 0.15]; // light of each order of a grating, as in the workshop
   // distance t to its plane and place s across it. open: as if it had no end
   function hit(it, o, d, open) {
@@ -90,12 +118,13 @@ const Diagram = (() => {
     const p = add(o, d, t),
       u = dir(it.a + 90),
       s = (p[0] - it.x) * u[0] + (p[1] - it.y) * u[1];
-    if (!open && Math.abs(s) > half(it) + (it.t === 'lens' ? RIM : 0)) return null;
+    if (!open && Math.abs(s) > half(it) + rim(it)) return null;
     return { t, s, p };
   }
   // What an element does to a ray: { p: where it comes in, s: how far from the centre,
   // out: [{ k, p, d, I }] } with k the branch: '' goes on, 'r' reflected, 't' through, or an order.
   // axis: only the direction counts, not the size of the openings.
+  // In a real lens, also v: the points by which the ray is drawn inside it, up to where it leaves or ends.
   function meet(it, o, d, wl, axis) {
     const h = hit(it, o, d, axis);
     if (!h) return null;
@@ -117,7 +146,34 @@ const Diagram = (() => {
       r.p = at(y, -1);
       r.t = h.t - it.hh / 2 / Math.abs(z);
       r.s = y;
-      if (axis || Math.abs(y) <= it.d / 2) go('', add([n[0] * f * c, n[1] * f * c], u, q * c), 1, at(y, 1));
+      const R = real(it),
+        pass = () => go('', add([n[0] * f * c, n[1] * f * c], u, q * c), 1, at(y, 1));
+      if (!R) {
+        if (axis || Math.abs(y) <= it.d / 2) pass();
+        return r;
+      }
+      // its pupil says what goes through, as in the workshop
+      const [E, a, b] = f < 0 ? [R.E, R.front, R.rear] : [R.E1, R.rear, R.front],
+        z0 = mid(R),
+        rE = (E[1] / 2) * (R.stops[0] / it.N),
+        e = h.s + m * (E[0] - z0) * f,
+        spot = (z, s) => add(add([it.x, it.y], n, z - z0), u, s),
+        ok = Math.abs(e) <= rE + 1e-6;
+      if (ok || axis) pass();
+      if (axis) return r;
+      // the glass bulges to the side of its vertex: g is one of its ends, k the slope of the ray there
+      const glass = (g, side, s0, zp, k) => {
+          const s = z => s0 + k * (z - zp) * f,
+            z = g[0] - side * g[2] * Math.min(1, (s(g[0]) / g[1]) ** 2);
+          return [z, s(z)];
+        },
+        [zi, si] = glass(a, -f, h.s, z0, m),
+        way = [spot(zi, si)],
+        inside = Math.abs(si) <= a[1];
+      if (ok || inside) way.push(spot(R.iris, (e / rE) * iris(R, it.N)));
+      else way[0] = spot(f < 0 ? R.rim[0] : R.tail[1], h.s + m * ((f < 0 ? R.rim[0] : R.tail[1]) - z0) * f); // the barrel stops it
+      if (ok) way.push(spot(...glass(b, f, y, f < 0 ? R.H1 : R.H, q)));
+      r.v = way;
     } else if (it.t === 'mirror') {
       if (z < 0) go('r', back(), 0.96);
     } else if (it.t === 'split') {
@@ -210,17 +266,17 @@ const Diagram = (() => {
                 const r = st.pop(),
                   el = next(list, r.o, r.d, r.from);
                 if (!el) {
-                  draw(r.o, add(r.o, r.d, TAIL), r.I, r.up);
+                  draw(r.v || r.o, add(r.o, r.d, TAIL), r.I, r.up);
                   continue;
                 }
                 const q = meet(el, r.o, r.d, wl),
-                  way = draw(r.o, q.p, r.I, r.up);
+                  way = [r.v || r.o, ...(q.v || [q.p])].reduce((up, p, i, l) => (i ? draw(l[i - 1], p, r.I, up) : up), r.up);
                 if (el.t === 'screen') for (let w = way; w; w = w.up) w.g.ok = 1;
                 if (!hits.has(el.id)) hits.set(el.id, []);
                 hits.get(el.id).push({ s: q.s, m: dot(r.d, dir(el.a + 90)) / dot(r.d, dir(el.a)), I: r.I * wt, wl, key: src.id + e });
                 for (const b of q.out) {
-                  const up = el.t === 'lens' && el.hh ? draw(q.p, b.p, r.I, way) : way;
-                  if (r.k < 24 && r.I * b.I > 0.02) st.push({ o: b.p, d: b.d, I: r.I * b.I, from: el.id, k: r.k + 1, up });
+                  const up = el.t === 'lens' && el.hh && !q.v ? draw(q.p, b.p, r.I, way) : way;
+                  if (r.k < 24 && r.I * b.I > 0.02) st.push({ o: b.p, v: q.v?.at(-1), d: b.d, I: r.I * b.I, from: el.id, k: r.k + 1, up });
                 }
               }
             }
@@ -308,7 +364,9 @@ const Diagram = (() => {
       it = to.items.find(i => i.id === id),
       n = carry && nodeOf(trees(doc), id);
     fn(it);
-    Object.assign(it, make(it.t, it));
+    const made = make(it.t, it);
+    for (const k in it) delete it[k]; // what it no longer has, like the model of a lens
+    Object.assign(it, made);
     if (!n) return to;
     const now = n.src ? [{ k: '', p: [it.x, it.y], d: dir(it.a) }] : meet(it, n.o, n.d, n.wl, 1)?.out || [],
       above = new Set(),
@@ -358,5 +416,5 @@ const Diagram = (() => {
   };
   const angleFor = (n, turn) => tidy(norm180(angOf(n.d) + turn / 2 + (turn < 0 ? -90 : 90)));
 
-  return { TYPES, RIM, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, rgb };
+  return { TYPES, rim, real, mid, barrel, iris, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, rgb };
 })();
