@@ -45,6 +45,8 @@ window.APP = {
   airy,
   bestFocus,
   bom,
+  toDiagram,
+  toParts,
   fitView,
   inspect,
   inspEnd,
@@ -104,6 +106,7 @@ async function boot() {
       EX[0][1]();
       cur = snap();
     }
+    const said = fromDiagram(); // a diagram that comes from ../diagram/
     board();
     btns();
     panel();
@@ -119,6 +122,7 @@ async function boot() {
     if (!S.items.length) (cam.position.set(-420, 520, 700), ctl.target.set(0, 0, 0), ctl.update());
     else fitView(v3(...v).normalize());
     $('#load').remove();
+    if (said) dlg(L('Diagram in 3D', 'Diagrama en 3D'), said);
     window.READY = 1;
   } catch (e) {
     $('#loadT').textContent = L(

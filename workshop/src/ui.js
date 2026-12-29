@@ -174,6 +174,7 @@ function panel() {
       .map(k => `<li><button data-i="${k.id}">${esc(itemName(k))}</button><i>${sockOf(k)?.lin ? fmt(k.s) + ' mm' : ''}</i></li>`)
       .join('')}</ul>`;
   if (it.par) h += `<p class="nt">{{On: |Sobre: }}<button class="lk" data-i="${it.par}">${esc(itemName(S.map.get(it.par)))}</button></p>`;
+  h += guidePanel(it);
   if (y.screen)
     h += `<h3>{{Spot|Mancha}}</h3><canvas id="spot" width="480" height="300"></canvas><p id="spotT" class="nt"></p><button id="pinB" class="wide" aria-pressed="${pinned === it.id}">{{Keep in view|Dejar a la vista}}</button><button id="foc" class="wide">{{Move to focus|Llevar al foco}}</button><div id="curveB"><h3>{{Spot along the axis|Mancha a lo largo del eje}}</h3><canvas id="curve" width="480" height="260" role="img" aria-label="{{RMS radius of the spot when the screen moves|Radio RMS de la mancha al correr la pantalla}}"></canvas><p id="curveT" class="nt"></p></div>`;
   B.innerHTML = ht(h);
@@ -770,6 +771,7 @@ const ACT = {
   see() {
     if (sel) inspect(sel);
   },
+  guide: toGuide,
 };
 $('#prop').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -949,6 +951,7 @@ $('#iXr').onclick = () => {
 const tog = k => {
   opts[k] = !opts[k];
   document.querySelectorAll(`[data-o="${k}"]`).forEach(b => b.setAttribute('aria-pressed', opts[k]));
+  if (k === 'guide') return guideDraw();
   if (!insp) update();
 };
 document.querySelectorAll('[data-o]').forEach(b => {
@@ -1145,7 +1148,7 @@ function saveDlg() {
       .map(b => `<option value="${b}"${b[0] === S.board.w && b[1] === S.board.d ? ' selected' : ''}>${b[0]} × ${b[1]} mm</option>`)
       .join(
         '',
-      )}</select><label class="ck"><input type="checkbox" id="cl"${S.collar ? ' checked' : ''}> {{Collar on each post|Collar en cada post}}</label></div><h3>{{Take to another computer|Llevar a otra compu}}</h3><p class="nt">{{Setups are saved in this browser. To move one, copy this text and paste it there.|Los montajes se guardan en este navegador. Para pasarlos, copiá este texto y pegalo allá.}}</p><textarea id="js" spellcheck="false">${esc(snap())}</textarea><div class="act"><button id="cj">{{Copy|Copiar}}</button><button id="lj">{{Load the pasted text|Cargar lo pegado}}</button></div>`,
+      )}</select><label class="ck"><input type="checkbox" id="cl"${S.collar ? ' checked' : ''}> {{Collar on each post|Collar en cada post}}</label>${S.guide ? '<button id="gd">{{Remove the guide|Sacar la guía}}</button>' : ''}</div><h3>{{Take to another computer|Llevar a otra compu}}</h3><p class="nt">{{Setups are saved in this browser. To move one, copy this text and paste it there.|Los montajes se guardan en este navegador. Para pasarlos, copiá este texto y pegalo allá.}}</p><textarea id="js" spellcheck="false">${esc(snap())}</textarea><div class="act"><button id="cj">{{Copy|Copiar}}</button><button id="lj">{{Load the pasted text|Cargar lo pegado}}</button></div>`,
   );
   $('#sv').onclick = () => {
     const n = $('#sn').value.trim();
@@ -1182,6 +1185,14 @@ function saveDlg() {
     update();
     commit();
   };
+  if ($('#gd'))
+    $('#gd').onclick = () => {
+      S.guide = null;
+      guideDraw();
+      commit();
+      panel();
+      saveDlg();
+    };
   $('#cl').onchange = e => {
     S.collar = e.target.checked;
     update();
@@ -1235,6 +1246,7 @@ $('#helpB').onclick = () =>
       <li><b>{{Look|Mirar}}:</b> {{drag the background to turn, right button to pan, wheel to zoom.|arrastrá el fondo para girar, botón derecho para correr, rueda para acercar.}} {{Without “Perspective”, sizes and distances look the same near and far: with “Top” or “Front” it is the way to line things up.|Sin “Perspectiva”, los tamaños y las distancias se ven iguales de cerca y de lejos: con “Arriba” o “Frente” sirve para alinear con precisión.}}</li>
       <li><b>{{Light|Luz}}:</b> {{“Ray options” sets how many rays there are, their pattern and colour, and says where the light goes. In the virtual source you can give the object some size and fill the first lens.|“Opciones de rayos” define cuántos hay, su patrón y su color, y dice a dónde va la luz. En la fuente virtual podés darle tamaño al objeto y llenar la primera lente.}}</li>
       <li><b>{{Keep a screen in view|Dejar una pantalla a la vista}}:</b> {{“Keep in view”, in the panel of a screen or a camera, leaves its spot open while you adjust other parts.|“Dejar a la vista”, en el panel de una pantalla o cámara, deja abierta su mancha mientras ajustás otras piezas.}}</li>
+      <li><b>{{Diagram|Diagrama}}:</b> {{the “Diagram” button draws the optics of the setup in two dimensions, with its distances. From there, “To 3D” brings a diagram as a guide over the bench, or with parts on posts.|el botón “Diagrama” dibuja la óptica del montaje en dos dimensiones, con sus distancias. Desde ahí, “Pasar a 3D” trae un diagrama como guía sobre la mesa, o con piezas en posts.}}</li>
       <li><b>{{See one part|Ver una pieza}}:</b> {{double click opens it on its own, exploded and with its hardware.|doble clic la abre sola, con despiece y su tornillería.}}</li>
     </ul><table>
       <tr><td>R</td><td>{{Turn 90°|Girar 90°}}</td></tr>

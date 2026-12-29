@@ -195,10 +195,11 @@ if (!isMainThread) {
   const app = [
     read(viewer, 'src/i18n.js'),
     read(viewer, 'src/geo.js'),
+    read(root, 'diagram/src/optics.js'), // the 2D optics of the diagrams
     ...['common', 'shapes'].map(f => read(here, `src/${f}.js`)),
     partText,
     'sortParts();',
-    ...['scene', 'rays', 'checks', 'fit', 'group', 'drag', 'ui', 'examples', 'boot'].map(f => read(here, `src/${f}.js`)),
+    ...['scene', 'rays', 'checks', 'fit', 'group', 'drag', 'diagram', 'ui', 'examples', 'boot'].map(f => read(here, `src/${f}.js`)),
   ].join('\n');
   let html = read(here, 'src/page.html');
   for (const [k, v] of Object.entries({ LIB: lib.outputFiles[0].text, APP: app }))

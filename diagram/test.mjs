@@ -1,0 +1,374 @@
+// Tests of the diagram: its optics in Node, and the page in Chrome with the workshop, both ways.
+//   CHROME=/path/to/chrome node test.mjs            everything (needs both pages built)
+//   node test.mjs --optics                          only the optics, no browser
+import fs from 'fs';
+import path from 'path';
+import { createRequire } from 'module';
+import { fileURLToPath } from 'url';
+import { start } from '../viewer/serve.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+let failed = 0;
+const report = (name, bad) => {
+  for (const b of bad) console.log(`FAIL  ${name}: ${b}`);
+  if (!bad.length) console.log(`ok    ${name}`);
+  failed += bad.length;
+};
+
+// ---- the optics against numbers known beforehand
+{
+  const D = new Function('LANG', `${fs.readFileSync(path.join(here, 'src/optics.js'), 'utf8')}\nreturn Diagram`)('en'),
+    bad = [],
+    near = (n, x, y, e = 1e-6) => (x !== undefined && x !== null && Math.abs(x - y) <= e) || bad.push(`${n}: ${x}, not ${y}`),
+    make = (...items) => D.clean({ items: items.map(([t, x, y, a, p], i) => ({ t, x, y, a, ...p, id: 'e' + (i + 1) })) }),
+    node = (d, id) => D.nodeOf(D.trees(d), id),
+    im = (d, id) => D.image(d.items[0], node(d, id).after),
+    dist = d => D.trees(d)[0].slice(1).map(n => +n.L.toFixed(6)).join();
+  // 1/150 + 1/300 = 1/100
+  let d = make(['src', 0, 0, 0, { mode: 'pt', ang: 3, pts: 3, oh: 4 }], ['lens', 150, 0, 0, { f: 100, d: 40 }], ['screen', 450, 0, 180, { d: 40 }]);
+  near('image', im(d, 'e2').z, 300);
+  near('magnification', im(d, 'e2').m, -2);
+  const s = D.trace(d, 11).hits.get('e3');
+  for (const [k, y] of [['e10', 0], ['e11', -4], ['e1-1', 4]]) for (const h of s.filter(h => h.key === k)) near(`rays of ${k}`, Math.abs(h.s), Math.abs(y));
+  // with principal planes 20 apart, distances go to and from them
+  d = make(['src', 0, 0, 0, { mode: 'pt', ang: 3 }], ['lens', 160, 0, 0, { f: 100, hh: 20, d: 40 }], ['screen', 470, 0, 180, { d: 40 }]);
+  near('principal planes', dist(d) === '150,300' ? 1 : 0, 1);
+  for (const h of D.trace(d, 9).hits.get('e3')) near('principal planes, focus', h.s, 0);
+  d = make(['src', 0, 0, 180, { mode: 'pt', ang: 3 }], ['lens', -160, 0, 0, { f: 100, hh: 20, d: 40 }], ['screen', -470, 0, 0, { d: 40 }]);
+  for (const h of D.trace(d, 9).hits.get('e3')) near('principal planes, the other way', h.s, 0);
+  // two lenses: 1/f = 1/100 + 1/50 - 50/5000
+  d = make(['src', 0, 0, 0, {}], ['lens', 100, 0, 0, { f: 100 }], ['lens', 150, 0, 0, { f: 50 }]);
+  near('focal length of two', im(d, 'e3').f, 50);
+  near('back focus', im(d, 'e3').z, 25);
+  // a folded path keeps its distances when something before changes
+  d = make(['src', 0, 0, 0, {}], ['lens', 100, 0, 0, {}], ['mirror', 150, 0, 135, {}], ['lens', 150, -80, 90, {}], ['mirror', 150, -120, -45, {}], ['screen', 260, -120, 180, {}]);
+  near('folded', dist(d) === '100,50,80,40,110' ? 1 : 0, 1);
+  near('turns left', D.turnOf(node(d, 'e3')), 90);
+  near('turns right', D.turnOf(node(d, 'e5')), -90);
+  let q = D.setDistance(d, 'e2', 130, true);
+  near('carried', dist(q) === '130,50,80,40,110' ? 1 : 0, 1);
+  q = D.setDistance(d, 'e2', 130, false);
+  near('alone', dist(q) === '130,20,80,40,110' ? 1 : 0, 1);
+  for (const turn of [60, 120, -90, 150]) {
+    q = D.change(d, 'e3', i => (i.a = D.angleFor(node(d, 'e3'), turn)), true);
+    near(`turned ${turn}`, D.turnOf(node(q, 'e3')), turn);
+    near(`turned ${turn}, distances`, dist(q) === '100,50,80,40,110' ? 1 : 0, 1);
+    near(`turned ${turn}, the next one`, D.turnOf(node(q, 'e5')), -90);
+  }
+  q = D.change(d, 'e1', i => ((i.x += 30), (i.a = 25)), true);
+  near('the source takes all', dist(q) === dist(d) ? 1 : 0, 1);
+  // interferometer: moving an arm leaves the splitter and the screen; moving the splitter takes all
+  d = make(['src', -150, 0, 0, {}], ['split', 0, 0, 135, {}], ['mirror', 0, -100, -90, {}], ['mirror', 100, 0, 180, {}], ['screen', 0, 100, 90, {}]);
+  q = D.setDistance(d, 'e4', 120, true);
+  near('an arm alone', q.items.map(i => i.x + ',' + i.y).join(' ') === '-150,0 0,0 0,-100 120,0 0,100' ? 1 : 0, 1);
+  q = D.setDistance(d, 'e2', 170, true);
+  near('the splitter', q.items.map(i => i.x + ',' + i.y).join(' ') === '-150,0 20,0 20,-100 120,0 20,100' ? 1 : 0, 1);
+  near('light of both arms', D.trace(d, 1).hits.get('e5').reduce((a, h) => a + h.I, 0), 0.48, 1e-9);
+  // grating: sin d = sin i + m λ G, and it widens the beam by cos d / cos i
+  for (const refl of [false, true]) {
+    d = make(['src', 0, 0, 0, { wl: 532, bd: 4 }], ['grating', 100, 0, (refl ? 180 : 0) + 20, { G: 600, refl }]);
+    const n = node(d, 'e2'),
+      a = n.out.map(o => D.norm180(D.angOf(o.d) - (20 + (refl ? 180 : 0)))),
+      i = Math.sin(20 * D.RAD);
+    near('orders', n.out.length, 3);
+    for (const [k, m] of [[0, -1], [1, 0], [2, 1]]) near(`grating ${refl ? 'r' : 't'}, order ${m}`, Math.abs(Math.sin(a[k] * D.RAD)), Math.abs(m * 532e-6 * 600 + (refl ? i : -i)), 1e-9);
+  }
+  // colours: white light is one line until a grating opens it
+  d = make(['src', 0, 0, 0, { wl: 0, bd: 4 }], ['grating', 100, 0, 0, {}]);
+  near('white light', D.trace(d, 1).segs.length, 1 + 1 + 2 * 3);
+  near('white', Math.min(...D.trace(d, 1).segs[0].c), 1, 1e-9);
+  // what comes from outside is made valid, or refused
+  const c = D.clean({ items: [{ t: 'lens', x: 'a', f: 0, d: -4, n: 'x'.repeat(200), id: '"><b>' }, { t: 'src', wl: 1e9, mode: 'zz' }] });
+  near('made valid', c.items[0].x === 0 && c.items[0].f === 100 && c.items[0].d === 0.5 && c.items[0].n.length === 80 && /^\w+$/.test(c.items[0].id) && c.items[1].wl === 2000 && c.items[1].mode === 'col' ? 1 : 0, 1);
+  for (const o of ['null', '[]', '{"items":[{"t":"constructor"}]}', '{"items":[null]}'])
+    try {
+      D.clean(o);
+      bad.push(`accepts ${o}`);
+    } catch {}
+  report('optics', bad);
+}
+if (process.argv[2] === '--optics') process.exit(failed ? 1 : 0);
+
+// ---- the page
+const { chromium } = createRequire(path.join(here, '../viewer/package.json'))('playwright-core');
+const server = await start(8126),
+  URL = 'http://localhost:8126/',
+  browser = await chromium.launch({
+    ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
+  });
+const open = async () => {
+  const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US' }),
+    p = await c.newPage();
+  p.on('pageerror', e => report('page', [e.message]));
+  p.go = async where => {
+    await p.goto(URL + where);
+    await p.ready();
+  };
+  p.ready = async () => {
+    await p.waitForFunction('window.READY || window.FAIL', null, { timeout: 60000 });
+    if (await p.evaluate('window.FAIL')) throw Error(await p.evaluate('window.FAIL'));
+  };
+  return p;
+};
+const same = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
+
+async function drawing() {
+  const p = await open(),
+    bad = [],
+    must = (n, ok, said = '') => ok || bad.push(`${n} ${said}`),
+    items = () => p.evaluate(() => DIA.doc.items),
+    // a point of the diagram, on the page
+    at = (x, y) =>
+      p.evaluate(
+        ([x, y]) => {
+          const r = document.querySelector('#sv').getBoundingClientRect(),
+            v = DIA.view();
+          return [r.left + r.width / 2 + (x - v.x) * v.k, r.top + r.height / 2 + (y - v.y) * v.k];
+        },
+        [x, y],
+      ),
+    drag = async (a, b, keys = []) => {
+      for (const k of keys) await p.keyboard.down(k);
+      await p.mouse.move(...a);
+      await p.mouse.down();
+      await p.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, { steps: 3 });
+      await p.mouse.move(...b, { steps: 3 });
+      await p.mouse.up();
+      for (const k of keys) await p.keyboard.up(k);
+    },
+    icon = async t => {
+      const b = await p.locator(`#pal [data-t=${t}]`).boundingBox();
+      return [b.x + b.width / 2, b.y + b.height / 2];
+    },
+    type = async (id, v) => {
+      await p.fill('#' + id, v);
+      await p.press('#' + id, 'Enter');
+    };
+  await p.go('diagram/');
+  must('empty at first', !(await items()).length && (await p.isVisible('#none')));
+  // from the palette: each one lands centred on the beam, and turned to it
+  await drag(await icon('src'), await at(-150, 0));
+  await drag(await icon('lens'), await at(-52, 5));
+  await drag(await icon('mirror'), await at(48, -4));
+  let i = await items();
+  must('source', i[0].t === 'src' && same((i[0].x - 12.5) % 1, 0), JSON.stringify(i[0]));
+  must('lens on the beam', same(i[1].y, i[0].y) && same(i[1].a, 0) && same((i[1].x - i[0].x) % 1, 0), JSON.stringify(i[1]));
+  must('mirror on the beam', same(i[2].y, i[0].y) && same(i[2].a, 135), JSON.stringify(i[2]));
+  await drag(await icon('screen'), await at(i[2].x + 4, i[2].y - 60));
+  i = await items();
+  must('screen after the mirror', same(i[3].x, i[2].x) && same(i[3].a, -90), JSON.stringify(i[3]));
+  // typed distances, with a comma too
+  await type('t-e2', '100');
+  await type('t-e3', '62,5');
+  await type('t-e4', '80');
+  i = await items();
+  must('typed distances', same(i[1].x - i[0].x, 100) && same(i[2].x - i[1].x, 62.5) && same(i[2].y - i[3].y, 80), JSON.stringify(i.map(q => [q.x, q.y])));
+  // a click on a distance of the drawing takes to its field
+  const dim = await p.locator('#sv [data-dim=e3] text').boundingBox();
+  await p.mouse.click(dim.x + dim.width / 2, dim.y + dim.height / 2);
+  must('click on a distance', (await p.evaluate('document.activeElement.id')) === 'g-L');
+  // dragging the lens takes the rest; with Shift it goes alone. The mouse grabs its upper edge.
+  const edge = async q => at(q.x, q.y - 9);
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => DIA.pick(null));
+  let [a, b] = [await edge(i[1]), await at(i[1].x + 30, i[1].y - 9)];
+  await drag(a, b);
+  let j = await items();
+  must('drag, with the rest', same(j[1].x - i[1].x, 30) && same(j[2].x - i[2].x, 30) && same(j[3].x - i[3].x, 30) && same(j[1].y, i[1].y), JSON.stringify(j.map(q => [q.x, q.y])));
+  [a, b] = [await edge(j[1]), await at(j[1].x - 20, j[1].y - 9)];
+  await drag(a, b, ['Shift']);
+  let k = await items();
+  must('drag, alone', same(k[1].x - j[1].x, -20) && same(k[2].x, j[2].x), JSON.stringify(k.map(q => [q.x, q.y])));
+  // the mirror turned with the number: what follows turns with the beam
+  await p.evaluate(() => DIA.pick('e3'));
+  await type('g-turn', '-60');
+  k = await items();
+  must('turned', same(Math.hypot(k[3].x - k[2].x, k[3].y - k[2].y), 80) && k[3].y > k[2].y, JSON.stringify(k[3]));
+  // focus: the lens gets parallel light, so the screen goes to its focal length
+  await p.evaluate(() => DIA.pick('e4'));
+  await p.click('[data-a=focus]');
+  const total = await p.evaluate(() => DIA.Diagram.trees(DIA.doc)[0].slice(2).reduce((s, n) => s + n.L, 0));
+  must('move to focus', same(total, 100), total);
+  // undo to the start and back
+  const end = JSON.stringify(await items());
+  for (let n = 0; n < 40 && (await p.isEnabled('#undo')); n++) await p.click('#undo');
+  must('undo all', !(await items()).length);
+  for (let n = 0; n < 40 && (await p.isEnabled('#redo')); n++) await p.click('#redo');
+  must('redo all', JSON.stringify(await items()) === end);
+  // it is still there after closing the page
+  await p.reload();
+  await p.ready();
+  must('kept', JSON.stringify(await items()) === end);
+  // text with symbols of HTML is only text
+  await p.evaluate(() => {
+    const d = structuredClone(DIA.doc);
+    d.name = '<img src=x onerror=alert(1)>';
+    d.items[1].n = '"><script>bad()</script>';
+    DIA.open(d);
+    DIA.pick('e2');
+  });
+  must('names are text', !(await p.locator('#sv script, #sv img, #side script, #side img').count()));
+  // the file: valid SVG, in mm
+  for (const e of await p.evaluate(() =>
+    DIA.EX.slice(1).flatMap(([n, f]) => {
+      DIA.open(f());
+      const q = DIA.file(),
+        x = new DOMParser().parseFromString(q.svg, 'image/svg+xml'),
+        r = x.documentElement,
+        v = r.getAttribute('viewBox').split(' ').map(Number),
+        out = [];
+      if (x.querySelector('parsererror')) out.push(`${n}: the SVG is not valid`);
+      if (Math.abs(parseFloat(r.getAttribute('width')) - v[2]) > 1e-3 || !r.getAttribute('width').endsWith('mm')) out.push(`${n}: it is not at its size`);
+      if (/NaN|undefined|Infinity/.test(q.svg)) out.push(`${n}: a number is missing`);
+      const h = DIA.Diagram.trace(DIA.doc, 9).hits;
+      if (!DIA.doc.items.some(i => i.t === 'screen' && h.has(i.id))) out.push(`${n}: no light on its screen`);
+      return out;
+    }),
+  ))
+    bad.push(e);
+  report('drawing', bad);
+  await p.context().close();
+}
+
+async function fromWorkshop() {
+  // the examples of the workshop: the same central ray and the same light as in 3D
+  const p = await open(),
+    bad = [];
+  await p.go('workshop/');
+  for (const n of [0, 1, 2, 3]) {
+    const r = await p.evaluate(n => {
+      APP.EX[n][1]();
+      APP.S().rays = { ...APP.S().rays, n: 5, pat: 'fanh' };
+      APP.update();
+      const S = APP.S(),
+        screens = S.items.filter(i => APP.TYPES[i.t].screen && APP.spot(i)).map(i => {
+          const w = APP.world(i).elements,
+            h = APP.spot(i).h,
+            wl = [...new Set(h.map(q => q[8]))].sort((a, b) => Math.abs(a - 550) - Math.abs(b - 550))[0],
+            c = h.find(q => q[6] && q[8] === wl) || h[0];
+          return { x: w[12], z: w[14], s: c[0], wl: c[8] };
+        });
+      return { d: APP.toDiagram(), screens, name: APP.EX[n][0] };
+    }, n);
+    await p.click('#diaB');
+    await p.waitForURL('**/diagram/');
+    await p.ready();
+    const got = await p.evaluate(() => {
+      const { hits } = DIA.Diagram.trace(DIA.doc, 5);
+      return { doc: DIA.doc, hits: [...hits].map(([id, h]) => [id, h]), only: DIA.doc.items.filter(i => i.t === 'screen') };
+    });
+    if (JSON.stringify(got.doc.items) !== JSON.stringify(r.d.items)) bad.push(`${r.name}: it does not arrive as it left`);
+    if (!r.screens.length) bad.push(`${r.name}: no light in 3D`);
+    for (const s of r.screens) {
+      const it = got.only.sort((a, b) => Math.hypot(a.x - s.x, a.y - s.z) - Math.hypot(b.x - s.x, b.y - s.z))[0],
+        h = (got.hits.find(q => q[0] === it.id)?.[1] || []).filter(q => q.wl === s.wl).map(q => q.s).sort((a, b) => Math.abs(a - s.s) - Math.abs(b - s.s));
+      if (!h.length || Math.abs(h[0] - s.s) > 0.02) bad.push(`${r.name}: at ${s.wl} nm the central ray lands at ${h[0]}, not ${s.s}`);
+    }
+    await p.click('#bar a[href="../workshop/"]');
+    await p.waitForURL('**/workshop/');
+    await p.ready();
+    if ((await p.evaluate(() => APP.S().items.length)) < 5) bad.push(`${r.name}: the setup is lost on the way back`);
+  }
+  report('from the workshop', bad);
+  await p.context().close();
+}
+
+async function toWorkshop() {
+  const p = await open(),
+    bad = [],
+    must = (n, ok, said = '') => ok || bad.push(`${n} ${said}`),
+    // every kind of element, on folded beams, off the holes on purpose
+    items = [
+      { id: 'e1', t: 'src', x: -230.3, y: 33.1, a: 7, bd: 8 },
+      ...[
+        ['filter', 60, {}, 0],
+        ['lens', 60, { f: 80 }, 0],
+        ['stop', 60, { w: 0.5 }, 0],
+        ['lens', 80, { f: -120, d: 50 }, 0],
+        ['mirror', 90, {}, 100],
+        ['stop', 60, { w: 9 }, 0],
+        ['grating', 70, { G: 300, d: 20 }, 0],
+      ],
+    ];
+  await p.go('diagram/');
+  const d = await p.evaluate(items => {
+    const D = DIA.Diagram;
+    let d = D.clean({ items: [items[0]] });
+    const put = (t, L, o, turn, k) => {
+      const n = D.trees(d)[0].at(-1),
+        b = n.tails.find(q => q.k === (k ?? n.tails[0].k)),
+        it = D.make(t, { ...o, id: D.freshId(d), x: b.o[0] + b.d[0] * L, y: b.o[1] + b.d[1] * L, a: D.angOf(b.d) });
+      if (turn) it.a = D.angleFor(b, turn);
+      d.items.push(it);
+    };
+    for (const [t, L, o, turn] of items.slice(1)) put(t, L, o, turn);
+    put('split', 90, { R: 40 }, 90, '0');
+    put('screen', 90, { d: 75 }, 0, 'r');
+    d.items.at(-1).a += 180;
+    DIA.open(d);
+    return DIA.doc;
+  }, items);
+  const send = async how => {
+    await p.click('#to3d');
+    await p.click(`[data-go=${how}]`);
+    await p.waitForURL('**/workshop/');
+    await p.ready();
+  };
+  await send('parts');
+  const r = await p.evaluate(() => ({ d: APP.toDiagram(), g: APP.S().guide, said: APP.check().filter(q => /hole|post with|support/.test(q.t)).map(q => q.t), open: document.querySelector('#dlg').open, text: document.querySelector('#dB').innerText }));
+  must('it says what is different', r.open && /Ø/.test(r.text), r.text);
+  for (const g of r.g.items) {
+    const e = r.d.items.find(i => i.t === g.t && Math.hypot(i.x - g.x, i.y - g.y) < 1e-3);
+    must(`${g.t} in its place`, e, JSON.stringify([g, r.d.items.filter(i => i.t === g.t)]));
+    if (e) must(`${g.t} turned to the beam`, Math.abs(((((e.a - g.a) % 180) + 270) % 180) - 90) < 1e-3, `${e.a}, not ${g.a}`);
+  }
+  must('all of them', r.d.items.length === d.items.length, `${r.d.items.length} of ${d.items.length}`);
+  for (const t of r.said) bad.push(t);
+  must('the light gets to the screen', await p.evaluate(() => (APP.opts.rays || APP.act, APP.update(), APP.S().items.some(i => i.t === 'screenh' && APP.spot(i)))));
+  // the old setup is one “undo” away
+  await p.evaluate(() => document.querySelector('#dlg').close());
+  await p.click('#undo');
+  must('undo brings the old setup', await p.evaluate(() => !APP.S().guide && APP.S().items.some(i => i.t === 'vclamp')));
+
+  // as a guide: the setup stays, and a part goes to its mark, loose or on rods
+  await p.go('diagram/');
+  await p.evaluate(() => DIA.open({ h: 120, items: [{ t: 'src', x: -200, y: 12.5 }, { t: 'lens', x: -60.4, y: 12.5, f: 80 }, { t: 'mirror', x: 33.3, y: 12.5, a: 130 }] }));
+  await send('guide');
+  must('the setup stays', await p.evaluate(() => APP.S().items.some(i => i.t === 'vclamp') && APP.S().guide.items.length === 3));
+  const g = await p.evaluate(() => {
+    const A = APP,
+      out = [],
+      guide = A.S().guide,
+      of = t => A.toDiagram().items.find(i => i.t === t),
+      off = (t, k) => Math.hypot(of(t).x - guide.items[k].x, of(t).y - guide.items[k].y);
+    A.restore(JSON.stringify({ v: 1, items: [], guide }));
+    const m = A.autoAdd('kmirror', { v: 'flat' });
+    A.sel(m);
+    A.act('guide');
+    if (off('mirror', 2) > 1e-3 || Math.abs(of('mirror').a - 130) > 1e-3 || Math.abs(A.toDiagram().h - 120) > 1e-3) out.push(`the mirror: ${JSON.stringify(of('mirror'))}`);
+    // a cage along the beam: its plate slides until the lens is there
+    A.restore(JSON.stringify({ v: 1, items: [], guide }));
+    A.S().items = [A.mk('cage', { std: '30mm', L: 150 }, { x: -150, y: 120, z: 12.5, r: 90, _had: 1 })];
+    A.restore(A.snap());
+    A.sel(A.S().items[0]);
+    const plate = A.autoAdd('plate', { std: '30mm' });
+    A.sel(plate);
+    const was = off('lens', 1);
+    A.act('guide');
+    if (!(was > 0.1) || off('lens', 1) > 0.002) out.push(`the lens on rods: at ${off('lens', 1)}, it was at ${was}`);
+    if (!/On L1/.test(document.querySelector('#prop').innerText)) out.push('the panel does not say it');
+    const s = A.snap();
+    A.restore(s);
+    if (A.snap() !== s) out.push('the guide is not saved');
+    return out;
+  });
+  bad.push(...g);
+  report('to the workshop', bad);
+  await p.context().close();
+}
+const run = await Promise.allSettled([drawing(), fromWorkshop(), toWorkshop()]);
+for (const r of run) if (r.status === 'rejected') report('stopped', [String(r.reason?.stack || r.reason)]);
+await browser.close();
+server.close();
+process.exitCode = failed ? 1 : 0;

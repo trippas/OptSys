@@ -1,0 +1,261 @@
+// The drawing: a diagram turned into SVG, for the page and for the files it exports.
+// Coordinates are the millimetres of the bench; `px` is how many mm a pixel of the screen takes.
+const LIGHT = { ink: '#191b1d', ink2: '#5d6266', line: '#b9b6af', dot: '#c9c6bf', glass: '#a9d3e6', glassInk: '#2c7089', metal: '#3a3d41', dim: '#0f7683', sel: '#c4500c', bg: '#ffffff', dark: 0 },
+  DARK = { ink: '#f0eee9', ink2: '#a5a9ad', line: '#4d5156', dot: '#4a4e53', glass: '#3f6f84', glassInk: '#9fd4ea', metal: '#d4d2cd', dim: '#47bccb', sel: '#ff8a3d', bg: '#1d1e20', dark: 1 };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const num = (x, d = 2) => {
+  const s = (+(+x).toFixed(d) + 0).toString().replace('-', '−');
+  return LANG === 'es' ? s.replace('.', ',') : s;
+};
+const f3 = x => +x.toFixed(3) + 0;
+// what goes under the name of an element
+const specOf = it =>
+  ({
+    src: () => (it.wl > 1 ? num(it.wl, 1) + ' nm' : L('white', 'blanca')),
+    lens: () => 'f ' + num(it.f),
+    split: () => (it.kind === 'part' ? `${num(it.R)}:${num(100 - it.R)}` : L('reflects ', 'refleja ') + (it.kind === 'lo' ? '< ' : '> ') + num(it.cut) + ' nm'),
+    grating: () => num(it.G) + '/mm',
+    stop: () => num(it.w, 3) + ' mm',
+    filter: () => num(it.T) + ' %',
+  })[it.t]?.() || '';
+// colour of a line of light: the pure colours are too pale for a white page
+const lightCol = (c, th) => {
+  const top = Math.max(...c, 1e-9),
+    q = c.map(x => x / top),
+    low = Math.min(...q);
+  if (low > 0.55) return th.dark ? '#f4f1e6' : '#7b7f84'; // white light
+  const lum = 0.3 * q[0] + 0.59 * q[1] + 0.11 * q[2],
+    k = th.dark ? 1 : Math.min(1, 0.58 / lum),
+    lift = th.dark && lum < 0.3 ? 0.28 : 0;
+  return `rgb(${q.map(x => Math.round(255 * (x * k * (1 - lift) + lift))).join()})`;
+};
+
+// elements in their own axes: x along the axis, y across it (up is +u, that is -y here)
+function shape(it, th, px) {
+  const h = Diagram.half(it),
+    ln = (x1, y1, x2, y2, c, w, more = '') => `<line x1="${f3(x1)}" y1="${f3(y1)}" x2="${f3(x2)}" y2="${f3(y2)}" stroke="${c}" stroke-width="${w * px}"${more}/>`,
+    dash = (a, b) => ` stroke-dasharray="${f3(a * px)} ${f3(b * px)}"`;
+  if (it.t === 'src') {
+    const r = Math.max(3, 6 * px),
+      b = it.mode === 'col' ? Math.max(it.bd / 2, r * 0.8) : it.pts === 3 ? it.oh / 2 : 0,
+      arrow = `<path d="M${f3(r * 0.4)} 0H${f3(r * 2.4)}M${f3(r * 1.7)} ${f3(-r * 0.5)}L${f3(r * 2.4)} 0L${f3(r * 1.7)} ${f3(r * 0.5)}" fill="none" stroke="${th.ink}" stroke-width="${1.4 * px}"/>`;
+    return it.mode === 'col'
+      ? `<rect x="${f3(-r * 2.6)}" y="${f3(-b)}" width="${f3(r * 2.6)}" height="${f3(2 * b)}" rx="${1.5 * px}" fill="${th.metal}"/>` + arrow
+      : (b ? ln(0, -b, 0, b, th.ink, 2) : '') + `<circle r="${f3(r * 0.6)}" fill="${th.ink}"/>`;
+  }
+  if (it.t === 'lens') {
+    const e = Math.max(1.2, h * 0.07),
+      s = Math.min(h * 0.32, Math.max(1.6, (h * h) / Math.max(30, Math.abs(it.f)) + 1)), // the stronger, the rounder
+      m = Diagram.RIM,
+      R = (h * h + s * s) / (2 * s),
+      k = it.f > 0 ? 1 : 0,
+      x = k ? e / 2 : e / 2 + s;
+    return (
+      `<path d="M${f3(-x)} ${f3(-h)}H${f3(x)}A${f3(R)} ${f3(R)} 0 0 ${k} ${f3(x)} ${f3(h)}H${f3(-x)}A${f3(R)} ${f3(R)} 0 0 ${k} ${f3(-x)} ${f3(-h)}Z" fill="${th.glass}" fill-opacity=".55" stroke="${th.glassInk}" stroke-width="${1.3 * px}" stroke-linejoin="round"/>` +
+      [-1, 1].map(q => ln(0, q * h, 0, q * (h + m), th.metal, 3)).join('') +
+      (it.hh ? [-1, 1].map(q => ln((q * it.hh) / 2, -h, (q * it.hh) / 2, h, th.glassInk, 1, dash(4, 3))).join('') : '')
+    );
+  }
+  if (it.t === 'mirror') {
+    const n = Math.max(3, Math.min(40, Math.round(h / (3.5 * px)))),
+      t = 5 * px;
+    let o = '';
+    for (let i = 0; i < n; i++) {
+      const y = -h + ((i + 0.5) * 2 * h) / n;
+      o += `M0 ${f3(y)}L${f3(-t)} ${f3(y + t * 0.8)}`;
+    }
+    return `<path d="${o}" stroke="${th.ink2}" stroke-width="${px}" fill="none"/>` + ln(0, -h, 0, h, th.ink, 3);
+  }
+  if (it.t === 'split') {
+    const a = it.d / 2;
+    return (
+      (it.cube ? `<rect x="${f3(-a)}" y="${f3(-a)}" width="${f3(it.d)}" height="${f3(it.d)}" transform="rotate(45)" fill="${th.glass}" fill-opacity=".4" stroke="${th.glassInk}" stroke-width="${1.3 * px}"/>` : '') +
+      ln(0, -h, 0, h, it.kind === 'part' ? th.glassInk : it.kind === 'lo' ? '#4a78ff' : '#e0552f', it.cube ? 1.6 : 2.6)
+    );
+  }
+  if (it.t === 'grating') {
+    const w = Math.max(2, 5 * px),
+      n = Math.max(5, Math.min(60, Math.round((2 * h) / (3 * px))));
+    let o = '';
+    for (let i = 0; i <= n; i++) o += `M0 ${f3(-h + (2 * h * i) / n)}H${f3(-w * 0.6)}`;
+    return `<rect x="${f3(-w)}" y="${f3(-h)}" width="${f3(w)}" height="${f3(2 * h)}" fill="${it.refl ? th.line : th.glass}" fill-opacity=".7"/><path d="${o}" stroke="${th.ink}" stroke-width="${px}"/>` + ln(0, -h, 0, h, th.ink, 1.4);
+  }
+  if (it.t === 'stop') {
+    const w = it.w / 2,
+      out = Math.max(h, w + 4 * px);
+    return [-1, 1].map(q => ln(0, q * w, 0, q * out, th.ink, 4) + ln(-3 * px, q * w, 3 * px, q * w, th.ink, 1.4)).join('');
+  }
+  if (it.t === 'filter') return `<rect x="${f3(-2.5 * px)}" y="${f3(-h)}" width="${f3(5 * px)}" height="${f3(2 * h)}" fill="${th.dim}" fill-opacity=".45" stroke="${th.dim}" stroke-width="${1.2 * px}"/>`;
+  if (it.t === 'screen') {
+    const t = 7 * px;
+    return (it.thru ? '' : `<path d="M0 ${f3(-h)}H${f3(-t)}V${f3(h)}H0Z" fill="${th.metal}" fill-opacity=".35"/>`) + ln(0, -h, 0, h, th.ink, 3, it.thru ? dash(6, 4) : '');
+  }
+  return '';
+}
+const textWidth = (s, h) => [...s].reduce((a, c) => a + (/[ .,:;'il|/]/.test(c) ? 0.3 : /[mwMW%Ø]/.test(c) ? 0.85 : 0.56), 0) * h;
+
+// { svg, box } of a diagram. o: { px, th, rays: how many of each beam, only: those that reach a
+// screen, axis, dims, bench, sel, live: to work on it, not for a file }
+function drawing(doc, o) {
+  const { px, th } = o,
+    T = Diagram.trees(doc),
+    out = [],
+    box = [1e9, 1e9, -1e9, -1e9],
+    see = (x, y, r = 0) => {
+      box[0] = Math.min(box[0], x - r);
+      box[1] = Math.min(box[1], y - r);
+      box[2] = Math.max(box[2], x + r);
+      box[3] = Math.max(box[3], y + r);
+    },
+    F = o.font || 13 * px, // height of the texts
+    text = (x, y, s, more = '') => `<text x="${f3(x)}" y="${f3(y)}" ${more}>${esc(s)}</text>`;
+  if (o.bench) {
+    const { w, d } = doc.bench;
+    out.push(
+      `<defs><pattern id="holes" x="-12.5" y="-12.5" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="${f3(Math.min(2.5, 1.4 * px + 0.4))}" transform="translate(12.5 12.5)" fill="${th.dot}"/></pattern></defs>` +
+        `<rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" rx="6" fill="url(#holes)" stroke="${th.line}" stroke-width="${px}"/>`,
+    );
+    see(-w / 2, -d / 2);
+    see(w / 2, d / 2);
+  }
+  // the light
+  if (o.rays) {
+    const segs = Diagram.trace(doc, o.rays).segs.filter(s => s.ok || !o.only),
+      by = new Map(),
+      many = segs.length > 400 ? 0.55 : 0.85;
+    for (const s of segs) {
+      const k = `${lightCol(s.c, th)}|${(many * (0.3 + 0.7 * Math.sqrt(s.I))).toFixed(1)}`;
+      by.set(k, (by.get(k) || '') + `M${f3(s.a[0])} ${f3(s.a[1])}L${f3(s.b[0])} ${f3(s.b[1])}`);
+    }
+    out.push('<g class="rays">');
+    for (const [k, d] of by) {
+      const [c, a] = k.split('|');
+      out.push(`<path d="${d}" fill="none" stroke="${c}" stroke-opacity="${a}" stroke-width="${f3(1.1 * px)}"/>`);
+    }
+    out.push('</g>');
+  }
+  // the axis
+  const of = id => doc.items.find(i => i.id === id);
+  if (o.axis) {
+    let d = '';
+    for (const all of T)
+      for (const n of all) {
+        if (n.o) d += `M${f3(n.o[0])} ${f3(n.o[1])}L${f3(n.p[0])} ${f3(n.p[1])}`;
+        for (const t of n.tails) if (n.src || (of(n.id).t !== 'grating' && of(n.id).t !== 'split')) d += `M${f3(t.o[0])} ${f3(t.o[1])}l${f3(t.d[0] * 30)} ${f3(t.d[1] * 30)}`;
+      }
+    if (d) out.push(`<path d="${d}" fill="none" stroke="${th.ink}" stroke-width="${f3(px)}" stroke-dasharray="${[12, 4, 2, 4].map(x => f3(x * px)).join(' ')}" stroke-opacity=".75"/>`);
+  }
+  // distances: each pair of elements once, on the side away from the names
+  const busy = [], // boxes of the texts there are
+    labels = doc.items.map(it => ({ it, n: it.t === 'text' ? null : T.flat().find(n => n.id === it.id) }));
+  if (o.dims) {
+    const seen = new Set();
+    for (const all of T)
+      for (const n of all) {
+        if (n.src || n.L < 1e-6) continue;
+        const k = [n.up.id, n.id].sort().join() + n.L.toFixed(3);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        const a = of(n.up.id),
+          b = of(n.id),
+          u = Math.abs(n.d[0]) > 0.35 ? [-n.d[1] * Math.sign(n.d[0]), Math.abs(n.d[0])] : [Math.abs(n.d[1]), -n.d[0] * Math.sign(n.d[1])], // below, or to the right
+          reach = q => (q.t === 'src' ? (q.mode === 'col' ? q.bd / 2 : 3) : Diagram.half(q) * Math.max(0.5, Math.abs(Math.sin((q.a - Diagram.angOf(u)) * Diagram.RAD + Math.PI / 2)))),
+          off = Math.min(70, Math.max(reach(a), reach(b)) + 5) + 16 * px,
+          A = [n.o[0] + u[0] * off, n.o[1] + u[1] * off],
+          B = [n.p[0] + u[0] * off, n.p[1] + u[1] * off],
+          t = num(n.L),
+          tw = textWidth(t, F) + 6 * px,
+          s = 5 * px,
+          e = 4 * px,
+          C = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2],
+          x = n.d[0],
+          y = n.d[1],
+          tip = (P, k) => `M${f3(P[0] + k * (x * s) + u[0] * s * 0.4)} ${f3(P[1] + k * (y * s) + u[1] * s * 0.4)}L${f3(P[0])} ${f3(P[1])}L${f3(P[0] + k * (x * s) - u[0] * s * 0.4)} ${f3(P[1] + k * (y * s) - u[1] * s * 0.4)}`,
+          room = n.L > tw + 2 * s; // the number goes in the line, or beside it
+        const N = room ? C : [C[0] + u[0] * (F * 0.8), C[1] + u[1] * (F * 0.8)];
+        out.push(
+          `<g class="dim${o.sel === n.id ? ' on' : ''}" data-dim="${n.id}"><path d="M${f3(n.o[0] + u[0] * (off - 12 * px))} ${f3(n.o[1] + u[1] * (off - 12 * px))}L${f3(A[0] + u[0] * e)} ${f3(A[1] + u[1] * e)}M${f3(n.p[0] + u[0] * (off - 12 * px))} ${f3(n.p[1] + u[1] * (off - 12 * px))}L${f3(B[0] + u[0] * e)} ${f3(B[1] + u[1] * e)}M${f3(A[0])} ${f3(A[1])}L${f3(B[0])} ${f3(B[1])}${tip(A, 1)}${tip(B, -1)}" fill="none" stroke="${th.dim}" stroke-width="${f3(px)}"/>` +
+            `<rect x="${f3(N[0] - tw / 2)}" y="${f3(N[1] - F * 0.62)}" width="${f3(tw)}" height="${f3(F * 1.24)}" fill="${room ? th.bg : 'none'}"${room ? '' : ' pointer-events="all"'}/>` +
+            text(N[0], N[1] + F * 0.35, t, `text-anchor="middle" font-size="${f3(F)}" fill="${th.dim}"`) +
+            '</g>',
+        );
+        see(N[0], N[1], Math.max(tw / 2, F));
+        busy.push([N[0] - tw / 2, N[1] - F * 0.6, N[0] + tw / 2, N[1] + F * 0.6]);
+        see(...A, e);
+        see(...B, e);
+      }
+  }
+  for (const it of doc.items) {
+    if (it.t === 'text') continue;
+    const h = it.t === 'src' ? Math.max(8, it.mode === 'col' ? it.bd / 2 : 6) : Diagram.half(it) + (it.t === 'lens' ? Diagram.RIM : 0);
+    see(it.x, it.y, h);
+    out.push(`<g class="el" data-id="${it.id}" transform="translate(${f3(it.x)} ${f3(it.y)}) rotate(${f3(-it.a)})">`);
+    if (o.live)
+      out.push(
+        `<rect x="${f3(-9 * px)}" y="${f3(-h - 3 * px)}" width="${f3(18 * px)}" height="${f3(2 * h + 6 * px)}" fill="${o.sel === it.id ? th.sel : 'transparent'}" fill-opacity=".16" rx="${f3(3 * px)}"/>`,
+      );
+    out.push(shape(it, th, px), '</g>');
+  }
+  for (const { it, n } of labels) {
+    const own = it.t === 'text',
+      a = own ? it.s || L('Text', 'Texto') : Diagram.nameOf(doc, it),
+      b = own ? '' : specOf(it);
+    let x = it.x,
+      y = it.y;
+    if (it.l) [x, y] = [x + it.l[0], y + it.l[1]];
+    else if (!own) {
+      // above a beam that goes to the sides; beside one that goes up or down
+      const d = n?.d || Diagram.dir(it.a),
+        r = it.t === 'src' ? Math.max(5, it.mode === 'col' ? it.bd / 2 : 5) : it.t === 'split' && it.cube ? it.d / 2 : Diagram.half(it) * Math.abs(Math.cos((it.a - (Math.abs(d[0]) > 0.7 ? 0 : 90)) * Diagram.RAD)) + (it.t === 'lens' ? Diagram.RIM : 0);
+      if (Math.abs(d[0]) > 0.7 || it.t === 'src') y -= r + 8 * px + (b ? F * 1.15 : 0);
+      else {
+        x -= r + 10 * px + Math.max(textWidth(a, F), textWidth(b, F)) / 2;
+        y += b ? -F * 0.2 : F * 0.35;
+      }
+      // a mirror or splitter that sends the light up: its name goes to the other side
+      if (Math.abs(d[0]) > 0.7 && n?.out.some(q => q.k === 'r' && q.d[1] < -0.5)) {
+        x -= Math.sign(d[0]) * (Math.max(textWidth(a, F), textWidth(b, F)) / 2 + 10 * px) * (it.t === 'mirror' ? -1 : 1);
+        y += it.t === 'mirror' ? r * 0.5 : 0;
+      }
+    }
+    const w = Math.max(textWidth(a, F), textWidth(b, F)),
+      area = () => [x - w / 2, y - F * 0.85, x + w / 2, y + (b ? F * 1.4 : F * 0.25)];
+    if (!it.l && !own)
+      for (let i = 0; i < 6; i++) {
+        const q = area(),
+          o = busy.find(k => k[0] < q[2] && k[2] > q[0] && k[1] < q[3] && k[3] > q[1]);
+        if (!o) break;
+        y -= q[3] - o[1] + 2 * px; // over the text that is there
+      }
+    busy.push(area());
+    out.push(
+      `<g class="lb" data-lb="${it.id}">` +
+        (o.live && own && o.sel === it.id ? `<rect x="${f3(x - w / 2 - 4 * px)}" y="${f3(y - F * 1.1)}" width="${f3(w + 8 * px)}" height="${f3(F * 1.6)}" rx="${f3(3 * px)}" fill="${th.sel}" fill-opacity=".16"/>` : '') +
+        text(x, y, a, `text-anchor="middle" font-size="${f3(F)}" font-weight="${own ? 400 : 600}" fill="${o.sel === it.id ? th.sel : th.ink}" class="halo"`) +
+        (b ? text(x, y + F * 1.15, b, `text-anchor="middle" font-size="${f3(F * 0.92)}" fill="${th.ink2}" class="halo"`) : '') +
+        '</g>',
+    );
+    see(x - w / 2, y - F);
+    see(x + w / 2, y + (b ? F * 1.5 : F * 0.4));
+  }
+  return { svg: out.join(''), box: box[0] > box[2] ? [-200, -120, 200, 120] : box };
+}
+// a file of its own, at its real size: printed at 100 % it is 1:1
+function svgFile(doc, o) {
+  const first = drawing(doc, { ...o, px: 0.4, th: LIGHT }).box,
+    w0 = Math.max(first[2] - first[0], first[3] - first[1]),
+    px = Math.max(0.12, w0 / 1100),
+    { svg, box } = drawing(doc, { ...o, px, th: LIGHT, sel: null, live: false }),
+    m = 14 * px,
+    top = doc.name ? 34 * px : 0,
+    [x, y, w, h] = [box[0] - m, box[1] - m - top, box[2] - box[0] + 2 * m, box[3] - box[1] + 2 * m + top];
+  return {
+    w,
+    h,
+    svg:
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${f3(w)}mm" height="${f3(h)}mm" viewBox="${[x, y, w, h].map(f3).join(' ')}" font-family="Barlow, Arial, sans-serif"><rect x="${f3(x)}" y="${f3(y)}" width="${f3(w)}" height="${f3(h)}" fill="#fff"/>` +
+      (doc.name ? `<text x="${f3(x + m)}" y="${f3(y + m + 16 * px)}" font-size="${f3(20 * px)}" font-weight="600" fill="${LIGHT.ink}">${esc(doc.name)}</text>` : '') +
+      svg.replaceAll('class="halo"', `paint-order="stroke" stroke="#fff" stroke-width="${f3(3 * px)}" stroke-linejoin="round"`) +
+      '</svg>',
+  };
+}

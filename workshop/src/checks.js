@@ -152,6 +152,7 @@ const snap = () =>
     board: S.board,
     collars: S.collar,
     ...(JSON.stringify(S.rays) === JSON.stringify(RAYS0) ? {} : { rays: S.rays }),
+    ...(S.guide ? { guide: S.guide } : {}),
     items: S.items.map(({ _dep, ...i }) => i),
   });
 let undo = [],
@@ -167,6 +168,7 @@ function restore(j) {
   S.board = { w: +o.board?.w || 600, d: +o.board?.d || 450 };
   S.collar = o.collars === true; // older setups have `collar`, on without asking: ignored
   S.rays = rayOpts(o.rays);
+  S.guide = guideFrom(o.guide);
   S.items = o.items.map(i => {
     const y = TYPES[i.t],
       p = { ...y.d, ...i.p },
@@ -187,6 +189,7 @@ function restore(j) {
   }
   if (bd !== JSON.stringify(S.board) || !gBoard.children.length) board();
   lastProb = [];
+  guideDraw();
   update();
   panel();
   rayPanel();

@@ -1,5 +1,5 @@
-# Builds the part viewer (viewer/) and the workshop (workshop/) and publishes them
-# on GitHub Pages when main changes, with the catalogue (docs/catalog/, already built).
+# Builds the part viewer (viewer/), the workshop (workshop/) and the diagram (diagram/)
+# and publishes them on GitHub Pages when main changes, with the catalogue (docs/catalog/, already built).
 # On a pull request it only builds, so a part that one of them cannot open shows up
 # before merging.
 name: Part viewer
@@ -7,9 +7,9 @@ name: Part viewer
 on:
   push:
     branches: [main]
-    paths: ['lib/**', 'parts/**', 'viewer/**', 'workshop/**', 'docs/catalog/catalogo.*', 'docs/catalog/web/**', '.github/workflows/viewer.yml']
+    paths: ['lib/**', 'parts/**', 'viewer/**', 'workshop/**', 'diagram/**', 'docs/catalog/catalogo.*', 'docs/catalog/web/**', '.github/workflows/viewer.yml']
   pull_request:
-    paths: ['lib/**', 'parts/**', 'viewer/**', 'workshop/**', 'docs/catalog/catalogo.*', 'docs/catalog/web/**', '.github/workflows/viewer.yml']
+    paths: ['lib/**', 'parts/**', 'viewer/**', 'workshop/**', 'diagram/**', 'docs/catalog/catalogo.*', 'docs/catalog/web/**', '.github/workflows/viewer.yml']
   workflow_dispatch:
 
 permissions:
@@ -43,6 +43,8 @@ jobs:
           key: workshop-${{ hashFiles('lib/**', 'parts/**/*.scad', 'workshop/**', 'viewer/src/**') }}
           restore-keys: workshop-
       - run: npm run workshop
+        working-directory: viewer
+      - run: npm run diagram
         working-directory: viewer
       # the catalogue is built by hand (/catalog): only copied
       - run: |

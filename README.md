@@ -6,6 +6,8 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
 
 **[Open the workshop](https://trippas.github.io/OptSys/workshop/)**: assemble your own setups with the parts on an M6 bench, with ray tracing, collision checks and a bill of materials. How it works: [`workshop/`](workshop/README.md).
 
+**[Open the diagram](https://trippas.github.io/OptSys/diagram/)**: draw an optical setup in 2D with exact distances along the beam, take it to the workshop as a guide or with parts, or make the diagram of a setup you have there. How it works: [`diagram/`](diagram/README.md).
+
 **[Illustrated catalogue, in Spanish](https://trippas.github.io/OptSys/catalogo/)** ([PDF](docs/catalog/catalogo.pdf)): exploded view, hardware, assembly and use of each part. How it is made: [`docs/catalog/`](docs/catalog/README.md).
 
 ## Gallery
@@ -266,6 +268,7 @@ docs/catalog/            illustrated catalogue in Spanish (page and PDF), update
 viewer/                  web viewer: a part assembled with its hardware (GitHub Pages)
 workshop/                web page to assemble setups with the parts (GitHub Pages)
   parts/<part>.js        what each part fits in, offers and does to light
+diagram/                 web page to draw optical setups in 2D, to and from the workshop (GitHub Pages)
 ROADMAP.md               pending ideas and the state of each one
 tools/check.sh           compiles every part and preset, fails on errors
 tools/iris_check.py      checks the iris leaf geometry (Python + shapely): light leaks, roundness, stack

@@ -1,0 +1,68 @@
+# Diagram
+
+A web page to draw optical setups in two dimensions, with exact distances: https://trippas.github.io/OptSys/diagram/
+
+![A spectrometer in the diagram: the distances along the beam, and the light of each colour](../docs/diagram.png)
+
+Start here when the distances matter more than the parts: sources, lenses, mirrors, splitters, gratings, apertures, filters and screens, with their rays. Then take it to the [workshop](../workshop/README.md) to assemble it in 3D, or go the other way: the *Diagram* button of the workshop draws the setup that is on its bench. English and Spanish; diagrams are saved in the browser and move to another computer as text.
+
+## Distances
+
+They go **along the beam**, from each element to the next, also after a mirror or a splitter: 85 mm is 85 mm of light, not of table. Between lenses they are measured from principal plane to principal plane, so the formulas of thin lenses hold.
+
+- Type them in *Along the beam*, in the panel, or click a dimension of the drawing. The table has each branch of a splitter or an order of a grating, the total from the source, and where the image is after each lens, with its size.
+- **Carry what follows** (below the drawing): when an element moves or turns, all that the light meets after it goes along, and keeps its distances and angles. Turn a mirror and the whole arm turns with it. Without it, only that element moves. *Shift* while dragging does the opposite of what is set. What comes before never moves, so in an interferometer, where the light comes back through the splitter, each arm is adjusted by itself.
+- Dragging goes in the steps chosen below the drawing (0.1, 1, 5 or 25 mm) counted along the beam; *Alt* is 0.1.
+- A mirror also has *Turns the beam*: how much the light is deviated, instead of its own angle.
+- *Move to focus* takes a screen or an aperture to the image.
+- *Bench* draws the holes of an M6 bench, at 25 mm.
+
+## Export
+
+*Export* gives an SVG in real millimetres (printed at 100 %, 1 mm is 1 mm) or a PNG, as it is seen: with or without rays, dimensions and bench.
+
+## To the workshop and back
+
+**From the workshop**, *Diagram* takes the optics of the setup: each source, lens, mirror, splitter, grating, aperture, filter and screen, in its place seen from above. Only what is in a horizontal plane: a beam that goes up or down is left out. Mounts, rods and posts are not drawn.
+
+**To the workshop**, *To 3D* offers two ways:
+
+| | |
+|---|---|
+| **As a guide** | the diagram drawn over the bench, at the height of the beam, and the parts that are there stay. Put a part near an element and *Take to the guide*, in its panel, moves its optics exactly there; on the rods of a cage it only slides, and the panel says how far it stays. The guide is saved with the setup; the *Guide* button hides it |
+| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter |
+
+What was in the other page is one *Undo* away.
+
+## Limits
+
+- The horizontal plane only, and ideal elements: the lenses have no aberrations and no dispersion. A thick lens of the workshop comes with its principal planes and focal length for rays near the axis; its aberrations are seen in the workshop.
+- Geometry only: no diffraction, no interference.
+- Mounts, holders and bores do not stop light here, and do not collide. The workshop checks that.
+- A dichroic splitter has no part of its own in the workshop: it goes in the guide, not among the parts.
+
+## Building it
+
+It uses the dependencies of the viewer (`npm ci` in `viewer/`):
+
+```
+cd viewer
+npm run diagram                         # builds and tests it; needs the workshop built
+npm run serve                           # http://localhost:8123/diagram/
+
+node ../diagram/build.mjs               # only the page: under a second
+node ../diagram/test.mjs --optics       # only the optics, without a browser
+```
+
+`test.mjs` checks the optics against known numbers (images, principal planes, orders of a grating, distances after moving and turning), the page, that the examples of the workshop become diagrams with their distances, and that a diagram with folded beams, off the holes, gives parts in their exact places with every post on a hole. GitHub Actions runs it with the workshop.
+
+| File | What it does |
+|---|---|
+| `src/optics.js` | elements, rays, distances along the beam, images. No page: the workshop and the tests use it too |
+| `src/draw.js` | the drawing, as SVG: the same on the screen and in the export |
+| `src/ui.js`, `src/page.html` | dragging, panel, dialogs, examples |
+| `../workshop/src/diagram.js` | the workshop's side: setup to diagram, guide, diagram to parts |
+
+`x` and `y` of a diagram are the X and Z of the bench seen from above (`y` down); angles are in degrees, counterclockwise from +x, and the angle of an element is its axis. A turn in the workshop is that angle + 90.
+
+A new element is a line in `TYPES` (`src/optics.js`), what it does to light in `meet`, its shape in `src/draw.js` and its fields in `src/ui.js`. A new kind of `opt` in the workshop needs its line in `opticsOf`.
