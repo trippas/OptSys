@@ -17,6 +17,24 @@ They go **along the beam**, from each element to the next, also after a mirror o
 - *Move to focus* takes a screen or an aperture to the image.
 - *Bench* draws the holes of an M6 bench, at 25 mm.
 
+## Types of lens
+
+![The types of lens, with parallel light: where each one takes the rays](../docs/diagram_types.png)
+
+*Type*, in the panel of a lens, says what it is. It comes *ideal*: thin, with no aberrations. The others have their glass, and each ray goes through it surface by surface and colour by colour:
+
+| Type | |
+|---|---|
+| **Plano-convex**, **biconvex**, **plano-concave**, **biconcave** | spherical, of BK7. A concave one is the same with its focal length negative: typing the sign changes it too |
+| **Meniscus** | spherical, of BK7, the second radius 2.5 times the first. Positive or negative, by the sign of its focal length |
+| **Aspheric** | flat at the back and a conic at the front, without spherical aberration for parallel light that comes in by the front. It still has the colours of BK7 |
+| **Achromatic doublet** | BK7 and SF5, cemented: little colour and little spherical aberration, up to some f/4 |
+
+- The curves come from the focal length (exact, at 588 nm) and the diameter; the panel says radii, glass and thickness. They are of generic lenses, not of a catalogue: 3 mm at the edge, or 1.5 in the middle of a concave one.
+- The **front**, the curved side, goes to where the light is more parallel. It is turned so when the type is chosen; *Turn 180°* (F) turns it around, to see how much worse it is.
+- Distances go on being between principal planes, and changing type, focal length or diameter keeps the one to the element before. The panel also says how far the glass itself is from its neighbours.
+- With a focal length too short for its diameter the curves do not exist: the panel says so and the lens is traced as an ideal one.
+
 ## Enlarger lenses
 
 *Enlarger lens*, or *Model* in the panel of any lens, puts a real one: the EL-Nikkor (N series and metal barrel), Rodagon, Comparon and Ysaron of the workshop, 14 in all. Each has
@@ -67,13 +85,13 @@ In the 80 and the 135 mm one radius does not follow the drawing. With it, no set
 | | |
 |---|---|
 | **As a guide** | the diagram drawn over the bench, at the height of the beam, and the parts that are there stay. Put a part near an element and *Take to the guide*, in its panel, moves its optics exactly there; on the rods of a cage it only slides, and the panel says how far it stays. The guide is saved with the setup; the *Guide* button hides it |
-| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter. An enlarger lens goes as it is, on an OPM32 mount with L39 thread (the Ysaron, on its own board) |
+| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter, an ideal lens instead of a meniscus, an aspheric or a doublet, which the workshop does not have. An enlarger lens goes as it is, on an OPM32 mount with L39 thread (the Ysaron, on its own board) |
 
 What was in the other page is one *Undo* away.
 
 ## Limits
 
-- The horizontal plane only, and ideal elements: the lenses have no aberrations and no dispersion, except the EL-Nikkor. Distances, images and *Move to focus* always go by the principal planes and focal length, for rays near the axis and yellow light (588 nm). The condensers have no model here: they come from the workshop as a lens with principal planes. A thick lens of the workshop comes with its principal planes and focal length for rays near the axis; its aberrations are seen in the workshop.
+- The horizontal plane only, and ideal elements: the ideal lenses, the Rodenstock and the Schneider have no aberrations and no dispersion. Distances, images and *Move to focus* always go by the principal planes and focal length, for rays near the axis and yellow light (588 nm). The condensers have no model here: they come from the workshop as a lens with principal planes. A plain lens of the workshop traced as real comes with its shape.
 - Geometry only: no diffraction, no interference.
 - Mounts, holders and bores do not stop light here, and do not collide. The workshop checks that.
 - A dichroic splitter has no part of its own in the workshop: it goes in the guide, not among the parts.
@@ -95,7 +113,7 @@ node ../diagram/test.mjs --optics       # only the optics, without a browser
 
 | File | What it does |
 |---|---|
-| `src/lenses.js` | the real lenses: optics and barrels. The workshop draws and traces the same numbers |
+| `src/lenses.js` | the real lenses: optics and barrels, that the workshop draws and traces too. The simple ones, from their type, focal length and diameter |
 | `src/optics.js` | elements, rays, distances along the beam, images. No page: the workshop and the tests use it too |
 | `src/draw.js` | the drawing, as SVG: the same on the screen and in the export |
 | `src/ui.js`, `src/page.html` | dragging, panel, dialogs, examples |
