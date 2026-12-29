@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espectrómetro</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Espectrómetro</h1>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-tab="raw">Calibrar</button>
+    <button role="tab" data-tab="source">Medir fuente</button>
+    <button role="tab" data-tab="filter">Medir filtro</button>
+  </nav>
+  <span id="calState" class="state"></span>
+</header>
+<main>
+  <aside id="files">
+    <div class="row"><button id="pick" title="Elegir la carpeta donde Remote guarda las fotos">Carpeta…</button>
+      <button id="demo" title="Fotos simuladas, para probar el programa">Demo</button></div>
+    <div id="folder" class="muted path"></div>
+    <label class="check"><input type="checkbox" id="follow"> Abrir cada foto nueva</label>
+    <ul id="list" role="listbox" aria-multiselectable="true" aria-label="Fotos" tabindex="0"></ul>
+    <p class="muted small">Ctrl o Mayús + clic: promediar varias.</p>
+    <div class="roles">
+      <div><b>Oscuro</b> <span id="darkName" class="muted"></span></div>
+      <div class="row"><button id="setDark">Usar la elegida</button><button id="noDark">Quitar</button></div>
+      <div><b>Referencia</b> <span id="refName" class="muted"></span></div>
+      <div class="row"><button id="setRef">Usar la elegida</button><button id="noRef">Quitar</button></div>
+    </div>
+  </aside>
+  <section id="centre">
+    <div id="notes" role="status"></div>
+    <div id="plotBox">
+      <div id="legend"></div>
+      <canvas id="plot" tabindex="0" aria-label="Espectro"></canvas>
+      <div id="tip" hidden></div>
+      <div id="empty">Elegí una foto de la lista.</div>
+    </div>
+    <div class="row plotbar">
+      <span class="muted small">Arrastrar: ampliar. Doble clic: ver todo.</span>
+      <span class="grow"></span>
+      <label class="check" id="channelsBox"><input type="checkbox" id="channels"> Canales R, G, B</label>
+      <button id="png">Imagen PNG</button>
+    </div>
+    <div id="strip">
+      <img id="photo" alt="Foto elegida">
+      <div id="band"><i data-edge="0"></i><i data-edge="1"></i></div>
+    </div>
+    <div class="row" id="bandbar"><span id="bandText" class="muted small"></span>
+      <button id="bandAuto">Franja automática</button></div>
+    <div id="table"></div>
+  </section>
+  <aside id="panel"></aside>
+</main>
+<script src="plot.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
