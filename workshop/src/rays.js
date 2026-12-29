@@ -579,7 +579,9 @@ function follow({ it, o, d, wt, main, col, key, wl, ng, tree, E, B, lose }) {
       continue;
     }
     if (el.kind === 'filter') {
-      go(r.d.clone(), r.I * el.t);
+      if (Diagram.passes(el.q, wl)) go(r.d.clone(), r.I * el.t);
+      else if (el.q.mirrors) go(rf, r.I); // dichroic: it reflects what it does not let through
+      else end(itemName(el.it));
     }
   }
 }

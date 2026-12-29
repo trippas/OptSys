@@ -57,7 +57,10 @@ function opticsOf(it, wl = 550) {
         d = cube ? it.p.a : wide(e.hw, e.round ? e.hw : e.hh);
       put('split', { cube, d, ...(e.band ? (e.band[0] < 200 ? { kind: 'lo', cut: e.band[1] } : { kind: 'hi', cut: e.band[0] }) : { R: e.R * 100 }) });
     } else if (e.kind === 'grating') put('grating', { d: wide(e.hw, e.hh), G: e.G, M: e.M, refl: !!e.refl });
-    else if (e.kind === 'filter') put('filter', { d: wide(e.hw, e.hh), T: e.t * 100 });
+    else if (e.kind === 'filter') {
+      const { kind, cut, lo, hi, mirrors } = e.q;
+      put('filter', { d: wide(e.hw, e.hh), T: e.t * 100, kind, cut, lo, hi, mirrors });
+    }
     else if (e.kind === 'screen') put('screen', { d: wide(e.hw, e.hh), thru: !!e.two });
     else if (e.kind === 'stop' && !lens) put('stop', { w: e.hw ? wide(Math.min(e.hw, e.r), Math.min(e.hh, e.r)) : 2 * e.r, d: 2 * (e.R || e.r + 5) }); // the frame of a lens is not drawn
   }
@@ -318,7 +321,7 @@ function toParts(d) {
       if (Math.abs(g.d - 28) > 1) no(`mirror of 28 × 28 instead of ${fmt(g.d)}.`, `espejo de 28 × 28 en lugar de ${fmt(g.d)}.`);
     } else if (g.t === 'split') {
       if (g.kind !== 'part') {
-        no('there is no dichroic mirror alone in the workshop.', 'en el taller no hay un espejo dicroico suelto.');
+        no('it has no part here. A dichroic filter that follows what it reflects does the same, in its holder.', 'no tiene una pieza acá. Un filtro dicroico que sigue la luz que refleja hace lo mismo, en su porta-filtro.');
         continue;
       }
       const a = clamp(g.cube ? g.d : g.d * Math.SQRT1_2, 10, 50);
@@ -334,7 +337,7 @@ function toParts(d) {
         it = on('iris', { d: clamp(g.w, 1.5, 18), post: false }, { r });
         if (it.p.d !== g.w) no(`the iris opens from 1.5 to 18 mm, not ${fmt(g.w)}.`, `el iris abre de 1,5 a 18 mm, no ${fmt(g.w)}.`);
       }
-    } else if (g.t === 'filter') it = on('filter', { std: '30mm', ang: g.T }, { r });
+    } else if (g.t === 'filter') it = on('filter', { std: '30mm', ang: g.T, kind: g.kind, cut: g.cut, lo: g.lo, hi: g.hi, mirrors: g.mirrors }, { r });
     else if (g.d >= 50 && !g.thru) {
       const w = [50, 75, 100].find(w => w >= g.d - 1) || 100;
       it = on('screenh', { w }, { r });

@@ -446,6 +446,20 @@ if (!only) {
       ]),
     );
     near('X prism, joined', joined?.h.length, 3 * A.light().n, 0);
+    // filters let their colours through, and a dichroic one turned 45 degrees sends the rest aside, if it is followed
+    for (const [p, r, want] of [
+      [{}, 0, '450,550,650 '],
+      [{ kind: 'lp', cut: 500 }, 0, '550,650 '],
+      [{ kind: 'sp', cut: 500 }, 0, '450 '],
+      [{ kind: 'bp' }, 0, '550 '],
+      [{ kind: 'bp' }, 45, '550 '],
+      [{ kind: 'bp', mirrors: true }, 45, '550 450,650'],
+      [{ kind: 'lp', cut: 500, mirrors: true }, 45, '550,650 450'],
+    ]) {
+      put({}, ['src', { mode: 'col', bd: 4, wl: 0 }, { z: -100 }], ['filter', { std: '30mm', ...p }, { r }], ['det', { w: 60 }, { z: 100 }], ['det', { w: 60 }, { x: -100, r: 90 }]);
+      const got = S.items.slice(2).map(d => [...new Set((A.spot(d)?.h || []).map(q => q[8]))].sort().join()).join(' ');
+      if (got !== want) out.push(`filter ${JSON.stringify(p)} at ${r}: ${got}, not ${want}`);
+    }
     // a grating: sin a = m λ G, forward or back
     for (const v of ['t', 'r'])
       for (const r of [0, 20]) {
