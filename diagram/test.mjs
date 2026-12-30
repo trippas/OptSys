@@ -18,7 +18,7 @@ const report = (name, bad) => {
 // ---- the optics against numbers known beforehand
 {
   const src = f => fs.readFileSync(path.join(here, `src/${f}.js`), 'utf8'),
-    [D, REAL_IDS, realLens, simpleLens] = new Function('L', `${src('leds')}\n${src('lenses')}\n${src('optics')}\nreturn [Diagram, REAL_IDS, realLens, simpleLens]`)(en => en),
+    [D, REAL_IDS, realLens, simpleLens, nGlass] = new Function('L', `${src('leds')}\n${src('lenses')}\n${src('optics')}\nreturn [Diagram, REAL_IDS, realLens, simpleLens, nGlass]`)(en => en),
     bad = [],
     near = (n, x, y, e = 1e-6) => (x !== undefined && x !== null && Math.abs(x - y) <= e) || bad.push(`${n}: ${x}, not ${y}`),
     make = (...items) => D.clean({ items: items.map(([t, x, y, a, p], i) => ({ t, x, y, a, ...p, id: 'e' + (i + 1) })) }),
@@ -124,6 +124,107 @@ const report = (name, bad) => {
     near('impossible curves', D.simple(d.items[1]) === null && d.items[1].hh === 0 ? 1 : 0, 1);
     for (const q of D.trace(d, 9).hits.get('e3')) near('impossible curves, focus', q.s, 0);
     near('ideal, as before', JSON.stringify(D.make('lens', { id: 'e1', f: 50 })) === '{"id":"e1","t":"lens","x":0,"y":0,"a":0,"f":50,"d":25,"hh":0}' ? 1 : 0, 1);
+  }
+  // prisms. The glasses that only they use, against Schott: index at 587.6 nm and Abbe number
+  for (const [g, nd, V] of [['BK7', 1.5168, 64.17], ['F2', 1.62004, 36.37], ['SF5', 1.6727, 32.21], ['SF10', 1.72825, 28.41]]) {
+    near(`${g}, index`, nGlass(g, 587.56), nd, 2e-5);
+    near(`${g}, Abbe number`, (nGlass(g, 587.56) - 1) / (nGlass(g, 486.13) - nGlass(g, 656.27)), V, 0.02);
+  }
+  {
+    const n = nGlass('BK7', 587.6),
+      sin = a => Math.sin(a * D.RAD),
+      asin = x => Math.asin(x) / D.RAD,
+      // yellow light along x, `y` over the axis and `a` degrees up, on a prism at x = 100 turned `turn`
+      way = (p, { y = 0, a = 0, turn = 0, wl = 587.6 } = {}) => {
+        const it = D.make('prism', { id: 'e2', x: 100, a: turn, ...p }),
+          o = [100 - 50 * Math.cos(a * D.RAD), -y + 50 * sin(a)],
+          q = D.meet(it, o, D.dir(a), wl),
+          e = q?.out[0];
+        if (!e) return { q };
+        const d = D.dir(a);
+        return { q, e, turns: D.norm180(D.angOf(e.d) - a), aside: -((e.p[1] - o[1]) * d[0] - (e.p[0] - o[0]) * d[1]) };
+      },
+      is = (name, w, turns, aside, mm, eps = 1e-6) => {
+        near(`${name}, turns the beam`, Math.abs(D.norm180(w.turns - turns)), 0, eps);
+        if (aside !== null) near(`${name}, moves it aside`, w.aside, aside, eps);
+        if (mm !== null) near(`${name}, mm of glass`, w.e.g, mm, eps);
+      };
+    // dispersive: sin((A + turn) / 2) = n sin(A / 2), by the middle of its faces, and more if it is turned to either side
+    for (const [g, apex] of [['BK7', 60], ['SF10', 60], ['F2', 45], ['BK7', 80]]) {
+      const p = { g, apex, d: 30 },
+        least = 2 * asin(nGlass(g, 587.6) * sin(apex / 2)) - apex;
+      is(`${g} of ${apex}`, way(p), least, null, 30 * sin(apex / 2));
+      near(`${g} of ${apex}, as wide after it`, way(p).e.M[0], 1);
+      for (const turn of [-1, 1]) if (!(way(p, { turn }).turns > least + 1e-3)) bad.push(`${g} of ${apex}: it is not the least deviation`);
+    }
+    if (!(way({ g: 'SF10' }, { wl: 450 }).turns > way({ g: 'SF10' }, { wl: 650 }).turns + 3)) bad.push('the prism does not open the colours');
+    is('90° prism', way({ kind: 'right', d: 20 }), 90, null, 20);
+    is('90° prism, by its long face', way({ kind: 'right', d: 20, use: 'hyp' }), 180, 20 * Math.SQRT1_2, 20 * Math.SQRT2);
+    is('pentaprism', way({ kind: 'penta', d: 20 }), 90, null, 20 * (2 + Math.SQRT2));
+    near('pentaprism, its two mirrors', way({ kind: 'penta' }).e.I, 0.96 ** 2);
+    is('Dove prism', way({ kind: 'dove', d: 20 }), 0, 0, null);
+    near('Dove prism, 4.2 times as long as it is high', Math.max(...D.prism(D.make('prism', { kind: 'dove', d: 20 })).v.map(p => p[0])), 42.27, 0.02);
+    is('rhomboid', way({ kind: 'rhomb', d: 20, off: 50 }), 0, 50, 70);
+    is('wedge', way({ kind: 'wedge', ang: 5, th: 3 }), asin(n * sin(5)) - 5, null, 3 + 12.5 * Math.tan(5 * D.RAD));
+    is('block', way({ kind: 'block', th: 30 }), 0, 0, 30);
+    is('block at 45°', way({ kind: 'block', th: 10, d: 60 }, { turn: 45 }), 0, (10 * sin(45 - asin(sin(45) / n))) / Math.cos(Math.asin(sin(45) / n)), 10 / Math.cos(Math.asin(sin(45) / n)));
+    // turned, the pentaprism and the long face of the 90° one do not change where the light goes; Dove's mirrors it
+    for (const turn of [-3, 2]) {
+      is(`pentaprism turned ${turn}`, way({ kind: 'penta' }, { turn }), 90, null, null);
+      is(`90° prism by its long face, turned ${turn}`, way({ kind: 'right', use: 'hyp' }, { turn }), 180, null, null);
+      is(`Dove prism turned ${turn}`, way({ kind: 'dove' }, { turn }), 2 * turn, null, null);
+    }
+    is('Dove prism, over the axis', way({ kind: 'dove' }, { y: 3 }), 0, -6, null);
+    // total reflection: in BK7 from 41.2°, so the 90° prism loses the light that comes 5.7° to one side
+    near('it loses light from', asin(n * sin(45 - asin(1 / n))), 5.7, 0.05);
+    for (const [a, leak] of [[5.6, false], [5.8, true], [-20, false]]) near(`90° prism, light at ${a}°`, [a, -a].some(a => way({ kind: 'right' }, { a }).q.glass.leak) === leak || a < 0 ? 1 : 0, 1);
+    near('with SF10 it does not', [8, -8].some(a => way({ kind: 'right', g: 'SF10' }, { a }).q.glass.leak) ? 1 : 0, 0);
+    // for every shape, both ways round: the ray beside goes where M says, and the other side is the mirror image
+    const shapes = [{}, { apex: 40, g: 'SF10' }, { kind: 'right' }, { kind: 'right', use: 'hyp' }, { kind: 'penta' }, { kind: 'dove', d: 15 }, { kind: 'rhomb' }, { kind: 'wedge', ang: 20 }, { kind: 'block', th: 40 }];
+    for (const p of shapes)
+      for (const inv of [false, true]) {
+        const s = inv ? -1 : 1,
+          c = way({ ...p, inv }, { turn: 2 * s, y: 0.7 * s }),
+          m = way({ ...p, inv: !inv }, { turn: -2 * s, y: -0.7 * s }),
+          say = `${JSON.stringify(p)}${inv ? ', other side' : ''}`,
+          sign = c.q.glass.seen.length % 2 ? -1 : 1, // each reflection turns it over
+          e = 1e-5,
+          k = e / D.RAD;
+        near(`${say}, mirrored`, Math.abs(D.norm180(c.turns + m.turns)) + Math.abs(c.e.g - m.e.g) + Math.abs(c.aside + m.aside), 0, 1e-9);
+        const beside = r => [-((r.e.p[1] - c.e.p[1]) * c.e.d[0] - (r.e.p[0] - c.e.p[0]) * c.e.d[1]) * sign, D.norm180(D.angOf(r.e.d) - D.angOf(c.e.d)) * D.RAD * sign],
+          far = c.q.t;
+        // one e higher, and one from the same point of the face, e radians up
+        const h = beside(way({ ...p, inv }, { turn: 2 * s, y: 0.7 * s + e })).map(x => x / e),
+          [x, y] = c.q.p,
+          it = D.make('prism', { x: 100, a: 2 * s, ...p, inv }),
+          dk = D.dir(k),
+          r = D.meet(it, [x - dk[0] * far, y - dk[1] * far], dk, 587.6),
+          a = beside({ e: r.out[0] }).map(x => x / e),
+          M = c.e.M;
+        // the exit is seen across the beam: what it is ahead does not count for parallel rays
+        near(`${say}, height by height`, h[0], M[0], 1e-3);
+        near(`${say}, slope by height`, h[1], M[2], 1e-3);
+        near(`${say}, height by slope`, a[0], M[1], 1e-3 * (1 + Math.abs(M[1])));
+        near(`${say}, slope by slope`, a[1], M[3], 1e-3);
+      }
+    // glass before the focus takes it t (1 - 1/n) farther, and the total counts all of it
+    d = make(['src', 0, 0, 0, { bd: 1, wl: 587.6 }], ['lens', 50, 0, 0, { f: 100 }], ['prism', 80, 0, 0, { kind: 'block', th: 30, d: 40 }], ['screen', 150, 0, 180, {}]);
+    near('block, the image', im(d, 'e3').z, 100 - 15 - 30 / n);
+    near('distances to its faces', dist(d) === '50,15,55' ? 1 : 0, 1);
+    near('total, with its glass', node(d, 'e4').total, 150);
+    d = D.setDistance(d, 'e4', im(d, 'e3').z, true);
+    for (const h of D.trace(d, 5).hits.get('e4')) near('block, in focus', h.s, 0, 1e-4);
+    // what follows goes along when it turns, and when its shape changes
+    d = make(['src', 0, 0, 0, { wl: 587.6 }], ['prism', 100, 0, 0, { kind: 'right' }], ['lens', 100, -60, 90, {}], ['screen', 100, -120, -90, {}]);
+    near('90° prism, distances', dist(d) === '87.5,47.5,60' ? 1 : 0, 1);
+    for (const fn of [i => (i.a = 4), i => (i.kind = 'penta'), i => (i.inv = true), i => (i.kind = 'tri'), i => (i.d = 40)]) {
+      const q = D.setDistance(D.change(d, 'e2', fn, true), 'e2', 87.5, true);
+      near(`${fn}, distances`, dist(q) === '87.5,47.5,60' ? 1 : 0, 1);
+    }
+    // what comes from outside
+    const c = D.make('prism', { kind: 'zz', g: 'constructor', d: -3, apex: 500, inv: 'x' });
+    near('a prism made valid', c.kind === 'tri' && c.g === 'BK7' && c.d === 1 && c.apex === 80 && c.inv === false ? 1 : 0, 1);
+    near('rhomboid, at least its side', D.make('prism', { kind: 'rhomb', d: 25, off: 5 }).off, 25);
   }
   // two lenses: 1/f = 1/100 + 1/50 - 50/5000
   d = make(['src', 0, 0, 0, {}], ['lens', 100, 0, 0, { f: 100 }], ['lens', 150, 0, 0, { f: 50 }]);
@@ -455,7 +556,46 @@ async function drawing() {
   must('a cut, key by key', typed === '512,5' && (await cutOf()) === '600,512.5,425', `${typed} ${await cutOf()}`);
   typed = await keys('p-cut', '6');
   must('a cut that cannot be', typed === '6' && (await cutOf()) === '600,512.5,425' && (await p.inputValue('#p-cut')) === '512.5', `${typed} ${await cutOf()} ${await p.inputValue('#p-cut')}`);
-  // and from the palette
+  // a prism: from the palette, on the beam, and what follows goes with it
+  await p.evaluate(() => {
+    DIA.open({ items: [{ t: 'src', x: -100, y: 0, wl: 587.6, bd: 10 }] });
+    Object.assign(DIA.view(), { x: 0, y: 0, k: 2 }); // a source alone fills the view
+    DIA.pick(null);
+  });
+  await drag(await icon('prism'), await at(0, 3));
+  k = await items();
+  const L1 = async () => (await L2()).split(',').map(Number);
+  must('prism on the beam', k[1].t === 'prism' && same(k[1].y, 0) && same(k[1].a, 0) && same((await L1())[0] % 1, 0), JSON.stringify([k[1], await L1()]));
+  await type('t-e2', '80');
+  await p.selectOption('#p-kind', 'right');
+  await p.evaluate(() => {
+    const d = structuredClone(DIA.doc);
+    d.items.push({ t: 'screen', id: 'e3', x: d.items[1].x, y: -72.5, a: -90 });
+    DIA.open(d);
+    DIA.pick('e2');
+  });
+  await p.drawn();
+  must('90° prism, distances', (await L2()) === '80,60', await L2());
+  must('90° prism, what it says', /Turns the beam 90°.*25 mm of glass, that for the image count as 16.48 of air.*reflects inside at 45°: all the light, from 41.2°/.test((await p.innerText('#side')).replaceAll('\n', ' ')), await p.innerText('#side'));
+  await p.selectOption('#p-kind', 'penta');
+  must('pentaprism in its place', (await L2()) === '80,60', await L2());
+  await p.check('#p-inv');
+  k = await items();
+  must('to the other side, with what follows', (await L2()) === '80,60' && k[2].y > 0, JSON.stringify([k[2], await L2()]));
+  await p.selectOption('#p-kind', 'right');
+  await type('g-a', '10');
+  must('light that it loses', /% of its light goes out by a face/.test(await p.innerText('#side')) !== /% of its light goes out by a face/.test((await type('g-a', '-10'), await p.innerText('#side'))), await p.innerText('#side'));
+  await type('t-e2', '80');
+  await p.selectOption('#p-kind', 'tri');
+  await p.click('[data-a=least]');
+  await p.drawn();
+  const [turn, least] = await p.evaluate(() => {
+    const D = DIA.Diagram,
+      n = D.nodeOf(D.trees(DIA.doc), 'e2');
+    return [Math.abs(D.norm180(D.angOf(n.out[0].d) - D.angOf(n.d))), D.leastTurn(DIA.doc.items[1], n.wl)];
+  });
+  must('least deviation', same(turn, least, 1e-6) && (await L2()) === '80,60', `${turn}, not ${least}; ${await L2()}`);
+  // and an LED from the palette
   await p.evaluate(() => DIA.open({ items: [] }));
   await drag(await icon('led'), await at(0, 0));
   k = await items();
@@ -588,6 +728,15 @@ async function toWorkshop() {
     must(`${g.n || g.cut} as it is`, e && (g.t === 'src' ? ['mode', 'wl', 'fw', 'ang', 'pts', 'oh'] : ['kind', 'cut', 'd', 'mirrors']).every(k => e[k] === g[k]), JSON.stringify([g, e]));
   }
 
+  await p.evaluate(() => document.querySelector('#dlg').close());
+  await p.click('#undo');
+
+  // a prism has no part: it stays in the guide, and it is said
+  await p.go('diagram/');
+  await p.evaluate(() => DIA.open(DIA.EX.find(e => /Prism/.test(e[0]))[1]()));
+  await send('parts');
+  const z = await p.evaluate(() => ({ text: document.querySelector('#dB').innerText, t: APP.toDiagram().items.map(i => i.t).sort().join(), g: APP.S().guide.items.map(i => i.t).sort().join() }));
+  must('a prism stays in the guide', /P1: a prism has no part here/.test(z.text) && z.t === 'lens,lens,screen,src' && z.g === 'lens,lens,prism,screen,src', JSON.stringify(z));
   await p.evaluate(() => document.querySelector('#dlg').close());
   await p.click('#undo');
 

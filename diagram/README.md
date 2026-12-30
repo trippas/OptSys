@@ -4,7 +4,7 @@ A web page to draw optical setups in two dimensions, with exact distances: https
 
 ![A spectrometer in the diagram: the distances along the beam, and the light of each colour](../docs/diagram.png)
 
-Start here when the distances matter more than the parts: sources, lenses, mirrors, splitters, gratings, apertures, filters and screens, with their rays. Then take it to the [workshop](../workshop/README.md) to assemble it in 3D, or go the other way: the *Diagram* button of the workshop draws the setup that is on its bench. English and Spanish; diagrams are saved in the browser and move to another computer as text.
+Start here when the distances matter more than the parts: sources, lenses, mirrors, splitters, prisms, gratings, apertures, filters and screens, with their rays. Then take it to the [workshop](../workshop/README.md) to assemble it in 3D, or go the other way: the *Diagram* button of the workshop draws the setup that is on its bench. English and Spanish; diagrams are saved in the browser and move to another computer as text.
 
 ## Distances
 
@@ -34,6 +34,30 @@ They go **along the beam**, from each element to the next, also after a mirror o
 - The **front**, the curved side, goes to where the light is more parallel. It is turned so when the type is chosen; *Turn 180°* (F) turns it around, to see how much worse it is.
 - Distances go on being between principal planes, and changing type, focal length or diameter keeps the one to the element before. The panel also says how far the glass itself is from its neighbours.
 - With a focal length too short for its diameter the curves do not exist: the panel says so and the lens is traced as an ideal one.
+
+## Prisms
+
+![The shapes of prism, with the way of the light inside](../docs/diagram_prisms.png)
+
+*Prism*, in the palette, is a body of glass: each ray bends where it comes in, reflects inside and leaves, colour by colour. *Shape*, in its panel:
+
+| Shape | |
+|---|---|
+| **Dispersive** | a triangle, of 60° or the angle you type: it opens the colours. It comes turned for the least deviation of yellow light; *Least deviation* does it for the colour of the beam, or for 550 nm if it is white |
+| **90°** | the light comes in by a short face and turns 90°, or by the long one and goes back beside itself, also if the prism is a little turned |
+| **Pentaprism** | turns 90° whatever its own angle is. Its two mirrors are coated: they reflect 96 % |
+| **Dove** | the light goes on straight, with the image turned over. Its length comes from its height and its glass |
+| **Rhomboid** | moves the beam aside without turning it |
+| **Wedge** | turns it some degrees |
+| **Block or plate** | a window, a slide or a thick block. Turned, it moves the beam aside |
+
+- The **glass** is BK7, F2, SF5 or SF10. *To the other side* is the same prism the other way up.
+- **Total reflection** is traced, not supposed: what gets to a face too straight goes out by it. In BK7 all the light is reflected from 41.2°, so a 90° prism starts to lose the light that comes 5.7° from its axis, to one side. The panel says at what angle it reflects and how much of the light is lost.
+- **Distances** go to the face by which the light comes in, and start again from the one by which it leaves. The glass between them is told apart, in real millimetres, and the total has it.
+- For the **image** the glass counts as less: a block of 30 mm of BK7 as 19.8 of air, so the focus goes 10.2 mm farther. The images of the table have it, and *Move to focus* too. With tilted faces (dispersive, Dove, wedge) that is for the plane of the diagram: across it the image is at another distance.
+- The faces have no losses: the 4 % that each one without a coating reflects is not traced.
+
+*Diagrams* → *Prism spectrometer* has one of SF10 between two doublets, to compare with the one with a grating.
 
 ## LEDs
 
@@ -122,7 +146,7 @@ In the 80 and the 135 mm one radius does not follow the drawing. With it, no set
 | | |
 |---|---|
 | **As a guide** | the diagram drawn over the bench, at the height of the beam, and the parts that are there stay. Put a part near an element and *Take to the guide*, in its panel, moves its optics exactly there; on the rods of a cage it only slides, and the panel says how far it stays. The guide is saved with the setup; the *Guide* button hides it |
-| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter, an ideal lens instead of a meniscus, an aspheric or a doublet, which the workshop does not have. An LED goes in the OPM32 mount for LEDs of Ø25, and a filter in the slot holder whose filter is nearest in width. An enlarger lens goes as it is, on an OPM32 mount with L39 thread (the Ysaron, on its own board) |
+| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter, an ideal lens instead of a meniscus, an aspheric or a doublet, which the workshop does not have. A prism has no part yet: it stays in the guide, over the bench. An LED goes in the OPM32 mount for LEDs of Ø25, and a filter in the slot holder whose filter is nearest in width. An enlarger lens goes as it is, on an OPM32 mount with L39 thread (the Ysaron, on its own board) |
 
 What was in the other page is one *Undo* away.
 
@@ -130,6 +154,7 @@ What was in the other page is one *Undo* away.
 
 - The horizontal plane only, and ideal elements: the ideal lenses, the Rodenstock and the Schneider have no aberrations and no dispersion. Distances, images and *Move to focus* always go by the principal planes and focal length, for rays near the axis and yellow light (588 nm). The condensers have no model here: they come from the workshop as a lens with principal planes. A plain lens of the workshop traced as real comes with its shape.
 - Geometry only: no diffraction, no interference.
+- A cube splitter is drawn as a cube, but its glass is not traced: one of 25 mm takes the focus 8.5 mm farther. Prisms that work out of the plane (roof prisms, corner cubes) are not here.
 - Mounts, holders and bores do not stop light here, and do not collide. The workshop checks that.
 - A dichroic splitter has no part of its own in the workshop: it goes in the guide, not among the parts. A dichroic filter does the same and has one, the [slot filter holder](../parts/filter_holders/README.md), on a post.
 
@@ -146,7 +171,7 @@ node ../diagram/build.mjs               # only the page: under a second
 node ../diagram/test.mjs --optics       # only the optics, without a browser
 ```
 
-`test.mjs` checks the optics against known numbers (images, principal planes, orders of a grating, distances after moving and turning), the page, that the examples of the workshop become diagrams with their distances, and that a diagram with folded beams, off the holes, gives parts in their exact places with every post on a hole. GitHub Actions runs it with the workshop.
+`test.mjs` checks the optics against known numbers (images, principal planes, prisms, orders of a grating, distances after moving and turning), the page, that the examples of the workshop become diagrams with their distances, and that a diagram with folded beams, off the holes, gives parts in their exact places with every post on a hole. GitHub Actions runs it with the workshop.
 
 | File | What it does |
 |---|---|

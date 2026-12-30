@@ -7,6 +7,15 @@ const num = (x, d = 2) => {
   const s = (+(+x).toFixed(d) + 0).toString().replace('-', '−');
   return LANG === 'es' ? s.replace('.', ',') : s;
 };
+const PRISMS = {
+  tri: L('Dispersive', 'Dispersivo'),
+  right: L('90°', 'De 90°'),
+  penta: L('Pentaprism', 'Pentaprisma'),
+  dove: 'Dove',
+  rhomb: L('Rhomboid', 'Romboide'),
+  wedge: L('Wedge', 'Cuña'),
+  block: L('Block or plate', 'Bloque o lámina'),
+};
 const f3 = x => +x.toFixed(3) + 0;
 // what goes under the name of an element
 const specOf = it =>
@@ -14,6 +23,7 @@ const specOf = it =>
     src: () => (it.fw ? `LED ${num(it.wl, 1)} nm` : it.wl > 1 ? num(it.wl, 1) + ' nm' : L('white', 'blanca')),
     lens: () => (it.m ? `${realName(it.m)}${it.N > realLens(it.m).stops[0] ? L(', at ', ', a ') + fStop(it.N) : ''}` : 'f ' + num(it.f) + (it.k ? ', ' + SHAPES[shapeOf(it.k, it.f)].toLowerCase() : '')),
     split: () => (it.kind === 'part' ? `${num(it.R)}:${num(100 - it.R)}` : L('reflects ', 'refleja ') + (it.kind === 'lo' ? '< ' : '> ') + num(it.cut) + ' nm'),
+    prism: () => (it.kind === 'tri' ? num(it.apex) + '°' : PRISMS[it.kind] + (it.kind === 'wedge' ? ` ${num(it.ang)}°` : '')) + ', ' + it.g,
     grating: () => num(it.G) + '/mm',
     stop: () => num(it.w, 3) + ' mm',
     filter: () => Diagram.bandOf(it, x => num(x, 1)) || num(it.T) + ' %',
@@ -137,6 +147,17 @@ function shape(it, th, px) {
       ln(0, -h, 0, h, it.kind === 'part' ? th.glassInk : it.kind === 'lo' ? '#4a78ff' : '#e0552f', it.cube ? 1.6 : 2.6)
     );
   }
+  const P = Diagram.prism(it);
+  if (P) {
+    const at = i => {
+      const [x, y] = P.v[i % P.v.length];
+      return `${f3(x)} ${f3(-y)}`;
+    };
+    return (
+      `<path d="M${P.v.map((_, i) => at(i)).join('L')}Z" fill="${th.glass}" fill-opacity=".5" stroke="${th.glassInk}" stroke-width="${f3(1.3 * px)}" stroke-linejoin="round"/>` +
+      (P.coat ? `<path d="${P.r.map(i => `M${at(i)}L${at(i + 1)}`).join('')}" fill="none" stroke="${th.ink}" stroke-width="${f3(3 * px)}"/>` : '') // its mirrors
+    );
+  }
   if (it.t === 'grating') {
     const w = Math.max(2, 5 * px),
       n = Math.max(5, Math.min(60, Math.round((2 * h) / (3 * px))));
@@ -239,7 +260,7 @@ function drawing(doc, o) {
     let d = '';
     for (const all of T)
       for (const n of all) {
-        if (n.o) d += `M${f3(n.o[0])} ${f3(n.o[1])}L${f3(n.p[0])} ${f3(n.p[1])}`;
+        if (n.o) d += `M${[n.o, ...(n.v || [n.p])].map(p => `${f3(p[0])} ${f3(p[1])}`).join('L')}`; // also inside a prism
         for (const t of n.tails) if (n.src || (n.out.length === 1 && !['grating', 'split'].includes(of(n.id).t))) d += `M${f3(t.o[0])} ${f3(t.o[1])}l${f3(t.d[0] * 30)} ${f3(t.d[1] * 30)}`;
       }
     if (d) out.push(`<path d="${d}" fill="none" stroke="${th.ink}" stroke-width="${f3(px)}" stroke-dasharray="${[12, 4, 2, 4].map(x => f3(x * px)).join(' ')}" stroke-opacity=".75"/>`);
@@ -258,7 +279,7 @@ function drawing(doc, o) {
         const a = of(n.up.id),
           b = of(n.id),
           u = Math.abs(n.d[0]) > 0.35 ? [-n.d[1] * Math.sign(n.d[0]), Math.abs(n.d[0])] : [Math.abs(n.d[1]), -n.d[0] * Math.sign(n.d[1])], // below, or to the right
-          reach = q => (q.t === 'src' ? (q.mode === 'col' ? q.bd / 2 : 3) : q.m ? Diagram.half(q) : Diagram.half(q) * Math.max(0.5, Math.abs(Math.sin((q.a - Diagram.angOf(u)) * Diagram.RAD + Math.PI / 2)))),
+          reach = q => (q.t === 'prism' ? Math.max(...Diagram.corners(q).map(p => (p[0] - q.x) * u[0] + (p[1] - q.y) * u[1])) : q.t === 'src' ? (q.mode === 'col' ? q.bd / 2 : 3) : q.m ? Diagram.half(q) : Diagram.half(q) * Math.max(0.5, Math.abs(Math.sin((q.a - Diagram.angOf(u)) * Diagram.RAD + Math.PI / 2)))),
           off = Math.min(70, Math.max(reach(a), reach(b)) + 5) + 16 * px,
           A = [n.o[0] + u[0] * off, n.o[1] + u[1] * off],
           B = [n.p[0] + u[0] * off, n.p[1] + u[1] * off],
@@ -288,13 +309,17 @@ function drawing(doc, o) {
     if (it.t === 'text') continue;
     const h = it.t === 'src' ? Math.max(8, it.mode === 'col' ? it.bd / 2 : 6) : Diagram.half(it) + Diagram.rim(it),
       real = Diagram.glassOf(it),
-      [x0, x1] = real ? [Math.min(real.tail[1], real.zs?.at(-1) ?? 0), Math.max(real.rim[0], real.zs?.[0] ?? 0)].map(z => z - Diagram.mid(real)) : [0, 0]; // a barrel is long
-    see(it.x, it.y, h);
+      P = Diagram.prism(it)?.v,
+      [x0, x1] = P ? [Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0]))] : real ? [Math.min(real.tail[1], real.zs?.at(-1) ?? 0), Math.max(real.rim[0], real.zs?.[0] ?? 0)].map(z => z - Diagram.mid(real)) : [0, 0]; // a barrel is long
+    if (P) for (const p of Diagram.corners(it)) see(...p);
+    else see(it.x, it.y, h);
     for (const x of real ? [x0, x1] : []) see(it.x + x * Math.cos(it.a * Diagram.RAD), it.y - x * Math.sin(it.a * Diagram.RAD));
     out.push(`<g class="el" data-id="${it.id}" transform="translate(${f3(it.x)} ${f3(it.y)}) rotate(${f3(-it.a)})">`);
     if (o.live)
       out.push(
-        `<rect x="${f3(Math.min(x0 - 3 * px, -9 * px))}" y="${f3(-h - 3 * px)}" width="${f3(Math.max(x1 + 3 * px, 9 * px) - Math.min(x0 - 3 * px, -9 * px))}" height="${f3(2 * h + 6 * px)}" fill="${o.sel === it.id ? th.sel : 'transparent'}" fill-opacity=".16" rx="${f3(3 * px)}"/>`,
+        P
+          ? `<path d="M${P.map(([x, y]) => `${f3(x)} ${f3(-y)}`).join('L')}Z" fill="${o.sel === it.id ? th.sel : 'transparent'}" stroke="${o.sel === it.id ? th.sel : 'transparent'}" stroke-width="${f3(8 * px)}" stroke-linejoin="round" opacity=".16"/>`
+          : `<rect x="${f3(Math.min(x0 - 3 * px, -9 * px))}" y="${f3(-h - 3 * px)}" width="${f3(Math.max(x1 + 3 * px, 9 * px) - Math.min(x0 - 3 * px, -9 * px))}" height="${f3(2 * h + 6 * px)}" fill="${o.sel === it.id ? th.sel : 'transparent'}" fill-opacity=".16" rx="${f3(3 * px)}"/>`,
       );
     out.push(shape(it, th, px), '</g>');
   }
@@ -311,14 +336,15 @@ function drawing(doc, o) {
         turn = (it.a - (Math.abs(d[0]) > 0.7 ? 0 : 90)) * Diagram.RAD,
         R = Diagram.glassOf(it),
         long = R ? (R.rim[0] - R.tail[1]) / 2 : 0,
-        r = it.t === 'src' ? Math.max(5, it.mode === 'col' ? it.bd / 2 : 5) : it.t === 'split' && it.cube ? it.d / 2 : Diagram.half(it) * Math.abs(Math.cos(turn)) + long * Math.abs(Math.sin(turn)) + Diagram.rim(it);
+        P = Diagram.corners(it),
+        r = P ? (Math.abs(d[0]) > 0.7 ? it.y - Math.min(...P.map(p => p[1])) : it.x - Math.min(...P.map(p => p[0]))) : it.t === 'src' ? Math.max(5, it.mode === 'col' ? it.bd / 2 : 5) : it.t === 'split' && it.cube ? it.d / 2 : Diagram.half(it) * Math.abs(Math.cos(turn)) + long * Math.abs(Math.sin(turn)) + Diagram.rim(it);
       if (Math.abs(d[0]) > 0.7 || it.t === 'src') y -= r + 8 * px + (b ? F * 1.15 : 0);
       else {
         x -= r + 10 * px + Math.max(textWidth(a, F), textWidth(b, F)) / 2;
         y += b ? -F * 0.2 : F * 0.35;
       }
       // a mirror or splitter that sends the light up: its name goes to the other side
-      if (Math.abs(d[0]) > 0.7 && n?.out.some(q => q.k === 'r' && q.d[1] < -0.5)) {
+      if (Math.abs(d[0]) > 0.7 && n?.out.some(q => (q.k === 'r' || P) && q.d[1] < -0.5)) {
         x -= Math.sign(d[0]) * (Math.max(textWidth(a, F), textWidth(b, F)) / 2 + 10 * px) * (it.t === 'mirror' ? -1 : 1);
         y += it.t === 'mirror' ? r * 0.5 : 0;
       }
