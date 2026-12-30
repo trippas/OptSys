@@ -232,6 +232,7 @@ In the 80 and the 135 mm one radius does not follow the drawing. With it, no set
 
 - **Condensers**: Abbe 1.25 (oil) and 0.90 (dry), one of low NA (0.30), one of long working distance (0.55), and the annuli Ph1, Ph2 and Ph3 of phase contrast. *Aperture diaphragm* closes it.
 - **Eyepieces**: Huygens, Ramsden, Kellner and Plössl, of 5, 10, 15 and 20×. They have their glass and each ray goes through it. The field focus is 10 mm inside the tube from the shoulder.
+- They are drawn cut along their axis. The lenses inside an objective or a condenser only show how such a lens is built; the light does not go through each of them.
 - Objectives and condensers are **ideal and aplanatic**: right up to their aperture, without aberrations. Other numbers than those of Mitutoyo are typical ones, not of a maker, and so are the barrels.
 - With **oil**, the angles drawn on the side of the specimen are those in the oil.
 - **Phase contrast**: the ring of the objective dims the light that crosses it in the back focal plane, and the annulus of the condenser lets only its light through (use many rays). The delay of the wave is not traced.
