@@ -643,6 +643,141 @@ function solveLens(k) {
 }
 for (const t of Object.values(REAL)) for (const k of Object.values(t)) if (k.glass) solveLens(k);
 
+// ---- microscope: objectives, condensers and eyepieces ----------------------------------
+// Typical values, not the ones of a maker, but for the long working distance objectives: those are of the
+// Mitutoyo M Plan Apo series (parfocal 95, tube lens of 200).
+//
+// Objectives and condensers have no formula: they are ideal and aplanatic (sine condition), so they are right
+// up to their NA. na: aperture; n: medium on the side of the specimen (1.515, oil); w: 1 / magnification of the
+// pair it is corrected for, 0 to infinity; a: from the front principal plane to the specimen; wd: from the front
+// tip to it. Their front, +Z, looks at the specimen. z = 0: the shoulder of an objective.
+//   ph: [from, to, transmission] of the phase ring in the back focal plane; ring: [from, to] of the annulus
+//   of a phase contrast condenser. Both in NA.
+const PH_RINGS = { 1: [0.1, 0.14], 2: [0.24, 0.3], 3: [0.4, 0.48] };
+const MAG_BAND = { 4: '#d5382f', 5: '#d5382f', 10: '#e8c51d', 20: '#2f9e4f', 40: '#3b9ddd', 50: '#3b9ddd', 60: '#2c5fc9', 100: '#e8e8e8' };
+const dec = x => L(String(x), String(x).replace('.', ','));
+// the barrel and the two end glasses, from where the tip and the rear end are and how wide they are
+function microMount(k, { tip, rear, r, tipR, glassR, body = 0, thread = 0 }) {
+  const t = Math.max(2.5, Math.min(tip - rear, 40) * 0.4),
+    g = Math.min(glassR, tipR - 0.5);
+  return Object.assign(k, {
+    black: body ? [[rear, rear + 2, r - 1, r], [rear + 2, tip - t, r, r], [tip - t, tip - 0.1, r, tipR]] : [[0, 1.5, r, r], [1.5, tip - t, r - 0.8, r - 0.8], [tip - t, tip - 0.1, r - 0.8, tipR]],
+    tail: [thread || r - 1, rear],
+    rim: [tip, tipR],
+    fi: g + 0.2,
+    front: [tip - 0.3, g, Math.min(g * 0.45, 2)],
+    rear: [rear + 1.5, Math.min(r - 3, glassR * 2 + 2), 1.2],
+  });
+}
+function microObjective({ M, na, wd, inf, ph, oil, lwd }) {
+  const n = oil ? 1.515 : 1,
+    par = lwd ? 95 : 45, // from the shoulder to the specimen
+    // corrected to infinity: the tube lens of 200. Finite: 160 mm of tube, the image 150 behind the shoulder
+    f = inf ? 200 / M : Math.round((195 * M * 100) / (M + 1) ** 2) / 100,
+    w = inf ? 0 : 1 / M,
+    a = n * f * (1 + w),
+    H = par - a,
+    b = inf ? 0 : f * (1 + M),
+    H1 = inf ? H : b - 150,
+    spec = `${M}×/${dec(na.toFixed(2))}`,
+    kind = [inf ? '∞' : '160', lwd ? 'LWD' : '', ph ? `Ph${ph}` : '', oil ? L('oil', 'aceite') : ''].filter(Boolean).join(' '),
+    tipR = Math.max(2.5, Math.min(lwd ? 14 : 8.5, wd * Math.tan(Math.asin(na / n)) + 1.2)),
+    k = {
+      micro: 'obj',
+      name: `${L('Objective', 'Objetivo')} ${spec} ${kind}`,
+      M, na, n, w, a, wd, f, H, H1, par, inf,
+      stops: [na],
+      E: [H, 2 * f * na],
+      E1: [H1, 2 * f * na],
+      iris: H1 - f,
+      band: MAG_BAND[M],
+    };
+  if (ph) k.ph = [...PH_RINGS[ph], 0.25];
+  return microMount(k, { tip: par - wd, rear: -4.5, r: lwd ? 17 : 12, tipR, glassR: Math.max(1.5, tipR - 1.5), thread: lwd ? 13 : 10.1 });
+}
+function microCondenser({ name, na, f, wd, n = 1, ring }) {
+  const a = n * f,
+    k = { micro: 'cond', name, na, n, w: 0, a, wd, f, H: 0, H1: 0, stops: ring ? [na] : [na, 0.9, 0.65, 0.4, 0.25, 0.15, 0.1].filter((v, i) => !i || v < na), E: [0, 2 * f * na], E1: [0, 2 * f * na], iris: -f };
+  if (ring) k.ring = PH_RINGS[ring];
+  const tipR = Math.max(6, Math.min(16, wd * Math.tan(Math.asin(na / n)) + 5));
+  return microMount(k, { tip: a - wd, rear: -f - 4, r: Math.max(20, f * na + 6), tipR, glassR: tipR - 1.5, body: 1 });
+}
+const objectives = (o, l) => Object.fromEntries(l.map(([M, na, wd, more]) => [M, microObjective({ M, na, wd, ...o, ...more })]));
+const MICRO = {
+  obj160: objectives({}, [[4, 0.1, 17], [10, 0.25, 7.4], [20, 0.4, 1.8], [40, 0.65, 0.6], [60, 0.85, 0.2], [100, 1.25, 0.13, { oil: true }]]),
+  obj160ph: objectives({}, [[10, 0.25, 7.4, { ph: 1 }], [20, 0.4, 1.8, { ph: 1 }], [40, 0.65, 0.6, { ph: 2 }], [100, 1.25, 0.13, { ph: 3, oil: true }]]),
+  objinf: objectives({ inf: true }, [[4, 0.1, 18.5], [10, 0.25, 10.6], [20, 0.4, 2.5], [40, 0.65, 0.6], [60, 0.85, 0.25], [100, 1.25, 0.2, { oil: true }]]),
+  objinfph: objectives({ inf: true }, [[10, 0.25, 10.6, { ph: 1 }], [20, 0.4, 2.5, { ph: 1 }], [40, 0.65, 0.6, { ph: 2 }], [100, 1.25, 0.2, { ph: 3, oil: true }]]),
+  objlwd: objectives({ inf: true, lwd: true }, [[5, 0.14, 34], [10, 0.28, 34], [20, 0.42, 20], [50, 0.55, 13], [100, 0.7, 6]]),
+  mcond: {
+    abbe125: microCondenser({ name: L('Abbe condenser 1.25, oil', 'Condensador Abbe 1,25, aceite'), na: 1.25, n: 1.515, f: 10, wd: 1.6 }),
+    abbe09: microCondenser({ name: L('Abbe condenser 0.90, dry', 'Condensador Abbe 0,90, seco'), na: 0.9, f: 12, wd: 2 }),
+    low: microCondenser({ name: L('Low NA condenser 0.30', 'Condensador de baja NA 0,30'), na: 0.3, f: 30, wd: 20 }),
+    lwd: microCondenser({ name: L('LWD condenser 0.55', 'Condensador LWD 0,55'), na: 0.55, f: 35, wd: 26 }),
+    ph1: microCondenser({ name: L('Phase condenser, Ph1 annulus', 'Condensador de fases, anillo Ph1'), na: 0.9, f: 12, wd: 2, ring: 1 }),
+    ph2: microCondenser({ name: L('Phase condenser, Ph2 annulus', 'Condensador de fases, anillo Ph2'), na: 0.9, f: 12, wd: 2, ring: 2 }),
+    ph3: microCondenser({ name: L('Phase condenser, Ph3 annulus', 'Condensador de fases, anillo Ph3'), na: 0.9, f: 12, wd: 2, ring: 3 }),
+  },
+};
+// Eyepieces, of real glass: each ray goes through every surface. Shapes for a focal length of about 1, then
+// scaled to 250 / magnification. The front, +Z, is the field lens. The shoulder, z = 0, is 10 mm behind the
+// field focus: with the objectives of 160, the two shoulders are 160 apart.
+//   lenses: from the field to the eye, [air before it, ...[radius, thickness, glass], radius of the last face]
+const PLANE_R = 1e6,
+  // cemented doublet of focal length f, its crown first; flintFirst: the flint first
+  crownFirst = f => [[0.628 * f, 0.24 * f, 'BK7'], [-0.449 * f, 0.09 * f, 'SF5'], -1.282 * f],
+  flintFirst = f => [[1.282 * f, 0.09 * f, 'SF5'], [0.449 * f, 0.24 * f, 'BK7'], -0.628 * f],
+  EYE_SHAPES = {
+    // two plano-convex ones with their curves to the objective, (f1 + f2) / 2 apart
+    huygens: ['Huygens', [[0, [0.776, 0.2, 'BK7'], PLANE_R], [0.87, [0.388, 0.24, 'BK7'], PLANE_R]], 0.42],
+    // two equal plano-convex ones with their curves facing each other
+    ramsden: ['Ramsden', [[0, [PLANE_R, 0.22, 'BK7'], -0.69], [0.73, [0.69, 0.22, 'BK7'], PLANE_R]], 0.42],
+    // a plano-convex field lens and an achromatic eye lens
+    kellner: ['Kellner', [[0, [PLANE_R, 0.24, 'BK7'], -0.83], [0.6, ...crownFirst(1.05)]], 0.42],
+    // two doublets with their crowns facing each other
+    plossl: ['Plössl', [[0, ...flintFirst(1.85)], [0.05, ...crownFirst(1.85)]], 0.45],
+  };
+function eyepiece(id, M) {
+  const [name, lenses, open] = EYE_SHAPES[id],
+    f = 250 / M,
+    clear = Math.min(10, +(open * f).toFixed(2)),
+    make = q => {
+      const glass = [];
+      let t = 0;
+      for (const [gap, ...s] of lenses) {
+        if (glass.length) glass.at(-1)[1] = gap * q;
+        const last = s.pop();
+        for (const [R, th, g] of s) glass.push([R === PLANE_R ? R : R * q, th * q, g, clear]);
+        glass.push([last === PLANE_R || last === -PLANE_R ? last : last * q, 0, '', clear]);
+      }
+      for (const [, th] of glass) t += th;
+      return { glass, t };
+    };
+  let q = f;
+  for (let i = 0; i < 4; i++) {
+    const { glass } = make(q),
+      k = { glass, D: clear, clear: [clear, clear], z: 0, stop: 0.01 };
+    solveLens(k);
+    q *= f / k.efl;
+  }
+  const { glass, t } = make(q),
+    k = { micro: 'eye', name: `${L('Eyepiece', 'Ocular')} ${name} ${M}×`, M, glass, D: clear, clear: [clear, clear], z: 0, stop: 0.01, f, stops: [0] };
+  solveLens(k);
+  k.z = 10 - f - k.H; // the field focus at +10
+  solveLens(k);
+  const top = Math.max(k.z + 1.5, 3),
+    bottom = Math.min(k.z - t - 1.5, -3),
+    R = clear + 1.2;
+  return Object.assign(k, {
+    black: [[bottom, 0, Math.max(15, R + 2), Math.max(15, R + 2)], [0, top, 11.6, 11.6]],
+    tail: [Math.max(13, R + 1), bottom - 1],
+    rim: [top + 0.5, Math.max(11.6, R + 0.4)],
+    fi: R,
+  });
+}
+for (const id of Object.keys(EYE_SHAPES)) MICRO[id] = Object.fromEntries([5, 10, 15, 20].map(M => [M, eyepiece(id, M)]));
+Object.assign(REAL, MICRO);
+
 // ---- simple lenses, with thickness ------------------------------------------------------
 // By shape: curvature of each surface against that of the first one, from the front to the rear, and
 // their glasses. The front goes to the side where the light is more parallel. A negative focal length
@@ -803,7 +938,7 @@ const shapeOf = (k, f) => k + (f < 0 && (k === 'pc' || k === 'bc') ? '-' : ''),
   };
 
 // radius of its opening at f/N; without a formula, about 0.8 of the pupils
-const irisOf = (k, N) => ((k.ri || Math.min(k.E[1], k.E1[1]) * 0.4) * k.stops[0]) / N;
+const irisOf = (k, N) => (k.na ? k.f * N : ((k.ri || Math.min(k.E[1], k.E1[1]) * 0.4) * k.stops[0]) / N);
 
 // a lens in a diagram: 'nikold-105', the part and its variant
 const realLens = id => {
@@ -811,13 +946,16 @@ const realLens = id => {
     return t && Object.hasOwn(REAL, t) && Object.hasOwn(REAL[t], m) ? REAL[t][m] : null;
   },
   fStop = n => 'f/' + L(String(n), String(n).replace('.', ',')),
+  // the aperture of a lens: f-number of an enlarger one, NA of one of a microscope
+  stopName = (k, n) => (k.na ? 'NA ' + dec(n) : fStop(n)),
   realName = id => {
     const k = realLens(id);
+    if (k.micro) return k.name;
     return (k.brand ? '' : 'EL-Nikkor ') + k.t.replace(/f\/([\d.]+)/, (_, n) => fStop(n)) + (k.v ? `, ${k.v}` : '');
   },
-  // in the order of a list: by family, and by focal length in each
+  // in the order of a list: by family, and by focal length in each (those of a microscope, by magnification)
   REAL_IDS = Object.keys(REAL).flatMap(t =>
     Object.entries(REAL[t])
-      .sort(([, a], [, b]) => parseFloat(a.t.replace(/^\D+/, '')) - parseFloat(b.t.replace(/^\D+/, '')))
+      .sort(([, a], [, b]) => (a.micro ? 0 : parseFloat(a.t.replace(/^\D+/, '')) - parseFloat(b.t.replace(/^\D+/, ''))))
       .map(([m]) => `${t}-${m}`),
   );

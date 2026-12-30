@@ -217,6 +217,28 @@ Nikon did not publish the formulas of these lenses: no patent and no table with 
 
 In the 80 and the 135 mm one radius does not follow the drawing. With it, no set of glasses was found that gives the focal length and a corrected image. Left free, it goes to the value of the 105 mm f/5.6N, of the same design, at their size (30 and −56), and the glasses come out nearly the same: the line is probably badly drawn.
 
+## Microscope
+
+![A microscope of 160 mm: the specimen, a 10× objective, its image and an eyepiece](../docs/diagram_microscope.png)
+
+*Objective*, *Microscope condenser*, *Eyepiece* and *Tube lens*, in the palette. *Type* and *Magnification*, in the panel, choose the lens.
+
+| Objectives | |
+|---|---|
+| **160 mm**, achromatic | 4, 10, 20, 40, 60 and 100× (oil), shoulder 45 mm from the specimen, image 150 mm behind the shoulder |
+| **160 mm**, phase contrast | 10 and 20× (Ph1), 40× (Ph2), 100× (Ph3, oil) |
+| **Infinity**, achromatic and phase contrast | the same, for a tube lens of 200 mm |
+| **Infinity**, long working distance | 5, 10, 20, 50 and 100×: numbers of the Mitutoyo M Plan Apo series (parfocal 95) |
+
+- **Condensers**: Abbe 1.25 (oil) and 0.90 (dry), one of low NA (0.30), one of long working distance (0.55), and the annuli Ph1, Ph2 and Ph3 of phase contrast. *Aperture diaphragm* closes it.
+- **Eyepieces**: Huygens, Ramsden, Kellner and Plössl, of 5, 10, 15 and 20×. They have their glass and each ray goes through it. The field focus is 10 mm inside the tube from the shoulder.
+- They are drawn cut along their axis. The lenses inside an objective or a condenser only show how such a lens is built; the light does not go through each of them.
+- Objectives and condensers are **ideal and aplanatic**: right up to their aperture, without aberrations. Other numbers than those of Mitutoyo are typical ones, not of a maker, and so are the barrels.
+- With **oil**, the angles drawn on the side of the specimen are those in the oil.
+- **Phase contrast**: the ring of the objective dims the light that crosses it in the back focal plane, and the annulus of the condenser lets only its light through (use many rays). The delay of the wave is not traced.
+- An objective added after a point source takes it as its specimen. Changing it keeps the focus there.
+- See *Microscope, 160 mm*, *Microscope, infinity corrected* and *Köhler illumination* in *Diagrams*. In the workshop these lenses stay in the guide.
+
 ## Export
 
 *Export* gives an SVG in real millimetres (printed at 100 %, 1 mm is 1 mm) or a PNG, as it is seen: with or without rays, dimensions and bench.

@@ -37,7 +37,7 @@ const f3 = x => +x.toFixed(3) + 0;
 const specOf = it =>
   ({
     src: () => (it.fw ? `LED ${num(it.wl, 1)} nm` : it.wl > 1 ? num(it.wl, 1) + ' nm' : L('white', 'blanca')) + (it.pol ? `, ${num(it.pa, 1)}°` : ''),
-    lens: () => (it.m ? `${realName(it.m)}${it.N > realLens(it.m).stops[0] ? L(', at ', ', a ') + fStop(it.N) : ''}` : 'f ' + num(it.f) + (it.k ? ', ' + (it.k === 'fr' ? SHAPES.fr : SHAPES[shapeOf(it.k, it.f)].toLowerCase()) : '') + (it.cyl ? L(', cylindrical', ', cilíndrica') + (it.cyl === 'off' ? L(' across', ' a través') : '') : '')),
+    lens: () => (it.m ? `${realName(it.m)}${it.N !== realLens(it.m).stops[0] ? L(', at ', ', a ') + stopName(realLens(it.m), it.N) : ''}` : 'f ' + num(it.f) + (it.k ? ', ' + (it.k === 'fr' ? SHAPES.fr : SHAPES[shapeOf(it.k, it.f)].toLowerCase()) : '') + (it.cyl ? L(', cylindrical', ', cilíndrica') + (it.cyl === 'off' ? L(' across', ' a través') : '') : '')),
     mla: () => `f ${num(it.f)}, ${L('every', 'cada')} ${num(it.p)}`,
     rod: () => `${num(it.d)} × ${num(it.len)}${it.g ? ', ' + it.g : ''}`,
     fiber: () => `Ø${num(it.d, 3)}, NA ${num(it.na, 3)}`,
@@ -63,6 +63,131 @@ const lightCol = (c, th) => {
     lift = th.dark && lum < 0.3 ? 0.28 : 0;
   return `rgb(${q.map(x => Math.round(255 * (x * k * (1 - lift) + lift))).join()})`;
 };
+
+// microscope lenses, cut as in the makers' drawings: a thin shell, a cell for each lens and the lenses.
+// Points are [z, r], r from the axis. The glasses of objectives and condensers only show how such a lens is
+// built (they are ideal ones); those of an eyepiece are the ones the rays go through
+const MICRO_GROUPS = {
+  // [kind, where from the front to the rear end (0 to 1)]
+  low: [['pair', 0.2], ['pair', 0.66]],
+  mid: [['half', 0], ['pair', 0.34], ['pair', 0.72]],
+  high: [['half', 0], ['bowl', 0.2], ['pair', 0.46], ['pair', 0.76]],
+  oil: [['half', 0], ['bowl', 0.17], ['bowl', 0.32], ['pair', 0.54], ['pair', 0.78]],
+  lwd: [['bowl', 0.1], ['pair', 0.3], ['pair', 0.53], ['pair', 0.77]],
+  abbe: [['half', 0], ['lens', 0.55]],
+  cond1: [['pair', 0.4]],
+  cond2: [['bowl', 0.18], ['pair', 0.58]],
+};
+function microShape(real, th, px, z0) {
+  const x = z => f3(z - z0),
+    both = (p, fill, more = '') => [1, -1].map(q => `<path d="M${p.map(([z, r]) => `${x(z)} ${f3(q * r)}`).join('L')}Z" fill="${fill}"${more}/>`).join(''),
+    edged = (c, w = 1) => ` stroke="${c}" stroke-width="${f3(w * px)}" stroke-linejoin="round"`,
+    metal = p => both(p, th.metal, edged(th.metal, 0.6)),
+    cell = p => both(p, th.metal, ' fill-opacity=".42"' + edged(th.metal, 0.9)),
+    // a face of a lens: from one side to the other through its vertex
+    face = (e, v, h, q) => `Q${x(2 * v - e)} 0 ${x(e)} ${f3(q * h)}`,
+    glass = (z1, v1, z2, v2, h, op = 0.6) =>
+      `<path d="M${x(z1)} ${f3(-h)}${face(z1, v1, h, 1)}L${x(z2)} ${f3(h)}${face(z2, v2, h, -1)}Z" fill="${th.glass}" fill-opacity="${op}"${edged(th.glassInk)}/>`;
+  if (real.micro === 'eye') {
+    const G = real.glass,
+      sagAt = i => (isFinite(G[i][0]) && Math.abs(G[i][0]) < 1e5 ? Math.sign(G[i][0]) * (Math.abs(G[i][0]) - Math.sqrt(G[i][0] ** 2 - G[i][3] ** 2)) : 0),
+      vertex = i => real.zs[i],
+      edge = i => real.zs[i] - sagAt(i),
+      clear = G[0][3],
+      R = Math.max(11.6, clear + 1.8),
+      top = real.rim[0] - 0.5,
+      low = real.tail[1] + 1,
+      wall = 1,
+      cells = [];
+    let lenses = '';
+    G.forEach(([, , g], i) => {
+      if (!g) return;
+      lenses += glass(edge(i), vertex(i), edge(i + 1), vertex(i + 1), clear, G[i - 1]?.[2] ? 0.8 : 0.6);
+      const span = [Math.min(edge(i), edge(i + 1)) - 0.5, Math.max(edge(i), edge(i + 1)) + 0.5];
+      // the lenses of a doublet share their cell
+      if (G[i - 1]?.[2]) cells.at(-1)[0] = span[0];
+      else cells.push(span);
+    });
+    const inside = z => (z > 0 ? 11.6 - wall : R + 0.6),
+      held = cells.map(([a, b]) => cell([[a, clear], [b, clear], [b, inside(b)], ...(a < 0 && b > 0 ? [[0, inside(b)], [0, inside(a)]] : []), [a, inside(a)]])).join(''),
+      field = 10 < top - 1 ? cell([[9.6, clear * 0.8], [10.4, clear * 0.8 + 0.8], [10.4, inside(10)], [9.6, inside(10)]]) : '';
+    return (
+      lenses +
+      held +
+      field +
+      // the tube that goes in the microscope, its flange, the body and the eye cup
+      metal([[0, 11.6], [top - 0.8, 11.6], [top, 10.8], [top, 11.6 - wall], [0, 11.6 - wall]]) +
+      metal([[0, 11.6 - wall], [0, R + 3], [-1.6, R + 3], [-2.4, R + 1.8], [low + 2.5, R + 1.8], [low, R + 3.4], [low - 1, R + 3], [low + 2.5, R + 0.6], [-1.6, R + 0.6], [-1.6, 11.6 - wall]])
+    );
+  }
+  const obj = real.micro === 'obj',
+    tip = real.rim[0],
+    end = real.rear[0] - 1.5,
+    L = tip - end,
+    tipR = real.rim[1],
+    big = obj ? (real.par > 45 ? 16 : 11.5) : real.black[1][2],
+    // the outside of the shell, from the rear to the front
+    out = obj
+      ? [[0, big], [3, big], [3.6, big - 0.9], [Math.max(5, tip * 0.45), big - 0.9], [Math.max(6, tip * 0.45 + 1), big - 2.2], [Math.max(8, tip * 0.64), big - 2.2], [tip - 2.4, tipR + 1.4], [tip - 2, tipR + 0.7], [tip, tipR + 0.3]]
+      : [[end, big - 1], [end + 1.5, big], [real.black[2][0], big], [tip, tipR + 0.8]],
+    wall = obj ? 1.3 : 1.8,
+    outer = z => {
+      const i = out.findIndex(p => p[0] >= z);
+      if (i < 1) return out.at(i)[1];
+      const [a, b] = [out[i - 1], out[i]];
+      return a[1] + ((b[1] - a[1]) * (z - a[0])) / (b[0] - a[0] || 1);
+    },
+    bore = z => (z < 0 && obj ? 8.6 : Math.max(outer(z) - wall, 1.8)),
+    // the marginal ray, so that no glass or cell is in its way
+    h0 = Math.min(tipR, real.wd * Math.tan(Math.asin(Math.min(0.99, real.na / real.n)))),
+    h1 = real.f * real.na * (1 + real.w),
+    ray = z => h0 + (h1 - h0) * Math.min(1, Math.max(0, (tip - z) / L)),
+    kind = obj ? (real.par > 45 ? 'lwd' : real.n > 1 ? 'oil' : real.M <= 10 ? 'low' : real.M <= 20 ? 'mid' : 'high') : real.ring || real.na >= 0.9 ? 'abbe' : real.na < 0.4 ? 'cond1' : 'cond2',
+    groups = MICRO_GROUPS[kind];
+  let lenses = '',
+    held = '';
+  groups.forEach(([what, at], n) => {
+    const next = groups[n + 1]?.[1] ?? 1,
+      room = (next - at) * L,
+      zc = tip - 0.4 - at * L,
+      fit = z => Math.max(1.4, Math.min(bore(z) - 0.9, Math.max(ray(z) + 0.8, bore(z) * (obj ? 0.6 : 0.78))));
+    let h, z1, z2;
+    if (what === 'half') {
+      // flat to the specimen, round behind
+      h = Math.max(1.4, Math.min(bore(zc - 1) - 0.6, ray(zc) + (obj ? 0.7 : 2)));
+      const t = Math.min(h * 0.35, room * 0.3);
+      z1 = zc;
+      z2 = zc - t;
+      lenses += glass(z1, z1, z2, z2 - Math.min(h * 0.75, room * 0.5), h);
+    } else {
+      h = fit(zc - Math.min(room, L * 0.2) / 2);
+      const t = Math.min(h * (what === 'pair' ? 0.9 : 0.5), room * 0.62, L * 0.2),
+        c = Math.min(h * 0.22, room * 0.1);
+      z1 = zc;
+      z2 = zc - t;
+      h = Math.min(h, bore(z1) - 0.9);
+      if (what === 'bowl') lenses += glass(z1, z1 - c * 1.3, z2, z2 - c * 1.8, h);
+      else if (what === 'lens') lenses += glass(z1, z1 + c * 0.3, z2, z2 - c * 2, h);
+      else {
+        const zm = z1 - t * 0.5;
+        lenses += glass(z1, z1 + c * 0.8, zm, zm - c, h) + glass(zm, zm - c, z2, z2 - c * 0.8, h, 0.85);
+      }
+    }
+    // its cell, with a lip over the edge of the glass
+    const a = z2 - 0.5,
+      b = z1 + 0.5;
+    if (bore(a) > h + 0.3) held += cell([[a, h], [b, h], [b, Math.max(h + 0.3, bore(b) - 0.15)], [a, Math.max(h + 0.3, bore(a) - 0.15)]]);
+  });
+  const shell = metal([...out, [tip, Math.max(h0 + 0.3, 1.2)], [tip - 0.8, Math.max(h0 + 0.6, 1.5)], ...out.slice(0, -1).reverse().map(([z]) => [z, bore(z)])]);
+  if (!obj) return lenses + held + shell;
+  // the thread that screws into the nosepiece, and the knurls of the flange
+  const teeth = [];
+  for (let z = -4.5; z < -0.5; z += 0.9) teeth.push([z, 9.4], [z + 0.45, 10.2]);
+  const thread = metal([...teeth, [0, 9.4], [0, 8.6], [-4.5, 8.6]]) + metal([[0, 8.6], [1.4, 8.6], [1.4, big - 0.5], [0, big - 0.5]]),
+    knurl = [0.6, 1.2, 1.8, 2.4].map(z => [1, -1].map(q => `<path d="M${x(z)} ${f3(q * (big - 0.8))}V${f3(q * big)}" stroke="${th.glass}" stroke-width="${f3(0.7 * px)}"/>`).join('')).join(''),
+    band = real.band ? both([[4.4, big - 0.9], [6, big - 0.9], [6, big - 0.1], [4.4, big - 0.1]], real.band) : '';
+  return lenses + held + shell + thread + knurl + band;
+}
 
 // elements in their own axes: x along the axis, y across it (up is +u, that is -y here)
 function shape(it, th, px) {
@@ -115,12 +240,24 @@ function shape(it, th, px) {
       },
       o = irisOf(real, it.N),
       top = Math.min(a[1], b[1]) + 0.1,
-      zi = real.iris - z0;
+      zi = real.iris - z0,
+      // the iris; in an objective it is fixed, and only its phase ring is drawn. An eyepiece has none here
+      marks = (from, to, c, w) => [-1, 1].map(q => ln(zi, q * from, zi, q * to, c, w)).join(''),
+      inside = real.iris > real.tail[1] && real.iris < real.rim[0],
+      blades = real.ring
+        ? ln(zi, -real.f * real.ring[0], zi, real.f * real.ring[0], th.ink, 2.5) + marks(real.f * real.ring[1], Math.max(real.f * real.ring[1] + 2, b[1]), th.ink, 2.5)
+        : real.ph && inside
+          ? marks(real.f * real.ph[0], real.f * real.ph[1], '#c2571a', 3)
+          : real.micro === 'cond' || !real.micro
+            ? marks(o, Math.max(o + 1, top), th.ink, 2)
+            : '';
+    const planes = [-1, 1].map(q => ln((q * it.hh) / 2, -top, (q * it.hh) / 2, top, th.glassInk, 1, dash(4, 3))).join('');
+    if (real.micro) return microShape(real, th, px, z0) + blades + planes;
     return (
       (real.glass ? real.glass.map(element).join('') : cap(a, 1) + cap(b, -1)) +
-      [-1, 1].map(q => ln(zi, q * o, zi, q * top, th.ink, 2)).join('') +
+      blades +
       `<path d="${path(wall)}${path(wall.map(([z, r]) => [z, -r]))}" fill="${th.metal}" stroke="${th.metal}" stroke-width="${f3(px)}" stroke-linejoin="round"/>` +
-      [-1, 1].map(q => ln((q * it.hh) / 2, -top, (q * it.hh) / 2, top, th.glassInk, 1, dash(4, 3))).join('')
+      planes
     );
   }
   const cut = Diagram.simple(it);
