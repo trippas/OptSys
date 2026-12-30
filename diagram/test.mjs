@@ -226,6 +226,116 @@ const report = (name, bad) => {
     near('a prism made valid', c.kind === 'tri' && c.g === 'BK7' && c.d === 1 && c.apex === 80 && c.inv === false ? 1 : 0, 1);
     near('rhomboid, at least its side', D.make('prism', { kind: 'rhomb', d: 25, off: 5 }).off, 25);
   }
+  // curved mirrors
+  {
+    const sin = a => Math.sin(a * D.RAD),
+      cos = a => Math.cos(a * D.RAD),
+      // light along x, `y` over the axis and `up` degrees, on a mirror at x = 100 that looks back, turned `turn`
+      way = (p, { y = 0, up = 0, turn = 0 } = {}) => {
+        const it = D.make('mirror', { id: 'e2', x: 100, a: 180 + turn, d: 120, ...p }),
+          q = D.meet(it, [100 - 50 * cos(up), -y + 50 * sin(up)], D.dir(up), 550);
+        return { q, e: q?.out[0], it };
+      },
+      // how far from a point a ray passes
+      off = (e, [x, y]) => (x - e.p[0]) * e.d[1] - (y - e.p[1]) * e.d[0];
+    for (const y of [-20, 1, 12, 29]) {
+      // a sphere: parallel light at a height y crosses the axis at R / (2 cos a) from its centre, with sin a = y / R
+      near(`sphere, light at ${y}`, off(way({ k: 'sph' }, { y }).e, [100 - 200 + 100 / Math.cos(Math.asin(y / 200)), 0]), 0, 1e-9);
+      near(`convex sphere, light at ${y}`, off(way({ k: 'sph', f: -100 }, { y }).e, [100 + 200 - 100 / Math.cos(Math.asin(y / 200)), 0]), 0, 1e-9);
+      // a parabola: all of it by the focus, also off its axis, and turned what it should
+      for (const f of [100, -100])
+        for (const [o, inv] of [[0, false], [30, false], [90, false], [90, true]]) {
+          const s = inv ? -1 : 1,
+            r = way({ k: 'par', f, off: o, inv }, { y, turn: (s * o) / 2 });
+          near(`parabola of ${f}, ${o}° off${inv ? ', other side' : ''}, light at ${y}`, off(r.e, [100 - f * cos(o), f * s * sin(o)]), 0, 1e-9);
+        }
+    }
+    for (const o of [15, 90]) near(`${o}° off axis, turns the beam`, Math.abs(D.norm180(D.angOf(way({ k: 'par', off: o }, { turn: o / 2 }).e.d))), 180 - o, 1e-9);
+    // its focal lengths, in the plane and across it: f cos i and f / cos i in a sphere, both f in a parabola at its angle
+    for (const f of [100, -80]) {
+      let r = way({ k: 'sph', f }, { turn: 15 });
+      near('sphere turned 15°, in the plane', r.q.foc[0], f * cos(15));
+      near('sphere turned 15°, across it', r.q.foc[1], f / cos(15));
+      r = way({ k: 'par', f, off: 50 }, { turn: 25 });
+      near('parabola at its angle, in the plane', r.q.foc[0], f);
+      near('parabola at its angle, across it', r.q.foc[1], f);
+    }
+    // the ray beside goes where M says, also out of its middle
+    for (const p of [{ k: 'sph' }, { k: 'sph', f: -70 }, { k: 'par' }, { k: 'par', f: 60, off: 90 }, { k: 'par', f: -90, off: 40, inv: true }]) {
+      const at = { y: 6, turn: 12 },
+        e = 1e-6,
+        c = way(p, at),
+        h = way(p, { ...at, y: 6 + e }),
+        turned = D.norm180(D.angOf(h.e.d) - D.angOf(c.e.d)) * D.RAD;
+      near(`${JSON.stringify(p)}, slope by height`, -turned / e, c.e.M[2], 1e-5);
+    }
+    near('its back stops the light', way({ k: 'sph' }, { turn: 180 }).q.out.length, 0);
+    // 1/300 + 1/150 = 1/100
+    d = make(['src', 0, 0, 0, { mode: 'pt', ang: 2 }], ['mirror', 300, 0, 180, { k: 'sph', d: 40 }]);
+    near('mirror, the image', im(d, 'e2').z, 150);
+    near('mirror, magnification', im(d, 'e2').m, -0.5);
+    // off its axis, light from the focus leaves parallel, and parallel light goes to it: each at its angle
+    for (const inv of [false, true]) {
+      d = make(['src', 0, 0, 20, { mode: 'pt', ang: 5 }], ['mirror', 100 * cos(20), -100 * sin(20), 180, { k: 'par', off: 60, inv }], ['mirror', 0, 0, 0, { k: 'par', f: 50, off: 90, inv }]);
+      const put = (id, was, L) => {
+        const n = node(d, was),
+          it = d.items.find(i => i.id === id);
+        if (L) [it.x, it.y] = [n.p[0] + n.out[0].d[0] * L, n.p[1] + n.out[0].d[1] * L];
+        it.a = D.angOf(L ? n.out[0].d : n.d) + 180;
+        it.a = D.ownAngle(it, node(d, id));
+      };
+      put('e2', 'e2');
+      if (im(d, 'e2')) bad.push('light from the focus does not leave parallel');
+      put('e3', 'e2', 70);
+      near('two parabolas, the image', im(d, 'e3').z, 50);
+      near('two parabolas, its size', Math.abs(im(d, 'e3').m), 0.5);
+      const n = node(d, 'e3');
+      d.items.push(D.make('screen', { id: 'e4', x: n.p[0] + n.out[0].d[0] * 50, y: n.p[1] + n.out[0].d[1] * 50, a: D.angOf(n.out[0].d) + 180 }));
+      const h = D.trace(d, 9).hits.get('e4') || [];
+      near('two parabolas, rays', h.length, 9);
+      for (const q of h) near('two parabolas, in focus', q.s, 0, 1e-9);
+    }
+    // what follows goes with it, also if the light does not get to its middle
+    d = make(['src', 0, 0, 0, {}], ['mirror', 100, 4, 165, { k: 'sph', d: 40 }], ['screen', 0, -57, 0, { d: 80 }]);
+    for (const turn of [150, -140]) {
+      const n = node(d, 'e2'),
+        q = D.change(d, 'e2', i => D.turnTo(i, n, turn), true);
+      near(`curved mirror, turned ${turn}`, D.turnOf(node(q, 'e2')), turn);
+      near('curved mirror, the distance after it', node(q, 'e3').L, node(d, 'e3').L);
+    }
+    // one that is wider than its sphere is only as wide as it can be, and what comes from outside is made valid
+    near('too wide', D.half(D.make('mirror', { k: 'sph', f: 10, d: 100 })), 19);
+    near('its edges', Math.hypot(D.section(D.make('mirror', { k: 'sph', f: 10, d: 100 }))[0][0] - 20, D.section(D.make('mirror', { k: 'sph', f: 10, d: 100 }))[0][1]), 20);
+    near('a flat one, as before', JSON.stringify(D.make('mirror', { id: 'e1' })) === '{"id":"e1","t":"mirror","x":0,"y":0,"a":0,"d":28}' ? 1 : 0, 1);
+    near('a mirror made valid', JSON.stringify(D.make('mirror', { id: 'e1', k: 'sph', f: 0, off: 4 })) === '{"id":"e1","t":"mirror","x":0,"y":0,"a":0,"d":28,"k":"sph","f":100}' ? 1 : 0, 1);
+  }
+  // a diffuser: all its light in its cone, the same to both sides
+  {
+    const on = (list, n = 9, o = {}) => {
+      d = make(['src', 0, 0, 0, { bd: 4, ...o }], ...list, ['screen', 200, 0, 180, { d: 2000 }]);
+      const t = D.trace(d, n);
+      return { h: t.hits.get('e' + (list.length + 2)), part: D.arrives(t, 'e' + (list.length + 2))[0].part, segs: t.segs };
+    };
+    let r = on([['diff', 100, 0, 0, { ang: 10, T: 80 }]]);
+    near('diffuser, its light', r.part, 0.8, 1e-9);
+    near('diffuser, five for each ray', r.h.length, 45);
+    const m = r.h.map(q => Math.atan(q.m) / D.RAD);
+    if (!(Math.max(...m) <= 10 + 1e-9 && Math.max(...m) > 9)) bad.push(`diffuser: it opens ${Math.max(...m)}°, not 10`);
+    near('diffuser, the same to both sides', m.reduce((a, q) => a + q, 0), 0, 1e-9);
+    if (new Set(m.map(q => q.toFixed(6))).size < 40) bad.push('diffuser: its rays are parallel');
+    r = on([['diff', 100, 0, 0, {}]], 5, { wl: 0 });
+    near('diffuser, white light in one line', r.segs.length, 5 + 25);
+    r = on([1, 2, 3, 4].map(i => ['diff', 100 + 5 * i, 0, 0, { ang: 5, T: 90, d: 200 }]));
+    near('four in a row, their light', r.part, 0.9 ** 4, 1e-9);
+    near('four in a row, rays', r.h.length, 9 * 30);
+    // the light starts again there: a lens after it makes the image of the diffuser, not of the source
+    d = make(['src', 0, 0, 0, {}], ['lens', 50, 0, 0, { f: 80 }], ['diff', 100, 0, 0, {}], ['lens', 250, 0, 0, { f: 100, d: 80 }], ['screen', 550, 0, 180, { d: 40 }]);
+    const n = node(d, 'e4');
+    near('image of the diffuser', D.image(n.to, n.after).z, 300);
+    near('its size', D.image(n.to, n.after).m, -2);
+    near('whose image it is', n.to.id === 'e3' && node(d, 'e2').to.id === 'e1' && node(d, 'e3').from.id === 'e1' ? 1 : 0, 1);
+    for (const h of D.trace(d, 9).hits.get('e5')) if (Math.abs(h.s) > 4.5 + 1e-6) bad.push(`the 4.5 mm of light on the diffuser land at ${h.s}, not in 9`);
+  }
   // two lenses: 1/f = 1/100 + 1/50 - 50/5000
   d = make(['src', 0, 0, 0, {}], ['lens', 100, 0, 0, { f: 100 }], ['lens', 150, 0, 0, { f: 50 }]);
   near('focal length of two', im(d, 'e3').f, 50);
@@ -595,11 +705,80 @@ async function drawing() {
     return [Math.abs(D.norm180(D.angOf(n.out[0].d) - D.angOf(n.d))), D.leastTurn(DIA.doc.items[1], n.wl)];
   });
   must('least deviation', same(turn, least, 1e-6) && (await L2()) === '80,60', `${turn}, not ${least}; ${await L2()}`);
+  // a curved mirror: from the palette, on the beam. Its shape and focal length change in its place
+  await p.evaluate(() => {
+    DIA.open({ items: [{ t: 'src', x: -100, y: 0, wl: 550, bd: 10 }] });
+    Object.assign(DIA.view(), { x: 0, y: 0, k: 2 });
+    DIA.pick(null);
+  });
+  await drag(await icon('cmirror'), await at(0, 3));
+  k = await items();
+  must('curved mirror on the beam', k[1].t === 'mirror' && k[1].k === 'sph' && same(k[1].y, 0) && same(k[1].a, 165), JSON.stringify(k[1]));
+  await type('t-e2', '80');
+  await type('g-turn', '140');
+  await p.evaluate(() => {
+    const d = structuredClone(DIA.doc),
+      b = DIA.Diagram.nodeOf(DIA.Diagram.trees(d), 'e2').tails[0];
+    d.items.push({ t: 'screen', id: 'e3', x: b.o[0] + b.d[0] * 60, y: b.o[1] + b.d[1] * 60, a: 140 + 180 });
+    DIA.open(d);
+    DIA.pick('e2');
+  });
+  await p.drawn();
+  const says = async () => (await p.innerText('#side')).replaceAll('\n', ' ');
+  must('curved mirror, distances', (await L2()) === '80,60', await L2());
+  must('curved mirror, what it says', /Radius 200 mm.*Incidence 20°.*93.97 mm in the plane of the diagram and 106.42 mm across it/.test(await says()), await says());
+  await p.evaluate(() => DIA.pick('e3'));
+  await p.click('[data-a=focus]');
+  must('curved mirror, its focus', (await L2()).startsWith('80,93.9692'), await L2());
+  await p.click('#t-e3', { clickCount: 3 });
+  await p.keyboard.type('60'); // out of focus the button comes back, and the field is still the same
+  must('typed in the table, out of focus', (await p.inputValue('#t-e3')) === '60' && (await p.evaluate('document.activeElement.id')) === 't-e3', await p.inputValue('#t-e3'));
+  await p.keyboard.press('Enter');
+  await p.evaluate(() => DIA.pick('e2'));
+  await p.selectOption('#p-k', 'sph-');
+  k = await items();
+  must('convex', k[1].f === -100 && (await p.inputValue('#p-k')) === 'sph-' && /virtual image/.test(await says()) && (await L2()) === '80,60', JSON.stringify([k[1], await L2()]));
+  await p.selectOption('#p-k', 'par');
+  await type('p-off', '90');
+  k = await items();
+  must('off axis, at its angle', k[1].f === 100 && same(Math.abs(k[1].a), 135) && /It is at its angle/.test(await says()) && !/astigmatism/.test(await says()) && (await L2()) === '80,60', JSON.stringify([k[1], await L2(), await says()]));
+  await p.check('#p-inv');
+  must('off axis, to the other side', same(Math.abs((await items())[1].a), 135) && !same((await items())[1].a, k[1].a) && (await L2()) === '80,60', JSON.stringify((await items())[1]));
+  await type('g-turn', '80');
+  must('off axis, out of its angle', /It is 5° from its angle/.test(await says()), await says());
+  await p.click('[data-a=own]');
+  must('off axis, back at its angle', /It is at its angle/.test(await says()) && (await L2()) === '80,60', `${await L2()} ${await says()}`);
+  await type('p-f', '8');
+  must('too wide for its curve', /cannot be wider than/.test(await says()), await says());
+  await p.selectOption('#p-k', '');
+  k = await items();
+  must('flat again', !['k', 'f', 'off', 'inv'].some(q => q in k[1]) && (await L2()) === '80,60', JSON.stringify([k[1], await L2()]));
+  // a diffuser: what follows makes the image of the light on it
+  await p.evaluate(() => {
+    DIA.open({ items: [{ t: 'src', x: -100, y: 0, bd: 10 }, { t: 'lens', x: 100, y: 0, f: 50, d: 60 }, { t: 'screen', x: 250, y: 0, a: 180, d: 60 }] });
+    Object.assign(DIA.view(), { x: 0, y: 0, k: 2 });
+    DIA.pick(null);
+  });
+  await drag(await icon('diff'), await at(0, 3));
+  k = await items();
+  must('diffuser on the beam', k[3].t === 'diff' && same(k[3].y, 0) && /no image of S1/.test(await says()), JSON.stringify(k[3]));
+  await type('t-e4', '100');
+  must('image of the diffuser', /image of DF1 100 mm ahead, ×1/.test(await says()), await says());
   // and an LED from the palette
   await p.evaluate(() => DIA.open({ items: [] }));
   await drag(await icon('led'), await at(0, 0));
   k = await items();
   must('LED from the palette', k.length === 1 && k[0].t === 'src' && k[0].fw === 25 && k[0].mode === 'pt', JSON.stringify(k));
+  // the Czerny-Turner: each colour in its place of the sensor, in a point
+  const ct = await p.evaluate(() => {
+    const d = DIA.EX.find(e => /Czerny/.test(e[0]))[1](),
+      o = {};
+    for (const h of DIA.Diagram.trace(d, 9).hits.get(d.items.at(-1).id)) (o[h.wl] ??= []).push(h.s);
+    return Object.values(o).map(s => [s.length, Math.min(...s), Math.max(...s)]);
+  });
+  must('Czerny-Turner, all its light', ct.length === 15 && ct.every(q => q[0] === 9), JSON.stringify(ct));
+  must('Czerny-Turner, in focus', ct.every(q => q[2] - q[1] < 0.03), JSON.stringify(ct));
+  must('Czerny-Turner, from 420 to 700 nm', same(Math.abs(ct.at(-1)[1] - ct[0][1]), 18.2, 0.2), JSON.stringify(ct));
   report('drawing', bad);
   await p.context().close();
 }
@@ -737,6 +916,15 @@ async function toWorkshop() {
   await send('parts');
   const z = await p.evaluate(() => ({ text: document.querySelector('#dB').innerText, t: APP.toDiagram().items.map(i => i.t).sort().join(), g: APP.S().guide.items.map(i => i.t).sort().join() }));
   must('a prism stays in the guide', /P1: a prism has no part here/.test(z.text) && z.t === 'lens,lens,screen,src' && z.g === 'lens,lens,prism,screen,src', JSON.stringify(z));
+  await p.evaluate(() => document.querySelector('#dlg').close());
+  await p.click('#undo');
+
+  // neither has a curved mirror, nor a diffuser. The flat one goes in its mount
+  await p.go('diagram/');
+  await p.evaluate(() => DIA.open({ items: [{ t: 'src', x: -200, y: 12.5 }, { t: 'diff', x: -100, y: 12.5 }, { t: 'mirror', x: 0, y: 12.5, a: 135 }, { t: 'mirror', k: 'par', off: 90, x: 0, y: -100, a: -45 }] }));
+  await send('parts');
+  const y = await p.evaluate(() => ({ text: document.querySelector('#dB').innerText, t: APP.toDiagram().items.map(i => i.t).sort().join(), g: APP.S().guide.items.map(i => i.t).sort().join() }));
+  must('curved mirrors and diffusers stay in the guide', /DF1: a diffuser has no part here/.test(y.text) && /M2: a curved mirror has no part here/.test(y.text) && !/M1:/.test(y.text) && y.t === 'mirror,src' && y.g === 'diff,mirror,mirror,src', JSON.stringify(y));
   await p.evaluate(() => document.querySelector('#dlg').close());
   await p.click('#undo');
 
