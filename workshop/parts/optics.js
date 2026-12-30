@@ -357,8 +357,10 @@ part('xcube', {
   P: [
     { k: 'a', n: L('Side', 'Lado'), u: 'mm', r: [10, 60, 1] },
     { k: 'h', n: L('Height', 'Altura'), u: 'mm', r: [10, 60, 1] },
+    { k: 'lo', n: L('Blue, up to', 'Azul, hasta'), u: 'nm', r: [200, 2000, 1] },
+    { k: 'hi', n: L('Red, from', 'Rojo, desde'), u: 'nm', r: [200, 2000, 1] },
   ],
-  d: { a: 25, h: 25 },
+  d: { a: 25, h: 25, lo: 505, hi: 595 },
   at: () => ['plat'],
   off: it => T(0, it.p.h / 2, 0),
   yaw: 1,
@@ -376,8 +378,8 @@ part('xcube', {
   opt: it => {
     const s = { kind: 'split', hw: it.p.a * 0.7, hh: it.p.h / 2 };
     return [
-      { ...s, m: RY(45 * D2R), band: [0, 505] },
-      { ...s, m: mul(T(0, 0, 0.01), RY(135 * D2R)), band: [595, 1e4] },
+      { ...s, m: RY(45 * D2R), band: [0, it.p.lo] },
+      { ...s, m: mul(T(0, 0, 0.01), RY(135 * D2R)), band: [it.p.hi, 1e4] },
     ];
   },
 });

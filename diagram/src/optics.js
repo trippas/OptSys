@@ -18,21 +18,32 @@ const Diagram = (() => {
   const N = (d, a, b) => ({ d, a, b }),
     OF = (d, o) => ({ d, o });
   const TYPES = {
-    src: { code: 'S', p: { mode: OF('col', ['col', 'pt']), wl: N(633, 0, 2000), bd: N(12, 0.01, 500), ang: N(8, 0.01, 80), pts: OF(1, [1, 3]), oh: N(10, 0.01, 500), fa: N(5, 0.01, 60), fw: N(0, 0, 200) } }, // fw: width of its spectrum, an LED with its peak at wl; 0, a single wavelength
-    lens: { code: 'L', p: { m: OF('', ['', ...REAL_IDS]), N: N(0, 0, 1000), k: OF('', ['', ...Object.keys(SIMPLE)]), f: N(100, -1e5, 1e5), d: N(25, 0.5, 1000), hh: N(0, -500, 500) } }, // m: a real one, at f/N; k: the shape of a simple one
+    src: { code: 'S', p: { mode: OF('col', ['col', 'pt']), wl: N(633, 0, 2000), bd: N(12, 0.01, 500), ang: N(8, 0.01, 80), pts: OF(1, [1, 3]), oh: N(10, 0.01, 500), fa: N(5, 0.01, 60), fw: N(0, 0, 200), pol: OF('', ['', 'lin']), pa: N(0, -180, 180) } }, // fw: width of its spectrum, an LED with its peak at wl; 0, a single wavelength. pa: angle of its polarization
+    lens: { code: 'L', p: { m: OF('', ['', ...REAL_IDS]), N: N(0, 0, 1000), k: OF('', ['', ...Object.keys(SIMPLE)]), f: N(100, -1e5, 1e5), d: N(25, 0.5, 1000), hh: N(0, -500, 500), cyl: OF('', ['', 'on', 'off']) } }, // m: a real one, at f/N; k: the shape of a simple one; cyl: cylindrical, with its power in the plane of the diagram or across it
+    // small lenses side by side, p from one to the next, each of focal length f. One is always in the middle
+    mla: { code: 'MA', p: { d: N(25, 0.5, 1000), p: N(3, 0.01, 200), f: N(30, -1e5, 1e5) } },
     // k: curved, a sphere or a parabola, concave or convex by the sign of f; off: from the parallel beam of a parabola to the one that
     // goes to its focus, and inv: to the other side
     mirror: { code: 'M', p: { d: N(28, 0.5, 1000), k: OF('', ['', 'sph', 'par']), f: N(100, -1e5, 1e5), off: N(0, 0, 120), inv: { d: false } } },
     // ang: it opens each ray that much to each side
     diff: { code: 'DF', p: { d: N(25, 0.5, 1000), ang: N(10, 0.1, 80), T: N(90, 0, 100) } },
-    split: { code: 'BS', p: { d: N(25, 0.5, 1000), cube: { d: true }, kind: OF('part', ['part', 'lo', 'hi']), R: N(50, 0, 100), cut: N(550, 200, 2000) } },
+    split: { code: 'BS', p: { d: N(25, 0.5, 1000), cube: { d: true }, kind: OF('part', ['part', 'lo', 'hi', 'pol']), R: N(50, 0, 100), cut: N(550, 200, 2000) } }, // pol: it reflects the vertical polarization
+    // the X prism of 3LCD projectors, two crossed dichroic coatings: one reflects up to lo and the other from hi, each to one side
+    xcube: { code: 'X', p: { d: N(25, 0.5, 500), lo: N(505, 200, 2000), hi: N(595, 200, 2000) } },
     // d: its faces; apex: of the dispersive one; ang, th: of the wedge, and how thick the block or the thin edge is; off: what the
     // rhomboid moves the beam; use: by which face the light comes into the 90° one; inv: it sends the light to the other side
     prism: { code: 'P', p: { kind: OF('tri', ['tri', 'right', 'penta', 'dove', 'rhomb', 'wedge', 'block']), d: N(25, 1, 500), apex: N(60, 10, 80), ang: N(3, 0.1, 30), th: N(6, 0.2, 500), off: N(40, 1, 1000), use: OF('leg', ['leg', 'hyp']), g: OF('BK7', ['BK7', 'F2', 'SF5', 'SF10']), inv: { d: false } } },
+    // mixes the light with reflections in its sides: a bar of glass, or a tube of mirrors
+    rod: { code: 'H', p: { kind: OF('rod', ['rod', 'tube']), d: N(6, 0.1, 500), len: N(50, 0.5, 2000), g: OF('BK7', ['BK7', 'F2', 'SF5', 'SF10']) } },
+    // its place is that of its entrance, that looks at the light; it shines from x2, y2 to a2. d: its core
+    fiber: { code: 'FO', p: { d: N(1, 0.001, 50), na: N(0.22, 0.01, 0.95), x2: N(100, -1e5, 1e5), y2: N(60, -1e5, 1e5), a2: N(0, -1e6, 1e6) } },
     grating: { code: 'G', p: { d: N(25, 0.5, 1000), G: N(600, 1, 10000), M: OF(1, [1, 2, 3]), refl: { d: false } } },
     stop: { code: 'A', p: { w: N(5, 0, 1000), d: N(30, 0.5, 1200) } },
     // nd: the same for every colour. lp, sp, bp: dichroic, longpass, shortpass and bandpass, with T where it lets light through
     filter: { code: 'F', p: { d: N(25, 0.5, 1000), T: N(90, 0, 100), kind: OF('nd', ['nd', 'lp', 'sp', 'bp']), cut: N(550, 200, 2000), lo: N(500, 200, 2000), hi: N(570, 200, 2000), mirrors: { d: false } } },
+    // ax: its axis, from the plane of the diagram to the vertical. all: the plate is the same for every colour, or made for wl
+    pol: { code: 'PL', p: { d: N(25, 0.5, 1000), ax: N(0, -180, 180), T: N(85, 0, 100) } },
+    wave: { code: 'W', p: { d: N(25, 0.5, 1000), kind: OF('half', ['half', 'quarter']), ax: N(45, -180, 180), all: { d: true }, wl: N(550, 200, 2000) } },
     screen: { code: 'D', p: { d: N(25, 0.5, 2000), thru: { d: false } } },
     text: { code: '', p: { s: { d: '', s: 200 } } },
   };
@@ -48,6 +59,10 @@ const Diagram = (() => {
     it.a = norm180(it.a);
     for (const [k, q] of Object.entries(TYPES[t].p)) it[k] = value(q, o[k]);
     if (t === 'src' && it.fw) it.wl > 1 ? (it.wl = Math.max(300, it.wl)) : (it.fw = 0); // white is not an LED
+    if (t === 'src' && !it.pol) for (const k of ['pol', 'pa']) delete it[k];
+    if (t === 'fiber') it.a2 = norm180(it.a2);
+    if (t === 'rod' && it.kind === 'tube') delete it.g;
+    if (t === 'mla') it.f ||= 30;
     if (t === 'lens') {
       const R = realLens(it.m);
       if (R) {
@@ -55,10 +70,13 @@ const Diagram = (() => {
         if (!R.stops.includes(it.N)) it.N = R.stops[0];
         Object.assign(it, { f: R.f, d: tidy((R.E[1] * R.stops[0]) / it.N), hh: tidy(R.H - R.H1) });
         delete it.k;
+        delete it.cyl;
       } else {
         delete it.m;
         delete it.N;
         it.f ||= 100;
+        if (it.k === 'co') it.f = Math.abs(it.f);
+        if (!it.cyl) delete it.cyl;
         if (it.k) {
           const S = simple(it);
           it.hh = S ? tidy(S.H - S.H1) : 0;
@@ -144,15 +162,17 @@ const Diagram = (() => {
         return { v: [[x, -d / 2], [x + th, -d / 2], [x + th + w, d / 2], [x, d / 2]], r: [] };
       },
       block: ({ d, th }) => ({ v: [[-th / 2, -d / 2], [th / 2, -d / 2], [th / 2, d / 2], [-th / 2, d / 2]], r: [] }),
+      rod: ({ d, len }) => ({ ...PRISM.block({ d, th: len }), r: [0, 2] }),
+      tube: ({ d, len }) => ({ ...PRISM.block({ d, th: len }), r: [0, 2], coat: 1, open: 1 }), // open: with walls, not a body
     },
     prisms = new Map();
-  // { v, r, coat, n: outward normal of each side, x: where the axis comes in }, null if it is not a prism
+  // { v, r, coat, open, n: outward normal of each side, x: where the axis comes in }, null if it is not a prism or a mixing rod
   function prism(it) {
-    if (it.t !== 'prism') return null;
-    const key = [it.kind, it.d, it.apex, it.ang, it.th, it.off, it.use, it.g, it.inv].join();
+    if (it.t !== 'prism' && it.t !== 'rod') return null;
+    const key = [it.kind, it.d, it.apex, it.ang, it.th, it.len, it.off, it.use, it.g, it.inv].join();
     if (!prisms.has(key)) {
       if (prisms.size > 500) prisms.clear();
-      let { v, r, coat } = PRISM[it.kind](it);
+      let { v, r, coat, open } = PRISM[it.kind](it);
       const m = v.length;
       if (it.inv) [v, r] = [v.map(([x, y]) => [x, -y]).reverse(), r.map(i => (2 * m - 2 - i) % m)];
       const n = v.map(([x, y], i) => {
@@ -160,7 +180,7 @@ const Diagram = (() => {
             l = Math.hypot(X - x, Y - y);
           return [(Y - y) / l, (x - X) / l];
         }),
-        P = { v, r, coat, n };
+        P = { v, r, coat, open, n };
       P.x = enter(P, [-1e4, 0], [1, 0])?.p[0] ?? 0;
       prisms.set(key, P);
     }
@@ -182,14 +202,15 @@ const Diagram = (() => {
   }
   // The way inside from there, in the same axes. { pts, len: mm of glass, seen: the angle of each reflection, crit: from
   // which one all the light is reflected, leak: it left by a side that should reflect }, and if it leaves: d, I and
-  // M: what it does to the height and the slope of a ray beside it, for the images
+  // M: what it does to the height and the slope of a ray beside it, for the images. ph: what its reflections do to the polarization, as `phase`
   function inside(P, { p, i }, d, n) {
-    const o = { pts: [p], len: 0, seen: [], crit: Math.asin(1 / n) / RAD, leak: false, I: 1 };
+    const o = { pts: [p], len: 0, seen: [], crit: Math.asin(1 / n) / RAD, leak: false, I: 1, ph: 0 };
+    if (P.open && P.r.includes(i)) return o; // the outside of its walls
     let ci = -dot(d, P.n[i]),
       ct = Math.sqrt(1 - (1 - ci * ci) / (n * n)),
       M = [ct / ci, 0, 0, ci / (n * ct)];
     d = add([d[0] / n, d[1] / n], P.n[i], ci / n - ct);
-    for (let k = 0; k < 50; k++) {
+    for (let k = 0; k < 500; k++) {
       let t = Infinity,
         j = -1;
       for (const [q, m] of P.n.entries()) {
@@ -210,7 +231,10 @@ const Diagram = (() => {
         coat = P.coat && P.r.includes(i);
       if (coat || q <= 0) {
         o.seen.push(Math.acos(Math.min(1, ci)) / RAD);
-        if (coat) o.I *= 0.96; // as a mirror
+        if (coat) {
+          o.I *= 0.96; // as a mirror
+          o.ph += Math.PI;
+        } else o.ph += 2 * Math.atan2(ci * Math.sqrt(Math.max(0, -q)) / n, 1 - ci * ci); // Fresnel, total reflection
         d = add(d, P.n[i], -2 * ci);
         continue;
       }
@@ -224,7 +248,34 @@ const Diagram = (() => {
   }
   // from the axes of an element to the diagram
   const outOf = (it, [x, y]) => add(add([it.x, it.y], dir(it.a), x), dir(it.a + 90), y),
-    corners = it => prism(it)?.v.map(p => outOf(it, p));
+    // the corners of what has a body, in its axes: null for the rest
+    outline = it => prism(it)?.v || (it.t === 'xcube' ? PRISM.block({ d: it.d, th: it.d }).v : null),
+    corners = it => outline(it)?.map(p => outOf(it, p)),
+    // the same element in another place, with both ends of a fibre
+    shift = (it, dx, dy) => ({ ...it, x: it.x + dx, y: it.y + dy, ...(it.t === 'fiber' ? { x2: it.x2 + dx, y2: it.y2 + dy } : {}) });
+
+  // ---- polarization ----------------------------------------------------------------
+  // Each ray carries [q, u, v]: its Stokes parameters over its light, of length 1 if it is all polarized and 0 if not at all.
+  // Angles go from the plane of the diagram (0, q = 1) to the vertical (90, q = -1), as seen facing the light: from the
+  // left of the ray, in the plane, up. That left changes side when the light goes back, and so does the axis of a plate
+  const phase = ([q, u, v], a) => [q, u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)], // the vertical part a behind the other; pi in a mirror
+    turned = ([q, u, v], a) => {
+      const c = Math.cos(2 * a * RAD),
+        s = Math.sin(2 * a * RAD);
+      return [q * c + u * s, u * c - q * s, v];
+    },
+    linear = a => [Math.cos(2 * a * RAD), Math.sin(2 * a * RAD), 0],
+    // a plate with its fast axis at a
+    retard = (S, a, by) => turned(phase(turned(S, a), by), -a),
+    polOf = src => (src.pol ? linear(src.pa) : [0, 0, 0]),
+    // { p: part of it that is polarized, a: its angle, e: from 0, linear, to 1, circular }
+    polSays = ([q, u, v]) => {
+      const p = Math.hypot(q, u, v),
+        a = (Math.atan2(u, q) / RAD) / 2;
+      return { p, a: a < -89.99 ? a + 180 : a, e: p ? Math.tan(Math.asin(Math.min(1, Math.abs(v) / p)) / 2) : 0 };
+    },
+    // if the polarization matters in a diagram
+    polar = doc => doc.items.some(i => i.pol || i.t === 'pol' || i.t === 'wave' || (i.t === 'split' && i.kind === 'pol'));
 
   // ---- curved mirrors ------------------------------------------------------------
   // In the axes of the mirror, that touch it at its middle. A sphere of radius 2 f is x² + y² = 4 f x. A parabola of which the
@@ -289,7 +340,8 @@ const Diagram = (() => {
   // half of the element across its axis; `rim` more of a lens is its mount, that stops light
   const RIM = 4,
     real = it => (it.t === 'lens' && realLens(it.m)) || null,
-    simple = it => (it.t === 'lens' && it.k && simpleLens(it.k, it.f, it.d)) || null, // with a shape, if its curves exist
+    simple = it => (it.t === 'lens' && it.k && simpleLens(it.k, it.f, it.d, it.cyl === 'off')) || null, // with a shape, if its curves exist
+    focal = it => (it.cyl === 'off' ? Infinity : it.f), // in the plane of the diagram
     glassOf = it => real(it) || simple(it),
     mid = R => (R.H + R.H1) / 2, // from the flange (in a simple one, the front vertex) to the place of the lens
     // [z, radius] of the outside of a barrel, from the rear end to the front edge
@@ -306,7 +358,8 @@ const Diagram = (() => {
     half = it => {
       const R = real(it);
       if (it.t === 'mirror' && it.k) return Math.min(it.d / 2, 0.95 * curve(it).most);
-      if (it.t === 'prism') return Math.max(...prism(it).v.map(p => Math.abs(p[1])));
+      if (prism(it)) return Math.max(...prism(it).v.map(p => Math.abs(p[1])));
+      if (it.t === 'fiber') return Math.max(1.6, it.d / 2 + 1); // its ferrule
       return R ? Math.max(...barrel(R).map(p => p[1])) : it.t === 'split' && it.cube ? it.d * Math.SQRT1_2 : (it.d || 0) / 2;
     },
     ORDER = [1, 0.8, 0.3, 0.15]; // light of each order of a grating, as in the workshop
@@ -314,13 +367,25 @@ const Diagram = (() => {
   function hit(it, o, d, open) {
     const n = dir(it.a),
       z = dot(d, n);
-    if (it.t === 'prism') {
+    if (prism(it)) {
       // not where it crosses a plane, but the side by which it comes in
       const u = dir(it.a + 90),
         c = [o[0] - it.x, o[1] - it.y],
         l = [z, dot(d, u)],
         e = enter(prism(it), [dot(c, n), dot(c, u)], l);
       return e && { t: e.t, s: e.p[1], p: add(o, d, e.t), e, l };
+    }
+    if (it.t === 'xcube') {
+      // it is met at the point nearest to its middle, if the light goes through it
+      const u = dir(it.a + 90),
+        c = [o[0] - it.x, o[1] - it.y],
+        O = [dot(c, n), dot(c, u)],
+        l = [z, dot(d, u)],
+        t = -dot(O, l),
+        at = add(O, l, t),
+        h = it.d / 2;
+      if (!open && !(t > 1e-6 && Math.abs(O[0] * l[1] - O[1] * l[0]) < h * (Math.abs(l[0]) + Math.abs(l[1])))) return null;
+      return { t, s: O[0] * l[1] - O[1] * l[0], p: add(o, d, t), at, l };
     }
     const C = curve(it);
     if (C) {
@@ -342,12 +407,18 @@ const Diagram = (() => {
   }
   // What an element does to a ray: { p: where it comes in, s: how far from the centre,
   // out: [{ k, p, d, I }] } with k the branch: '' goes on, 'r' reflected, 't' through, or an order.
-  // axis: only the direction counts, not the size of the openings.
+  // axis: only the direction counts, not the size of the openings. It may be the waves of the source, for what shares them out: a branch needs a tenth of its light.
+  // S is the polarization, here and in each branch.
   // In a real lens, also v: the points by which the ray is drawn inside it, up to where it leaves or ends.
   // In a prism too, with `glass`: what `inside` says; its branch has g, the mm of glass, and M.
   // In a curved mirror the branch has M, and foc its focal lengths for that ray, in the plane and across it.
   // What a diffuser lets through has `open`: how much it opens, to each side.
-  function meet(it, o, d, wl, axis) {
+  function meet(it, o, d, wl, axis, S = [0, 0, 0]) {
+    const r = bend(it, o, d, wl, axis, S);
+    for (const b of r?.out || []) b.S ||= b.ph ? phase(S, b.ph) : S;
+    return r;
+  }
+  function bend(it, o, d, wl, axis, S) {
     const h = hit(it, o, d, axis);
     if (!h) return null;
     const n = dir(it.a),
@@ -357,12 +428,12 @@ const Diagram = (() => {
       f = Math.sign(z),
       back = () => add(d, n, -2 * z),
       r = { p: h.p, s: h.s, t: h.t, cos: Math.abs(z), out: [] },
-      go = (k, d, I, p = h.p) => r.out.push({ k, p, d, I });
+      go = (k, d, I, p = h.p) => r.out.push({ k, p, d, I, ph: k === 'r' ? Math.PI : 0 });
     if (it.t === 'lens') {
       // from one principal plane to the other: hh is the distance between them
       const m = x / Math.abs(z), // slope along the way of the light
         y = h.s - (m * it.hh) / 2,
-        q = m - y / it.f,
+        q = m - y / focal(it),
         c = 1 / Math.hypot(1, q),
         at = (y, k) => add(add([it.x, it.y], u, y), n, (f * k * it.hh) / 2);
       r.p = at(y, -1);
@@ -403,13 +474,13 @@ const Diagram = (() => {
       else way[0] = spot(f < 0 ? R.rim[0] : R.tail[1], h.s + m * ((f < 0 ? R.rim[0] : R.tail[1]) - z0) * f); // the barrel stops it
       if (ok) way.push(spot(...glass(b, f, y, f < 0 ? R.H1 : R.H, q)));
       r.v = way;
-    } else if (it.t === 'prism') {
+    } else if (prism(it)) {
       const P = prism(it),
-        q = inside(P, h.e, h.l, nGlass(it.g, wl));
+        q = inside(P, h.e, h.l, nGlass(it.g || '', wl));
       r.v = q.pts.map(p => outOf(it, p));
       r.cos = Math.abs(dot(h.l, P.n[h.e.i]));
       r.glass = q;
-      if (q.d) r.out.push({ k: '', p: r.v.at(-1), d: add([n[0] * q.d[0], n[1] * q.d[0]], u, q.d[1]), I: q.I, g: q.len, M: q.M });
+      if (q.d) r.out.push({ k: '', p: r.v.at(-1), d: add([n[0] * q.d[0], n[1] * q.d[0]], u, q.d[1]), I: q.I, ph: q.ph, g: q.len, M: q.M });
     } else if (h.C) {
       const N = h.C.look(h.at),
         ci = -dot(h.l, N),
@@ -418,11 +489,46 @@ const Diagram = (() => {
       r.cos = Math.abs(ci);
       if (ci <= 0) return r; // its back
       r.foc = [ci / (2 * k), 1 / (2 * ci * across)];
-      r.out.push({ k: 'r', p: h.p, d: add([n[0] * e[0], n[1] * e[0]], u, e[1]), I: 0.96, M: [1, 0, -1 / r.foc[0], 1] });
+      r.out.push({ k: 'r', p: h.p, d: add([n[0] * e[0], n[1] * e[0]], u, e[1]), I: 0.96, ph: Math.PI, M: [1, 0, -1 / r.foc[0], 1] });
     } else if (it.t === 'diff') {
       r.out.push({ k: '', p: h.p, d, I: it.T / 100, open: it.ang });
+    } else if (it.t === 'mla') {
+      // each ray, by the small lens it falls on
+      const m = x / Math.abs(z),
+        q = m - (h.s - it.p * Math.round(h.s / it.p)) / it.f,
+        c = 1 / Math.hypot(1, q);
+      r.out.push({ k: '', p: h.p, d: add([n[0] * f * c, n[1] * f * c], u, q * c), I: 1, M: [1, 0, -1 / it.f, 1] });
+    } else if (it.t === 'fiber') {
+      // In: what falls on its core, inside its cone. Out: all its cone, from all its core, without polarization
+      if (z < 0 && (axis || (Math.abs(h.s) <= it.d / 2 && Math.abs(x) <= it.na))) r.out.push({ k: '', p: [it.x2, it.y2], d: dir(it.a2), I: 1, open: Math.asin(it.na) / RAD, core: it.d, S: [0, 0, 0] });
+    } else if (it.t === 'pol') {
+      const a = f * it.ax,
+        [c, s] = linear(a);
+      r.out.push({ k: '', p: h.p, d, I: ((it.T / 100) * (1 + S[0] * c + S[1] * s)) / 2, S: [c, s, 0] });
+    } else if (it.t === 'wave') {
+      r.out.push({ k: '', p: h.p, d, I: 1, S: retard(S, f * it.ax, ((it.kind === 'half' ? 1 : 0.5) * Math.PI * (it.all ? 1 : it.wl / wl))) });
+    } else if (it.t === 'xcube') {
+      // where it crosses its coating, that is a diagonal: the one that sends the light along its axis to the right, up to lo,
+      // and the other from hi. By a corner it may miss it
+      const [a, b] = h.at,
+        [i, j] = h.l,
+        via = (k, s) => {
+          const t = axis ? 0 : -(a + s * b) / (i + s * j),
+            [X, Y] = [a + t * i, b + t * j];
+          if (Math.abs(i + s * j) < 1e-9 || Math.abs(X) > it.d / 2) return go('t', d, 1);
+          const p = add(h.p, d, t);
+          if (!axis) r.p = p;
+          r.out.push({ k, p, d: add([-n[0] * s * j, -n[1] * s * j], u, -s * i), I: 1, ph: Math.PI });
+        },
+        of = w => (w < it.lo ? 'lo' : w >= it.hi ? 'hi' : 't');
+      const light = k => axis.reduce((a, q) => a + q.w * (of(q.wl) === k), 0) / axis.reduce((a, q) => a + q.w, 0);
+      for (const k of axis ? ['t', 'lo', 'hi'].filter(k => !Array.isArray(axis) || light(k) > 0.1) : [of(wl)]) k === 't' ? go('t', d, 1) : via(k, k === 'lo' ? 1 : -1);
     } else if (it.t === 'mirror') {
       if (z < 0) go('r', back(), 0.96);
+    } else if (it.t === 'split' && it.kind === 'pol') {
+      const R = (1 - S[0]) / 2;
+      if (R < 1 || axis) r.out.push({ k: 't', p: h.p, d, I: 1 - R, S: [1, 0, 0] });
+      if (R > 0 || axis) r.out.push({ k: 'r', p: h.p, d: back(), I: R, S: [-1, 0, 0] });
     } else if (it.t === 'split') {
       const R = it.kind === 'part' ? it.R / 100 : +(it.kind === 'lo' ? wl < it.cut : wl >= it.cut);
       if (R < 1 || axis) go('t', d, 1 - R);
@@ -436,6 +542,7 @@ const Diagram = (() => {
       }
       const W = l.reduce((a, q) => a + q[2], 0);
       for (const [m, y, w] of l) go(String(m), add([u[0] * y, u[1] * y], n, Math.sqrt(1 - y * y) * f * (it.refl ? -1 : 1)), w / W);
+      if (it.refl) for (const b of r.out) b.ph = Math.PI;
     } else if (it.t === 'stop') {
       if (axis || Math.abs(h.s) <= it.w / 2) go('', d, 1);
     } else if (it.t === 'filter') {
@@ -469,7 +576,7 @@ const Diagram = (() => {
     // the waves of a source: [{ wl, w: its part of the light }], see ledBands. In a white one each weighs 1. 0: three colours, 1: all
     wavesOf = (s, cuts) => (s.wl > 1 && s.fw ? ledBands(s.wl, s.fw, cuts) : (s.wl > 1 ? [s.wl] : s.wl ? SPECTRUM : WHITE).map(wl => ({ wl, w: 1 }))),
     // where filters and dichroic splitters cut the spectrum
-    cutsOf = l => l.flatMap(q => ({ lp: [q.cut], sp: [q.cut], lo: [q.cut], hi: [q.cut], bp: [q.lo, q.hi] })[q.kind] || []),
+    cutsOf = l => l.flatMap(q => (q.t === 'xcube' ? [q.lo, q.hi] : { lp: [q.cut], sp: [q.cut], lo: [q.cut], hi: [q.cut], bp: [q.lo, q.hi] }[q.kind]) || []),
     NEAR = (l, a, b) => far(l.a, a) < 0.15 && far(l.b, b) < 0.15 + far(a, b) / 400, // mm
     far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
     TAIL = 250; // what is drawn of a ray that leaves
@@ -505,6 +612,7 @@ const Diagram = (() => {
       });
   // n rays from each point of each source: { segs: [{ a, b, c, I, ok: it goes to a screen }], hits: Map id -> [{ s, m, I, wl, key,
   // src: its id, i: which of its waves,
+  // S: its polarization, in: it goes on, n: how many times it is reflected inside,
   // leak: it leaves a prism by a side that should reflect }], from: [{ src, waves, all: light of each wave, as I counts it }] }.
   // Where the colours of a white source go together (within NEAR) there is one line, with the sum of them.
   function trace(doc, n = 9) {
@@ -513,7 +621,7 @@ const Diagram = (() => {
       hits = new Map(),
       from = [],
       cuts = cutsOf(list),
-      most = list.some(i => i.t === 'diff') ? 6000 : 300;
+      most = list.some(i => i.t === 'diff' || i.t === 'fiber') ? 6000 : 300;
     doc.items
       .filter(i => i.t === 'src')
       .forEach(src => {
@@ -551,7 +659,7 @@ const Diagram = (() => {
                 },
                 s = 0.5 + (i - (n - 1) / 2) * 0.618,
                 // F: the part of its light it is, after the diffusers; m: how many it went through
-                st = [{ o, d, I: 1, from: null, k: 0, up: null, F: 1, m: 0, h: s - Math.floor(s) }];
+                st = [{ o, d, I: 1, from: null, k: 0, up: null, F: 1, m: 0, h: s - Math.floor(s), S: polOf(src) }];
               for (let guard = 0; st.length && guard < most; guard++) {
                 const r = st.pop(),
                   el = next(list, r.o, r.d, r.from);
@@ -559,19 +667,22 @@ const Diagram = (() => {
                   draw(r.v || r.o, add(r.o, r.d, TAIL), r.I, r.up);
                   continue;
                 }
-                const q = meet(el, r.o, r.d, wl),
+                const q = meet(el, r.o, r.d, wl, 0, r.S),
                   way = [r.v || r.o, ...(q.v || [q.p])].reduce((up, p, i, l) => (i ? draw(l[i - 1], p, r.I, up) : up), r.up);
                 if (el.t === 'screen') for (let w = way; w; w = w.up) w.g.ok = 1;
                 if (!hits.has(el.id)) hits.set(el.id, []);
-                hits.get(el.id).push({ s: q.s, m: dot(r.d, dir(el.a + 90)) / dot(r.d, dir(el.a)), I: r.I * wt * w, wl, key: src.id + e, src: src.id, i: wi, leak: !!q.glass?.leak });
+                hits.get(el.id).push({ s: q.s, m: dot(r.d, dir(el.a + 90)) / dot(r.d, dir(el.a)), I: r.I * wt * w, wl, key: src.id + e, src: src.id, i: wi, S: r.S, in: !!q.out.length, n: q.glass?.seen.length, leak: !!q.glass?.leak });
                 for (const b of q.out) {
                   const up = el.t === 'lens' && el.hh && !q.v ? draw(q.p, b.p, r.I, way) : way;
                   if (r.k >= 24 || (r.I * b.I) / r.F <= 0.02) continue;
-                  const to = { o: b.p, v: q.v?.at(-1), d: b.d, I: r.I * b.I, from: el.id, k: r.k + 1, up, F: r.F, m: r.m, h: r.h };
+                  const to = { o: b.p, v: q.v?.at(-1), d: b.d, I: r.I * b.I, from: el.id, k: r.k + 1, up, F: r.F, m: r.m, h: r.h, S: b.S };
                   if (!b.open) st.push(to);
                   else {
-                    const m = FAN[r.m] || 1;
-                    for (const w of fan(b.d, b.open, m, r.h)) if (dot(w.d, dir(el.a)) * dot(b.d, dir(el.a)) > 0) st.push({ ...to, ...w, I: to.I / m, F: r.F / m, m: r.m + 1 });
+                    // those of a fibre leave from any place of its core
+                    const m = FAN[r.m] || 1,
+                      N = b.core ? b.d : dir(el.a),
+                      U = [b.d[1], -b.d[0]];
+                    for (const w of fan(b.d, b.open, m, r.h)) if (dot(w.d, N) * dot(b.d, N) > 0) st.push({ ...to, ...w, o: b.core ? add(b.p, U, (((w.h * 5.236) % 1) - 0.5) * b.core) : b.p, I: to.I / m, F: r.F / m, m: r.m + 1 });
                   }
                 }
               }
@@ -592,18 +703,20 @@ const Diagram = (() => {
   // ---- the axis: the central ray of each source, and what it meets ----------------
   // A tree of nodes { id, k: the branch it comes by, o, d: the ray that comes, p: where it comes in,
   // L: distance from the last element, out, kids, up, abcd } and the ends that meet nothing. In a prism, v and glass: its way inside.
-  // total: from the source, with the glass of the prisms. from: whose image the light that comes makes, its source or the last
-  // diffuser, and to: that of the light that leaves.
+  // total: from the source, with the glass of the prisms and without the fibres. from: whose image the light that comes makes, its
+  // source or the last diffuser, mixing rod or fibre, and to: that of the light that leaves. S, I: its polarization and its light
   // Distances go from the principal plane where the light leaves a lens to the one where it comes in.
+  const anew = el => ['diff', 'rod', 'fiber'].includes(el.t); // the light starts again there
   const bent = (el, { at: [a, b, c, d], out }) => {
-    if (el.t === 'diff') return [1, 0, 0, 1]; // the light starts again there
-    const [A, B, C, D] = el.t === 'lens' ? [1, 0, -1 / el.f, 1] : out[0]?.M || [1, 0, 0, 1];
+    if (anew(el)) return [1, 0, 0, 1];
+    const [A, B, C, D] = el.t === 'lens' ? [1, 0, -1 / focal(el), 1] : out[0]?.M || [1, 0, 0, 1];
     return [A * a + B * c, A * b + B * d, C * a + D * c, C * b + D * d];
   };
   function axis(doc, src) {
     const list = solid(doc),
       wl = src.wl > 1 ? src.wl : 550,
-      root = { id: src.id, src, up: null, kids: [], tails: [], wl, p: [src.x, src.y], out: [{ k: '', p: [src.x, src.y], d: dir(src.a) }], after: [1, 0, 0, 1], total: 0, from: src, to: src },
+      waves = wavesOf(src, cutsOf(list)),
+      root = { id: src.id, src, up: null, kids: [], tails: [], wl, waves, S: polOf(src), I: 1, p: [src.x, src.y], out: [{ k: '', p: [src.x, src.y], d: dir(src.a), I: 1, S: polOf(src) }], after: [1, 0, 0, 1], total: 0, from: src, to: src },
       all = [root];
     const st = [root];
     while (st.length && all.length < 80) {
@@ -616,11 +729,11 @@ const Diagram = (() => {
           n.tails.push({ k: b.k, o: b.p, d: b.d });
           continue;
         }
-        const q = meet(el, b.p, b.d, wl, 1),
+        const q = meet(el, b.p, b.d, wl, waves, b.S),
           [A, B, C, D] = n.after,
           L = q.t,
           at = [A + L * C, B + L * D, C, D], // the ray here, from its height and slope at the source
-          kid = { id: el.id, k: b.k, up: n, o: b.p, d: b.d, wl, p: q.p, s: q.s, cos: q.cos, L, total: n.total + (b.g || 0) + L, v: q.glass && q.v, glass: q.glass, foc: q.foc, out: q.out, kids: [], tails: [], at, after: at, from: n.to, to: el.t === 'diff' ? { ...el, mode: 'pt' } : n.to };
+          kid = { id: el.id, k: b.k, up: n, o: b.p, d: b.d, wl, waves, S: b.S, I: n.I * b.I, p: q.p, s: q.s, cos: q.cos, L, total: n.total + (b.g || 0) + L, v: q.glass && q.v, glass: q.glass, foc: q.foc, out: q.out, kids: [], tails: [], at, after: at, from: n.to, to: anew(el) ? { ...el, mode: 'pt' } : n.to };
         kid.after = bent(el, kid);
         n.kids.push(kid);
         all.push(kid);
@@ -679,7 +792,7 @@ const Diagram = (() => {
     for (const k in it) delete it[k]; // what it no longer has, like the model of a lens
     Object.assign(it, made);
     if (!n) return to;
-    const now = n.src ? [{ k: '', p: [it.x, it.y], d: dir(it.a) }] : meet(it, n.o, n.d, n.wl, 1)?.out || [],
+    const now = n.src ? [{ k: '', p: [it.x, it.y], d: dir(it.a) }] : meet(it, n.o, n.d, n.wl, n.waves)?.out || [],
       above = new Set(),
       done = new Set([id]);
     for (let q = n.up; q; q = q.up) above.add(q.id);
@@ -693,11 +806,11 @@ const Diagram = (() => {
       while (st.length) {
         const q = st.pop();
         if (above.has(q.id)) continue; // the light goes back to what does not move
-        st.push(...q.kids);
+        const e = to.items.find(i => i.id === q.id);
+        if (e.t !== 'fiber') st.push(...q.kids); // it bends: its other end stays
         if (done.has(q.id)) continue;
         done.add(q.id);
-        const e = to.items.find(i => i.id === q.id),
-          x = e.x - was.p[0],
+        const x = e.x - was.p[0],
           y = e.y - was.p[1];
         e.x = tidy(is.p[0] + x * c + y * s);
         e.y = tidy(is.p[1] - x * s + y * c);
@@ -737,5 +850,5 @@ const Diagram = (() => {
   }
   const angleFor = (n, turn) => tidy(norm180(angOf(n.d) + turn / 2 + (turn < 0 ? -90 : 90)));
 
-  return { TYPES, prism, corners, curve, section, ownAngle, turnTo, leastTurn, rim, real, simple, glassOf, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, cutsOf, arrives, rgb, passes, bandOf, tintOf };
+  return { TYPES, prism, outline, corners, shift, focal, anew, polar, polSays, curve, section, ownAngle, turnTo, leastTurn, rim, real, simple, glassOf, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, cutsOf, arrives, rgb, passes, bandOf, tintOf };
 })();

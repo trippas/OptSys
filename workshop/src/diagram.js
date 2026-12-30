@@ -40,9 +40,9 @@ function opticsOf(it, wl = 550) {
       put('lens', REAL[it.t] ? { m: `${it.t}-${it.p.m}`, N: it.p['N' + it.p.m] } : { f: e.f, d: 2 * r, hh: zi - zo }, (zi + zo) / 2);
     } else if (e.kind === 'thick') {
       // its principal planes, for rays near the axis
-      // a plain lens keeps its shape there; a concave one, by its negative focal length
+      // a plain lens keeps its shape there; a concave one, by its negative focal length. Each lens of a condenser is a plano-convex one
       const { R1, R2, s1, s2, ed } = e.L,
-        k = it.t === 'lens' && !e.L.bad ? { pc: 'pc', pv: 'pc', bc: 'bc', bv: 'bc' }[it.p.shape] : '',
+        k = ['cond', 'latico'].includes(it.t) && !e.L.bad ? 'pc' : it.t === 'lens' && !e.L.bad ? { pc: 'pc', pv: 'pc', bc: 'bc', bv: 'bc' }[it.p.shape] : '',
         n = nBK7(k ? 587.6 : wl),
         p1 = R1 ? (n - 1) / R1 : 0,
         p2 = R2 ? (n - 1) / R2 : 0,
@@ -52,10 +52,16 @@ function opticsOf(it, wl = 550) {
         H1 = ed + s2 - (t * p1) / (P * n);
       put('lens', { k, f: 1 / P, d: 2 * e.r, hh: H1 - H }, (H + H1) / 2);
     } else if (e.kind === 'mirror') put('mirror', { d: wide(e.hw, e.round ? e.hw : e.hh) });
-    else if (e.kind === 'split') {
-      const cube = it.t === 'bscube' || it.t === 'xcube',
+    else if (it.t === 'xcube') {
+      // one element, with the axis of the part and not of its coatings
+      if (e !== E[0]) continue;
+      m.copy(W);
+      const z = v3(0, 0, 1).transformDirection(W);
+      put('xcube', { d: it.p.a, lo: it.p.lo, hi: it.p.hi, a: Diagram.tidy(Diagram.angOf([z.x, z.z])) });
+    } else if (e.kind === 'split') {
+      const cube = it.t === 'bscube',
         d = cube ? it.p.a : wide(e.hw, e.round ? e.hw : e.hh);
-      put('split', { cube, d, ...(e.band ? (e.band[0] < 200 ? { kind: 'lo', cut: e.band[1] } : { kind: 'hi', cut: e.band[0] }) : { R: e.R * 100 }) });
+      put('split', { cube, d, R: e.R * 100 });
     } else if (e.kind === 'grating') put('grating', { d: wide(e.hw, e.hh), G: e.G, M: e.M, refl: !!e.refl });
     else if (e.kind === 'filter') {
       const { kind, cut, lo, hi, mirrors } = e.q;
@@ -156,6 +162,14 @@ function guideDraw() {
     if (C) C.forEach((p, i) => i && line(marks, C[i - 1], p)); // its curve
     else if (P) P.forEach((p, i) => line(marks, p, P[(i + 1) % P.length])); // its outline
     else line(marks, go(c, u, r), go(c, u, -r));
+    if (it.t === 'fiber') {
+      // its other end, and the light that leaves
+      const q = [it.x2, it.y2],
+        d = Diagram.dir(it.a2),
+        w = Diagram.dir(it.a2 + 90);
+      line(marks, [q[0] + w[0] * r, q[1] + w[1] * r], [q[0] - w[0] * r, q[1] - w[1] * r]);
+      line(marks, q, [q[0] + d[0] * 14, q[1] + d[1] * 14]);
+    }
     marks.push(...[-1, 1].flatMap(s => [it.x, h + s * r, it.y, it.x, h, it.y])); // up and down, as wide as it is
     if (it.t === 'src') line(marks, c, go(c, n, 14));
     // its place on the bench
@@ -199,7 +213,7 @@ function guideNear(it) {
         d = Math.hypot(dx, dz),
         // the two sides of these are the same
         a = Diagram.norm180(g.a - e.a),
-        da = (['lens', 'stop', 'filter', 'split'].includes(e.t) && !(e.m && g.m) && !(e.k && g.k)) || e.thru ? Diagram.norm180(2 * a) / 2 : a;
+        da = (['lens', 'stop', 'filter', 'split', 'xcube'].includes(e.t) && !(e.m && g.m) && !(e.k && g.k)) || e.thru ? Diagram.norm180(2 * a) / 2 : a;
       if (!b || d < b.d) b = { e, g, d, dx, dz, dy: S.guide.h - e.h, da };
     }
   return b;
@@ -258,8 +272,8 @@ const BENCHES = [
 ];
 // On a bench where it fits: moved whole steps of the holes, only if it has to
 function onBench(d) {
-  const x = d.items.map(i => i.x),
-    y = d.items.map(i => i.y),
+  const x = d.items.flatMap(i => (i.t === 'fiber' ? [i.x, i.x2] : i.x)),
+    y = d.items.flatMap(i => (i.t === 'fiber' ? [i.y, i.y2] : i.y)),
     b = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)],
     M = 40, // for the bases
     inside = (w, h, dx, dy) => b[0] + dx > -w / 2 + M && b[1] + dx < w / 2 - M && b[2] + dy > -h / 2 + M && b[3] + dy < h / 2 - M;
@@ -267,8 +281,20 @@ function onBench(d) {
   const dx = -Math.round((b[0] + b[1]) / 50) * 25,
     dy = -Math.round((b[2] + b[3]) / 50) * 25,
     [w, h] = [[d.bench.w, d.bench.d], ...BENCHES].find(([w, h]) => inside(w, h, dx, dy)) || BENCHES.at(-1);
-  return { ...d, bench: { w, d: h }, items: d.items.map(i => ({ ...i, x: i.x + dx, y: i.y + dy })) };
+  return { ...d, bench: { w, d: h }, items: d.items.map(i => Diagram.shift(i, dx, dy)) };
 }
+// what has no part here, and stays in the guide
+const HOLDER = [' The slot filter holder takes one, printed for its thickness.', ' Entra en el porta-filtro de ranura, impreso con su espesor.'],
+  stays = (en, es, more = ['', '']) => [`${en} has no part here: it stays in the guide.${more[0]}`, `${es} no tiene una pieza acá: queda en la guía.${more[1]}`],
+  NO_PART = {
+    prism: stays('a prism', 'un prisma'),
+    diff: stays('a diffuser', 'un difusor', HOLDER),
+    mla: stays('a microlens array', 'una matriz de microlentes'),
+    rod: stays('a mixing rod', 'una barra homogeneizadora'),
+    fiber: stays('an optical fibre', 'una fibra óptica'),
+    pol: stays('a polarizer', 'un polarizador', HOLDER),
+    wave: stays('a waveplate', 'una lámina de onda', HOLDER),
+  };
 // returns what could not be made as it is in the diagram: [text]
 function toParts(d) {
   const said = [],
@@ -296,6 +322,7 @@ function toParts(d) {
       on = (t, p, o) => put(t, p, post(), 'punta', o);
     let it;
     const pts = g.pts === 3 ? '3h' : '1';
+    if (g.pol) no('without its polarization: the workshop does not follow it.', 'sin su polarización: el taller no la sigue.');
     if (g.fw && g.mode === 'pt') it = on('opm', { v: 'led', ...lightParams(g), ang: clamp(g.ang, 1, 40), pts, oh: g.oh, post: false }, { r });
     else if (g.t === 'src') it = put('src', { mode: g.mode, ...lightParams(g), bd: clamp(g.bd, 0.5, 60), ang: clamp(g.ang, 0.5, 40), pts, oh: g.oh, fa: g.fa }, null, null, { ...at, r });
     else if (g.m) {
@@ -303,6 +330,16 @@ function toParts(d) {
       const [t, m] = g.m.split('-'),
         p = { m, ['N' + m]: g.N };
       it = m === 'ysaron' ? put(t, p, null, null, { ...at, r }) : put(t, p, on('opm', { v: 'l39', post: false }, { r }), 'seat');
+    } else if (g.t === 'lens' && g.cyl) {
+      no('a cylindrical lens has no part here: it stays in the guide.', 'una lente cilíndrica no tiene una pieza acá: queda en la guía.');
+      continue;
+    } else if (g.t === 'lens' && (g.k === 'co' || (g.k === 'pc' && g.f > 0 && g.d > 101)) && Diagram.simple(g)) {
+      // the frame of the condensers of enlargers, with the same curves
+      const pair = g.k === 'co',
+        S = Diagram.simple(g),
+        p = { m: 'own', set: pair ? '2' : '1', D: clamp(g.d, 50, 200), f: Math.round(clamp(Math.abs(S.glass[pair ? 1 : 0][0]) / (GN - 1), 50, 600)) };
+      it = put('cond', p, null, null, { ...at, r });
+      if (p.D !== g.d) no(`Ø${fmt(p.D)} instead of Ø${fmt(g.d)}.`, `Ø${fmt(p.D)} en lugar de Ø${fmt(g.d)}.`);
     } else if (g.t === 'lens') {
       const D = s => info(`plate_${s}_thread`).lens_d,
         std = ['30mm', '50mm', '60mm', '70mm', '100mm'].find(s => D(s) >= g.d - 1) || '100mm',
@@ -322,26 +359,28 @@ function toParts(d) {
         const s = SHAPES[shapeOf(g.k, g.f)].toLowerCase();
         no(`an ideal lens instead of the real one (${s}).`, `una lente ideal en lugar de la real (${s}).`);
       } else if (!g.k && Math.abs(g.hh) > 0.05) no('a thin lens between its two principal planes.', 'una lente delgada, en el medio de sus dos planos principales.');
-    } else if (g.t === 'prism') {
-      no('a prism has no part here: it stays in the guide.', 'un prisma no tiene una pieza acá: queda en la guía.');
+    } else if (NO_PART[g.t]) {
+      no(...NO_PART[g.t]);
       continue;
     } else if (g.t === 'mirror' && g.k) {
       no('a curved mirror has no part here: it stays in the guide.', 'un espejo curvo no tiene una pieza acá: queda en la guía.');
-      continue;
-    } else if (g.t === 'diff') {
-      no('a diffuser has no part here: it stays in the guide. The slot filter holder takes one, printed for its thickness.', 'un difusor no tiene una pieza acá: queda en la guía. Entra en el porta-filtro de ranura, impreso con su espesor.');
       continue;
     } else if (g.t === 'mirror') {
       it = on('kmirror', { v: 'flat' }, { r });
       if (Math.abs(g.d - 28) > 1) no(`mirror of 28 × 28 instead of ${fmt(g.d)}.`, `espejo de 28 × 28 en lugar de ${fmt(g.d)}.`);
     } else if (g.t === 'split') {
-      if (g.kind !== 'part') {
+      if (g.kind === 'pol') no('a 50:50 cube: the workshop does not follow the polarization.', 'un cubo 50:50: el taller no sigue la polarización.');
+      else if (g.kind !== 'part') {
         no('it has no part here. A dichroic filter that follows what it reflects does the same, in its holder.', 'no tiene una pieza acá. Un filtro dicroico que sigue la luz que refleja hace lo mismo, en su porta-filtro.');
         continue;
       }
       const a = clamp(g.cube ? g.d : g.d * Math.SQRT1_2, 10, 50);
-      it = put('bscube', { a, R: g.R, ang: 45 }, on('kplat', {}, { r: r - 45 }), 'tapa');
+      it = put('bscube', { a, R: g.kind === 'pol' ? 50 : g.R, ang: 45 }, on('kplat', {}, { r: r - 45 }), 'tapa');
       if (!g.cube) no('a cube instead of a plate.', 'un cubo en lugar de una lámina.');
+    } else if (g.t === 'xcube') {
+      const a = clamp(g.d, 10, 60);
+      it = put('xcube', { a, h: a, lo: g.lo, hi: g.hi }, on('kplat', {}, { r }), 'tapa');
+      if (a !== g.d) no(`a prism of ${fmt(a)} mm.`, `un prisma de ${fmt(a)} mm.`);
     } else if (g.t === 'grating') {
       const a = clamp(g.d, 5, 50);
       it = put('grating', { v: g.refl ? 'r' : 't', G: g.G, a, M: g.M }, on('kplat', {}, { r: r - 45 }), 'tapa', { r: 45 });
@@ -366,7 +405,9 @@ function toParts(d) {
     // its optics to the exact place, whatever the mount
     const root = rootOf(it);
     refresh();
-    const e = opticsOf(it)[0];
+    const E = opticsOf(it),
+      mean = k => E.reduce((a, e) => a + e[k], 0) / E.length, // of the two lenses of a condenser
+      e = { x: mean('x'), y: mean('y'), h: mean('h') };
     root.x += g.x - e.x;
     root.z += g.y - e.y;
     root.y += d.h - e.h;
@@ -404,7 +445,7 @@ function toParts(d) {
         if (n < by.n) by = { n, dx, dz };
       }
   if (by.dx || by.dz) {
-    d = { ...d, items: d.items.map(i => ({ ...i, x: i.x + by.dx, y: i.y + by.dz })) };
+    d = { ...d, items: d.items.map(i => Diagram.shift(i, by.dx, by.dz)) };
     for (const i of S.items)
       if (!i.par) {
         i.x += by.dx;

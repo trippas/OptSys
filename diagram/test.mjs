@@ -1,6 +1,9 @@
 // Tests of the diagram: its optics in Node, and the page in Chrome with the workshop, both ways.
 //   CHROME=/path/to/chrome node test.mjs            everything (needs both pages built)
 //   node test.mjs --optics                          only the optics, no browser
+//   node test.mjs drawing | from | to                one part of the page: itself, from the workshop, to it
+//   PORT=8140 ...                                   if another program has 8126, or to run the parts at the same time
+//   ANGLE=gl ...                                    the workshop drawn by the graphics card, much faster than by software
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
@@ -422,6 +425,139 @@ const report = (name, bad) => {
   near('colour of a filter', D.tintOf({ kind: 'lp', cut: 600 }).join() === '1,' + D.tintOf({ kind: 'lp', cut: 600 })[1] + ',0' ? 1 : 0, 1);
   near('colour of one for infrared', Math.max(...D.tintOf({ kind: 'lp', cut: 800 })), 0);
   // what comes from outside is made valid, or refused
+  // Fresnel lens: parallel light by its grooves goes to one point, at its focal length; the other way round, or in another colour, not so well
+  {
+    const wide = (a, wl, f = 100, L = f) => {
+        d = make(['src', -200, 0, 0, { bd: 80, wl }], ['lens', 0, 0, a, { f, d: 100, k: 'fr' }], ['screen', 300, 0, 180, { d: 200 }]);
+        d = D.setDistance(d, 'e3', L, false);
+        const s = D.trace(d, 41).hits.get('e3').map(h => h.s);
+        return [s.length, Math.max(...s) - Math.min(...s)];
+      };
+    near('Fresnel, all its light', wide(180, 587.6)[0], 41);
+    near('Fresnel, in a point', wide(180, 587.6)[1], 0, 1e-6);
+    near('Fresnel, turned around', wide(0, 587.6)[1] > 1 ? 1 : 0, 1);
+    near('Fresnel, blue', wide(180, 450)[1] > 0.5 ? 1 : 0, 1);
+    // a negative one opens it as if it came from its focus: at 100 behind, twice as wide
+    near('negative Fresnel', wide(180, 587.6, -100, 100)[1], 160, 0.2);
+    // near its axis it is as its principal planes say, by both sides
+    for (const a of [0, 180]) {
+      d = make(['src', 0, 0, 0, { mode: 'pt', ang: 0.05, wl: 587.6 }], ['lens', 150, 0, a, { f: 100, d: 40, k: 'fr' }], ['screen', 500, 0, 180, { d: 40 }]);
+      d = D.setDistance(D.setDistance(d, 'e2', 150, false), 'e3', 300, false);
+      for (const h of D.trace(d, 5).hits.get('e3')) near(`Fresnel, 150 and 300, ${a}`, h.s, 0, 2e-3);
+    }
+  }
+  // condenser: two plano-convex lenses, with the focal length it says and symmetrical
+  {
+    const S = simpleLens('co', 120, 100);
+    near('condenser, symmetrical', S.H + S.H1, S.zs[0] + S.zs[3], 1e-9);
+    near('condenser, its curves', S.glass[1][0], -S.glass[2][0], 1e-9);
+    near('condenser, air between', S.glass[1][1], 4);
+    d = make(['src', -200, 0, 0, { bd: 1, wl: 587.6 }], ['lens', 0, 0, 0, { f: 120, d: 100, k: 'co' }], ['screen', 300, 0, 180]);
+    d = D.setDistance(d, 'e3', 120, false);
+    for (const h of D.trace(d, 5).hits.get('e3')) near('condenser, focal length', h.s, 0, 1e-3);
+  }
+  // cylindrical: as any other in the plane where it has its power, and as a window across it
+  for (const k of ['', 'pc', 'ac', 'fr']) {
+    const at = cyl => {
+      d = make(['src', -200, 0, 0, { bd: 10, wl: 587.6 }], ['lens', 0, 0, 180, { f: 80, k, cyl }], ['screen', 200, 0, 180]);
+      return [D.trace(d, 5).hits.get('e3').map(h => +h.s.toFixed(9)).join(), im(d, 'e2')];
+    };
+    near(`cylindrical ${k}, with its power`, at('on')[0] === at('')[0] ? 1 : 0, 1);
+    at('off')[0].split(',').forEach((s, i) => near(`cylindrical ${k}, across it`, Math.abs(s), Math.abs(5 - 2.5 * i)));
+    near(`cylindrical ${k}, no image`, at('off')[1] === null ? 1 : 0, 1);
+  }
+  // tilted light through it moves aside as in a plate as thick as its middle, and its principal planes say it near the axis
+  d = make(['src', 0, 0, 0, { mode: 'pt', ang: 0.1, wl: 587.6 }], ['lens', 100, 0, 180, { f: 80, k: 'bc', cyl: 'off' }], ['screen', 200, 0, 180]);
+  {
+    const n = node(d, 'e3'),
+      h = D.trace(d, 3).hits.get('e3').map(h => Math.abs(h.s));
+    near('cylindrical, its glass', Math.max(...h), Math.tan((0.1 * Math.PI) / 180) * (node(d, 'e2').L + n.L), 1e-6);
+  }
+  // microlenses: the small lenses of the first array make the light of each one cover the same place, p F / f wide
+  d = make(['src', -100, 0, 0, { bd: 15 }], ['mla', 0, 0, 0, { d: 25, p: 3, f: 30 }], ['mla', 30, 0, 0, { d: 25, p: 3, f: 30 }], ['lens', 60, 0, 0, { f: 100, d: 40 }], ['screen', 160, 0, 180, { d: 40 }]);
+  {
+    const s = D.trace(d, 1501).hits.get('e5').map(h => h.s);
+    near('microlenses, all the light', s.length, 1501);
+    near('microlenses, how wide', Math.max(...s) - Math.min(...s), 10, 0.05);
+    // even: each fifth of it has a fifth of the light
+    for (let i = 0; i < 5; i++) near(`microlenses, part ${i}`, s.filter(x => x >= -5 + 2 * i && x < -3 + 2 * i).length / 1501, 0.2, 0.01);
+  }
+  // mixing rods: distances to their ends, reflections, and no light lost by the sides of a bar
+  d = make(['src', 0, 0, 0, { mode: 'pt', ang: 40, wl: 587.6 }], ['rod', 27, 0, 0, { d: 6, len: 50 }], ['screen', 60, 0, 180, { d: 60 }]);
+  near('bar, distances', dist(d) === '2,8' ? 1 : 0, 1, 0);
+  near('bar, its glass', node(d, 'e2').out[0].g, 50);
+  near('bar, all the light', D.arrives(D.trace(d, 31), 'e3')[0].part, 1, 1e-9);
+  near('bar, reflections', Math.max(...D.trace(d, 31).hits.get('e2').map(h => h.n)), Math.floor((2 * Math.tan((40 * Math.PI) / 180) + 50 * Math.tan(Math.asin(Math.sin((40 * Math.PI) / 180) / nGlass('BK7', 587.6))) + 3) / 6));
+  near('bar, the light starts again', node(d, 'e3').from.id === 'e2' && D.image(node(d, 'e3').from, node(d, 'e3').at).z === -8 ? 1 : 0, 1);
+  d = make(['src', 0, 0, 0, { mode: 'pt', ang: 30 }], ['rod', 26, 0, 0, { kind: 'tube', d: 4, len: 50 }], ['screen', 60, 0, 180, { d: 60 }]);
+  for (const h of D.trace(d, 9).hits.get('e3').filter(h => Math.abs(Math.abs(h.m) - Math.tan(Math.PI / 6)) < 1e-6)) near('tube, 96 % each time', h.I / 0.5, 0.96 ** Math.floor((51 * Math.tan(Math.PI / 6) + 2) / 4), 1e-9);
+  d = make(['src', 0, 0, -90, {}], ['rod', 0, 50, 0, { kind: 'tube', d: 4, len: 50 }], ['screen', 0, 100, 90, { d: 60 }]);
+  near('tube, its walls stop the light', D.trace(d, 9).hits.has('e3') ? 1 : 0, 0);
+  // fibre: what comes in by its core and inside its cone, and all its cone at the other end
+  const fib = (ang, d1 = 1) => make(['src', 0, 0, 0, { mode: 'pt', ang }], ['fiber', 0.5, 0, 180, { d: d1, na: 0.22, x2: 100, y2: 50, a2: 90 }], ['screen', 100, 0, -90, { d: 100 }]);
+  near('fibre, all of it', D.arrives(D.trace(fib(12), 201), 'e3')[0].part, 1, 1e-9);
+  near('fibre, outside its cone', D.arrives(D.trace(fib(25.4), 2001), 'e3')[0].part, (Math.asin(0.22) * 180) / Math.PI / 25.4, 0.001);
+  near('fibre, outside its core', D.arrives(D.trace(fib(12, 0.1), 2001), 'e3')[0].part, (Math.atan(0.1) * 180) / Math.PI / 12, 0.001);
+  near('fibre, its cone', Math.max(...D.trace(fib(12), 201).hits.get('e3').map(h => Math.abs(h.m))), Math.tan(Math.asin(0.22)), 0.002);
+  // its ends are apart: what comes before moves the first, and what goes after follows the second
+  d = make(['src', -100, 0, 0, {}], ['mirror', 0, 0, 135, {}], ['fiber', 0, -100, -90, { x2: 200, y2: 50, a2: 0 }], ['lens', 250, 50, 0, {}]);
+  near('fibre, distances', dist(d) === '100,100,50' ? 1 : 0, 1, 0);
+  {
+    const a = D.change(d, 'e2', i => (i.a = 225), true).items,
+      b = D.change(d, 'e3', i => Object.assign(i, { x2: 210, a2: -90 }), true).items;
+    near('fibre, its entrance goes with the mirror', a[2].y === 100 && a[2].x2 === 200 && a[2].y2 === 50 && a[3].x === 250 && a[3].y === 50 ? 1 : 0, 1);
+    near('fibre, its exit takes the lens', b[2].y === -100 && b[3].x === 210 && b[3].y === 100 && b[3].a === -90 ? 1 : 0, 1);
+  }
+  // X prism: along its axis, blue goes to the right and red to the left, whole beams, and the other way round
+  for (const [a, k] of [[0, 1], [180, 1], [90, -1], [-90, -1]]) {
+    d = make(['src', -100, 0, 0, { wl: 0, bd: 24 }], ['xcube', 0, 0, a, { d: 25 }], ['screen', 100, 0, 180, { n: 't' }], ['screen', 0, 100, 90, {}], ['screen', 0, -100, -90, {}]);
+    const h = D.trace(d, 9).hits,
+      at = id => [...new Set((h.get(id) || []).map(q => q.wl))].join() + ` ${(h.get(id) || []).length}`;
+    near(`X prism at ${a}`, `${at('e3')}; ${at('e4')}; ${at('e5')}` === `550 9; ${k > 0 ? '450 9; 650 9' : '650 9; 450 9'}` ? 1 : 0, 1);
+    near(`X prism at ${a}, distances`, dist(d) === '100,100,100,100' ? 1 : 0, 1);
+    for (const [id, wl] of [['e4', k > 0 ? 450 : 650], ['e5', k > 0 ? 650 : 450]]) near(`X prism, width at ${wl}`, Math.max(...h.get(id).map(q => q.s)) - Math.min(...h.get(id).map(q => q.s)), 24);
+  }
+  d = make(['src', 0, -100, -90, { wl: 633 }], ['xcube', 0, 0, 0, {}], ['screen', 100, 0, 180, {}], ['screen', -100, 0, 0, {}]);
+  near('X prism, one colour has one way', dist(d) === '100,100' ? 1 : 0, 1);
+  // polarization. Two polarizers: Malus
+  const lit = (...items) => {
+      d = make(['src', -100, 0, 0, items[0]], ...items.slice(1).map(([t, p, a = 0], i) => [t, 10 * i, 0, a, p]), ['screen', 200, 0, 180, {}]);
+      return D.arrives(D.trace(d, 5), d.items.at(-1).id)[0].part;
+    },
+    is = () => D.polSays(D.trace(d, 5).hits.get(d.items.at(-1).id)[0].S),
+    P = (ax, a) => ['pol', { ax, T: 100 }, a],
+    W = (kind, ax, a, more) => ['wave', { kind, ax, ...more }, a];
+  near('polarizer', lit({}, P(20)), 0.5);
+  near('Malus', lit({}, P(20), P(80)), 0.125, 1e-9);
+  near('crossed', lit({}, P(20), P(110)), 0, 1e-9);
+  near('from its other side', lit({}, P(20), P(-20, 180)), 0.5, 1e-9);
+  near('polarized source', lit({ pol: 'lin', pa: 30 }, P(0)), 0.75, 1e-9);
+  lit({ pol: 'lin', pa: 10 }, W('half', 40));
+  near('half-wave', is().a, 70, 1e-6);
+  near('half-wave, linear', is().e, 0, 1e-6);
+  lit({ pol: 'lin', pa: 10 }, W('quarter', 55));
+  near('quarter-wave', is().e, 1, 1e-6);
+  near('half-wave, at half its wavelength', lit({ pol: 'lin', pa: 0, wl: 400 }, W('half', 45, 0, { all: false, wl: 800 }), P(0)), 1, 1e-9);
+  // a quarter-wave plate and a mirror turn it 90: a polarizing cube sends back to the side all that went through
+  d = make(['src', -100, 0, 0, { pol: 'lin', pa: 0 }], ['split', 0, 0, 135, { kind: 'pol' }], ['wave', 30, 0, 0, { kind: 'quarter', ax: 45 }], ['mirror', 60, 0, 180, {}], ['screen', 0, 100, 90, {}], ['screen', 0, -100, -90, {}]);
+  {
+    const r = D.trace(d, 5);
+    near('isolator', D.arrives(r, 'e5')[0].part + D.arrives(r, 'e6')[0].part, 0.96, 1e-9);
+    d.items[2].kind = 'half';
+    near('with a half-wave plate it goes back', D.arrives(D.trace(d, 5), 'e5')[0].part + D.arrives(D.trace(d, 5), 'e6')[0].part, 0, 1e-9);
+  }
+  d = make(['src', -100, 0, 0, {}], ['split', 0, 0, 135, { kind: 'pol' }], ['screen', 100, 0, 180, {}], ['screen', 0, -100, -90, {}]);
+  for (const [id, a] of [['e3', 0], ['e4', 90]]) {
+    near('polarizing cube, halves', D.arrives(D.trace(d, 5), id)[0].part || D.arrives(D.trace(d, 5), id)[0].part, 0.5, 1e-9);
+    near('polarizing cube, each one its own', D.polSays(D.trace(d, 5).hits.get(id)[0].S).a, a, 1e-6);
+  }
+  // a total reflection takes the vertical part behind the other: tan(d / 2) = cos i sqrt(sin2 i - 1 / n2) / sin2 i
+  {
+    const n = nGlass('BK7', 587.6);
+    d = make(['src', -100, 0, 0, { pol: 'lin', pa: 45, wl: 587.6 }], ['prism', 0, 0, 0, { kind: 'right' }], ['screen', 0, -100, -90, {}]);
+    const q = D.polSays(D.trace(d, 1).hits.get('e3')[0].S);
+    near('total reflection', q.e, 2 * Math.SQRT1_2 * Math.sqrt(0.5 - 1 / n ** 2), 1e-6);
+  }
   const c = D.clean({ items: [{ t: 'lens', x: 'a', f: 0, d: -4, n: 'x'.repeat(200), id: '"><b>' }, { t: 'src', wl: 1e9, mode: 'zz' }] });
   near('made valid', c.items[0].x === 0 && c.items[0].f === 100 && c.items[0].d === 0.5 && c.items[0].n.length === 80 && /^\w+$/.test(c.items[0].id) && c.items[1].wl === 2000 && c.items[1].mode === 'col' ? 1 : 0, 1);
   for (const o of ['null', '[]', '{"items":[{"t":"constructor"}]}', '{"items":[null]}'])
@@ -435,11 +571,12 @@ if (process.argv[2] === '--optics') process.exit(failed ? 1 : 0);
 
 // ---- the page
 const { chromium } = createRequire(path.join(here, '../viewer/package.json'))('playwright-core');
-const server = await start(8126),
-  URL = 'http://localhost:8126/',
+const PORT = +process.env.PORT || 8126,
+  server = await start(PORT),
+  URL = `http://localhost:${PORT}/`,
   browser = await chromium.launch({
     ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
+    args: [`--use-angle=${process.env.ANGLE || 'swiftshader'}`, '--enable-unsafe-swiftshader', '--no-sandbox'],
   });
 const open = async () => {
   const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US' }),
@@ -488,7 +625,9 @@ async function drawing() {
       await p.drawn();
     },
     icon = async t => {
-      const b = await p.locator(`#pal [data-t=${t}]`).boundingBox();
+      const l = p.locator(`#pal [data-t=${t}]`);
+      await l.scrollIntoViewIfNeeded(); // the palette is longer than the page
+      const b = await l.boundingBox();
       return [b.x + b.width / 2, b.y + b.height / 2];
     },
     type = async (id, v) => {
@@ -643,14 +782,13 @@ async function drawing() {
   const [zeiss, tube] = await p.evaluate(() => {
       DIA.open(DIA.EX.find(e => /Colibri/.test(e[0]))[1]());
       const doc = DIA.doc,
-        D = DIA.Diagram,
-        on = new Set(D.trees(doc).flat().map(n => n.id));
-      return [Object.fromEntries(D.arrives(D.trace(doc, 9), doc.items.find(i => i.t === 'screen').id).map(q => [q.src.n, q.part])), doc.items.filter(i => /tube/.test(i.n) && on.has(i.id)).length];
+        D = DIA.Diagram;
+      return [Object.fromEntries(D.arrives(D.trace(doc, 9), doc.items.find(i => i.t === 'screen').id).map(q => [q.src.n, q.part])), D.trees(doc).filter(all => all.some(n => doc.items.find(i => i.id === n.id).kind === 'tube')).length];
     }),
     loses = { Red: 0.95 ** 2, 'Neutral white': 0.3578 * 0.95 ** 2, Blue: 0.95 };
   must('Colibri, UV', zeiss.UV > 0.85, JSON.stringify(zeiss));
   for (const n in loses) must(`Colibri, ${n}`, same(zeiss[n] / zeiss.UV, loses[n], 0.015), JSON.stringify(zeiss));
-  must('Colibri, no axis ends at the tube', !tube, tube);
+  must('Colibri, the four go by the tube', tube === 4, tube);
   // typed key by key: what is not valid yet (the 6 of 600), or ends in a comma, stays in the field
   const keys = async (id, v) => {
     await p.click('#' + id, { clickCount: 3 });
@@ -764,6 +902,68 @@ async function drawing() {
   must('diffuser on the beam', k[3].t === 'diff' && same(k[3].y, 0) && /no image of S1/.test(await says()), JSON.stringify(k[3]));
   await type('t-e4', '100');
   must('image of the diffuser', /image of DF1 100 mm ahead, ×1/.test(await says()), await says());
+  // the rest of the palette, each one on the beam and with what its panel says
+  const alone = async (t, src = {}) => {
+    await p.evaluate(src => {
+      DIA.open({ items: [{ t: 'src', x: -100, y: 0, bd: 10, wl: 550, ...src }, { t: 'screen', x: 250, y: 0, a: 180, d: 60 }] });
+      Object.assign(DIA.view(), { x: 0, y: 0, k: 2 });
+      DIA.pick(null);
+    }, src);
+    await drag(await icon(t), await at(0, 3));
+    return (await items())[2];
+  };
+  for (const [t, is, text] of [
+    ['cond', { t: 'lens', k: 'co', f: 60 }, /^Condenser.*Two plano-convex lenses of BK7/],
+    ['fresnel', { t: 'lens', k: 'fr' }, /^Fresnel lens.*sheet of acrylic \(PMMA\) of 2 mm.*comes in by its front/],
+    ['cyl', { t: 'lens', cyl: 'on' }, /^Cylindrical lens.*focuses only in this plane/],
+    ['mla', { t: 'mla' }, /^Microlens array.*Each small lens makes its own image/],
+    ['pbs', { t: 'split', kind: 'pol' }, /^Polarizing cube.*Polarization: not polarized/],
+    ['xcube', { t: 'xcube', lo: 505, hi: 595 }, /^X prism/],
+    ['rod', { t: 'rod', kind: 'rod' }, /^Mixing.*Reflections in its sides: from 0 to 0.*It hardly mixes/],
+    ['pol', { t: 'pol' }, /^Polarizer.*Polarization: not polarized/],
+    ['wave', { t: 'wave' }, /^Waveplate/],
+    ['fiber', { t: 'fiber', y2: 60, a2: 0 }, /^Optical fibre.*It takes light up to 12.71°.*Goes in: 10 % of the light of S1.*The rest does not get to its core/],
+  ]) {
+    const it = await alone(t);
+    must(`${t} on the beam`, same(it.y, 0) && Object.entries(is).every(([k, v]) => it[k] === v), JSON.stringify(it));
+    must(`${t}, what it says`, text.test(await says()), await says());
+  }
+  // cylindrical, seen along its axis: no power, in its place
+  await alone('cyl');
+  const cylAt = await L2();
+  await p.selectOption('#p-cyl', 'off');
+  must('cylindrical, across', (await items())[2].cyl === 'off' && /at 100 mm/.test(await says()) && !/image/.test(await says()), await says());
+  await p.selectOption('#p-cyl', '');
+  must('spherical again', !('cyl' in (await items())[2]) && (await L2()) === cylAt, `${await L2()}, not ${cylAt}`);
+  // a tube has no glass, and the light of a screen says how much is left
+  await alone('rod', { mode: 'pt', ang: 10 });
+  await p.selectOption('#p-kind', 'tube');
+  must('tube', !('g' in (await items())[2]) && !(await p.locator('#p-g').count()), JSON.stringify((await items())[2]));
+  // a fibre: its other end is dragged and turned apart, with what follows
+  await p.evaluate(() => {
+    DIA.open({ items: [{ t: 'src', x: -150, y: 0, bd: 1 }, { t: 'fiber', x: -100, y: 0, a: 180, d: 2, x2: 0, y2: 50, a2: 0 }, { t: 'lens', x: 50, y: 50, f: 50 }] });
+    Object.assign(DIA.view(), { x: 0, y: 0, k: 2 });
+    DIA.pick(null);
+  });
+  await p.drawn();
+  await drag(await at(-3, 50), await at(17, -30));
+  k = await items();
+  must('the other end of a fibre', k[1].x === -100 && k[1].y === 0 && Math.abs(k[1].x2 - 20) < 1.1 && Math.abs(k[1].y2 + 30) < 1.1 && same(k[2].x - k[1].x2, 50) && same(k[2].y, k[1].y2), JSON.stringify(k));
+  await type('p-a2', '90');
+  k = await items();
+  must('turned, with what follows', same(k[2].x, k[1].x2) && same(k[2].y, k[1].y2 - 50) && (await L2()) === '50,50', JSON.stringify([k, await L2()]));
+  await p.click('[data-a=dup]');
+  k = await items();
+  must('another fibre, with its two ends', k[3].t === 'fiber' && same(k[3].x - k[1].x, k[3].x2 - k[1].x2) && k[3].x !== k[1].x, JSON.stringify(k));
+  // polarization: marks on the beam only if it matters, and in words
+  await alone('pol');
+  await type('p-ax', '30');
+  must('marks of polarization', (await p.locator('#sv g.pl').count()) === 2 && (await p.locator('#sv text.pl').innerHTML()) === '30°', await p.locator('#sv .pl').count());
+  await p.evaluate(() => DIA.pick('e2'));
+  await p.drawn();
+  must('polarization in words', /Polarization: linear at 30°/.test(await says()) && /550 nm\s+42.5 %/.test(await says()), await says());
+  await alone('mirror');
+  must('no marks without it', !(await p.locator('#sv .pl').count()));
   // and an LED from the palette
   await p.evaluate(() => DIA.open({ items: [] }));
   await drag(await icon('led'), await at(0, 0));
@@ -822,6 +1022,24 @@ async function fromWorkshop() {
     await p.ready();
     if ((await p.evaluate(() => APP.S().items.length)) < 5) bad.push(`${r.name}: the setup is lost on the way back`);
   }
+  // the X prism is one element, with its colours to the same sides, and a condenser its plano-convex lenses
+  const x = await p.evaluate(() => {
+    const A = APP;
+    A.restore(JSON.stringify({ v: 1, items: [] }));
+    const ends = [[0, -60, 0], [60, 0, 90], [0, 60, 180], [-60, 0, 270]]; // screens around it
+    A.S().items = [
+      A.mk('src', { mode: 'col', bd: 8, wl: 0 }, { x: 0, y: 110, z: -100, _had: 1 }),
+      A.mk('xcube', { lo: 500, hi: 600 }, { x: 0, y: 97.5, z: 0, _had: 1 }),
+      ...ends.slice(1).map(([x, z, r]) => A.mk('det', { w: 24 }, { x, y: 110, z, r: r + 90, _had: 1 })),
+      A.mk('cond', { m: '114', set: '2' }, { x: 0, y: 110, z: 200, _had: 1 }),
+    ];
+    A.restore(A.snap());
+    return { d: A.toDiagram(), items: A.S().items.map(i => [i.t, i.x, i.y, i.z, i.r]) };
+  });
+  const cube = x.d.items.filter(i => i.t === 'xcube'),
+    pair = x.d.items.filter(i => i.t === 'lens');
+  if (cube.length !== 1 || cube[0].lo !== 500 || cube[0].hi !== 600 || cube[0].d !== 25 || !same(cube[0].a, -90)) bad.push(`X prism: ${JSON.stringify(cube)}`);
+  if (pair.length !== 2 || !pair.every(i => i.k === 'pc' && same(i.f, 165.1, 0.5)) || !same(Math.abs(pair[0].a - pair[1].a), 180)) bad.push(`condenser: ${JSON.stringify(pair)}`);
   report('from the workshop', bad);
   await p.context().close();
 }
@@ -928,6 +1146,32 @@ async function toWorkshop() {
   await p.evaluate(() => document.querySelector('#dlg').close());
   await p.click('#undo');
 
+  // the X prism has its part and the condenser its frame; a polarizing cube is a 50:50 one. The rest stays, said one by one
+  await p.go('diagram/');
+  await p.evaluate(() =>
+    DIA.open({
+      items: [
+        { t: 'src', x: -250, y: 12.5, pol: 'lin' },
+        { t: 'lens', k: 'co', f: 60, d: 80, x: -150, y: 12.5 },
+        { t: 'xcube', x: 0, y: 12.5, a: 30, d: 30, lo: 500, hi: 600 },
+        { t: 'split', kind: 'pol', x: 100, y: 12.5, a: 135 },
+        ...['mla', 'rod', 'pol', 'wave'].map((t, i) => ({ t, x: 125 + 20 * i, y: 12.5 })),
+        { t: 'lens', cyl: 'on', x: 210, y: 12.5 },
+        { t: 'fiber', x: 230, y: 12.5, a: 180, x2: 230, y2: 112.5 },
+      ],
+    }),
+  );
+  await send('parts');
+  const q = await p.evaluate(() => ({ text: document.querySelector('#dB').innerText, d: APP.toDiagram().items, g: APP.S().guide.items }));
+  must('its place in the guide', q.g.length === 10 && same(q.g[9].y2 - q.g[9].y, 100), JSON.stringify(q.g));
+  must('X prism as it is', q.d.filter(i => i.t === 'xcube').length === 1 && ['x', 'y', 'a', 'd', 'lo', 'hi'].every(k => same(q.d.find(i => i.t === 'xcube')[k], q.g[2][k], 1e-3)), JSON.stringify([q.d, q.g[2]]));
+  const two = q.d.filter(i => i.t === 'lens');
+  must('condenser in its frame', two.length === 2 && same((two[0].x + two[1].x) / 2, q.g[1].x, 1e-3), JSON.stringify([two, q.g[1]]));
+  must('polarizing cube', q.d.some(i => i.t === 'split' && i.R === 50) && /BS1: a 50:50 cube/.test(q.text), q.text);
+  for (const t of ['MA1: a microlens array', 'H1: a mixing rod', 'PL1: a polarizer', 'W1: a waveplate', 'L2: a cylindrical lens', 'FO1: an optical fibre']) must(t, q.text.includes(t + ' has no part here'), q.text);
+  await p.evaluate(() => document.querySelector('#dlg').close());
+  await p.click('#undo');
+
   // as a guide: the setup stays, and a part goes to its mark, loose or on rods
   await p.go('diagram/');
   await p.evaluate(() => DIA.open({ h: 120, items: [{ t: 'src', x: -200, y: 12.5 }, { t: 'lens', x: -60.4, y: 12.5, f: 80 }, { t: 'mirror', x: 33.3, y: 12.5, a: 130 }] }));
@@ -964,7 +1208,9 @@ async function toWorkshop() {
   report('to the workshop', bad);
   await p.context().close();
 }
-const run = await Promise.allSettled([drawing(), fromWorkshop(), toWorkshop()]);
+const parts = { drawing, from: fromWorkshop, to: toWorkshop },
+  one = parts[process.argv[2]],
+  run = await Promise.allSettled((one ? [one] : Object.values(parts)).map(f => f()));
 for (const r of run) if (r.status === 'rejected') report('stopped', [String(r.reason?.stack || r.reason)]);
 await browser.close();
 server.close();
