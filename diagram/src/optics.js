@@ -22,6 +22,9 @@ const Diagram = (() => {
     lens: { code: 'L', p: { m: OF('', ['', ...REAL_IDS]), N: N(0, 0, 1000), k: OF('', ['', ...Object.keys(SIMPLE)]), f: N(100, -1e5, 1e5), d: N(25, 0.5, 1000), hh: N(0, -500, 500) } }, // m: a real one, at f/N; k: the shape of a simple one
     mirror: { code: 'M', p: { d: N(28, 0.5, 1000) } },
     split: { code: 'BS', p: { d: N(25, 0.5, 1000), cube: { d: true }, kind: OF('part', ['part', 'lo', 'hi']), R: N(50, 0, 100), cut: N(550, 200, 2000) } },
+    // d: its faces; apex: of the dispersive one; ang, th: of the wedge, and how thick the block or the thin edge is; off: what the
+    // rhomboid moves the beam; use: by which face the light comes into the 90° one; inv: it sends the light to the other side
+    prism: { code: 'P', p: { kind: OF('tri', ['tri', 'right', 'penta', 'dove', 'rhomb', 'wedge', 'block']), d: N(25, 1, 500), apex: N(60, 10, 80), ang: N(3, 0.1, 30), th: N(6, 0.2, 500), off: N(40, 1, 1000), use: OF('leg', ['leg', 'hyp']), g: OF('BK7', ['BK7', 'F2', 'SF5', 'SF10']), inv: { d: false } } },
     grating: { code: 'G', p: { d: N(25, 0.5, 1000), G: N(600, 1, 10000), M: OF(1, [1, 2, 3]), refl: { d: false } } },
     stop: { code: 'A', p: { w: N(5, 0, 1000), d: N(30, 0.5, 1200) } },
     // nd: the same for every colour. lp, sp, bp: dichroic, longpass, shortpass and bandpass, with T where it lets light through
@@ -58,6 +61,7 @@ const Diagram = (() => {
         } else delete it.k;
       }
     }
+    if (t === 'prism' && it.kind === 'rhomb') it.off = Math.max(it.off, it.d); // with less, its two mirrors would overlap
     if (typeof o.n === 'string' && o.n.trim()) it.n = o.n.trim().slice(0, 80);
     if (Array.isArray(o.l) && o.l.length === 2 && o.l.every(v => isFinite(+v))) it.l = o.l.map(Number); // where its label was moved
     return it;
@@ -93,6 +97,127 @@ const Diagram = (() => {
   const codeOf = (doc, it) => TYPES[it.t].code + (doc.items.filter(i => i.t === it.t).findIndex(i => i.id === it.id) + 1),
     nameOf = (doc, it) => it.n || codeOf(doc, it);
 
+  // ---- prisms ------------------------------------------------------------------
+  const D_LINE = 587.6,
+    // the least a dispersive prism turns the light
+    leastTurn = (it, wl = D_LINE) => (2 * Math.asin(Math.min(0.985, nGlass(it.g, wl) * Math.sin((it.apex / 2) * RAD)))) / RAD - it.apex,
+    // Corners counterclockwise, [along the axis, across it], placed so that yellow light that comes along the axis
+    // goes as that prism is meant for: by the middle of its faces, and in the dispersive one with the least
+    // deviation. The axis passes by the middle of the prism, or by where the beam would fold.
+    // r: the sides that reflect, by their first corner; coat: with a mirror, as they get the light too straight
+    PRISM = {
+      tri: it => {
+        const t = (leastTurn(it) / 2) * RAD,
+          w = it.d * Math.sin((it.apex / 2) * RAD),
+          h = it.d * Math.cos((it.apex / 2) * RAD),
+          y0 = h / 2 - (w / 2) * Math.tan(t);
+        return { v: [[0, 0], [w, h], [-w, h]].map(([x, y]) => [x * Math.cos(t) - (y - y0) * Math.sin(t), x * Math.sin(t) + (y - y0) * Math.cos(t)]), r: [] };
+      },
+      right: ({ d, use }) => {
+        const h = d / 2,
+          q = (d * Math.SQRT2) / 4;
+        return use === 'hyp' ? { v: [[0, -q], [2 * q, q], [0, 3 * q]], r: [0, 1] } : { v: [[-h, -h], [h, h], [-h, h]], r: [0] };
+      },
+      penta: ({ d }) => {
+        const h = d / 2,
+          k = h + d * (Math.SQRT2 - 1);
+        return { v: [[-h, -h], [h, -k], [k, -h], [h, h], [-h, h]], r: [0, 2], coat: 1 };
+      },
+      // as long as it needs for a beam as high as it is
+      dove: ({ d, g }) => {
+        const h = d / 2,
+          l = h + h / Math.tan(Math.PI / 4 - Math.asin(Math.SQRT1_2 / nGlass(g, D_LINE)));
+        return { v: [[-l, -h], [l, -h], [l - d, h], [d - l, h]], r: [0] };
+      },
+      rhomb: ({ d, off }) => ({ v: [[-d / 2, -d / 2], [d / 2, d / 2], [d / 2, off + d / 2], [-d / 2, off - d / 2]], r: [0, 2] }),
+      wedge: ({ d, ang, th }) => {
+        const w = d * Math.tan(ang * RAD),
+          x = -(th + w / 2) / 2;
+        return { v: [[x, -d / 2], [x + th, -d / 2], [x + th + w, d / 2], [x, d / 2]], r: [] };
+      },
+      block: ({ d, th }) => ({ v: [[-th / 2, -d / 2], [th / 2, -d / 2], [th / 2, d / 2], [-th / 2, d / 2]], r: [] }),
+    },
+    prisms = new Map();
+  // { v, r, coat, n: outward normal of each side, x: where the axis comes in }, null if it is not a prism
+  function prism(it) {
+    if (it.t !== 'prism') return null;
+    const key = [it.kind, it.d, it.apex, it.ang, it.th, it.off, it.use, it.g, it.inv].join();
+    if (!prisms.has(key)) {
+      if (prisms.size > 500) prisms.clear();
+      let { v, r, coat } = PRISM[it.kind](it);
+      const m = v.length;
+      if (it.inv) [v, r] = [v.map(([x, y]) => [x, -y]).reverse(), r.map(i => (2 * m - 2 - i) % m)];
+      const n = v.map(([x, y], i) => {
+          const [X, Y] = v[(i + 1) % m],
+            l = Math.hypot(X - x, Y - y);
+          return [(Y - y) / l, (x - X) / l];
+        }),
+        P = { v, r, coat, n };
+      P.x = enter(P, [-1e4, 0], [1, 0])?.p[0] ?? 0;
+      prisms.set(key, P);
+    }
+    return prisms.get(key);
+  }
+  // where a ray from outside comes in, in the axes of the prism: { t, p, i: the side }
+  function enter(P, o, d) {
+    for (const [i, n] of P.n.entries()) {
+      const z = dot(d, n);
+      if (z > -1e-9) continue;
+      const a = P.v[i],
+        t = dot([a[0] - o[0], a[1] - o[1]], n) / z,
+        p = add(o, d, t),
+        b = P.v[(i + 1) % P.v.length],
+        s = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2);
+      if (t > 1e-6 && s >= 0 && s <= 1) return { t, p, i };
+    }
+    return null;
+  }
+  // The way inside from there, in the same axes. { pts, len: mm of glass, seen: the angle of each reflection, crit: from
+  // which one all the light is reflected, leak: it left by a side that should reflect }, and if it leaves: d, I and
+  // M: what it does to the height and the slope of a ray beside it, for the images
+  function inside(P, { p, i }, d, n) {
+    const o = { pts: [p], len: 0, seen: [], crit: Math.asin(1 / n) / RAD, leak: false, I: 1 };
+    let ci = -dot(d, P.n[i]),
+      ct = Math.sqrt(1 - (1 - ci * ci) / (n * n)),
+      M = [ct / ci, 0, 0, ci / (n * ct)];
+    d = add([d[0] / n, d[1] / n], P.n[i], ci / n - ct);
+    for (let k = 0; k < 50; k++) {
+      let t = Infinity,
+        j = -1;
+      for (const [q, m] of P.n.entries()) {
+        const z = dot(d, m);
+        if (q === i || z < 1e-9) continue;
+        const l = dot([P.v[q][0] - p[0], P.v[q][1] - p[1]], m) / z;
+        if (l < t) [t, j] = [l, q];
+      }
+      if (j < 0) return o;
+      t = Math.max(0, t);
+      p = add(p, d, t);
+      i = j;
+      o.pts.push(p);
+      o.len += t;
+      M = [M[0] + t * M[2], M[1] + t * M[3], M[2], M[3]];
+      ci = dot(d, P.n[i]);
+      const q = 1 - n * n * (1 - ci * ci), // under 0, none of it can leave
+        coat = P.coat && P.r.includes(i);
+      if (coat || q <= 0) {
+        o.seen.push(Math.acos(Math.min(1, ci)) / RAD);
+        if (coat) o.I *= 0.96; // as a mirror
+        d = add(d, P.n[i], -2 * ci);
+        continue;
+      }
+      ct = Math.sqrt(q);
+      o.leak = P.r.includes(i);
+      o.d = add([d[0] * n, d[1] * n], P.n[i], ct - n * ci);
+      o.M = [(M[0] * ct) / ci, (M[1] * ct) / ci, (M[2] * n * ci) / ct, (M[3] * n * ci) / ct];
+      return o;
+    }
+    return o;
+  }
+  // from the axes of an element to the diagram
+  const outOf = (it, [x, y]) => add(add([it.x, it.y], dir(it.a), x), dir(it.a + 90), y),
+    corners = it => prism(it)?.v.map(p => outOf(it, p));
+
   // ---- one ray and one element -------------------------------------------------
   // half of the element across its axis; `rim` more of a lens is its mount, that stops light
   const RIM = 4,
@@ -113,6 +238,7 @@ const Diagram = (() => {
     rim = it => (it.t === 'lens' && !it.m ? RIM : 0),
     half = it => {
       const R = real(it);
+      if (it.t === 'prism') return Math.max(...prism(it).v.map(p => Math.abs(p[1])));
       return R ? Math.max(...barrel(R).map(p => p[1])) : it.t === 'split' && it.cube ? it.d * Math.SQRT1_2 : (it.d || 0) / 2;
     },
     ORDER = [1, 0.8, 0.3, 0.15]; // light of each order of a grating, as in the workshop
@@ -120,6 +246,14 @@ const Diagram = (() => {
   function hit(it, o, d, open) {
     const n = dir(it.a),
       z = dot(d, n);
+    if (it.t === 'prism') {
+      // not where it crosses a plane, but the side by which it comes in
+      const u = dir(it.a + 90),
+        c = [o[0] - it.x, o[1] - it.y],
+        l = [z, dot(d, u)],
+        e = enter(prism(it), [dot(c, n), dot(c, u)], l);
+      return e && { t: e.t, s: e.p[1], p: add(o, d, e.t), e, l };
+    }
     if (Math.abs(z) < 1e-9) return null;
     const t = -((o[0] - it.x) * n[0] + (o[1] - it.y) * n[1]) / z;
     if (!open && !(t > 1e-6)) return null;
@@ -133,6 +267,7 @@ const Diagram = (() => {
   // out: [{ k, p, d, I }] } with k the branch: '' goes on, 'r' reflected, 't' through, or an order.
   // axis: only the direction counts, not the size of the openings.
   // In a real lens, also v: the points by which the ray is drawn inside it, up to where it leaves or ends.
+  // In a prism too, with `glass`: what `inside` says; its branch has g, the mm of glass, and M.
   function meet(it, o, d, wl, axis) {
     const h = hit(it, o, d, axis);
     if (!h) return null;
@@ -189,6 +324,13 @@ const Diagram = (() => {
       else way[0] = spot(f < 0 ? R.rim[0] : R.tail[1], h.s + m * ((f < 0 ? R.rim[0] : R.tail[1]) - z0) * f); // the barrel stops it
       if (ok) way.push(spot(...glass(b, f, y, f < 0 ? R.H1 : R.H, q)));
       r.v = way;
+    } else if (it.t === 'prism') {
+      const P = prism(it),
+        q = inside(P, h.e, h.l, nGlass(it.g, wl));
+      r.v = q.pts.map(p => outOf(it, p));
+      r.cos = Math.abs(dot(h.l, P.n[h.e.i]));
+      r.glass = q;
+      if (q.d) r.out.push({ k: '', p: r.v.at(-1), d: add([n[0] * q.d[0], n[1] * q.d[0]], u, q.d[1]), I: q.I, g: q.len, M: q.M });
     } else if (it.t === 'mirror') {
       if (z < 0) go('r', back(), 0.96);
     } else if (it.t === 'split') {
@@ -263,7 +405,8 @@ const Diagram = (() => {
       return top ? c.map(x => x / top) : c;
     };
   // n rays from each point of each source: { segs: [{ a, b, c, I, ok: it goes to a screen }], hits: Map id -> [{ s, m, I, wl, key,
-  // src: its id, i: which of its waves }], from: [{ src, waves, all: light of each wave, as I counts it }] }.
+  // src: its id, i: which of its waves,
+  // leak: it leaves a prism by a side that should reflect }], from: [{ src, waves, all: light of each wave, as I counts it }] }.
   // Where the colours of a white source go together (within NEAR) there is one line, with the sum of them.
   function trace(doc, n = 9) {
     const list = solid(doc),
@@ -318,7 +461,7 @@ const Diagram = (() => {
                   way = [r.v || r.o, ...(q.v || [q.p])].reduce((up, p, i, l) => (i ? draw(l[i - 1], p, r.I, up) : up), r.up);
                 if (el.t === 'screen') for (let w = way; w; w = w.up) w.g.ok = 1;
                 if (!hits.has(el.id)) hits.set(el.id, []);
-                hits.get(el.id).push({ s: q.s, m: dot(r.d, dir(el.a + 90)) / dot(r.d, dir(el.a)), I: r.I * wt * w, wl, key: src.id + e, src: src.id, i: wi });
+                hits.get(el.id).push({ s: q.s, m: dot(r.d, dir(el.a + 90)) / dot(r.d, dir(el.a)), I: r.I * wt * w, wl, key: src.id + e, src: src.id, i: wi, leak: !!q.glass?.leak });
                 for (const b of q.out) {
                   const up = el.t === 'lens' && el.hh && !q.v ? draw(q.p, b.p, r.I, way) : way;
                   if (r.k < 24 && r.I * b.I > 0.02) st.push({ o: b.p, v: q.v?.at(-1), d: b.d, I: r.I * b.I, from: el.id, k: r.k + 1, up });
@@ -340,8 +483,13 @@ const Diagram = (() => {
 
   // ---- the axis: the central ray of each source, and what it meets ----------------
   // A tree of nodes { id, k: the branch it comes by, o, d: the ray that comes, p: where it comes in,
-  // L: distance from the last element, out, kids, up, abcd } and the ends that meet nothing.
+  // L: distance from the last element, out, kids, up, abcd } and the ends that meet nothing. In a prism, v and glass: its way inside.
+  // total: from the source, with the glass of the prisms.
   // Distances go from the principal plane where the light leaves a lens to the one where it comes in.
+  const bent = (el, { at: [a, b, c, d], out }) => {
+    const [A, B, C, D] = el.t === 'lens' ? [1, 0, -1 / el.f, 1] : out[0]?.M || [1, 0, 0, 1];
+    return [A * a + B * c, A * b + B * d, C * a + D * c, C * b + D * d];
+  };
   function axis(doc, src) {
     const list = solid(doc),
       wl = src.wl > 1 ? src.wl : 550,
@@ -362,8 +510,8 @@ const Diagram = (() => {
           [A, B, C, D] = n.after,
           L = q.t,
           at = [A + L * C, B + L * D, C, D], // the ray here, from its height and slope at the source
-          kid = { id: el.id, k: b.k, up: n, o: b.p, d: b.d, wl, p: q.p, s: q.s, cos: q.cos, L, total: n.total + L, out: q.out, kids: [], tails: [], at, after: at };
-        if (el.t === 'lens') kid.after = [at[0], at[1], at[2] - at[0] / el.f, at[3] - at[1] / el.f];
+          kid = { id: el.id, k: b.k, up: n, o: b.p, d: b.d, wl, p: q.p, s: q.s, cos: q.cos, L, total: n.total + (b.g || 0) + L, v: q.glass && q.v, glass: q.glass, out: q.out, kids: [], tails: [], at, after: at };
+        kid.after = bent(el, kid);
         n.kids.push(kid);
         all.push(kid);
         st.push(kid);
@@ -378,7 +526,7 @@ const Diagram = (() => {
               k = [a * w, b * w, e / w, f / w];
             c.at = [k[0] + c.L * k[2], k[1] + c.L * k[3], k[2], k[3]];
             const el = doc.items.find(i => i.id === c.id);
-            c.after = el.t === 'lens' ? [c.at[0], c.at[1], c.at[2] - c.at[0] / el.f, c.at[3] - c.at[1] / el.f] : c.at;
+            c.after = bent(el, c);
           }
       }
     }
@@ -469,5 +617,5 @@ const Diagram = (() => {
   };
   const angleFor = (n, turn) => tidy(norm180(angOf(n.d) + turn / 2 + (turn < 0 ? -90 : 90)));
 
-  return { TYPES, rim, real, simple, glassOf, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, cutsOf, arrives, rgb, passes, bandOf, tintOf };
+  return { TYPES, prism, corners, leastTurn, rim, real, simple, glassOf, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, cutsOf, arrives, rgb, passes, bandOf, tintOf };
 })();

@@ -143,7 +143,7 @@ function guideDraw() {
     axis = [],
     marks = [],
     line = (o, a, b, y = h) => o.push(a[0], y, a[1], b[0], y, b[1]);
-  for (const all of Diagram.trees(d)) for (const n of all) if (n.o) line(axis, n.o, n.p);
+  for (const all of Diagram.trees(d)) for (const n of all) if (n.o) [n.o, ...(n.v || [n.p])].forEach((p, i, l) => i && line(axis, l[i - 1], p)); // also inside a prism
   for (const it of d.items) {
     if (it.t === 'text') continue;
     const u = Diagram.dir(it.a + 90),
@@ -151,7 +151,9 @@ function guideDraw() {
       c = [it.x, it.y],
       r = it.t === 'src' ? 5 : Diagram.half(it),
       go = (p, k, q, j = 0) => [p[0] + k[0] * q + n[0] * j, p[1] + k[1] * q + n[1] * j];
-    line(marks, go(c, u, r), go(c, u, -r));
+    const P = Diagram.corners(it);
+    if (P) P.forEach((p, i) => line(marks, p, P[(i + 1) % P.length])); // its outline
+    else line(marks, go(c, u, r), go(c, u, -r));
     marks.push(...[-1, 1].flatMap(s => [it.x, h + s * r, it.y, it.x, h, it.y])); // up and down, as wide as it is
     if (it.t === 'src') line(marks, c, go(c, n, 14));
     // its place on the bench
@@ -318,6 +320,9 @@ function toParts(d) {
         const s = SHAPES[shapeOf(g.k, g.f)].toLowerCase();
         no(`an ideal lens instead of the real one (${s}).`, `una lente ideal en lugar de la real (${s}).`);
       } else if (!g.k && Math.abs(g.hh) > 0.05) no('a thin lens between its two principal planes.', 'una lente delgada, en el medio de sus dos planos principales.');
+    } else if (g.t === 'prism') {
+      no('a prism has no part here: it stays in the guide.', 'un prisma no tiene una pieza acá: queda en la guía.');
+      continue;
     } else if (g.t === 'mirror') {
       it = on('kmirror', { v: 'flat' }, { r });
       if (Math.abs(g.d - 28) > 1) no(`mirror of 28 × 28 instead of ${fmt(g.d)}.`, `espejo de 28 × 28 en lugar de ${fmt(g.d)}.`);

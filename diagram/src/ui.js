@@ -18,6 +18,7 @@ const NAMES = {
   real: L('Enlarger lens', 'Lente de ampliadora'), // a lens with a model
   mirror: L('Mirror', 'Espejo'),
   split: L('Beam splitter', 'Divisor de haz'),
+  prism: L('Prism', 'Prisma'),
   grating: L('Grating', 'Red de difracción'),
   stop: L('Aperture or slit', 'Diafragma o rendija'),
   filter: L('Filter', 'Filtro'),
@@ -178,12 +179,19 @@ function place(d, it, p, s, was) {
     it.y = grid(p[1], s);
     return;
   }
-  const t = Math.max(Math.min(b.L, s), round(b.t, s)),
-    a = Diagram.angOf(b.d);
+  let t = Math.max(Math.min(b.L, s), round(b.t, s));
+  const a = Diagram.angOf(b.d);
   it.x = Diagram.tidy(b.o[0] + b.d[0] * t);
   it.y = Diagram.tidy(b.o[1] + b.d[1] * t);
   if (it.t === 'lens' && it.hh) [it.x, it.y] = [it.x + (b.d[0] * it.hh) / 2, it.y + (b.d[1] * it.hh) / 2];
   it.a = Diagram.tidy(Diagram.norm180(was ? was.a + a - was.beam : a + (it.t === 'grating' && it.refl ? 160 : it.m ? 180 : FACE[it.t] || 0)));
+  if (it.t === 'prism') {
+    // the steps count to the face by which the light comes in
+    const h = Diagram.hit(it, b.o, b.d);
+    if (!h) return;
+    t = Math.max(s, round(h.t + b.t - t, s)) - h.t;
+    [it.x, it.y] = [Diagram.tidy(it.x + b.d[0] * t), Diagram.tidy(it.y + b.d[1] * t)];
+  }
 }
 // a new element, from its button of the palette
 const KIT = { real: { t: 'lens', m: 'nikkor-50' }, led: { t: 'src', mode: 'pt', wl: 470, fw: 25, ang: 13, oh: 1 }, text: { s: L('Text', 'Texto') } }, // oh: 1 mm, the side of its chip
@@ -197,7 +205,7 @@ function addOne(t) {
   let p = [view.x, view.y];
   if (it.t !== 'src' && t !== 'text') {
     const k = n?.kids[0],
-      q = k ? { o: k.o, d: k.d, t: k.L / 2 } : n?.tails[0] && { ...n.tails[0], t: 50 };
+      q = k ? { o: k.o, d: k.d, t: k.L / 2 } : n?.tails[0] && { ...n.tails[0], t: 50 - (Diagram.prism(it)?.x || 0) };
     if (q) p = [q.o[0] + q.d[0] * q.t, q.o[1] + q.d[1] * q.t];
     else if (n) return toast(L('The light ends there. Select another element, or drag it to its place.', 'La luz termina ahí. Elegí otro elemento, o arrastralo a su lugar.'));
   }
@@ -211,7 +219,9 @@ $('#pal').innerHTML =
     .map(t => {
       const real = t === 'real',
         it = Diagram.make(kindOf(t), { ...KIT[t], a: { mirror: 150, split: 45, screen: 180 }[t] || 0, d: t === 'split' ? 15 : 24, bd: 10, f: 40, w: 6, s: 'T' }),
-        g = t === 'text' ? '<text y="6" text-anchor="middle" font-size="19" fill="currentColor">T</text>' : `<g transform="rotate(${-it.a})${real ? ' scale(.62)' : ''}">${shape(it, dark.matches ? DARK : LIGHT, 0.9)}</g>`;
+        P = Diagram.prism(it)?.v || [[0, 0]],
+        mid = k => (Math.min(...P.map(p => p[k])) + Math.max(...P.map(p => p[k]))) / 2, // a prism is not centred on its axis
+        g = t === 'text' ? '<text y="6" text-anchor="middle" font-size="19" fill="currentColor">T</text>' : `<g transform="rotate(${-it.a})${real ? ' scale(.62)' : ''} translate(${-mid(0)} ${mid(1)})">${shape(it, dark.matches ? DARK : LIGHT, 0.9)}</g>`;
       return `<button data-t="${t}" title="${esc(NAMES[t])}"><svg viewBox="-17 -17 34 34" aria-hidden="true">${g}</svg><span>${esc(NAMES[t])}</span></button>`;
     })
     .join('') + `<p class="nt">${L('Drag it to the beam, or tap to add it after the selected one.', 'Arrastralo al haz, o tocalo para sumarlo después del elegido.')}</p>`;
@@ -414,6 +424,26 @@ const glassSays = i => {
     `${L('Glass', 'Vidrio')} ${t.map(s => s[2]).join(' + ')}, ${t.map(s => num(s[1])).join(' + ')} mm ${L('thick in the middle', 'de espesor en el centro')}.`,
   ].join(' ');
 };
+// what a prism does to the axis, and the light it loses. hits: the light on it
+const prismSays = (it, n, hits) => {
+  const { len, seen, crit, leak } = n.glass,
+    out = n.out[0],
+    o = [];
+  if (!out) return [L('The light does not get out of it.', 'La luz no sale de él.')];
+  const turn = Diagram.norm180(Diagram.angOf(out.d) - Diagram.angOf(n.d)),
+    aside = Math.abs((out.p[0] - n.p[0]) * n.d[1] - (out.p[1] - n.p[1]) * n.d[0]),
+    straight = Math.abs(turn) < 0.005 || Math.abs(turn) > 179.995;
+  o.push(`${L('Turns the beam', 'Desvía el haz')} <b>${num(turn < -179.995 ? 180 : turn)}°</b>${straight && aside > 0.005 ? L(` and moves it ${num(aside)} mm aside`, ` y lo corre ${num(aside)} mm al costado`) : ''}.`);
+  const never = it.kind === 'tri' && nGlass(it.g, n.wl) * Math.sin((it.apex / 2) * Diagram.RAD) >= 1;
+  if (never) o.push(`<b>${L('With that angle and that glass no light goes through its two faces', 'Con ese ángulo y ese vidrio ninguna luz pasa por sus dos caras')}</b>: ${L('it is reflected inside.', 'se refleja adentro.')}`);
+  else if (it.kind === 'tri') o.push(L(`The least it can at ${num(n.wl)} nm: ${num(Diagram.leastTurn(it, n.wl))}°.`, `Lo mínimo posible a ${num(n.wl)} nm: ${num(Diagram.leastTurn(it, n.wl))}°.`));
+  o.push(`<b>${num(len)} mm</b> ${L('of glass', 'de vidrio')}` + (Math.abs(out.M[0] - 1) < 1e-3 ? L(`, that for the image count as ${num(out.M[1])} of air.`, `, que para la imagen cuentan como ${num(out.M[1])} de aire.`) : '.'));
+  if (seen.length && !Diagram.prism(it).coat) o.push(L(`It reflects inside at ${seen.map(a => num(a, 1) + '°').join(', ')}: all the light, from ${num(crit, 1)}°.`, `Refleja adentro a ${seen.map(a => num(a, 1) + '°').join(', ')}: toda la luz, desde ${num(crit, 1)}°.`));
+  const all = hits.reduce((a, h) => a + h.I, 0),
+    lost = all && hits.reduce((a, h) => a + (h.leak ? h.I : 0), 0) / all;
+  if (leak || lost > 0.001) o.push(`<b>${L(`${num(100 * lost, 0)} % of its light goes out by a face that should reflect it`, `El ${num(100 * lost, 0)} % de su luz se escapa por una cara que tendría que reflejarla`)}</b>: ${L('it gets there too straight.', 'le llega demasiado de frente.')}`);
+  return o;
+};
 const FIELDS = {
   src: i => [
     choice('p-mode', L('Beam', 'Haz'), i.mode, [
@@ -462,6 +492,26 @@ const FIELDS = {
       ['hi', L('The long wavelengths', 'Las longitudes de onda largas')],
     ]),
     i.kind === 'part' ? number('p-R', L('Reflection', 'Reflexión'), i.R, '%') : number('p-cut', L('Cut', 'Corte'), i.cut, 'nm'),
+  ],
+  prism: i => [
+    choice('p-kind', L('Shape', 'Forma'), i.kind, Object.entries({ ...PRISMS, right: L('90°, right angle', 'De 90°, ángulo recto') }), 'tall'),
+    ...(i.kind === 'right'
+      ? [
+          choice('p-use', L('The light comes in', 'La luz entra'), i.use, [
+            ['leg', L('By a short face: it turns 90°', 'Por un cateto: gira 90°')],
+            ['hyp', L('By the long face: it goes back', 'Por la hipotenusa: vuelve')],
+          ], 'tall'),
+        ]
+      : []),
+    number('p-d', { tri: L('Side', 'Lado'), right: L('Short faces', 'Catetos'), penta: L('Faces of the light', 'Caras de la luz'), rhomb: L('Faces of the light', 'Caras de la luz') }[i.kind] || L('Height', 'Altura'), i.d),
+    ...({
+      tri: () => [number('p-apex', L('Angle of its apex', 'Ángulo del vértice'), i.apex, '°')],
+      rhomb: () => [number('p-off', L('Moves the beam aside', 'Corre el haz al costado'), i.off)],
+      wedge: () => [number('p-ang', L('Angle between faces', 'Ángulo entre caras'), i.ang, '°'), number('p-th', L('Thin edge', 'Borde fino'), i.th)],
+      block: () => [number('p-th', L('Thickness', 'Espesor'), i.th)],
+    }[i.kind]?.() || []),
+    choice('p-g', L('Glass', 'Vidrio'), i.g, Diagram.TYPES.prism.p.g.o.map(g => [g, `${g}, n ${num(nGlass(g, 587.6), 3)}`])),
+    ...(i.kind === 'block' ? [] : [check('p-inv', L('To the other side', 'Hacia el otro lado'), i.inv)]),
   ],
   grating: i => [
     choice('p-refl', L('Type', 'Tipo'), i.refl, [
@@ -571,6 +621,7 @@ function panel() {
             (next ? ` ${L('and', 'y')} <b>${num(next.L + k * (k < 0 ? R.H1 : R.H))} mm</b> ${L('from', 'de')} ${esc(Diagram.nameOf(doc, item(next.id)))}` : '') + '.',
         );
       }
+      if (n.glass) list.push(...prismSays(it, n, hits));
       if (it.t === 'grating') {
         list.push(L(`Incidence ${num(Math.acos(Math.min(1, n.cos)) / Diagram.RAD)}°.`, `Incidencia ${num(Math.acos(Math.min(1, n.cos)) / Diagram.RAD)}°.`));
         list.push(...n.out.filter(q => q.k !== '0').map(q => L('Order ', 'Orden ') + `${q.k.replace('-', '−')} ${L('at', 'a')} ${num(Diagram.norm180(Diagram.angOf(q.d) - Diagram.angOf(n.d)))}° ${L('from the beam', 'del haz')} (${num(n.wl)} nm).`));
@@ -579,7 +630,7 @@ function panel() {
       if (it.t === 'screen' && s.length) h += lightOn(light, it.id);
       if (im && im.z + n.L > 0 && Math.abs(im.z) >= 0.005 && (it.t === 'screen' || it.t === 'stop')) h += '<div class="act"><button data-a="focus">{{Move to focus|Llevar al foco}}</button></div>';
     } else if (it.t !== 'src' && it.t !== 'text') h += '<p class="nt">{{It is not on any beam: drag it near one.|No está en ningún haz: arrastralo cerca de uno.}}</p>';
-    h += `<div class="act">${it.t === 'text' ? '' : '<button data-a="flip">{{Turn 180°|Girar 180°}}</button>'}${it.l && it.t !== 'text' ? '<button data-a="lab">{{Name in its place|Nombre en su lugar}}</button>' : ''}<button data-a="dup">{{Duplicate|Duplicar}}</button><button data-a="del" class="dl">{{Remove|Quitar}}</button></div>`;
+    h += `<div class="act">${on && it.t === 'prism' && it.kind === 'tri' ? '<button data-a="least">{{Least deviation|Desviación mínima}}</button>' : ''}${it.t === 'text' ? '' : '<button data-a="flip">{{Turn 180°|Girar 180°}}</button>'}${it.l && it.t !== 'text' ? '<button data-a="lab">{{Name in its place|Nombre en su lugar}}</button>' : ''}<button data-a="dup">{{Duplicate|Duplicar}}</button><button data-a="del" class="dl">{{Remove|Quitar}}</button></div>`;
   } else h += `<header><h2>{{Diagram|Diagrama}}</h2></header><label class="f"><span>{{Title|Título}}</span><input type="text" class="wide" id="d-name" value="${esc(doc.name)}"></label>${choice('d-n', L('Rays of each beam', 'Rayos de cada haz'), opts.n, [3, 5, 9, 15, 31].map(n => [n, n]))}${choice('d-only', L('Show the rays', 'Mostrar los rayos'), opts.only, [
     ['false', L('All', 'Todos')],
     ['true', L('Those that reach a screen', 'Los que llegan a una pantalla')],
@@ -601,14 +652,14 @@ function panel() {
           rows.push(
             `<tr${k.id === sel ? ' class="on"' : ''}><td style="padding-left:${4 + deep * 12}px">${br}<button class="lk" data-i="${k.id}">${esc(Diagram.nameOf(doc, el))}</button></td><td>${again ? num(k.L) : `<input type="text" inputmode="decimal" id="t-${k.id}" value="${show(k.L)}" aria-label="{{Distance to|Distancia hasta}} ${esc(Diagram.nameOf(doc, el))}">`}</td><td>${num(k.total)}</td></tr>`,
           );
-          if (el.t === 'lens') rows.push(`<tr class="im"><td colspan="3" style="padding-left:${4 + deep * 12}px">${imageSays(src, k.after)}</td></tr>`);
+          if (el.t === 'lens' || k.out[0]?.g) rows.push(`<tr class="im"><td colspan="3" style="padding-left:${4 + deep * 12}px">${k.out[0]?.g ? `${num(k.out[0].g)} mm ${L('of glass', 'de vidrio')}, ` : ''}${imageSays(src, k.after)}</td></tr>`);
           go(k, deep + (n.kids.length > 1 ? 1 : 0));
         }
       };
     go(all[0], 0);
     h += `<h3>{{Along the beam|A lo largo del haz}}${T.length > 1 ? ' · ' + esc(Diagram.nameOf(doc, src)) : ''}</h3><table class="tb"><tr><th>{{from|desde}} ${esc(Diagram.nameOf(doc, src))}</th><th>{{distance|distancia}}</th><th>total</th></tr>${rows.join('')}</table>`;
   }
-  if (any) h += '<div class="act"><button data-a="table">{{Copy the distances|Copiar las distancias}}</button></div><p class="nt">{{In mm. In a lens, from its principal planes.|En mm. En una lente, desde sus planos principales.}}</p>';
+  if (any) h += '<div class="act"><button data-a="table">{{Copy the distances|Copiar las distancias}}</button></div><p class="nt">{{In mm. In a lens, from its principal planes.|En mm. En una lente, desde sus planos principales.}}' + (T.flat().some(n => n.glass) ? ' {{In a prism, from its faces: the total also counts its glass.|En un prisma, desde sus caras: el total suma también su vidrio.}}' : '') + '</p>';
   fill($('#side'), ht(h));
 }
 // what a field changes, from the diagram there was when it got the focus
@@ -644,7 +695,7 @@ function edit(e, final) {
     const k = id.slice(2),
       q = Diagram.TYPES[was.t].p[k],
       text = k === 'n' || k === 's',
-      on = k === 'm' || k === 'k' || was.k ? nodeAt(base, was.id) : null,
+      on = k === 'm' || k === 'k' || was.k || (was.t === 'prism' && !text) ? nodeAt(base, was.id) : null,
       val = text || k === 'k' ? raw : typeof q.d === 'boolean' ? raw === true || raw === 'true' : q.o ? raw : v;
     if (val === null || (k === 'f' && !val) || (q?.a !== undefined && (val < q.a || val > q.b))) to = null;
     else
@@ -674,7 +725,7 @@ function edit(e, final) {
         },
         opts.carry,
       );
-    // another lens in its place, or other curves: its first principal plane stays where it was
+    // another lens in its place, or other curves: its first principal plane stays where it was. So does the face of a prism
     if (to && on) to = Diagram.setDistance(to, was.id, on.L, opts.carry);
   }
   if (to) doc = to;
@@ -725,6 +776,23 @@ const ACT = {
   flip() {
     if (sel && item(sel).t !== 'text') done(Diagram.change(doc, sel, i => (i.a += 180), false));
   },
+  least() {
+    // the axis of the prism is that beam for yellow light: for another colour, half of what changes
+    const n = nodeAt(doc, sel),
+      it = item(sel),
+      d = Diagram.change(
+        doc,
+        sel,
+        i => {
+          i.a = Diagram.tidy(Diagram.norm180(Diagram.angOf(n.d) + ((it.inv ? -1 : 1) * (Diagram.leastTurn(it, n.wl) - Diagram.leastTurn(it))) / 2));
+          const t = (it.x - n.o[0]) * n.d[0] + (it.y - n.o[1]) * n.d[1]; // its middle on the beam
+          i.x = Diagram.tidy(n.o[0] + n.d[0] * t);
+          i.y = Diagram.tidy(n.o[1] + n.d[1] * t);
+        },
+        opts.carry,
+      );
+    done(Diagram.setDistance(d, sel, n.L, opts.carry));
+  },
   lab() {
     done(Diagram.change(doc, sel, i => delete i.l, false));
   },
@@ -738,7 +806,12 @@ const ACT = {
     for (const all of Diagram.trees(doc)) {
       if (all.length < 2) continue;
       o.push([L('From', 'Desde'), L('To', 'Hasta'), L('Distance (mm)', 'Distancia (mm)'), 'Total'].join('\t'));
-      for (const n of all.slice(1)) o.push([Diagram.nameOf(doc, item(n.up.id)), [Diagram.nameOf(doc, item(n.id)), item(n.id).n ? '' : specOf(item(n.id))].filter(Boolean).join(' '), num(n.L, 3), num(n.total, 3)].join('\t'));
+      for (const n of all.slice(1)) {
+        const to = Diagram.nameOf(doc, item(n.id)),
+          g = n.out[0]?.g;
+        o.push([Diagram.nameOf(doc, item(n.up.id)), [to, item(n.id).n ? '' : specOf(item(n.id))].filter(Boolean).join(' '), num(n.L, 3), num(n.total, 3)].join('\t'));
+        if (g) o.push([to, `${to} (${L('glass', 'vidrio')})`, num(g, 3), num(n.total + g, 3)].join('\t'));
+      }
       o.push('');
     }
     copy(o.join('\n'), b);
@@ -960,6 +1033,7 @@ $('#helpB').onclick = () =>
       <li><b>{{Type of lens|Tipo de lente}}:</b> {{in the panel of a lens: ideal, plano-convex, biconvex, plano-concave, biconcave, meniscus, aspheric or achromatic doublet. All but the ideal one have thickness and the aberrations and colours of their glass. Their front goes to the side where the light is more parallel; F turns them around.|en el panel de una lente: ideal, plano-convexa, biconvexa, plano-cóncava, bicóncava, menisco, asférica o doblete acromático. Todas menos la ideal tienen espesor, y las aberraciones y los colores de su vidrio. El frente va del lado donde la luz es más paralela; F las da vuelta.}}</li>
       <li><b>{{Enlarger lenses|Lentes de ampliadora}}:</b> {{choose the model and its aperture in the panel. It has its real barrel, principal planes and pupils, and the rays go through the glass of the EL-Nikkor; the panel says where the flange goes. F turns it around.|elegí el modelo y el diafragma en el panel. Tiene su barril, sus planos principales y sus pupilas reales, y los rayos atraviesan los vidrios de los EL-Nikkor; el panel dice dónde va la brida. F la da vuelta.}}</li>
       <li><b>LED:</b> {{a source with the spectrum of an LED: choose its colour, or type its peak and width. Dichroic filters that follow what they reflect join several in one beam, and the panel of a screen says how much of each one arrives. See “LED light source” in “Diagrams”.|una fuente con el espectro de un LED: elegí el color, o escribí su pico y su ancho. Los filtros dicroicos que siguen lo que reflejan juntan varios en un haz, y el panel de una pantalla dice cuánto llega de cada uno. Mirá “Fuente de luz LED” en “Diagramas”.}}</li>
+      <li><b>{{Prisms|Prismas}}:</b> {{choose the shape and the glass in the panel. The light bends, parts its colours and reflects inside; what gets to a face too straight goes out by it, and the panel says how much. Distances go to its faces, and the glass is told apart.|elegí la forma y el vidrio en el panel. La luz se quiebra, separa sus colores y se refleja adentro; lo que llega a una cara demasiado de frente se escapa, y el panel dice cuánto. Las distancias van hasta sus caras, y el vidrio se dice aparte.}}</li>
       <li><b>{{Workshop|Taller}}:</b> {{“To 3D” takes the diagram there, and its “Diagram” button makes one from a setup.|“Pasar a 3D” lleva el diagrama, y el botón “Diagrama” del taller hace uno a partir de un montaje.}}</li>
     </ul><table>
       <tr><td>← →</td><td>{{Move one step along the beam (Shift, 0.1 mm)|Correr un paso por el haz (Mayús, 0,1 mm)}}</td></tr>
@@ -981,7 +1055,8 @@ function chain(name, src, list) {
       id = Diagram.freshId(d),
       it = Diagram.make(t, { ...p, id, x: b.o[0] + b.d[0] * dist, y: b.o[1] + b.d[1] * dist, a: Diagram.angOf(b.d) + (t === 'screen' ? 180 : p.da || 0) });
     if (turn) it.a = Diagram.angleFor({ d: b.d }, turn);
-    if (it.hh) [it.x, it.y] = [it.x + (b.d[0] * it.hh) / 2, it.y + (b.d[1] * it.hh) / 2]; // from its principal plane
+    const more = it.hh / 2 || -(Diagram.prism(it)?.x || 0); // from its principal plane, or its face
+    [it.x, it.y] = [it.x + b.d[0] * more, it.y + b.d[1] * more];
     d.items.push(it);
   }
   return d;
@@ -1092,6 +1167,16 @@ const EX = [
         ['grating', 90, { G: 600, d: 25, refl: true, da: 180 - 30.24 }],
         ['lens', 95, { m: 'nikold-80', da: 180, by: '1' }],
         ['screen', 80, { d: 23.5 }],
+      ]),
+  ],
+  [
+    L('Prism spectrometer', 'Espectrómetro de prisma'),
+    () =>
+      chain(L('Prism spectrometer', 'Espectrómetro de prisma'), { x: -200, y: 60, mode: 'pt', ang: 4, wl: 1 }, [
+        ['lens', 100, { f: 100, d: 25, k: 'ac', da: 180 }],
+        ['prism', 50, { d: 30, g: 'SF10' }],
+        ['lens', 50, { f: 150, d: 30, k: 'ac' }],
+        ['screen', 150, { d: 24 }],
       ]),
   ],
 ];
