@@ -18,7 +18,7 @@ const report = (name, bad) => {
 // ---- the optics against numbers known beforehand
 {
   const src = f => fs.readFileSync(path.join(here, `src/${f}.js`), 'utf8'),
-    [D, REAL_IDS, realLens, simpleLens] = new Function('L', `${src('lenses')}\n${src('optics')}\nreturn [Diagram, REAL_IDS, realLens, simpleLens]`)(en => en),
+    [D, REAL_IDS, realLens, simpleLens] = new Function('L', `${src('leds')}\n${src('lenses')}\n${src('optics')}\nreturn [Diagram, REAL_IDS, realLens, simpleLens]`)(en => en),
     bad = [],
     near = (n, x, y, e = 1e-6) => (x !== undefined && x !== null && Math.abs(x - y) <= e) || bad.push(`${n}: ${x}, not ${y}`),
     make = (...items) => D.clean({ items: items.map(([t, x, y, a, p], i) => ({ t, x, y, a, ...p, id: 'e' + (i + 1) })) }),
@@ -185,6 +185,24 @@ const report = (name, bad) => {
     ['BP at 45, followed', colours({ kind: 'bp', lo: 500, hi: 600, mirrors: true }, 135), '550:0.8 450:1,650:1'],
   ])
     if (got !== want) bad.push(`filter ${n}: ${got}, not ${want}`);
+  // an LED: a bell with its peak and its width at half maximum. A filter that cuts it divides its light exactly
+  for (const cuts of [[], [470, 482.5, 300]]) {
+    const W = D.wavesOf({ wl: 470, fw: 25 }, cuts);
+    near('LED, all its light', W.reduce((a, q) => a + q.w, 0), 1, 1e-9);
+    near('LED, its peak', W.reduce((a, q) => a + q.w * q.wl, 0), 470, 0.2);
+    near('LED, its bands in order', W.every((q, i) => q.a < q.wl && q.wl < q.b && (!i || q.a === W[i - 1].b)) ? 1 : 0, 1);
+  }
+  const led = (p, a = 0, o = {}) => {
+    const d = make(['src', 0, 0, 0, { wl: 470, fw: 25, bd: 4, ...o }], ['filter', 100, 0, a, { d: 40, T: 80, ...p }], ['screen', 200, 0, 180, {}], ['screen', 100, -100, -90, {}]);
+    return ['e3', 'e4'].map(id => D.arrives(D.trace(d, 9), id)[0].part);
+  };
+  near('LED, cut in half', led({ kind: 'lp', cut: 470 })[0], 0.4, 1e-6);
+  near('LED, inside its half maximum', led({ kind: 'bp', lo: 457.5, hi: 482.5 })[0], 0.8 * 0.76096, 1e-5);
+  near('LED, longer than its half maximum', led({ kind: 'sp', cut: 482.5 })[0], 0.8 * 0.88048, 1e-5);
+  near('LED, what a dichroic turns aside', led({ kind: 'sp', cut: 482.5, mirrors: true }, 135)[1], 1 - 0.88048, 1e-5);
+  near('LED, a point with its edges', led({ kind: 'lp', cut: 470 }, 0, { mode: 'pt', ang: 1, pts: 3, oh: 1 })[0], 0.4, 1e-6);
+  near('LED, one line', D.trace(make(['src', 0, 0, 0, { wl: 470, fw: 25 }]), 1).segs.length, 1);
+  near('white is not an LED', D.make('src', { wl: 0, fw: 20 }).fw, 0);
   // both ways are in the distances, and turning it takes along what is on each
   near('filter, its two ways', node(d, 'e2').kids.map(k => k.k + k.id).join() === 'te3,re4' ? 1 : 0, 1);
   near('filter, turns the beam', D.turnOf(node(d, 'e2')), 90);
@@ -346,6 +364,21 @@ async function drawing() {
   await type('p-f', '105');
   k = await items();
   must('ideal again', !('k' in k[1]) && (await L2()) === was, JSON.stringify([k[1], await L2()]));
+  // an LED: its colour from the list, its own numbers, and its spectrum on the screen
+  await p.evaluate(() => DIA.pick('e1'));
+  await p.selectOption('#w', 'led');
+  await p.selectOption('#led', 'red');
+  k = await items();
+  must('LED', k[0].wl === 630 && k[0].fw === 18 && (await L2()) === was, JSON.stringify(k[0]));
+  await type('p-fw', '30');
+  must('LED of its own', (await items())[0].fw === 30 && (await p.inputValue('#led')) === '' && (await p.inputValue('#w')) === 'led', JSON.stringify((await items())[0]));
+  await p.evaluate(() => DIA.pick('e4'));
+  await p.drawn();
+  // the lens still has the 9.5 mm it had at f/11, for a beam of 12, and the mirror reflects 96 %
+  must('its spectrum', (await p.locator('#side svg path').count()) > 2 && /LED 630 nm\s+75.4 %/.test(await p.innerText('#side')), await p.innerText('#side'));
+  await p.evaluate(() => DIA.pick('e1'));
+  await p.selectOption('#w', 'one');
+  must('one wavelength again', (await items())[0].wl === 630 && !(await items())[0].fw, JSON.stringify((await items())[0]));
   // undo to the start and back
   const end = JSON.stringify(await items());
   for (let n = 0; n < 40 && (await p.isEnabled('#undo')); n++) await p.click('#undo');
@@ -384,6 +417,22 @@ async function drawing() {
     }),
   ))
     bad.push(e);
+  // the LED light source: each LED against its spectrum, its filters and a transmission of 95 % in each
+  const [got, d] = await p.evaluate(() => {
+      DIA.open(DIA.EX.find(e => /LED/.test(e[0]))[1]());
+      DIA.pick(null);
+      const doc = DIA.doc,
+        D = DIA.Diagram;
+      return [Object.fromEntries(D.arrives(D.trace(doc, 9), doc.items.find(i => i.t === 'screen').id).map(q => [q.src.n, q.part])), doc];
+    }),
+    want = { Red: 0.95 ** 3, Green: 0.2657 * 0.95 ** 3, Blue: 0.95, UV: 1 };
+  for (const n in want) must(`light source, ${n}`, same(got[n], want[n], 0.015), JSON.stringify(got));
+  must('light source, on the holes', d.items.every(i => [i.x, i.y].every(v => same(Math.abs(v - 12.5) % 25, 0))), JSON.stringify(d.items.map(i => [i.x, i.y])));
+  // and from the palette
+  await p.evaluate(() => DIA.open({ items: [] }));
+  await drag(await icon('led'), await at(0, 0));
+  k = await items();
+  must('LED from the palette', k.length === 1 && k[0].t === 'src' && k[0].fw === 25 && k[0].mode === 'pt', JSON.stringify(k));
   report('drawing', bad);
   await p.context().close();
 }
@@ -491,6 +540,29 @@ async function toWorkshop() {
   await p.evaluate(() => document.querySelector('#dlg').close());
   await p.click('#undo');
   must('undo brings the old setup', await p.evaluate(() => !APP.S().guide && APP.S().items.some(i => i.t === 'vclamp')));
+
+  // the LED light source: each LED in its mount, as large and as wide as it was, and the dichroics in theirs
+  await p.go('diagram/');
+  await p.evaluate(() => DIA.open(DIA.EX.find(e => /LED/.test(e[0]))[1]()));
+  await send('parts');
+  const c = await p.evaluate(() => ({
+    d: APP.toDiagram().items,
+    g: APP.S().guide.items,
+    leds: APP.S().items.filter(i => i.t === 'opm' && i.p.v === 'led').length,
+    // its posts are too near: the example is for cages. The rest has room
+    hits: APP.check().map(q => q.t).filter(t => /Collision/.test(t) && !/Post with holder.*Post with holder/.test(t)),
+    waves: [...new Set(APP.spot(APP.S().items.find(i => i.t === 'det')).h.map(q => q[7][0]))].length,
+  }));
+  must('four LEDs in their mounts', c.leds === 4, c.leds);
+  must('the light of the four on the screen', c.waves === 4, c.waves);
+  must('LED light source, collisions', !c.hits.length, c.hits.join('; '));
+  for (const g of c.g.filter(i => i.t === 'src' || (i.t === 'filter' && i.mirrors))) {
+    const e = c.d.find(i => i.t === g.t && Math.hypot(i.x - g.x, i.y - g.y) < 1e-3);
+    must(`${g.n || g.cut} as it is`, e && (g.t === 'src' ? ['mode', 'wl', 'fw', 'ang', 'pts', 'oh'] : ['kind', 'cut', 'd', 'mirrors']).every(k => e[k] === g[k]), JSON.stringify([g, e]));
+  }
+
+  await p.evaluate(() => document.querySelector('#dlg').close());
+  await p.click('#undo');
 
   // as a guide: the setup stays, and a part goes to its mark, loose or on rods
   await p.go('diagram/');

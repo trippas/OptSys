@@ -13,6 +13,7 @@ const $ = s => document.querySelector(s),
 })();
 const NAMES = {
   src: L('Source', 'Fuente'),
+  led: 'LED', // a source with a spectrum
   lens: L('Lens', 'Lente'),
   real: L('Enlarger lens', 'Lente de ampliadora'), // a lens with a model
   mirror: L('Mirror', 'Espejo'),
@@ -185,14 +186,16 @@ function place(d, it, p, s, was) {
   it.a = Diagram.tidy(Diagram.norm180(was ? was.a + a - was.beam : a + (it.t === 'grating' && it.refl ? 160 : it.m ? 180 : FACE[it.t] || 0)));
 }
 // a new element, from its button of the palette
-const fresh = (t, id) => Diagram.make(t === 'real' ? 'lens' : t, { id, ...(t === 'text' ? { s: L('Text', 'Texto') } : t === 'real' ? { m: 'nikkor-50' } : {}) });
+const KIT = { real: { t: 'lens', m: 'nikkor-50' }, led: { t: 'src', mode: 'pt', wl: 470, fw: 25, ang: 13, oh: 1 }, text: { s: L('Text', 'Texto') } }, // oh: 1 mm, the side of its chip
+  kindOf = t => KIT[t]?.t || t,
+  fresh = (t, id) => Diagram.make(kindOf(t), { ...KIT[t], id });
 // without a place: on the beam, after what is selected or after the last element
 function addOne(t) {
   const it = fresh(t, Diagram.freshId(doc)),
     T = Diagram.trees(doc),
     n = (sel && Diagram.nodeOf(T, sel)) || T[0]?.at(-1);
   let p = [view.x, view.y];
-  if (t !== 'src' && t !== 'text') {
+  if (it.t !== 'src' && t !== 'text') {
     const k = n?.kids[0],
       q = k ? { o: k.o, d: k.d, t: k.L / 2 } : n?.tails[0] && { ...n.tails[0], t: 50 };
     if (q) p = [q.o[0] + q.d[0] * q.t, q.o[1] + q.d[1] * q.t];
@@ -207,7 +210,7 @@ $('#pal').innerHTML =
   Object.keys(NAMES)
     .map(t => {
       const real = t === 'real',
-        it = Diagram.make(real ? 'lens' : t, { m: real ? 'nikkor-50' : '', a: { mirror: 150, split: 45, screen: 180 }[t] || 0, d: t === 'split' ? 15 : 24, bd: 10, f: 40, w: 6, s: 'T' }),
+        it = Diagram.make(kindOf(t), { ...KIT[t], a: { mirror: 150, split: 45, screen: 180 }[t] || 0, d: t === 'split' ? 15 : 24, bd: 10, f: 40, w: 6, s: 'T' }),
         g = t === 'text' ? '<text y="6" text-anchor="middle" font-size="19" fill="currentColor">T</text>' : `<g transform="rotate(${-it.a})${real ? ' scale(.62)' : ''}">${shape(it, dark.matches ? DARK : LIGHT, 0.9)}</g>`;
       return `<button data-t="${t}" title="${esc(NAMES[t])}"><svg viewBox="-17 -17 34 34" aria-hidden="true">${g}</svg><span>${esc(NAMES[t])}</span></button>`;
     })
@@ -417,12 +420,19 @@ const FIELDS = {
       ['pt', L('Point', 'Puntual')],
     ]),
     i.mode === 'col' ? number('p-bd', L('Diameter', 'Diámetro'), i.bd) : number('p-ang', L('Half angle', 'Semiángulo'), i.ang, '°'),
-    choice('w', L('Light', 'Luz'), i.wl > 1 ? 'one' : i.wl, [
+    choice('w', L('Light', 'Luz'), i.fw ? 'led' : i.wl > 1 ? 'one' : i.wl, [
       ['one', L('One wavelength', 'Una longitud de onda')],
+      ['led', L('LED, by its spectrum', 'LED, con su espectro')],
       [0, L('White, 3 colours', 'Blanca, 3 colores')],
       [1, L('White, all the spectrum', 'Blanca, todo el espectro')],
     ]),
-    i.wl > 1 ? number('p-wl', L('Wavelength', 'Longitud de onda'), i.wl, 'nm') : '',
+    ...(i.fw
+      ? [
+          choice('led', L('Colour', 'Color'), ledOf(i.wl, i.fw)?.[0] || '', [...(ledOf(i.wl, i.fw) ? [] : [['', L('Another', 'Otro')]]), ...LEDS.map(([k, en, es, wl]) => [k, `${L(en, es)}, ${wl} nm`])], 'tall'),
+          number('p-wl', L('Peak', 'Pico'), i.wl, 'nm'),
+          number('p-fw', L('Width at half maximum', 'Ancho a media altura'), i.fw, 'nm'),
+        ]
+      : [i.wl > 1 ? number('p-wl', L('Wavelength', 'Longitud de onda'), i.wl, 'nm') : '']),
     choice('p-pts', L('Object', 'Objeto'), i.pts, [
       [1, L('On the axis', 'En el eje')],
       [3, L('Centre and edges', 'Centro y bordes')],
@@ -489,6 +499,16 @@ const imageSays = (src, abcd) => {
     size = q.f ? `, f ${num(q.f)}` : `, ×${num(Math.abs(q.m), 3)}`;
   return q.z > 0 ? L(`image ${z} mm ahead${size}`, `imagen a ${z} mm${size}`) : L(`virtual image ${z} mm behind${size}`, `imagen virtual ${z} mm antes${size}`);
 };
+// what gets to a screen from each source, if there is an LED
+const lightOn = (light, id) => {
+  const all = Diagram.arrives(light, id).map(q => ({ ...q, name: Diagram.nameOf(doc, q.src) })),
+    leds = all.filter(q => q.src.fw),
+    th = dark.matches ? DARK : LIGHT;
+  if (!leds.length) return '';
+  return `<h3>{{Light that arrives|Luz que llega}}</h3>${spectrum(leds, th)}<table class="tb">${all
+    .map(q => `<tr><td><i class="sw" style="background:${q.src.wl > 1 ? lightCol(Diagram.rgb(q.src.wl), th) : th.line}"></i>${esc(q.name)}${q.name === specOf(q.src) ? '' : ` <span class="nt">${specOf(q.src)}</span>`}</td><td>${num(100 * q.part, 1)} %</td></tr>`)
+    .join('')}</table><p class="nt">{{Line: the spectrum of each LED, in nm. Filled: what gets here. The % is of the light in the cone of its source.|Línea: el espectro de cada LED, en nm. Relleno: lo que llega acá. El % es de la luz del cono de su fuente.}}</p>`;
+};
 const root = n => {
   while (n.up) n = n.up;
   return n.src;
@@ -500,7 +520,7 @@ function panel() {
   if (it) {
     const n = Diagram.nodeOf(T, it.id),
       on = n && !n.src;
-    h += `<header><h2>${NAMES[it.m ? 'real' : it.t]}</h2><button id="px" class="x" aria-label="{{Close|Cerrar}}">✕</button></header>`;
+    h += `<header><h2>${NAMES[it.m ? 'real' : it.fw ? 'led' : it.t]}</h2><button id="px" class="x" aria-label="{{Close|Cerrar}}">✕</button></header>`;
     if (it.t !== 'text') h += `<label class="f"><span>{{Name|Nombre}}</span><input type="text" class="wide" id="p-n" value="${esc(it.n || '')}" placeholder="${Diagram.codeOf(doc, it)}"></label>`;
     h += FIELDS[it.t](it).join('');
     h += '<h3>{{Place|Lugar}}</h3>';
@@ -515,7 +535,8 @@ function panel() {
       .map(([k, t, v]) => `<label><span>${t}</span><input type="text" inputmode="decimal" id="${k}" value="${show(v)}"></label>`)
       .join('')}</div>`;
     if (on) {
-      const hits = Diagram.trace(doc, 31).hits.get(it.id) || [],
+      const light = Diagram.trace(doc, doc.items.some(i => i.fw) ? 15 : 31), // an LED has many waves
+        hits = light.hits.get(it.id) || [],
         s = hits.map(q => q.s),
         w = s.length ? Math.max(...s) - Math.min(...s) : 0,
         list = [];
@@ -554,6 +575,7 @@ function panel() {
         list.push(...n.out.filter(q => q.k !== '0').map(q => L('Order ', 'Orden ') + `${q.k.replace('-', '−')} ${L('at', 'a')} ${num(Diagram.norm180(Diagram.angOf(q.d) - Diagram.angOf(n.d)))}° ${L('from the beam', 'del haz')} (${num(n.wl)} nm).`));
       }
       h += `<p class="nt">${list.join(' ')}</p>`;
+      if (it.t === 'screen' && s.length) h += lightOn(light, it.id);
       if (im && im.z + n.L > 0 && Math.abs(im.z) >= 0.005 && (it.t === 'screen' || it.t === 'stop')) h += '<div class="act"><button data-a="focus">{{Move to focus|Llevar al foco}}</button></div>';
     } else if (it.t !== 'src' && it.t !== 'text') h += '<p class="nt">{{It is not on any beam: drag it near one.|No está en ningún haz: arrastralo cerca de uno.}}</p>';
     h += `<div class="act">${it.t === 'text' ? '' : '<button data-a="flip">{{Turn 180°|Girar 180°}}</button>'}${it.l && it.t !== 'text' ? '<button data-a="lab">{{Name in its place|Nombre en su lugar}}</button>' : ''}<button data-a="dup">{{Duplicate|Duplicar}}</button><button data-a="del" class="dl">{{Remove|Quitar}}</button></div>`;
@@ -612,7 +634,11 @@ function edit(e, final) {
   else if (id === 'g-L') to = v !== null && v > 0 ? Diagram.setDistance(base, was.id, v, opts.carry) : null;
   else if (id === 'g-turn') to = v !== null && Math.abs(v) > 0.01 && Math.abs(v) <= 180 ? Diagram.change(base, was.id, i => (i.a = Diagram.angleFor(nodeAt(base, was.id), v)), opts.carry) : null;
   else if (/^g-[xya]$/.test(id)) to = v !== null ? Diagram.change(base, was.id, i => (i[id[2]] = v), opts.carry) : null;
-  else if (id === 'w') to = Diagram.change(base, was.id, i => (i.wl = raw === 'one' ? 633 : +raw), opts.carry);
+  else if (id === 'w') to = Diagram.change(base, was.id, i => Object.assign(i, raw === 'led' ? { wl: 470, fw: 25 } : { wl: raw === 'one' ? (was.fw ? was.wl : 633) : +raw, fw: 0 }), opts.carry);
+  else if (id === 'led') {
+    const q = LEDS.find(q => q[0] === raw);
+    to = q ? Diagram.change(base, was.id, i => Object.assign(i, { wl: q[3], fw: q[4] }), opts.carry) : null;
+  }
   else {
     const k = id.slice(2),
       q = Diagram.TYPES[was.t].p[k],
@@ -932,6 +958,7 @@ $('#helpB').onclick = () =>
       <li><b>{{Image|Imagen}}:</b> {{under each lens, where the image is and its size. “Move to focus” takes a screen or an aperture there.|debajo de cada lente dice dónde está la imagen y su tamaño. “Llevar al foco” lleva ahí una pantalla o un diafragma.}}</li>
       <li><b>{{Type of lens|Tipo de lente}}:</b> {{in the panel of a lens: ideal, plano-convex, biconvex, plano-concave, biconcave, meniscus, aspheric or achromatic doublet. All but the ideal one have thickness and the aberrations and colours of their glass. Their front goes to the side where the light is more parallel; F turns them around.|en el panel de una lente: ideal, plano-convexa, biconvexa, plano-cóncava, bicóncava, menisco, asférica o doblete acromático. Todas menos la ideal tienen espesor, y las aberraciones y los colores de su vidrio. El frente va del lado donde la luz es más paralela; F las da vuelta.}}</li>
       <li><b>{{Enlarger lenses|Lentes de ampliadora}}:</b> {{choose the model and its aperture in the panel. It has its real barrel, principal planes and pupils, and the rays go through the glass of the EL-Nikkor; the panel says where the flange goes. F turns it around.|elegí el modelo y el diafragma en el panel. Tiene su barril, sus planos principales y sus pupilas reales, y los rayos atraviesan los vidrios de los EL-Nikkor; el panel dice dónde va la brida. F la da vuelta.}}</li>
+      <li><b>LED:</b> {{a source with the spectrum of an LED: choose its colour, or type its peak and width. Dichroic filters that follow what they reflect join several in one beam, and the panel of a screen says how much of each one arrives. See “LED light source” in “Diagrams”.|una fuente con el espectro de un LED: elegí el color, o escribí su pico y su ancho. Los filtros dicroicos que siguen lo que reflejan juntan varios en un haz, y el panel de una pantalla dice cuánto llega de cada uno. Mirá “Fuente de luz LED” en “Diagramas”.}}</li>
       <li><b>{{Workshop|Taller}}:</b> {{“To 3D” takes the diagram there, and its “Diagram” button makes one from a setup.|“Pasar a 3D” lleva el diagrama, y el botón “Diagrama” del taller hace uno a partir de un montaje.}}</li>
     </ul><table>
       <tr><td>← →</td><td>{{Move one step along the beam (Shift, 0.1 mm)|Correr un paso por el haz (Mayús, 0,1 mm)}}</td></tr>
@@ -958,6 +985,34 @@ function chain(name, src, list) {
   }
   return d;
 }
+// Four LEDs in one beam, as the Zeiss Colibri RGB-UV: each with its collimator, and a longpass dichroic
+// at 45 degrees that lets the longer ones go on and turns the next one into the beam. The lens at the end makes
+// the images of the four chips in one place, the port of the microscope. All on the holes of the bench.
+function ledSource() {
+  const Y = -37.5, // of the beam
+    led = (n, wl, fw, x, y, a) => ({ t: 'src', n, x, y, a, mode: 'pt', wl, fw, ang: 13, pts: 3, oh: 1 }),
+    lens = (x, y, a, f = 25, d = 25) => ({ t: 'lens', x, y, a, f, d }),
+    joins = (x, cut) => ({ t: 'filter', x, y: Y, a: -45, d: 40, T: 95, kind: 'lp', cut, mirrors: true }),
+    from = (n, wl, fw, x) => [{ ...led(n, wl, fw, x, Y + 100, 90), l: [0, 16] }, { ...lens(x, Y + 75, 90), l: [-21, 8] }];
+  return Diagram.inOrder(
+    Diagram.clean({
+      name: L('LED light source, 4 colours', 'Fuente de luz LED, 4 colores'),
+      items: [
+        led(L('Red', 'Rojo'), 630, 18, -162.5, Y, 0),
+        lens(-137.5, Y, 0),
+        joins(-87.5, 590),
+        joins(-37.5, 505),
+        joins(12.5, 425),
+        lens(62.5, Y, 0, 50, 30),
+        { t: 'screen', n: L('Microscope port', 'Entrada del microscopio'), x: 112.5, y: Y, a: 180, d: 20 },
+        ...from(L('Green', 'Verde'), 567, 100, -87.5),
+        { t: 'filter', x: -87.5, y: Y + 50, a: 90, d: 25, T: 95, kind: 'bp', lo: 540, hi: 570 },
+        ...from(L('Blue', 'Azul'), 470, 25, -37.5),
+        ...from('UV', 385, 12, 12.5),
+      ],
+    }),
+  );
+}
 const EX = [
   [L('Empty', 'Vacío'), () => Diagram.clean({ items: [] })],
   [
@@ -969,6 +1024,10 @@ const EX = [
         ['lens', 100, { f: 100, d: 30 }],
         ['screen', 100, { d: 20 }],
       ]),
+  ],
+  [
+    L('LED light source, 4 colours', 'Fuente de luz LED, 4 colores'),
+    ledSource,
   ],
   [
     L('Michelson interferometer', 'Interferómetro de Michelson'),

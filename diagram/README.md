@@ -35,6 +35,25 @@ They go **along the beam**, from each element to the next, also after a mirror o
 - Distances go on being between principal planes, and changing type, focal length or diameter keeps the one to the element before. The panel also says how far the glass itself is from its neighbours.
 - With a focal length too short for its diameter the curves do not exist: the panel says so and the lens is traced as an ideal one.
 
+## LEDs
+
+![Four LEDs joined in one beam by three dichroic filters, with the spectrum that arrives](../docs/diagram_led.png)
+
+*LED*, in the palette or as the *Light* of any source, is a source with a spectrum instead of one wavelength: choose its colour from the list, or type the peak and the width at half maximum of its data sheet. In the panel of a screen, *Light that arrives* draws the spectrum of each LED with the part that gets there, and says how much of each one it is.
+
+- The spectrum is a bell (Gaussian) around the peak. Real ones are a little lopsided, and those with phosphor more so.
+- Its light is cut in nine bands, and also at each edge of the filters and splitters of the diagram: what a filter lets through is exact for that bell.
+- The lime LED is that of the Zeiss Colibri, [567 nm and 100 wide](https://jain.engr.tamu.edu/wp-content/uploads/sites/187/2021/04/EN_product-info_Colibri-7_rel1-0.pdf). The others are **typical round numbers**, not from a data sheet: type those of yours.
+- From the palette it is a point with a cone of 13° to each side, what a lens of f 25 turns into a beam of 12 mm. An LED gives light to almost all sides: the rest is not drawn, and the percentages are of the light in that cone, in the plane of the diagram. *Centre and edges* shows the size of its chip, 1 mm, which is what opens the beam after the collimator.
+
+### A light source of several colours
+
+*Diagrams* → *LED light source, 4 colours* is a source in the style of the Zeiss Colibri RGB-UV (630, 555, 475 and 385 nm), for fluorescence microscopy: red, green, blue and ultraviolet, each LED with its collimator. The red one goes straight on; each **longpass dichroic** at 45° lets what comes from behind go on, and turns the next LED, of a shorter wavelength, into the beam. The green is the lime LED with a 540–570 bandpass, as there (555/30). The last lens makes the images of the four chips in one place.
+
+It is a use for dichroic filters from projectors: change the cuts to those of yours, measured **at 45°**, and the panel of the screen says what each LED loses. The order matters: from the end to the port, always from long to short wavelength. The cuts of the example (590, 505 and 425 nm) are made up, as the layout is: neither comes from Zeiss. Projector filters are made for visible light: check that one reflects at 385 nm before counting on it.
+
+Its elements are 25 mm apart, for cages: taken to the workshop *with parts on posts*, the optics and the mounts have room but the bases of the posts do not. Take it *as a guide* and assemble the cages over it.
+
 ## Filters
 
 *Type*, in the panel of a filter: **neutral**, the same for every colour, or one of the three of a **dichroic** filter, as those salvaged from LCD and 3LCD projectors. The drawing shows it in the colour it lets through.
@@ -101,7 +120,7 @@ In the 80 and the 135 mm one radius does not follow the drawing. With it, no set
 | | |
 |---|---|
 | **As a guide** | the diagram drawn over the bench, at the height of the beam, and the parts that are there stay. Put a part near an element and *Take to the guide*, in its panel, moves its optics exactly there; on the rods of a cage it only slides, and the panel says how far it stays. The guide is saved with the setup; the *Guide* button hides it |
-| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter, an ideal lens instead of a meniscus, an aspheric or a doublet, which the workshop does not have. An enlarger lens goes as it is, on an OPM32 mount with L39 thread (the Ysaron, on its own board) |
+| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter, an ideal lens instead of a meniscus, an aspheric or a doublet, which the workshop does not have. An LED goes in the OPM32 mount for LEDs of Ø25, and a filter in the slot holder whose filter is nearest in width. An enlarger lens goes as it is, on an OPM32 mount with L39 thread (the Ysaron, on its own board) |
 
 What was in the other page is one *Undo* away.
 
@@ -129,6 +148,7 @@ node ../diagram/test.mjs --optics       # only the optics, without a browser
 
 | File | What it does |
 |---|---|
+| `src/leds.js` | the list of LEDs, and their spectrum cut in bands, also for the workshop |
 | `src/lenses.js` | the real lenses: optics and barrels, that the workshop draws and traces too. The simple ones, from their type, focal length and diameter |
 | `src/optics.js` | elements, rays, distances along the beam, images. No page: the workshop and the tests use it too |
 | `src/draw.js` | the drawing, as SVG: the same on the screen and in the export |

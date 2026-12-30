@@ -25,8 +25,9 @@ const partFiles = fs.readdirSync(path.join(here, 'parts')).filter(f => f.endsWit
 const partText = partFiles.map(f => `// ---- parts/${f}\n(() => {\n${read(here, 'parts', f)}\n})();`).join('\n');
 
 // ---- the exports each part declares in `cat` ---------------------------
-const lenses = read(root, 'diagram/src/lenses.js'); // the real lenses, shared with the diagram
-const TYPES = new Function('LANG', `${read(here, 'src/common.js')}\n${lenses}\n${partText}\nreturn TYPES`)('en');
+const lenses = read(root, 'diagram/src/lenses.js'), // the real lenses, shared with the diagram
+  leds = read(root, 'diagram/src/leds.js'); // and the LEDs
+const TYPES = new Function('LANG', `${leds}\n${read(here, 'src/common.js')}\n${lenses}\n${partText}\nreturn TYPES`)('en');
 const CATALOG = {};
 for (const y of Object.values(TYPES)) for (const [id, c] of Object.entries(y.cat || {})) CATALOG[id] = { ...c, stud: !!y.post };
 
@@ -196,6 +197,7 @@ if (!isMainThread) {
   const app = [
     read(viewer, 'src/i18n.js'),
     read(viewer, 'src/geo.js'),
+    leds,
     read(here, 'src/common.js'),
     lenses,
     read(root, 'diagram/src/optics.js'), // the 2D optics of the diagrams

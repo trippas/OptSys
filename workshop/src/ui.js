@@ -277,7 +277,7 @@ function spotPaint(c, it, s) {
         const c = `${i},${j}`;
         at.set(c, [...(at.get(c) || []), (e = { X, Y, w: 0, l: [] })]);
       }
-      e.w = Math.max(e.w, p[4]);
+      e.w = Math.max(e.w, p[4] / p[9]);
       e.l.push([p[5], p[4]]);
     }
     g.lineWidth = 1;
@@ -353,7 +353,7 @@ function curveDraw(at) {
     some = s.G.length > 1 && s.G.length < 6,
     list = (
       waves.length > 1
-        ? few.map((w, i) => ({ n: w + ' nm', h: s.h.filter(q => q[8] === w), col: CURVE[i % 5] }))
+        ? few.map((w, i) => ({ n: Math.round(w) + ' nm', h: s.h.filter(q => q[8] === w), col: CURVE[i % 5] }))
         : some
           ? s.G.map(g => ({ n: g.name, h: g.h, col: FIELD[g.k.slice(-1)][3] }))
           : [{ n: '', h: s.h, col: cssv('--ac2') }]

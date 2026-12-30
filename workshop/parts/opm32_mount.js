@@ -39,10 +39,13 @@ part('opm', {
   P: [
     PF.post,
     { ...PF.f, if: p => p.v === 'eyepiece', n: L('Eyepiece focal', 'Focal del ocular') },
-    { ...PF.wlw, if: p => p.v === 'led' },
+    { ...PF.led, if: p => p.v === 'led' },
+    ...[PF.wlw, PF.pk, PF.fw].map(q => ({ ...q, if: p => p.v === 'led' && q.if(p) })),
     { k: 'ang', n: L('LED half angle', 'Semiángulo del LED'), u: '°', r: [1, 40, 1], if: p => p.v === 'led' },
+    { ...PF.pts, if: p => p.v === 'led' },
+    { ...PF.oh, n: L('Side of its chip', 'Lado de su chip'), if: p => p.v === 'led' && p.pts !== '1' },
   ],
-  d: { v: 'lens', post: true, f: 25, wl: 532, ang: 12 },
+  d: { v: 'lens', post: true, f: 25, ...LEDWAVE, wl: 532, ang: 12, pts: '1', oh: 1 },
   at: () => ['opm', 'ptop'],
   root: 'head',
   parts: it => ['opm_' + it.p.v],
@@ -92,7 +95,7 @@ part('opm', {
                 [0, -22],
               ]),
               mat: 'aluminium',
-              name: 'LED Ø25',
+              name: 'LED Ø25' + (it.p.led ? `, ${fmt(lightOf(it.p).wl)} nm` : ''),
             },
             {
               geo: geo('ledg', () => {
@@ -100,7 +103,7 @@ part('opm', {
                 g.translate(0, 0, 2.6);
                 return g;
               }),
-              mat: '#ffe28a',
+              mat: it.p.led ? '#' + waveColor(lightOf(it.p).wl).getHexString() : '#ffe28a',
               glow: 1,
             },
           ]
@@ -109,6 +112,6 @@ part('opm', {
     it.p.v === 'eyepiece'
       ? [{ kind: 'thin', z: 6, r: 8.5, f: it.p.f, R: 11 }]
       : it.p.v === 'led'
-        ? [RAYSRC(it.p, { z: 5.3, mode: 'pt', ang: it.p.ang })]
+        ? [RAYSRC(it.p, { z: 5.3, mode: 'pt', ang: it.p.ang, pts: it.p.pts, size: it.p.oh / 2 })]
         : [],
 });
