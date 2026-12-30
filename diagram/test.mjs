@@ -428,6 +428,33 @@ async function drawing() {
     want = { Red: 0.95 ** 3, Green: 0.2657 * 0.95 ** 3, Blue: 0.95, UV: 1 };
   for (const n in want) must(`light source, ${n}`, same(got[n], want[n], 0.015), JSON.stringify(got));
   must('light source, on the holes', d.items.every(i => [i.x, i.y].every(v => same(Math.abs(v - 12.5) % 25, 0))), JSON.stringify(d.items.map(i => [i.x, i.y])));
+  // the Colibri: all go by the same tube, so against the UV each one loses only what its filters take
+  const [zeiss, tube] = await p.evaluate(() => {
+      DIA.open(DIA.EX.find(e => /Colibri/.test(e[0]))[1]());
+      const doc = DIA.doc,
+        D = DIA.Diagram,
+        on = new Set(D.trees(doc).flat().map(n => n.id));
+      return [Object.fromEntries(D.arrives(D.trace(doc, 9), doc.items.find(i => i.t === 'screen').id).map(q => [q.src.n, q.part])), doc.items.filter(i => /tube/.test(i.n) && on.has(i.id)).length];
+    }),
+    loses = { Red: 0.95 ** 2, 'Neutral white': 0.3578 * 0.95 ** 2, Blue: 0.95 };
+  must('Colibri, UV', zeiss.UV > 0.85, JSON.stringify(zeiss));
+  for (const n in loses) must(`Colibri, ${n}`, same(zeiss[n] / zeiss.UV, loses[n], 0.015), JSON.stringify(zeiss));
+  must('Colibri, no axis ends at the tube', !tube, tube);
+  // typed key by key: what is not valid yet (the 6 of 600), or ends in a comma, stays in the field
+  const keys = async (id, v) => {
+    await p.click('#' + id, { clickCount: 3 });
+    await p.keyboard.type(v);
+    const s = await p.inputValue('#' + id);
+    await p.keyboard.press('Enter');
+    await p.drawn();
+    return s;
+  };
+  await p.evaluate(() => DIA.pick(DIA.doc.items.find(i => i.cut === 535).id));
+  const cutOf = () => p.evaluate(() => DIA.doc.items.filter(i => i.kind === 'lp').map(i => i.cut).join());
+  let typed = await keys('p-cut', '512,5');
+  must('a cut, key by key', typed === '512,5' && (await cutOf()) === '600,512.5,425', `${typed} ${await cutOf()}`);
+  typed = await keys('p-cut', '6');
+  must('a cut that cannot be', typed === '6' && (await cutOf()) === '600,512.5,425' && (await p.inputValue('#p-cut')) === '512.5', `${typed} ${await cutOf()} ${await p.inputValue('#p-cut')}`);
   // and from the palette
   await p.evaluate(() => DIA.open({ items: [] }));
   await drag(await icon('led'), await at(0, 0));

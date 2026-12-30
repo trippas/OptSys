@@ -378,13 +378,14 @@ function morph(a, b) {
     if (a.data !== b.data) a.data = b.data;
     return;
   }
+  const typing = a === document.activeElement && a.dataset.typing; // before its attributes go: b does not have this one
   for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
   for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
   const A = [...a.childNodes],
     B = [...b.childNodes];
   B.forEach((q, i) => (A[i] ? morph(A[i], q) : a.append(q)));
   A.slice(B.length).forEach(q => q.remove());
-  if (a === document.activeElement && a.dataset.typing) return;
+  if (typing) return; // what is half written stays, also if it is not valid yet: the 6 of 600
   if (a.nodeName === 'INPUT') a.type === 'checkbox' ? (a.checked = b.hasAttribute('checked')) : (a.value = b.getAttribute('value') ?? '');
   if (a.nodeName === 'SELECT') a.value = [...b.options].find(o => o.hasAttribute('selected'))?.value ?? a.value;
 }
@@ -1013,6 +1014,45 @@ function ledSource() {
     }),
   );
 }
+// The lamp house of the Zeiss Colibri, folded as it is: red goes straight on, the neutral white LED joins it at the
+// first dichroic, and 365 and 470, already together, at the second. The lens makes the images of the chips at the
+// mouth of the mixing tube, two mirrors that face each other here, and the last one takes its end to the port.
+function colibri() {
+  const X = -62.5, // of the red beam, that goes down
+    Y = -37.5, // of the first dichroic
+    B = Y + 75, // of the second and the third
+    M = B + 75, // of the tube
+    U = X + 125, // of the UV, past the end of the tube: its axis also goes on through the third dichroic
+    led = (n, wl, fw, x, y, a) => ({ t: 'src', n, x, y, a, mode: 'pt', wl, fw, ang: 13, pts: 3, oh: 1 }),
+    lens = (x, y, a, f = 25, d = 25) => ({ t: 'lens', x, y, a, f, d }),
+    joins = (x, y, a, cut, l) => ({ t: 'filter', x, y, a, d: 40, T: 95, kind: 'lp', cut, mirrors: true, l }),
+    wall = (n, y, a, l) => ({ t: 'mirror', n, x: X + 62.5, y, a, d: 75, l });
+  return Diagram.inOrder(
+    Diagram.clean({
+      name: 'Zeiss Colibri',
+      items: [
+        led(L('Red', 'Rojo'), 625, 18, X, Y - 75, -90),
+        lens(X, Y - 50, -90),
+        joins(X, Y, -135, 600, [44, -4]),
+        joins(X, B, -45, 535),
+        lens(X, B + 50, -90, 50, 30),
+        { t: 'mirror', x: X, y: M, a: 45, d: 30 },
+        wall(L('Mixing tube, one side', 'Tubo mezclador, un lado'), M - 2, -90, [0, -9]),
+        wall(L('Mixing tube, the other', 'Tubo mezclador, el otro'), M + 2, 90, [0, 13]),
+        lens(X + 150, M, 0),
+        { t: 'screen', n: L('Microscope port', 'Entrada del microscopio'), x: X + 200, y: M, a: 180, d: 20 },
+        led(L('Neutral white', 'Blanco neutro'), 567, 100, X - 75, Y, 0),
+        lens(X - 50, Y, 0),
+        { t: 'filter', x: X - 25, y: Y, a: 0, d: 25, T: 95, kind: 'bp', lo: 540, hi: 580 },
+        led('UV', 365, 12, U, B - 75, -90),
+        lens(U, B - 50, -90),
+        joins(U, B, 135, 425, [-34, -17]),
+        led(L('Blue', 'Azul'), 470, 25, U + 75, B, 180),
+        lens(U + 50, B, 180),
+      ],
+    }),
+  );
+}
 const EX = [
   [L('Empty', 'Vacío'), () => Diagram.clean({ items: [] })],
   [
@@ -1029,6 +1069,7 @@ const EX = [
     L('LED light source, 4 colours', 'Fuente de luz LED, 4 colores'),
     ledSource,
   ],
+  [L('Zeiss Colibri light source', 'Fuente de luz Zeiss Colibri'), colibri],
   [
     L('Michelson interferometer', 'Interferómetro de Michelson'),
     () =>
