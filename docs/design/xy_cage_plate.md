@@ -1,6 +1,8 @@
 # Design: XY centering plate, 30 mm (`xy_cage_plate`)
 
-Status: **agreed with the owner (2026-12-01); implemented in `parts/cage_plates/xy_cage_plate.scad` (README `parts/cage_plates/xy_cage_plate.md`), printed and working (2026-12-15).** Read "Found while implementing" at the end: it overrides the geometry below where they differ (bosses on the side faces for the adjusters, lower rods locked from the base face, pusher 5 long, plunger boss sized from the spring). Revised the same day after the owner's Standa centering mount: a half V (cone) against a flat lip in the plate replaces the full V groove and the threaded back ring, so the plate and the carrier are the only two printed parts besides the pushers. Numbers marked "≈" are first estimates to confirm in CAD.
+Status: **agreed with the owner (2026-12-01); implemented in `parts/cage_plates/xy_cage_plate.scad` (README `parts/cage_plates/xy_cage_plate.md`).** Read "Found while implementing" at the end: it overrides the geometry below where they differ (bosses on the side faces for the adjusters, lower rods locked from the base face, pusher 5 long, plunger boss sized from the spring). Revised the same day after the owner's Standa centering mount: a half V (cone) against a flat lip in the plate replaces the full V groove and the threaded back ring, so the plate and the carrier are the only two printed parts besides the pushers. Numbers marked "≈" are first estimates to confirm in CAD.
+
+Print result (owner, 2026-12-15): works.
 
 **Nut slots (owner, 2026-12-21):** corner first with a V floor; the adjuster and plunger bosses are 1 mm narrower. The new slots are not printed yet.
 

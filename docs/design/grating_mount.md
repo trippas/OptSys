@@ -1,6 +1,6 @@
 # Design: grating mount (`grating_mount`)
 
-Status: **agreed with the owner in chat and implemented in `parts/spectrometer/grating_mount.scad` (README `parts/spectrometer/grating_mount.md`) (2026-12-28), not printed yet.** Its dimensions come from photos: measure the grating before printing.
+Status: **agreed with the owner in chat and implemented in `parts/spectrometer/grating_mount.scad` (README `parts/spectrometer/grating_mount.md`) (2026-12-28).** Its dimensions come from photos: measure the grating before printing.
 
 Holds the owner's reflection grating on the seat of the [spectrometer case](spectrometer_case.md), which stays as it was.
 

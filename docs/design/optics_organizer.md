@@ -1,6 +1,8 @@
 # Design: optics organizer (`parts/storage/optics_organizer.scad`)
 
-Status: **agreed with the owner (2026-12-12), implemented in `parts/storage/optics_organizer.scad`, printed and working (2026-12-15).** Cage plates (`content = plates`): asked for by the owner and implemented 2026-12-27, **not printed yet**; the values below are proposals until the first print.
+Status: **agreed with the owner (2026-12-12), implemented in `parts/storage/optics_organizer.scad`.** Cage plates (`content = plates`): asked for by the owner and implemented 2026-12-27, **not printed yet**; the values below are proposals until the first print.
+
+Print result (owner, 2026-12-15): works.
 
 **Print result (owner, 2026-12-15): several bins printed, they work very well.**
 

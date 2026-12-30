@@ -1,6 +1,6 @@
 # Design: post collar (`post_collar`)
 
-Status: **implemented in `parts/accessories/post_collar.scad` (2026-12-18; revised 2026-12-19: head seat, smaller lug), printed and working.** Asked for by the owner from a list of bench accessories (2026-12-18); the details below were Claude's defaults, to confirm with the first print.
+Status: **implemented in `parts/accessories/post_collar.scad` (2026-12-18; revised 2026-12-19: head seat, smaller lug).** Asked for by the owner from a list of bench accessories (2026-12-18); the details below were Claude's defaults, to confirm with the first print.
 
 Print result (owner, 2026-12-21): works well, printed from the owner's preset `M3, collar 10 high (Ø10 post)`. The M4 default is not printed yet.
 

@@ -1,6 +1,8 @@
 # Design: Ø25 cylinder mount for the small lens plate (`lens_cage_plate_small`, `optic = cylinder`)
 
-Status: **agreed with the owner (2026-12-12), implemented in `parts/cage_plates/lens_cage_plate_small.scad` (`optic = cylinder`), printed and working (2026-12-15).** A variant of [`lens_cage_plate_small`](lens_cage_plate_small.md), not a new part.
+Status: **agreed with the owner (2026-12-12), implemented in `parts/cage_plates/lens_cage_plate_small.scad` (`optic = cylinder`).** A variant of [`lens_cage_plate_small`](lens_cage_plate_small.md), not a new part.
+
+Print result (owner, 2026-12-15): works.
 
 **Print result (owner, 2026-12-15): printed in PETG-CF for Ø20 and Ø25 cylinders; works.**
 

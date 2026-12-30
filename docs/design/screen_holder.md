@@ -1,6 +1,6 @@
 # Design: post-mounted screen holder (`screen_holder`)
 
-Status: **agreed with the owner (2026-12-17), implemented in `parts/screens/screen_holder.scad`, printed and working.**
+Status: **agreed with the owner (2026-12-17), implemented in `parts/screens/screen_holder.scad`.**
 
 **Print result (owner, 2026-12-18): works perfectly** (defaults: `card_t` 3, `rib_interference` 0.3).
 

@@ -1,6 +1,6 @@
 # Design: adjustable slit plate, 30 mm (`slit_cage_plate`)
 
-Status: **agreed with the owner (2026-12-23), implemented in `parts/cage_plates/slit_cage_plate.scad` (README `parts/cage_plates/slit_cage_plate.md`), printed, to improve.** Read "Found while implementing" at the end: it overrides the geometry below where they differ. The mechanism was modelled and stress tested in 3D Builds before this note; the numbers below come from that model. It is a study, not a source file: the part is written from scratch in OpenSCAD with the `lib/` modules. Values marked "≈" are estimates to confirm with the coupon.
+Status: **agreed with the owner (2026-12-23), implemented in `parts/cage_plates/slit_cage_plate.scad` (README `parts/cage_plates/slit_cage_plate.md`).** Read "Found while implementing" at the end: it overrides the geometry below where they differ. The mechanism was modelled and stress tested in 3D Builds before this note; the numbers below come from that model. It is a study, not a source file: the part is written from scratch in OpenSCAD with the `lib/` modules. Values marked "≈" are estimates to confirm with the coupon.
 
 Print result (owner, 2026-12-26): the rods go in very tight. The exported STL had the right bores (r 3.075, `rod_play` 0.15). Changed: `rod_play()` 0.15 → 0.2 for every part. The flexures, the slit and the other fits were not reported.
 

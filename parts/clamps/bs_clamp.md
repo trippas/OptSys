@@ -64,4 +64,4 @@ To take the pad off, turn it until the hexagons line up again.
 
 ## To test
 
-Not printed yet. Check that the arm stays level on the post while pressing, that the pad nut drops in, turns free and holds the pad, that the cube does not turn when tightening, and that the platform still rests on its pivot ball with the post in the corner.
+Check that the arm stays level on the post while pressing, that the pad nut drops in, turns free and holds the pad, that the cube does not turn when tightening, and that the platform still rests on its pivot ball with the post in the corner.

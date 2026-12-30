@@ -48,4 +48,4 @@ Assembly: put the two lap nuts in the hexagonal pockets of half A, join the halv
 
 ## To test
 
-Not printed yet. Check that the jaws close and hold the rod with the M3 tightened by hand, that the lap does not turn under load, and that the Ø10 post slides in by hand (`rod_play()` 0.25 was chosen on Ø6 rods).
+Check that the jaws close and hold the rod with the M3 tightened by hand, that the lap does not turn under load, and that the Ø10 post slides in by hand (`rod_play()` 0.25 was chosen on Ø6 rods).

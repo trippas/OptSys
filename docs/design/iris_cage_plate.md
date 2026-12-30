@@ -1,6 +1,6 @@
 # Design: iris diaphragm cage plate, 30 mm (`iris_cage_plate`)
 
-Status: **agreed with the owner (2026-12-16); implemented in `parts/cage_plates/iris_cage_plate.scad` (README `parts/cage_plates/iris_cage_plate.md`) and the coupon `parts/test_coupons/iris_test.scad`, not printed.** Print the coupon (below) first. Read "Found while implementing" at the end: it overrides the geometry below where they differ. Numbers marked "≈" are estimates to confirm in CAD. The leaf geometry is checked by [`tools/iris_check.py`](../../tools/iris_check.py); its defaults are this note's numbers.
+Status: **agreed with the owner (2026-12-16); implemented in `parts/cage_plates/iris_cage_plate.scad` (README `parts/cage_plates/iris_cage_plate.md`) and the coupon `parts/test_coupons/iris_test.scad`.** Print the coupon (below) first. Read "Found while implementing" at the end: it overrides the geometry below where they differ. Numbers marked "≈" are estimates to confirm in CAD. The leaf geometry is checked by [`tools/iris_check.py`](../../tools/iris_check.py); its defaults are this note's numbers.
 
 An adjustable iris in a 30 mm cage plate (Thorlabs CP20S style): clear aperture **Ø18 fully open, Ø1.5 at the closing stop**, **10 printed leaves**, set by a **lever on the top edge**. It belongs to the 30 mm series ([small lens plates](lens_cage_plate_small.md), [XY plate](xy_cage_plate.md), [cage post mount](cage_post_mount.md)) and shares their rod grip and post mount.
 

@@ -1,6 +1,6 @@
 # Design: kinematic platform (`kinematic_platform`)
 
-Status: **agreed with the owner in chat (2026-12-18); implemented in `parts/stages/kinematic_platform.scad` (from a claude.ai chat, 2026-12-18), not printed yet.** The M4 nut coupon is printed and works. Read "Found while implementing" at the end: it overrides the numbers above where they differ.
+Status: **agreed with the owner in chat (2026-12-18); implemented in `parts/stages/kinematic_platform.scad` (from a claude.ai chat, 2026-12-18).** The M4 nut coupon is printed and works. Read "Found while implementing" at the end: it overrides the numbers above where they differ.
 
 Print result (owner, 2026-12-21): the M4 nut coupon works well (which station was not reported); `nut_z_fit` 0.26 and `nut_fit` 0.2 stay as the defaults.
 

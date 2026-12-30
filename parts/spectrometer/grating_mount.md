@@ -4,9 +4,11 @@
 
 ![The grating on its mount, and the mount alone from behind, with the slit of the clamp and the gap around the free jaw](../../docs/grating_mount.png)
 
-Holds the reflection grating of the [spectrometer case](README.md) on the seat of its base. **Not printed yet.** Design note: [`docs/design/grating_mount.md`](../../docs/design/grating_mount.md).
+Holds the reflection grating of the [spectrometer case](README.md) on the seat of its base. Design note: [`docs/design/grating_mount.md`](../../docs/design/grating_mount.md).
 
 It is made for the owner's grating, glued on a metal L with a round stem under its foot.
+
+The stem of the owner's grating mount is Ø4.2.
 
 ## How it works
 

@@ -1,6 +1,6 @@
 # Design: spectrometer case (`spectrometer_case`)
 
-Status: **shape and supports agreed with the owner (2026-12-27), implemented in `parts/spectrometer/spectrometer_case.scad` (README `parts/spectrometer/README.md`), not printed yet.**
+Status: **shape and supports agreed with the owner (2026-12-27), implemented in `parts/spectrometer/spectrometer_case.scad` (README `parts/spectrometer/README.md`).**
 
 ## Agreed decisions (owner, 2026-12-27)
 

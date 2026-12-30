@@ -1,6 +1,6 @@
 # Design: cage bridge (`cage_bridge`)
 
-Status: **agreed with the owner (2026-12-19), implemented in `parts/cage_mounts/cage_bridge.scad`, printed and working.**
+Status: **agreed with the owner (2026-12-19), implemented in `parts/cage_mounts/cage_bridge.scad`.**
 
 Print result (owner, 2026-12-20): works, printed from the owner's preset `30mm cage ` (30 + 30 mm, `lip_h` 1.5, `lip_round` 0, `arc_drop` 4, `seat_clearance` 0: mouths 5.20, snap 0.80 on Ø6, 7 thick at the middle). Its values are now the defaults (owner, 2026-12-20), with `lip_h` scaled with the rod so that it fits the Ø4 rods of 16 mm. The preset stays.
 

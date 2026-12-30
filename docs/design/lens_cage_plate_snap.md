@@ -1,6 +1,8 @@
 # Design: snap-in lower rods for the small lens plate (`lens_cage_plate_small`, `lower_rods = snap`)
 
-Status: **agreed with the owner (2026-12-12), implemented in `parts/cage_plates/lens_cage_plate_small.scad` (`lower_rods = snap`), printed and working (2026-12-15).** Found while implementing: the V above the rod center keeps the other seats' clearance (`rod_play` 0.2, flanks about 1.6 mm long; with `seat_clearance` alone they would be about 1 mm), the round seat below it `seat_clearance`, so there is a 0.05 mm step at the rod center line. A variant of [`lens_cage_plate_small`](lens_cage_plate_small.md), not a new part.
+Status: **agreed with the owner (2026-12-12), implemented in `parts/cage_plates/lens_cage_plate_small.scad` (`lower_rods = snap`).** Found while implementing: the V above the rod center keeps the other seats' clearance (`rod_play` 0.2, flanks about 1.6 mm long; with `seat_clearance` alone they would be about 1 mm), the round seat below it `seat_clearance`, so there is a 0.05 mm step at the rod center line. A variant of [`lens_cage_plate_small`](lens_cage_plate_small.md), not a new part.
+
+Print result (owner, 2026-12-15): works.
 
 **Print result (owner, 2026-12-15): printed in PETG-CF (two rod bores on top, two snap seats below for quick coupling) and tested; works.**
 
