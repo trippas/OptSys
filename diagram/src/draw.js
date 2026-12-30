@@ -511,8 +511,10 @@ function drawing(doc, o) {
   const busy = [], // boxes of the texts there are
     labels = doc.items.map(it => ({ it, n: it.t === 'text' ? null : T.flat().find(n => n.id === it.id) }));
   if (o.dims) {
-    const seen = new Set();
-    for (const all of T)
+    const seen = new Set(),
+      // a source drawn on an aperture is a point of what is there, a negative or a mask: its distances are those of the aperture
+      onStop = s => doc.items.some(i => i.t === 'stop' && Math.abs((s.x - i.x) * Diagram.dir(i.a)[0] + (s.y - i.y) * Diagram.dir(i.a)[1]) < 0.01 && Math.hypot(s.x - i.x, s.y - i.y) <= i.d / 2);
+    for (const all of T.filter(t => !onStop(t[0].src)))
       for (const n of all) {
         if (n.src || n.L < 1e-6) continue;
         const k = [n.up.id, n.id].sort().join() + n.L.toFixed(3);
