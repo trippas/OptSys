@@ -14,6 +14,8 @@ From the open corner of the L: the inner fillet and the adjuster nut slots on th
 
 ![The mount seen from the open corner of the L body](../../docs/mirror_mount_kinematic_back.png)
 
+It follows the style of the Edmund SM kinematic mount.
+
 ## How it works
 
 - **Kinematics:** three **steel balls** (3/16 in from a bicycle shop, or 5/32 in) at mid-gap. **P**, the pivot, sits at the elbow of the L between a cone in the plate and a cone in the body. **A** (top of the vertical leg, tilt about X) and **B** (end of the horizontal leg, tilt about Y) are pushed by M3 cap screws through the body. Their seats (`seats`):

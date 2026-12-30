@@ -1,6 +1,6 @@
 # Design: slot filter holder (`filter_holder_slot`)
 
-Status: **redesigned with the owner (2026-12-22), implemented in `parts/filter_holders/filter_holder_slot.scad`, not printed yet.**
+Status: **redesigned with the owner (2026-12-22), implemented in `parts/filter_holders/filter_holder_slot.scad`.**
 
 A holder for **dichroic filters**, 0.5 to 1.8 mm thick, cut by the owner to several sizes. It grips the filter by its **lower edge** in a slot, square to the optical axis. It clamps on the **two lower rods** of a cage and has a captive M4 nut in its base for a post, so it also stands on a post without a cage.
 

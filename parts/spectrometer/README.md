@@ -4,7 +4,9 @@
 
 ![Left: the base with the two cages on their post mounts and the baffles, lenses left out. Middle: the lid coming down over them. Right: the lid from below, with the blocks for its nuts](../../docs/spectrometer_case.png)
 
-A light-tight case that holds the two arms of a lens-and-grating spectrometer, each one a **50 mm cage**, at 50° around a reflection grating. **Not printed yet.** Design note, with the optics and its numbers: [`docs/design/spectrometer_case.md`](../../docs/design/spectrometer_case.md).
+A light-tight case that holds the two arms of a lens-and-grating spectrometer, each one a **50 mm cage**, at 50° around a reflection grating. Design note, with the optics and its numbers: [`docs/design/spectrometer_case.md`](../../docs/design/spectrometer_case.md).
+
+The slit and camera arms use 105 mm enlarger lenses.
 
 ## How it works
 

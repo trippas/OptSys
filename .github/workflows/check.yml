@@ -1,0 +1,23 @@
+# Compiles every part with its defaults and presets, so a broken part shows up in the
+# pull request even when it was written where the Claude Code hooks don't run.
+name: Check parts
+
+on:
+  pull_request:
+    paths: ['lib/**', 'parts/**', 'tools/**', '.github/workflows/check.yml']
+  push:
+    branches: [main]
+    paths: ['lib/**', 'parts/**', 'tools/**', '.github/workflows/check.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y openscad
+      - run: tools/check.sh

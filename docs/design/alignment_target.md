@@ -1,6 +1,6 @@
 # Design: alignment target for the 30 mm cage (`alignment_target`)
 
-Status: **agreed with the owner (2026-12-16), implemented in `parts/cage_plates/alignment_target.scad` (README `parts/cage_plates/alignment_target.md`), printed and working.** Read "Found while implementing" at the end.
+Status: **agreed with the owner (2026-12-16), implemented in `parts/cage_plates/alignment_target.scad` (README `parts/cage_plates/alignment_target.md`).** Read "Found while implementing" at the end.
 
 **Print result (owner, 2026-12-18): works** (defaults, `target_t` 6).
 

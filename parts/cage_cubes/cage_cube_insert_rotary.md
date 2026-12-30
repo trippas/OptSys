@@ -8,6 +8,8 @@ The first insert for the cage cube. It drops into the cube's top opening (a **QM
 
 ![Section through the rotor lock: ring with the PTFE tube in its seat and the lock set screw, rotor with its V on the tube and the two carrier nuts, carrier with the coverslip (the first carrier; the v2 carrier is shown below)](../../docs/cage_cube_insert_rotary_section.png)
 
+It follows the OC1-CM-A insert, without tilt.
+
 ## How it works
 
 - **Ring (fixed):** a QM39 spigot (Ø38.8 × 7) in the cube's top opening, locked by the cube's M3 set screw like a QM adapter. Above the cube face it is Ø43 × 8, with a **boss** on one side for the rotor lock. A **Ø4 PTFE tube** runs with play in a round seat in its bore (Ø4.4) and stands 1.0 into the bore. The tube goes in **after the rotor**, through a **tangential loading hole** in the ring (108.7 mm, its ends butt at the hole), and closes the channel between the seat and the rotor: nothing snaps in. Turn the ring so the boss sits on a **cube diagonal**: there it clears the rod set screws (1.0 to their holes, 1.9 to the hex key) and the cube's own lock.

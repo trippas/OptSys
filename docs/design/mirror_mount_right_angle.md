@@ -1,6 +1,6 @@
 # Design: right-angle kinematic mirror mount (`mirror_mount_right_angle`)
 
-Status: **agreed with the owner (2026-11-29), implemented in `parts/mirror_mounts/mirror_mount_right_angle.scad` (README `parts/mirror_mounts/README.md`), not printed yet.** Read "Found while implementing" at the end: the CAD check moved `d` to 32.2 and P / A / B to x = ±24 (owner, 2026-11-29); it overrides the numbers below where they differ.
+Status: **agreed with the owner (2026-11-29), implemented in `parts/mirror_mounts/mirror_mount_right_angle.scad` (README `parts/mirror_mounts/README.md`).** Read "Found while implementing" at the end: the CAD check moved `d` to 32.2 and P / A / B to x = ±24 (owner, 2026-11-29); it overrides the numbers below where they differ.
 
 A 90° fold mirror for the cage: two cage faces at right angles, the mirror on the 45° face, tip/tilt with two screws against a fixed pivot. Modelled on Newport **OC1-MM** (the owner's STEP: triangular prism body, the mirror plate outside the hypotenuse, knobs at the back; 77 × 53 × 62 mm with the knobs, three knobs on the corners of a 38 mm square) and Thorlabs **KCB1C/M** (drawing: two 3/16-100 actuators, ±4°, 7.6 / 10 mrad per turn, 1" optic held by a nylon-tip set screw, Ø6 × 6.4 rod bores, 16 mm nominal clear aperture; its ±3 mm Z translation is not copied).
 

@@ -4,7 +4,7 @@
 
 ![Two baffles on a 50 mm cage, one of them coming down onto the upper rods](../../docs/cage_baffle.png)
 
-A light baffle that **drops into an assembled cage**: it snaps onto two adjacent rods, anywhere along them, and comes off without taking anything apart. For 30, 50, 60 and 70 mm cages (Ø6 rods). **Not printed yet.** Design note: [`docs/design/cage_baffle.md`](../../docs/design/cage_baffle.md).
+A light baffle that **drops into an assembled cage**: it snaps onto two adjacent rods, anywhere along them, and comes off without taking anything apart. For 30, 50, 60 and 70 mm cages (Ø6 rods). Design note: [`docs/design/cage_baffle.md`](../../docs/design/cage_baffle.md).
 
 ## How it works
 

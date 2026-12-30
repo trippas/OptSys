@@ -1,6 +1,6 @@
 # Design: BS clamp (`bs_clamp`)
 
-Status: **agreed with the owner in chat and implemented in `parts/clamps/bs_clamp.scad` (2026-12-24), not printed yet.** README: `parts/clamps/bs_clamp.md`.
+Status: **agreed with the owner in chat and implemented in `parts/clamps/bs_clamp.scad` (2026-12-24).** README: `parts/clamps/bs_clamp.md`.
 
 An arm clamped on a post, with a screw at its end that presses a beamsplitter cube down on its base. It complements the [kinematic platform](kinematic_platform.md), which has no cube holder. Reference: the Edmund Optics clamp in the owner's photo (post on the platform, arm, knob and round pad on the cube). New part in `parts/clamps/`.
 

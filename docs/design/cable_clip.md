@@ -1,6 +1,6 @@
 # Design: cable clip (`cable_clip`)
 
-Status: **implemented in `parts/accessories/cable_clip.scad` (2026-12-18), not printed yet.** Asked for by the owner from a list of bench accessories (2026-12-18); the details below were Claude's defaults, to confirm with the first print.
+Status: **implemented in `parts/accessories/cable_clip.scad` (2026-12-18).** Asked for by the owner from a list of bench accessories (2026-12-18); the details below were Claude's defaults, to confirm with the first print.
 
 A small clip that snaps onto a cage rod (or a post) from the side and holds one or more cables, so the wires of LEDs and detectors run along the cage. No hardware.
 

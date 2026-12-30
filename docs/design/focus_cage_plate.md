@@ -1,6 +1,6 @@
 # Design: focus cage plate, 30 mm (`focus_cage_plate`)
 
-Status: **agreed with the owner (2026-12-09); implemented in `parts/cage_plates/focus_cage_plate.scad` (README `parts/cage_plates/focus_cage_plate.md`), not printed yet.** Read "Found while implementing" at the end. Decisions marked "agreed" come from the owner; numbers marked "≈" are first estimates to confirm in CAD.
+Status: **agreed with the owner (2026-12-09); implemented in `parts/cage_plates/focus_cage_plate.scad` (README `parts/cage_plates/focus_cage_plate.md`).** Read "Found while implementing" at the end. Decisions marked "agreed" come from the owner; numbers marked "≈" are first estimates to confirm in CAD.
 
 **Nut slots (owner, 2026-12-21):** corner first with a V floor for the rod, preload and post nuts. Two stay flat: the M6 nut (the corner would raise the screw and the boss 1 mm) and the M4 nut of the carrier (it floats sideways on its flat floor).
 

@@ -1,6 +1,6 @@
 # Design: cage adapter plate (`cage_adapter_plate`)
 
-Status: **agreed with the owner (2026-12-17), implemented in `parts/cage_plates/cage_adapter_plate.scad` (README `parts/cage_plates/cage_adapter_plate.md`), printed and working.** Read "Found while implementing" at the end.
+Status: **agreed with the owner (2026-12-17), implemented in `parts/cage_plates/cage_adapter_plate.scad` (README `parts/cage_plates/cage_adapter_plate.md`).** Read "Found while implementing" at the end.
 
 **Nut slots (owner, 2026-12-21):** corner first with a V floor; the arms follow the narrower slots, so the plate is 0.4 smaller across. The new slots are not printed yet.
 

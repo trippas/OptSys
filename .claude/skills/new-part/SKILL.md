@@ -110,8 +110,9 @@ Rules while writing it (see CLAUDE.md for the reasons):
   hardware list with lengths, Customizer notes. Follow the style of the existing
   READMEs (e.g. `parts/mirror_mounts/README.md`).
 - Image in `docs/<part>.png` rendered from the assembly.
-- Row in the root `README.md` parts table, Status *Not printed yet*.
-- `ROADMAP.md`: update the entry for this part (implemented, not printed).
+- Row in the root `README.md` parts table: Status *Not printed yet*, description of one short line.
+- `PRINT_QUEUE.md`: what to print first and what to measure.
+- `ROADMAP.md`: remove what is now implemented.
 
 ## 6. Review and hand over
 

@@ -1,6 +1,6 @@
 # Design: cage cover for black card (`cage_cover`)
 
-Status: **agreed with the owner (2026-12-23, on the drawings), implemented in `parts/cage_covers/cage_cover.scad`. Not printed yet.**
+Status: **agreed with the owner (2026-12-23, on the drawings), implemented in `parts/cage_covers/cage_cover.scad`.**
 
 Covers a cage between two plates with black pulp card, so that large flat panels don't have to be printed. Only the frames that hold the card are printed.
 

@@ -70,4 +70,4 @@ Checked in CAD: plate ∩ carrier empty at −1, 0 and +1; a tube 0.04 larger to
 - **Spring:** not measured yet. Its inner diameter should be at least 6.5 (6.4 with the defaults leaves the M6 thread only 0.2: it may rub and wind the spring); measure its solid length and its force at 4 mm (≈ 2 N/mm × 4 for 0.8 wire on Ø8): it must beat the tube friction, which grows with the preload. The asserts keep the compression ≤ 40 % of the free length.
 - **Flexure strain:** 1.17 % at 0.25 mm of block travel, above the ≈ 0.7 % the design note aimed at; accepted because the screw holds the block (the strain is static and creep only relaxes the blade). `flex_t` cannot go under 0.8 (two extrusion lines).
 - **The differential screw:** the M6 and M4 threads must be cut on the same axis (turn the M4 part between centers or in a collet holding the M6 thread).
-- Only the 30 mm standard. Not printed yet.
+- Only the 30 mm standard.

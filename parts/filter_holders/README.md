@@ -56,4 +56,4 @@ On the larger cages the rods are far below the axis: use a higher filter or `rai
 
 ## Status
 
-Not printed yet. To check: the support comes out clean, the squeeze (change `rib_interference` by one layer, 0.16, if it is loose or too hard; go gently with 0.5 mm glass), and the clamp with M3 screws.
+To check: the support comes out clean, the squeeze (change `rib_interference` by one layer, 0.16, if it is loose or too hard; go gently with 0.5 mm glass), and the clamp with M3 screws.

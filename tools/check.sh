@@ -7,14 +7,16 @@
 #   OPENSCAD=openscad-nightly tools/check.sh
 #   OPENSCAD="/c/Program Files/OpenSCAD (Nightly)/openscad.com" tools/check.sh
 #
-# Without OPENSCAD it uses `openscad` from PATH or, on Windows (Git Bash), an
+# Without OPENSCAD it uses `openscad-nightly` or `openscad` from PATH or, on Windows (Git Bash), an
 # install under "C:\Program Files\OpenSCAD*", preferring a Nightly one.
 # Python (to read the presets) is python3, python or py, whichever runs.
 set -u
 cd "$(dirname "$0")/.."
 
 if [ -z "${OPENSCAD:-}" ]; then
-    if command -v openscad >/dev/null 2>&1; then
+    if command -v openscad-nightly >/dev/null 2>&1; then
+        OPENSCAD=openscad-nightly
+    elif command -v openscad >/dev/null 2>&1; then
         OPENSCAD=openscad
     else
         for exe in "/c/Program Files/OpenSCAD"*Nightly*/openscad.com \

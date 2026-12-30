@@ -1,6 +1,6 @@
 # Design: V clamp for cylinders (`v_clamp`)
 
-Status: **implemented in `parts/accessories/v_clamp.scad` (2026-12-18), not printed yet.** Asked for by the owner from a list of bench accessories (2026-12-18); the details below were Claude's defaults, to confirm with the first print.
+Status: **implemented in `parts/accessories/v_clamp.scad` (2026-12-18).** Asked for by the owner from a list of bench accessories (2026-12-18); the details below were Claude's defaults, to confirm with the first print.
 
 **Nut slots (owner, 2026-12-21):** corner first with a V floor; the slots are narrower, so the pieces are 35.1 wide instead of 36.2.
 

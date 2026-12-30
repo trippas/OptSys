@@ -1,6 +1,8 @@
 # Design: compact kinematic mount (`mirror_mount_kinematic`)
 
-Status: **agreed with the owner (2026-12-09); implemented, printed and working (2026-12-15).** The answers to the open questions are at the end; they override the proposals where they differ.
+Status: **agreed with the owner (2026-12-09); implemented.** The answers to the open questions are at the end; they override the proposals where they differ.
+
+Print result (owner, 2026-12-15): works.
 
 **Print result (owner, 2026-12-15): works very well.**
 

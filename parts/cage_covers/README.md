@@ -54,4 +54,4 @@ None. Black card of about 0.3 mm (180 to 240 g/m²) and glue.
 
 ## Status
 
-Not printed yet. One half frame is enough to test the snap and the groove. Too stiff: lower `arm_t` or `lip_h`; too loose: raise `grip`. PETG-CF is stiffer than PETG and bends less before it breaks: note the material with the result. On 16 mm the finger is short and may jam on the rods: print one frame and try it before the rest.
+One half frame is enough to test the snap and the groove. Too stiff: lower `arm_t` or `lip_h`; too loose: raise `grip`. PETG-CF is stiffer than PETG and bends less before it breaks: note the material with the result. On 16 mm the finger is short and may jam on the rods: print one frame and try it before the rest.

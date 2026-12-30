@@ -1,6 +1,6 @@
 # Design: cross clamp (`cross_clamp`)
 
-Status: **redesigned with the owner (2026-12-22) as two halves joined by a half lap, implemented in `parts/clamps/cross_clamp.scad` (README `parts/clamps/README.md`), not printed yet.** It replaces the one-piece block with push screws of 2026-12-18, which was never printed (kept at the end, superseded).
+Status: **redesigned with the owner (2026-12-22) as two halves joined by a half lap, implemented in `parts/clamps/cross_clamp.scad` (README `parts/clamps/README.md`).** It replaces the one-piece block with push screws of 2026-12-18, which was never printed (kept at the end, superseded).
 
 Holds two rods or posts at 90° to each other, their axes crossed without touching, in the shape of the usual aluminium cross clamps: split bores, each closed by a screw beyond it. Typical uses: a Ø6 rod hung from a Ø10 post, two posts crossed.
 

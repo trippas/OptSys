@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Notes for Claude working in this repository. Read `README.md` first: it has the parts table, the interface standards, the repository layout and the conventions for adding a part. This file adds how the owner works and what has gone wrong before.
+Notes for Claude working in this repository. Read `README.md` first, from **## Parts** on (the sections above it are the public showcase): it has the parts table, the interface standards, the repository layout and the conventions for adding a part. This file adds how the owner works and what has gone wrong before.
 
 ## The owner and the setup
 
@@ -8,9 +8,10 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 - The owner works only with **Claude Code**, no longer in VS Code (2026-12-22), so the diff is not in view while working. Before a commit or a PR, say in a few lines what changed, with the values that changed, and which part to look at in OpenSCAD.
 - Parts can also be implemented **from a claude.ai chat** (browser, no access to the owner's computer, 2026-12-18): there the session works in a cloud clone, installs OpenSCAD with `apt-get install -y openscad xvfb` (2021.01: `tools/check.sh` runs, renders with `xvfb-run openscad -o x.png`; lesson 14 applies) and opens the PR itself. The hooks in `.claude/settings.json` don't run there, so run `tools/check.sh` by hand before committing.
 - Windows clone at `C:\Users\T14S GEN 2\OptSys` (Claude Code); terminal is PowerShell or Git Bash. OpenSCAD **nightly** with the **Manifold** backend, open next to Claude Code with *Automatic Reload and Preview* and the editor hidden: each edit shows there.
+- Second computer (2026-12-29): a MacBook Pro 13" (Early 2015, 8 GB) with **Ubuntu** 26.04 LTS. Shell is bash; `tools/check.sh` looks for `openscad-nightly`, then `openscad`. On a computer, work from the clone that is there and `git fetch` before starting: the other computer may have moved `main`, and uncommitted presets don't travel between them.
 - One session per working folder: two at once overwrite each other's files and branch. For a second one, use a separate `git worktree`.
 - Printer: Snapmaker U1 (toolchanger), sliced in Snapmaker Orca, almost always at **0.16 mm** layers (`layer_h` defaults to it; layer-snapped features must land on it). Lately the owner prints almost everything in **PETG-CF** (2026-12-15). Plates print in a **single material**; TPU 95A only where a part needs it (bayonet spring ring, printed bellows). Filaments on hand: PLA, PETG HS black, PETG-CF, TPU 95A.
-- The owner tests parts physically and reports back; tested values become defaults. Tested so far: only fits to reuse in new parts (PETG, 0.16 layers unless noted). Which parts work is in the README parts table, the history of each value in the design notes and `parts/test_coupons/README.md`.
+- The owner tests parts physically and reports back; tested values become defaults. Tested so far: only fits to reuse in new parts (PETG, 0.16 layers unless noted). Which parts work is in the README parts table only, the history of each value in the design notes and `parts/test_coupons/README.md`.
 
   | Fit | Value | Notes |
   |---|---|---|
@@ -29,8 +30,9 @@ Notes for Claude working in this repository. Read `README.md` first: it has the 
 Design work also happens in claude.ai chats; they read this repository first and keep no copies of the design notes. So everything about a part lives here:
 
 - The agreed design: its note in `docs/design/`.
-- Its print status: the **Status** column of the root README parts table (*Works*, *Printed, to improve*, *On hold*, *Not printed yet*, *Not recorded*) and the `Status:` line of its design note.
-- **When the owner reports a print result**, record it in the same change: the Status column, a dated `Print result (owner, date): ...` paragraph under the note's `Status:` line (and the part README if it says "not printed"), and, when it fixes a value, the new default. Only a fit that other parts will reuse also goes in the "Tested so far" table above (change its row, don't add history); "this part works" does not. Several results can go in one small PR.
+- Its print status: **only** the **Status** column of the root README parts table (*Works*, *Printed, to improve*, *On hold*, *Not printed yet*, *Not recorded*), with a date and a few words at most. Don't write "printed" or "not printed" in the design note's `Status:` line (agreed / implemented only), in part READMEs or in the roadmap.
+- What to print next and what to measure: [`PRINT_QUEUE.md`](PRINT_QUEUE.md).
+- **When the owner reports a print result**, record it in the same change: the Status column, a dated `Print result (owner, date): ...` paragraph under the note's `Status:` line (the history and the measured values), remove the item from `PRINT_QUEUE.md` and, when it fixes a value, the new default. Only a fit that other parts will reuse also goes in the "Tested so far" table above (change its row, don't add history); "this part works" does not. Several results can go in one small PR.
 
 ## Owner preferences (apply to every part)
 
@@ -90,7 +92,8 @@ Design work also happens in claude.ai chats; they read this repository first and
 - Refactors, reordering or text-only changes: export `.csg` before and after (`show_dims = false`), drop the lines that are only `group() {`, `}` or `group();`, and compare: they must be identical.
 - Threads: check the profile numerically (axial play, radial overlap) and that plate ∩ ring is empty.
 - Multimaterial parts: zero-volume intersection between the STLs of each material.
-- New or changed part: README, image in `docs/`, row in the root README parts table.
+- New or changed part: README, image in `docs/`, row in the root README parts table (one short line), entry in `PRINT_QUEUE.md` if it needs a print.
+- GitHub Actions (`.github/workflows/check.yml`) runs `tools/check.sh` on every pull request that touches `parts/`, `lib/` or `tools/` (OpenSCAD 2021.01).
 - New or changed part: open it in the part viewer (`viewer/README.md`; `node build.mjs <part> && node thumbs.mjs` in `viewer/` prints its checks). Its hardware must all show: draw it in the assembly at real length, or list it with `viewer_hardware` (`lib/hardware.scad`). A pull request builds the viewer; merging to `main` publishes it.
 - New part, or a change to where a part mounts (name of a parameter, a module or a derived value, position of a seat): update `workshop/parts/<part>.js` and run `node ../workshop/build.mjs <part> && node ../workshop/thumbs.mjs <part>` in `viewer/` (`workshop/README.md`). It reads modules and variables of the `.scad` by name, so renaming one breaks its build.
 - Change to the workshop's light, sockets or saved setups, or to the 2D diagram (`diagram/README.md`): run `npm run diagram` in `viewer/`; both pages share `diagram/src/optics.js` and the real lenses, `diagram/src/lenses.js`.
@@ -114,4 +117,4 @@ Design work also happens in claude.ai chats; they read this repository first and
 
 ## Pending ideas
 
-They live in [`ROADMAP.md`](ROADMAP.md), not here: read it when choosing what to design next, when starting or changing a part it lists, and before a first print (it says which coupons to print first). Update its entry in the same PR when a part is agreed, implemented or printed.
+They live in [`ROADMAP.md`](ROADMAP.md), not here: read it when choosing what to design next or when starting or changing a part it lists. It holds what is **not implemented yet**: remove an entry in the PR that implements it (its print then goes in [`PRINT_QUEUE.md`](PRINT_QUEUE.md)). Before designing something new, look at the queue and tell the owner if related parts are still waiting for a print.

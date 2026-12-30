@@ -6,6 +6,8 @@
 
 A 90° fold mirror for the **30 mm** cage (16 and 60 mm later). Modelled on Newport OC1-MM: a triangular prism with the two cage faces at right angles, the mirror on a plate outside the hypotenuse and the knobs at the back. Design note: [`docs/design/mirror_mount_right_angle.md`](../../docs/design/mirror_mount_right_angle.md).
 
+The adjusters can also be M4 × 0.5.
+
 ## How it works
 
 - **Body:** each cage face takes four Ø6 rods at 30, in blind bores 8 deep with 100° V seats. An **M3 set screw** (grub) through a captive nut pushes each rod into its V, entering from the triangular end faces, flush. The nut sits halfway between the rod hole and the end face (2.65 mm of wall each side), so the rod hole stays closed; the outer wall is the one that carries the screw load. Ø24 beam bores run from both faces to the mirror. As on the plates, the three long edges of the prism are rounded (`corner_r` 3, shared with the plate outline) and every outline edge has a 0.5 chamfer; the rod and beam bores have 0.5 entry chamfers.
@@ -91,4 +93,4 @@ Presets in `mirror_mount_right_angle.json`: rectangular, square and round mirror
 
 - **Tilt toward the body:** with `gap` 1.5 the plate touches the body after about 1.6° (A) / 1.8° (B) toward it; away from it the range is free (±4° of screw travel). Set the mirror near the middle of that range, or raise `gap` (the body grows: `d` follows).
 - **M6 × 0.25 kit:** the bushing is not measured yet; with the placeholder Ø8 it does not fit at y = 21 (the assert says so). Measure it and set `bushing_d` / `bushing_l`.
-- Not printed yet: check the rod grip, the ball cones, the spring preload and the stability of the plate rotation (held by friction; if it drifts, the upgrade is a two-pin V for A with a ball-tip screw).
+- Check the rod grip, the ball cones, the spring preload and the stability of the plate rotation (held by friction; if it drifts, the upgrade is a two-pin V for A with a ball-tip screw).
