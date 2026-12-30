@@ -134,6 +134,8 @@ Texts are written in both languages where they are used: `L('english', 'español
 | Show | all the rays, those that reach a screen, or those that do not |
 | Where the light goes | how much reaches each screen, and which parts stop the rest |
 
+The virtual source and the LED of the OPM32 mount can be an **LED**, with its spectrum: a colour of the list, or *LED, another* with its peak and its width at half maximum. It is the same as [in the diagram](../diagram/README.md#leds), and a filter or a dichroic coating cuts it exactly.
+
 The virtual source can also give white light (450, 550 and 650 nm, or the whole spectrum: 15 colours from 420 to 700 nm), be an object of 3 or 5 points (or a far one, by its angle), and fill the first lens it finds, through flat mirrors: then no ray is wasted. The panel of a screen shows
 
 - the spot of each point of the object, with the Airy disc of the central beam when it is large enough to see;

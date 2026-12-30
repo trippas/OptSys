@@ -11,7 +11,7 @@ const f3 = x => +x.toFixed(3) + 0;
 // what goes under the name of an element
 const specOf = it =>
   ({
-    src: () => (it.wl > 1 ? num(it.wl, 1) + ' nm' : L('white', 'blanca')),
+    src: () => (it.fw ? `LED ${num(it.wl, 1)} nm` : it.wl > 1 ? num(it.wl, 1) + ' nm' : L('white', 'blanca')),
     lens: () => (it.m ? `${realName(it.m)}${it.N > realLens(it.m).stops[0] ? L(', at ', ', a ') + fStop(it.N) : ''}` : 'f ' + num(it.f) + (it.k ? ', ' + SHAPES[shapeOf(it.k, it.f)].toLowerCase() : '')),
     split: () => (it.kind === 'part' ? `${num(it.R)}:${num(100 - it.R)}` : L('reflects ', 'refleja ') + (it.kind === 'lo' ? '< ' : '> ') + num(it.cut) + ' nm'),
     grating: () => num(it.G) + '/mm',
@@ -39,6 +39,15 @@ function shape(it, th, px) {
     const r = Math.max(3, 6 * px),
       b = it.mode === 'col' ? Math.max(it.bd / 2, r * 0.8) : it.pts === 3 ? it.oh / 2 : 0,
       arrow = `<path d="M${f3(r * 0.4)} 0H${f3(r * 2.4)}M${f3(r * 1.7)} ${f3(-r * 0.5)}L${f3(r * 2.4)} 0L${f3(r * 1.7)} ${f3(r * 0.5)}" fill="none" stroke="${th.ink}" stroke-width="${1.4 * px}"/>`;
+    if (it.fw) {
+      // an LED: its body, with a dome of its colour if it is not collimated
+      const c = lightCol(Diagram.rgb(it.wl), th),
+        h = Math.max(b, r * 1.1),
+        body = `<rect x="${f3(-r * 2.6)}" y="${f3(-h)}" width="${f3(r * 2)}" height="${f3(2 * h)}" rx="${1.5 * px}" fill="${th.metal}"/>`;
+      return it.mode === 'col'
+        ? body + `<rect x="${f3(-r * 0.6)}" y="${f3(-h)}" width="${f3(r * 0.6)}" height="${f3(2 * h)}" fill="${c}"/>` + arrow
+        : body + `<path d="M${f3(-r * 0.6)} ${f3(-r * 0.9)}A${f3(r * 0.9)} ${f3(r * 0.9)} 0 0 1 ${f3(-r * 0.6)} ${f3(r * 0.9)}Z" fill="${c}"/>` + ln(0, -b, 0, b, th.ink, 2);
+    }
     return it.mode === 'col'
       ? `<rect x="${f3(-r * 2.6)}" y="${f3(-b)}" width="${f3(r * 2.6)}" height="${f3(2 * b)}" rx="${1.5 * px}" fill="${th.metal}"/>` + arrow
       : (b ? ln(0, -b, 0, b, th.ink, 2) : '') + `<circle r="${f3(r * 0.6)}" fill="${th.ink}"/>`;
@@ -149,6 +158,38 @@ function shape(it, th, px) {
     return (it.thru ? '' : `<path d="M0 ${f3(-h)}H${f3(-t)}V${f3(h)}H0Z" fill="${th.metal}" fill-opacity=".35"/>`) + ln(0, -h, 0, h, th.ink, 3, it.thru ? dash(6, 4) : '');
   }
   return '';
+}
+// The spectrum of the LEDs on a screen: the line is what each one gives, filled what gets there.
+// Each one against its own peak. list: from Diagram.arrives, with the name of each source
+function spectrum(list, th) {
+  const W = 288,
+    H = 84,
+    ends = list.flatMap(({ src: s }) => [s.wl - 1.3 * s.fw, s.wl + 1.3 * s.fw]),
+    a = Math.floor(Math.min(...ends) / 50) * 50,
+    b = Math.ceil(Math.max(...ends) / 50) * 50,
+    X = w => 2 + ((w - a) / (b - a)) * (W - 4),
+    Y = v => H - 4 - v * (H - 12),
+    every = b - a > 250 ? 100 : 50;
+  let o = '';
+  for (let w = a; w <= b; w += 50) o += `<path d="M${f3(X(w))} ${H - 4}v${w % every ? 3 : 5}" stroke="${th.ink2}"/>` + (w % every ? '' : `<text x="${f3(Math.min(W - 12, Math.max(12, X(w))))}" y="${H + 14}" text-anchor="middle" font-size="12" fill="${th.ink2}">${w}</text>`);
+  for (const { src: s, waves, name, part } of list) {
+    const c = lightCol(Diagram.rgb(s.wl), th),
+      at = w => Math.exp(-4 * Math.LN2 * ((w - s.wl) / s.fw) ** 2),
+      line = (p, q, k = 1) => {
+        const n = Math.max(2, Math.ceil(((q - p) / s.fw) * 16));
+        return [...Array(n + 1)].map((_, i) => p + ((q - p) * i) / n).map(w => `${f3(X(w))} ${f3(Y(k * at(w)))}`).join('L');
+      },
+      [from, to] = [Math.max(a, s.wl - 1.6 * s.fw), Math.min(b, s.wl + 1.6 * s.fw)],
+      full = waves
+        .map(q => [Math.max(from, q.a), Math.min(to, q.b), q.t])
+        .filter(([p, q, t]) => q > p && t > 1e-4)
+        .reduce((l, q) => (l.length && l.at(-1)[1] === q[0] && Math.abs(l.at(-1)[2] - q[2]) < 0.002 ? (l.at(-1)[1] = q[1]) : l.push([...q]), l), []); // in one piece where the same part gets there
+    o +=
+      `<g><title>${esc(name)}: ${num(100 * part, 1)} %</title>` +
+      full.map(([p, q, t]) => `<path d="M${f3(X(p))} ${H - 4}L${line(p, q, Math.min(1, t))}L${f3(X(q))} ${H - 4}Z" fill="${c}" fill-opacity=".45"/>`).join('') +
+      `<path d="M${line(from, to)}" fill="none" stroke="${c}" stroke-width="1.6"/></g>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H + 18}" width="100%" role="img" aria-label="${L('Spectrum, in nm', 'Espectro, en nm')}"><path d="M0 ${H - 4}H${W}" stroke="${th.line}"/>${o}</svg>`;
 }
 const textWidth = (s, h) => [...s].reduce((a, c) => a + (/[ .,:;'il|/]/.test(c) ? 0.3 : /[mwMW%Ø]/.test(c) ? 0.85 : 0.56), 0) * h;
 

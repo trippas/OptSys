@@ -18,7 +18,7 @@ const Diagram = (() => {
   const N = (d, a, b) => ({ d, a, b }),
     OF = (d, o) => ({ d, o });
   const TYPES = {
-    src: { code: 'S', p: { mode: OF('col', ['col', 'pt']), wl: N(633, 0, 2000), bd: N(12, 0.01, 500), ang: N(8, 0.01, 80), pts: OF(1, [1, 3]), oh: N(10, 0.01, 500), fa: N(5, 0.01, 60) } },
+    src: { code: 'S', p: { mode: OF('col', ['col', 'pt']), wl: N(633, 0, 2000), bd: N(12, 0.01, 500), ang: N(8, 0.01, 80), pts: OF(1, [1, 3]), oh: N(10, 0.01, 500), fa: N(5, 0.01, 60), fw: N(0, 0, 200) } }, // fw: width of its spectrum, an LED with its peak at wl; 0, a single wavelength
     lens: { code: 'L', p: { m: OF('', ['', ...REAL_IDS]), N: N(0, 0, 1000), k: OF('', ['', ...Object.keys(SIMPLE)]), f: N(100, -1e5, 1e5), d: N(25, 0.5, 1000), hh: N(0, -500, 500) } }, // m: a real one, at f/N; k: the shape of a simple one
     mirror: { code: 'M', p: { d: N(28, 0.5, 1000) } },
     split: { code: 'BS', p: { d: N(25, 0.5, 1000), cube: { d: true }, kind: OF('part', ['part', 'lo', 'hi']), R: N(50, 0, 100), cut: N(550, 200, 2000) } },
@@ -40,6 +40,7 @@ const Diagram = (() => {
     for (const k of ['x', 'y', 'a']) if (isFinite(+o[k])) it[k] = +o[k];
     it.a = norm180(it.a);
     for (const [k, q] of Object.entries(TYPES[t].p)) it[k] = value(q, o[k]);
+    if (t === 'src' && it.fw) it.wl > 1 ? (it.wl = Math.max(300, it.wl)) : (it.fw = 0); // white is not an LED
     if (t === 'lens') {
       const R = realLens(it.m);
       if (R) {
@@ -233,7 +234,10 @@ const Diagram = (() => {
   // ---- the light ----------------------------------------------------------------
   const WHITE = [450, 550, 650],
     SPECTRUM = [...Array(15)].map((_, i) => 420 + 20 * i),
-    wavesOf = s => (s.wl > 1 ? [s.wl] : s.wl ? SPECTRUM : WHITE), // 0: three colours, 1: all
+    // the waves of a source: [{ wl, w: its part of the light }], see ledBands. In a white one each weighs 1. 0: three colours, 1: all
+    wavesOf = (s, cuts) => (s.wl > 1 && s.fw ? ledBands(s.wl, s.fw, cuts) : (s.wl > 1 ? [s.wl] : s.wl ? SPECTRUM : WHITE).map(wl => ({ wl, w: 1 }))),
+    // where filters and dichroic splitters cut the spectrum
+    cutsOf = l => l.flatMap(q => ({ lp: [q.cut], sp: [q.cut], lo: [q.cut], hi: [q.cut], bp: [q.lo, q.hi] })[q.kind] || []),
     NEAR = (l, a, b) => far(l.a, a) < 0.15 && far(l.b, b) < 0.15 + far(a, b) / 400, // mm
     far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
     TAIL = 250; // what is drawn of a ray that leaves
@@ -258,20 +262,25 @@ const Diagram = (() => {
         top = Math.max(...c);
       return top ? c.map(x => x / top) : c;
     };
-  // n rays from each point of each source: { segs: [{ a, b, c, I, ok: it goes to a screen }], hits: Map id -> [{ s, m, I, wl, key }] }.
+  // n rays from each point of each source: { segs: [{ a, b, c, I, ok: it goes to a screen }], hits: Map id -> [{ s, m, I, wl, key,
+  // src: its id, i: which of its waves }], from: [{ src, waves, all: light of each wave, as I counts it }] }.
   // Where the colours of a white source go together (within NEAR) there is one line, with the sum of them.
   function trace(doc, n = 9) {
     const list = solid(doc),
       segs = [],
-      hits = new Map();
+      hits = new Map(),
+      from = [],
+      cuts = cutsOf(list);
     doc.items
       .filter(i => i.t === 'src')
       .forEach(src => {
-        const W = wavesOf(src),
+        const W = wavesOf(src, cuts),
+          led = !!src.fw,
           base = [src.x, src.y],
           D = dir(src.a),
           U = dir(src.a + 90),
-          sum = [0, 1, 2].map(k => W.reduce((a, w) => a + rgb(w)[k], 0) || 1);
+          sum = [0, 1, 2].map(k => W.reduce((a, q) => a + rgb(q.wl)[k], 0) || 1);
+        from.push({ src, waves: W, all: Math.max(1, n - 1) * src.pts });
         for (const e of src.pts === 3 ? [0, 1, -1] : [0])
           for (let i = 0; i < n; i++) {
             const v = n > 1 ? (2 * i) / (n - 1) - 1 : 0,
@@ -282,8 +291,9 @@ const Diagram = (() => {
               d = [(D[0] + U[0] * m) * c, (D[1] + U[1] * m) * c],
               wt = n > 1 && (i === 0 || i === n - 1) ? 0.5 : 1,
               mine = []; // of this ray
-            for (const wl of W) {
-              const C = W.length > 1 ? rgb(wl).map((x, k) => x / sum[k]) : rgb(wl),
+            for (const [wi, { wl, w }] of W.entries()) {
+              // the colours of a white source add up to white; those of an LED, to its own
+              const C = led ? rgb(wl).map(x => x * w) : W.length > 1 ? rgb(wl).map((x, k) => x / sum[k]) : rgb(wl),
                 draw = (a, b, I, up) => {
                   let g = mine.find(g => NEAR(g, a, b) && !g.w.has(wl));
                   if (!g) {
@@ -293,7 +303,7 @@ const Diagram = (() => {
                   }
                   g.w.add(wl);
                   g.c = g.c.map((x, j) => x + C[j]);
-                  g.I = Math.max(g.I, I);
+                  g.I = led ? g.I + I * w : Math.max(g.I, I);
                   return { g, up };
                 },
                 st = [{ o, d, I: 1, from: null, k: 0, up: null }];
@@ -308,7 +318,7 @@ const Diagram = (() => {
                   way = [r.v || r.o, ...(q.v || [q.p])].reduce((up, p, i, l) => (i ? draw(l[i - 1], p, r.I, up) : up), r.up);
                 if (el.t === 'screen') for (let w = way; w; w = w.up) w.g.ok = 1;
                 if (!hits.has(el.id)) hits.set(el.id, []);
-                hits.get(el.id).push({ s: q.s, m: dot(r.d, dir(el.a + 90)) / dot(r.d, dir(el.a)), I: r.I * wt, wl, key: src.id + e });
+                hits.get(el.id).push({ s: q.s, m: dot(r.d, dir(el.a + 90)) / dot(r.d, dir(el.a)), I: r.I * wt * w, wl, key: src.id + e, src: src.id, i: wi });
                 for (const b of q.out) {
                   const up = el.t === 'lens' && el.hh && !q.v ? draw(q.p, b.p, r.I, way) : way;
                   if (r.k < 24 && r.I * b.I > 0.02) st.push({ o: b.p, v: q.v?.at(-1), d: b.d, I: r.I * b.I, from: el.id, k: r.k + 1, up });
@@ -317,7 +327,15 @@ const Diagram = (() => {
             }
           }
       });
-    return { segs, hits };
+    return { segs, hits, from };
+  }
+  // What gets to an element from each source: [{ src, part: of all its light, waves: its waves, with t the part of each }]
+  function arrives({ hits, from }, id) {
+    return from.map(({ src, waves, all }) => {
+      const t = waves.map(() => 0);
+      for (const h of hits.get(id) || []) if (h.src === src.id) t[h.i] += h.I / (all * waves[h.i].w);
+      return { src, part: waves.reduce((a, q, i) => a + q.w * t[i], 0) / waves.reduce((a, q) => a + q.w, 0), waves: waves.map((q, i) => ({ ...q, t: t[i] })) };
+    });
   }
 
   // ---- the axis: the central ray of each source, and what it meets ----------------
@@ -451,5 +469,5 @@ const Diagram = (() => {
   };
   const angleFor = (n, turn) => tidy(norm180(angOf(n.d) + turn / 2 + (turn < 0 ? -90 : 90)));
 
-  return { TYPES, rim, real, simple, glassOf, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, rgb, passes, bandOf, tintOf };
+  return { TYPES, rim, real, simple, glassOf, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, cutsOf, arrives, rgb, passes, bandOf, tintOf };
 })();

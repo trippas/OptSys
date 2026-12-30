@@ -460,6 +460,16 @@ if (!only) {
       const got = S.items.slice(2).map(d => [...new Set((A.spot(d)?.h || []).map(q => q[8]))].sort().join()).join(' ');
       if (got !== want) out.push(`filter ${JSON.stringify(p)} at ${r}: ${got}, not ${want}`);
     }
+    // an LED: one beam of light, that a filter cuts exactly, in the source and in its mount
+    for (const led of [
+      ['src', { mode: 'col', bd: 4, led: 'blue' }, { z: -100 }],
+      ['src', { mode: 'col', bd: 4, led: 'own', pk: 470, fw: 40 }, { z: -100 }],
+      ['opm', { v: 'led', ang: 1, led: 'blue', pts: '3h' }, { z: -100 }],
+    ]) {
+      const s = A.spot(put({}, led, ['filter', { std: '50mm', kind: 'lp', cut: 470 }, {}], ['det', { w: 60 }, { z: 100 }]));
+      near(`${led[0]} ${led[1].led}, cut in half`, A.light().in / A.light().total, 0.45, 1e-6);
+      if (!s || s.h.some(q => q[8] < 470)) out.push(`${led[0]} ${led[1].led}: light that does not go through`);
+    }
     // a grating: sin a = m λ G, forward or back
     for (const v of ['t', 'r'])
       for (const r of [0, 20]) {

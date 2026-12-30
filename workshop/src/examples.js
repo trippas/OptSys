@@ -59,7 +59,7 @@ const EX = [
     () =>
       sceneOf(add => {
         const b = add('opmbar', { L: 230 }, null, null, 0, { x: -187.5, y: 110, z: 12.5, r: 90 });
-        add('opm', { v: 'led', ang: 14, wl: 532 }, b, 'eje', 25);
+        add('opm', { v: 'led', ang: 14, led: 'green' }, b, 'eje', 25);
         const l = add('opm', { v: 'lens' }, b, 'eje', 75);
         add('lens', { shape: 'pc', f: 50 }, l, 'seat');
         const e = add('opm', { v: 'l39' }, b, 'eje', 175);

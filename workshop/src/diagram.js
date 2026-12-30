@@ -26,7 +26,7 @@ function opticsOf(it, wl = 550) {
       };
     if (e.kind === 'src') {
       const col = e.mode === 'col',
-        p = { mode: col ? 'col' : 'pt', wl: e.wl, bd: e.d, ang: e.ang, pts: ['3h', '5'].includes(e.pts) ? 3 : 1, [col ? 'fa' : 'oh']: col ? e.size : 2 * e.size };
+        p = { mode: col ? 'col' : 'pt', wl: e.wl, fw: e.fw, bd: e.d, ang: e.ang, pts: ['3h', '5'].includes(e.pts) ? 3 : 1, [col ? 'fa' : 'oh']: col ? e.size : 2 * e.size };
       const O = v3(0, 0, 0).applyMatrix4(m),
         aim = e.aim && firstLens(O, Z, elements());
       if (aim) {
@@ -291,7 +291,9 @@ function toParts(d) {
       post = () => put('poste', {}, null, null, { ...at, y: d.h - 25 }),
       on = (t, p, o) => put(t, p, post(), 'punta', o);
     let it;
-    if (g.t === 'src') it = put('src', { mode: g.mode, wl: g.wl, bd: clamp(g.bd, 0.5, 60), ang: clamp(g.ang, 0.5, 40), pts: g.pts === 3 ? '3h' : '1', oh: g.oh, fa: g.fa }, null, null, { ...at, r });
+    const pts = g.pts === 3 ? '3h' : '1';
+    if (g.fw && g.mode === 'pt') it = on('opm', { v: 'led', ...lightParams(g), ang: clamp(g.ang, 1, 40), pts, oh: g.oh, post: false }, { r });
+    else if (g.t === 'src') it = put('src', { mode: g.mode, ...lightParams(g), bd: clamp(g.bd, 0.5, 60), ang: clamp(g.ang, 0.5, 40), pts, oh: g.oh, fa: g.fa }, null, null, { ...at, r });
     else if (g.m) {
       // the real lens, on an L39 mount; the Ysaron brings its board and its posts
       const [t, m] = g.m.split('-'),
@@ -337,7 +339,13 @@ function toParts(d) {
         it = on('iris', { d: clamp(g.w, 1.5, 18), post: false }, { r });
         if (it.p.d !== g.w) no(`the iris opens from 1.5 to 18 mm, not ${fmt(g.w)}.`, `el iris abre de 1,5 a 18 mm, no ${fmt(g.w)}.`);
       }
-    } else if (g.t === 'filter') it = on('filter', { std: '30mm', ang: g.T, kind: g.kind, cut: g.cut, lo: g.lo, hi: g.hi, mirrors: g.mirrors }, { r });
+    } else if (g.t === 'filter') {
+      // the holder whose filter is as wide, or nearly
+      const W = s => info('filter_' + s).w,
+        std = ['30mm', '50mm', '60mm', '70mm', '100mm'].find(s => W(s) >= g.d - 3) || '100mm';
+      it = on('filter', { std, ang: g.T, kind: g.kind, cut: g.cut, lo: g.lo, hi: g.hi, mirrors: g.mirrors }, { r });
+      if (Math.abs(W(std) - g.d) > 3) no(`filter ${fmt(W(std))} wide instead of ${fmt(g.d)}.`, `filtro de ${fmt(W(std))} de ancho en lugar de ${fmt(g.d)}.`);
+    }
     else if (g.d >= 50 && !g.thru) {
       const w = [50, 75, 100].find(w => w >= g.d - 1) || 100;
       it = on('screenh', { w }, { r });

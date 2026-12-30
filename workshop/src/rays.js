@@ -78,14 +78,15 @@ function beam(pat, n) {
   }
   return o;
 }
-const WHITE = [450, 550, 650],
-  SPECTRUM = [...Array(15)].map((_, i) => 420 + 20 * i),
-  wavesOf = e => (+e.wl > 1 ? [+e.wl] : +e.wl ? SPECTRUM : WHITE);
+// [{ wl, w: its part of the light }], as in the diagram: an LED has several, cut where the filters of E do
+const wavesOf = (e, E) => Diagram.wavesOf({ wl: +e.wl, fw: +e.fw || 0 }, cutsOf(E)),
+  cutsOf = E => [...Diagram.cutsOf(E.filter(q => q.kind === 'filter').map(q => q.q)), ...E.flatMap(q => q.band || [])];
 // The colours of the waves of a source. Those of a white one add up to white, and the
-// weakest is still bright enough to be seen on its own.
+// weakest is still bright enough to be seen on its own. Those of an LED go as they are: each is
+// drawn as faint as its part of the light.
 const waveCols = W => {
-  const c = W.map(waveColor);
-  if (c.length < 2) return c;
+  const c = W.map(q => waveColor(q.wl));
+  if (c.length < 2 || W[0].w < 1) return c;
   const [r, g, b] = ['r', 'g', 'b'].map(k => c.reduce((s, q) => s + q[k], 0));
   for (const q of c) q.setRGB(q.r / r, q.g / g, q.b / b);
   const k = 1 / Math.min(...c.map(q => Math.max(q.r, q.g, q.b)));
@@ -185,7 +186,7 @@ function firstLens(O, dir, E) {
 }
 
 // ---- rays -------------------------------------------------------
-let hits = new Map(), // screen -> rays: [x, y, slope x, slope y, light, colour, chief, beam, wavelength]
+let hits = new Map(), // screen -> rays: [x, y, slope x, slope y, light, colour, chief, beam, wavelength, part of its source]
   light = null, // where the light ends: { n: rays, total, in: on some screen, on: Map screen -> light, lost: Map name -> light }
   tfull = 0;
 function elements() {
@@ -280,7 +281,9 @@ function trace(quick) {
   const E = elements(),
     B = blockers(),
     Q = S.rays,
-    beams = src.reduce((n, [, e]) => n + wavesOf(e).length * fieldsOf(e).length, 0),
+    waves = src.map(([, e]) => wavesOf(e, E)),
+    beams = src.reduce((n, [, e], i) => n + waves[i].length * fieldsOf(e).length, 0),
+    glow = src.reduce((n, [, e], i) => n + waves[i].reduce((a, q) => a + q.w, 0) * fieldsOf(e).length, 0), // an LED shines as one beam
     most = Math.floor((quick ? QUICK : TOTAL) / beams),
     rays = beam(Q.pat, Math.max(3, Math.min(Q.n, most)));
   if (quick && Q.n > most)
@@ -298,10 +301,9 @@ function trace(quick) {
       Z = v3(0, 0, 1).applyMatrix4(R),
       aim = e.aim ? firstLens(O, Z, E) : null,
       F = fieldsOf(e),
-      waves = wavesOf(e),
-      cols = waveCols(waves);
+      cols = waveCols(waves[si]);
     for (const f of F)
-      for (const [wi, wl] of waves.entries())
+      for (const [wi, { wl, w }] of waves[si].entries())
         for (const [u, v, wt, main] of rays) {
           const [fx, fy, , fc] = FIELD[f],
             s = F.length > 1 ? e.size : 0;
@@ -338,12 +340,12 @@ function trace(quick) {
             key = si + f,
             ng = nBK7(wl),
             tree = []; // the pieces of this ray: { a, b, vis, up, ok }
-          light.total += wt;
-          follow({ it, o, d, wt, main, col, key, wl, ng, tree, E, B, lose });
+          light.total += wt * w;
+          follow({ it, o, d, wt: wt * w, w, main, col, key, wl, ng, tree, E, B, lose });
           for (const g of tree) {
             if (Q.show !== 'all' && (Q.show === 'hit') !== !!g.ok) continue;
             A.p.push(g.a.x, g.a.y, g.a.z, g.b.x, g.b.y, g.b.z);
-            for (let k = 0; k < 2; k++) A.c.push(col.r * g.vis, col.g * g.vis, col.b * g.vis);
+            for (let k = 0; k < 2; k++) A.c.push(col.r * g.vis * w, col.g * g.vis * w, col.b * g.vis * w);
           }
         }
   });
@@ -369,7 +371,7 @@ function trace(quick) {
     }
     LM.r.linewidth = Q.w;
     // many rays: each one fainter, so the shape of the beam still shows
-    LM.r.opacity = Math.max(0.16, 0.92 * Math.min(1, (90 / (rays.length * beams)) ** 0.45));
+    LM.r.opacity = Math.max(0.16, 0.92 * Math.min(1, (90 / (rays.length * glow)) ** 0.45));
     const l = new LIB.LineSegments2(g, LM.r);
     l.raycast = () => {};
     l.frustumCulled = false;
@@ -382,7 +384,7 @@ function trace(quick) {
 // light of each order of a grating against order 0: nominal, a real one depends on its profile
 const ORDER = [1, 0.8, 0.3, 0.15];
 // one ray through the whole setup, with what the splitters divide
-function follow({ it, o, d, wt, main, col, key, wl, ng, tree, E, B, lose }) {
+function follow({ it, o, d, wt, w, main, col, key, wl, ng, tree, E, B, lose }) {
   const st = [{ o, d, I: 1, n: 0, up: null, seen: 0 }];
   let guard = 0;
   while (st.length && guard++ < 200) {
@@ -501,7 +503,7 @@ function follow({ it, o, d, wt, main, col, key, wl, ng, tree, E, B, lose }) {
     const go = (d, I, seen) => next(P.clone().addScaledVector(d, 0.002), d, I, seen);
     if (el.kind === 'screen') {
       const h = hits.get(el.it.id) || [];
-      h.push([lo.x, lo.y, ld.x / ld.z, ld.y / ld.z, r.I * wt, col, main, key, wl]);
+      h.push([lo.x, lo.y, ld.x / ld.z, ld.y / ld.z, r.I * wt, col, main, key, wl, w]);
       hits.set(el.it.id, h);
       light.on.set(el.it.id, (light.on.get(el.it.id) || 0) + r.I * wt);
       for (let g = up; g && !g.ok; g = g.up) g.ok = 1;
