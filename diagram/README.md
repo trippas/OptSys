@@ -239,6 +239,21 @@ In the 80 and the 135 mm one radius does not follow the drawing. With it, no set
 - An objective added after a point source takes it as its specimen. Changing it keeps the focus there.
 - See *Microscope, 160 mm*, *Microscope, infinity corrected* and *Köhler illumination* in *Diagrams*. In the workshop these lenses stay in the guide.
 
+## Instruments
+
+*Diagrams* also has whole instruments. They show how each one works, with round numbers: they are not the design of a real model.
+
+| Example | |
+|---|---|
+| **Condenser enlarger**, **reducer for photolithography** | the condenser makes the image of the lamp in the enlarger lens. Three point sources on the negative or the mask show its image: 6 times larger, or 5 times smaller with the lens turned around |
+| **Microfilm reader** | the same with two mirrors on the way to a screen, at 12× |
+| **Telescopes**: Keplerian, Galilean, Newtonian, Cassegrain | three stars, one on the axis: 20×, 4×, 12× and 32×. The primary of the Cassegrain is two off-axis pieces of one parabola, to leave its hole. In the two with mirrors the central ray is stopped by the small one, so the table of distances ends there |
+| **Porro binoculars** | two 90° prisms used by their long face. In real ones the second is turned 90°, out of the plane, and so the image is upright |
+| **Theodolite** | the telescope, focused by a negative lens, and the optical plummet with its prism, drawn apart |
+| **Automatic level**, also tilted 1° | the second mirror is a pendulum, half a focal length before the reticle: tilted, the horizontal line of sight stays on the cross. Real compensators use prisms |
+
+A source drawn on an aperture has no dimensions in the drawing: they are those of the aperture. The table has them.
+
 ## Export
 
 *Export* gives an SVG in real millimetres (printed at 100 %, 1 mm is 1 mm) or a PNG, as it is seen: with or without rays, dimensions and bench.

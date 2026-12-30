@@ -1461,6 +1461,169 @@ function kohler() {
     ['screen', O.H1 + 150, { d: 30, n: L('Image', 'Imagen') }],
   ]);
 }
+// Several chains in one diagram, as the two sides of binoculars
+const together = (name, ...docs) => Diagram.clean({ name, items: docs.flatMap(d => d.items.map(({ id, ...it }) => it)) });
+// An eyepiece of that model, f after the focus at x, y, the light going to `to` degrees, and the eye behind it
+function ocular(m, x, y, to) {
+  const R = realLens(m),
+    d = Diagram.dir(to),
+    at = k => ({ x: x + d[0] * k, y: y + d[1] * k }),
+    z = R.f + Diagram.make('lens', { m }).hh / 2;
+  return [
+    { t: 'lens', m, ...at(z), a: to + 180 },
+    { t: 'screen', n: L('Eye', 'Ojo'), ...at(z + 30), a: to + 180, d: 20 },
+  ];
+}
+// Three points across a film or a mask, each with its cone aimed at the lens, so that all of them get through
+function points(d, at, so, half, ang, wl) {
+  for (const k of [-1, 0, 1])
+    d.items.push({ t: 'src', x: at.x, y: at.y + k * half, a: Math.atan((k * half) / so) / Diagram.RAD, mode: 'pt', ang, wl: wl[k + 1], l: [-12, 14 * k] });
+  return Diagram.clean(d);
+}
+// An enlarger: the condenser makes the image of the lamp in the lens, so all the light through the negative gets to the paper.
+// The other sources are three points of the negative, to see its image form
+function enlarger(name, { lamp, mask, lens, da = 0, M, cond, gap, u, ang, wl, paper, oh, pang, names }) {
+  const f = realLens(lens).f,
+    so = f * (1 + 1 / M),
+    d = chain(name, { x: -u, y: 0, mode: 'pt', ang, wl: wl[0], n: lamp }, [
+      ['lens', u, { f: 1 / (1 / u + 1 / (gap + so)), d: cond, k: 'co', n: L('Condenser', 'Condensador') }],
+      ['stop', gap, { w: mask, d: cond, n: names[0] }],
+      ['lens', so, { m: lens, da }],
+      ['screen', f * (1 + M), { d: paper, n: names[1] }],
+    ]),
+    neg = d.items[2];
+  return points(d, neg, so, oh, pang, wl[1]);
+}
+const enlargerEx = () =>
+  enlarger(L('Condenser enlarger, 6×', 'Ampliadora de condensador, 6×'), {
+    lamp: L('Lamp', 'Lámpara'), lens: 'nikold-50', M: 6, mask: 36, cond: 70, gap: 20, u: 150, ang: 9, wl: [550, [650, 600, 470]], paper: 260, oh: 12, pang: 5,
+    names: [L('Negative, 36 mm', 'Negativo, 36 mm'), L('Paper', 'Papel')],
+  });
+// The same the other way round, as in photolithography: the mask is at the long side and the lens looks at it with its front
+const reducerEx = () =>
+  enlarger(L('Reducer for photolithography, 1:5', 'Reductor para fotolitografía, 1:5'), {
+    lamp: 'UV LED', lens: 'nikold-50', da: 180, M: 1 / 5, mask: 40, cond: 70, gap: 40, u: 120, ang: 11, wl: [405, [470, 450, 430]], paper: 16, oh: 15, pang: 1.2,
+    names: [L('Mask', 'Máscara'), L('Wafer or plate', 'Oblea o placa')],
+  });
+// A microfilm reader: a condenser, the film, a short lens that enlarges it 12 times and two mirrors that fold the way to the screen
+function microfilm() {
+  const f = realLens('nikold-50').f,
+    M = 12,
+    so = f * (1 + 1 / M),
+    d = chain(L('Microfilm reader, 12×', 'Lector de microfilm, 12×'), { x: -120, y: 0, mode: 'pt', ang: 11, wl: 550, n: L('Lamp', 'Lámpara') }, [
+      ['lens', 90, { f: 1 / (1 / 90 + 1 / (30 + so)), d: 44, k: 'co', n: L('Condenser', 'Condensador') }],
+      ['stop', 30, { w: 24, d: 60, n: L('Film, 35 mm', 'Película de 35 mm') }],
+      ['lens', so, { m: 'nikold-50' }],
+      ['mirror', 200, { d: 150 }, 90],
+      ['mirror', 270, { d: 290 }, 90],
+      ['screen', f * (1 + M) - 470, { d: 320, n: L('Screen', 'Pantalla') }],
+    ]),
+    film = d.items[2];
+  return points(d, film, so, 9, 4, [650, 600, 470]);
+}
+// Telescopes, looking at three stars: one on the axis and one to each side
+const stars = (x, bd, fa) => ({ x, y: 0, bd, fa, pts: 3, wl: 550, n: L('Stars', 'Estrellas') });
+function kepler() {
+  const E = realLens('plossl-20');
+  return chain(L('Keplerian telescope, 20×', 'Telescopio de Kepler, 20×'), stars(-100, 40, 1), [
+    ['lens', 100, { f: 250, d: 50, k: 'ac', da: 180, n: L('Objective', 'Objetivo') }],
+    ['stop', 250, { w: 12, d: 30, n: L('Field stop', 'Diafragma de campo') }],
+    ['lens', E.f, { m: 'plossl-20', da: 180 }],
+    ['screen', 15, { d: 20, n: L('Eye', 'Ojo') }],
+  ]);
+}
+const galileo = () =>
+  chain(L('Galilean telescope, 4×', 'Telescopio de Galileo, 4×'), stars(-80, 30, 2), [
+    ['lens', 80, { f: 200, d: 40, k: 'ac', da: 180, n: L('Objective', 'Objetivo') }],
+    ['lens', 150, { f: -50, d: 24, k: 'pc', n: L('Negative eyepiece', 'Ocular negativo') }],
+    ['screen', 30, { d: 30, n: L('Eye', 'Ojo') }],
+  ]);
+// a parabola of f 300, and a flat mirror at 45 degrees that takes the focus out of the tube. It hides the middle of the light
+const newton = () =>
+  Diagram.clean({
+    name: L('Newtonian telescope', 'Telescopio newtoniano'),
+    items: [
+      { t: 'src', ...stars(-200, 76, 0.5) },
+      { t: 'mirror', n: L('Parabolic primary', 'Primario parabólico'), x: 200, y: 0, a: 180, d: 80, k: 'par', f: 300 },
+      { t: 'mirror', n: L('Diagonal', 'Diagonal'), x: -50, y: 0, a: 45, d: 22 },
+      ...ocular('plossl-10', -50, -50, 90),
+    ],
+  });
+// The primary has a hole: here it is two pieces of one parabola of f 200, off its axis. The secondary, convex, puts the focus
+// behind it and makes the focal length 4 times longer
+function cassegrain() {
+  const F = 200,
+    h = 30,
+    off = (2 * Math.atan(h / (2 * F))) / Diagram.RAD,
+    part = s => ({ t: 'mirror', n: L('Primary', 'Primario'), x: -(h * h) / (4 * F), y: -s * h, a: 180 + (s * off) / 2, d: 22, k: 'par', f: F + (h * h) / (4 * F), off, inv: s < 0 });
+  return Diagram.clean({
+    name: L('Cassegrain telescope', 'Telescopio Cassegrain'),
+    items: [
+      { t: 'src', ...stars(-260, 80, 0.25) },
+      part(1),
+      part(-1),
+      { t: 'mirror', n: L('Convex secondary', 'Secundario convexo'), x: -150, y: 0, a: 0, d: 22, k: 'sph', f: -200 / 3 },
+      ...ocular('plossl-10', 50, 0, 0),
+    ],
+  });
+}
+// Binoculars: each side has two 90° prisms used by their long face, that fold the way and bring the eyepieces closer. In the real
+// ones the second prism is turned 90°, out of this plane, and so the image is upright
+function binoculars() {
+  const side = s =>
+    chain('', { x: -80, y: s * 77, bd: 26, fa: 0.8, pts: 3, wl: 550, n: s < 0 ? L('Left', 'Izquierda') : L('Right', 'Derecha') }, [
+      ['lens', 80, { f: 220, d: 32, k: 'ac', da: 180, n: L('Objective', 'Objetivo') }],
+      ['prism', 110, { kind: 'right', use: 'hyp', d: 32, inv: s < 0, n: L('Porro 1', 'Porro 1') }],
+      ['prism', 30, { kind: 'right', use: 'hyp', d: 32, inv: s > 0, n: L('Porro 2', 'Porro 2') }],
+      ['lens', 220 - 110 - 30 - 2 * ((32 * Math.SQRT2) / 1.5168) + 25, { m: 'plossl-10', da: 180 }],
+      ['screen', 25, { d: 20, n: L('Eye', 'Ojo') }],
+    ]);
+  return together(L('Porro binoculars', 'Binoculares de Porro'), side(-1), side(1));
+}
+// A theodolite: its telescope focuses with a negative lens that slides inside, and the optical plummet looks down, with a prism,
+// at the point of the ground under it (drawn apart, on its side)
+function theodolite() {
+  const u = 600,
+    f = 200,
+    at = 220, // of the focusing lens
+    fl = -150,
+    o = 1 / (1 / f - 1 / u) - at, // the image of the objective, behind the focusing lens
+    scope = chain('', { x: -u, y: 0, mode: 'pt', ang: 1.5, pts: 3, oh: 6, wl: 550, n: L('Target', 'Mira') }, [
+      ['lens', u, { f, d: 40, k: 'ac', da: 180, n: L('Objective', 'Objetivo') }],
+      ['lens', at, { f: fl, d: 24, n: L('Focusing lens', 'Lente de enfoque') }],
+      ['screen', 1 / (1 / fl + 1 / o), { d: 16, thru: true, n: L('Reticle', 'Retículo') }],
+      ['lens', 25, { m: 'plossl-10', da: 180 }],
+      ['screen', 25, { d: 20, n: L('Eye', 'Ojo') }],
+    ]),
+    plummet = chain('', { x: -200, y: 240, mode: 'pt', ang: 3, pts: 3, oh: 10, wl: 600, n: L('Ground point', 'Punto del suelo') }, [
+      ['lens', 250, { f: 60, d: 20, k: 'ac', da: 180, n: L('Plummet objective', 'Objetivo de la plomada') }],
+      ['prism', 30, { kind: 'right', d: 15 }],
+      ['screen', 1 / (1 / 60 - 1 / 250) - 30 - 15 / 1.5168, { d: 14, thru: true, n: L('Plummet reticle', 'Retículo de la plomada') }],
+      ['lens', 25, { m: 'plossl-10', da: 180 }],
+      ['screen', 25, { d: 20, n: L('Eye', 'Ojo') }],
+    ]);
+  return together(L('Theodolite: telescope and optical plummet', 'Teodolito: anteojo y plomada óptica'), scope, plummet);
+}
+// An automatic level. The second mirror hangs as a pendulum, half the focal length before the reticle: when the instrument is
+// `tilt` degrees off, it stays as it was, and the horizontal line of sight still falls on the cross
+const PEND = -1; // the way the pendulum turns against the instrument
+function level(tilt) {
+  const name = tilt ? L('Automatic level, tilted 1°', 'Nivel óptico automático, inclinado 1°') : L('Automatic level', 'Nivel óptico automático'),
+    M1 = { x: 60, y: 0 },
+    pend = { x: 60, y: 40 },
+    d = Diagram.clean({
+      name,
+      items: [
+        { t: 'src', x: -100, y: 0, a: tilt, bd: 30, wl: 550, n: L('Horizontal line of sight', 'Visual horizontal') },
+        { t: 'lens', x: 0, y: 0, a: 180, f: 200, d: 40, k: 'ac', n: L('Objective', 'Objetivo') },
+        { t: 'mirror', ...M1, a: -135, d: 36, n: L('Fixed mirror', 'Espejo fijo') },
+        { t: 'mirror', ...pend, a: 45 + PEND * tilt, d: 36, n: L('Pendulum', 'Péndulo') },
+        { t: 'screen', x: 160, y: 40, a: 180, d: 16, thru: true, n: L('Reticle', 'Retículo') },
+        ...ocular('plossl-10', 160, 40, 0),
+      ],
+    });
+  return d;
+}
 const EX = [
   [L('Empty', 'Vacío'), () => Diagram.clean({ items: [] })],
   [L('Microscope, 160 mm', 'Microscopio de 160 mm'), () => microscope(false)],
@@ -1540,6 +1703,17 @@ const EX = [
         ['screen', 97.03, { d: 23.5, da: 8 }],
       ]),
   ],
+  [L('Condenser enlarger', 'Ampliadora de condensador'), enlargerEx],
+  [L('Reducer for photolithography', 'Reductor para fotolitografía'), reducerEx],
+  [L('Microfilm reader', 'Lector de microfilm'), microfilm],
+  [L('Keplerian telescope', 'Telescopio de Kepler'), kepler],
+  [L('Galilean telescope', 'Telescopio de Galileo'), galileo],
+  [L('Newtonian telescope', 'Telescopio newtoniano'), newton],
+  [L('Cassegrain telescope', 'Telescopio Cassegrain'), cassegrain],
+  [L('Porro binoculars', 'Binoculares de Porro'), binoculars],
+  [L('Theodolite', 'Teodolito'), theodolite],
+  [L('Automatic level', 'Nivel óptico automático'), () => level(0)],
+  [L('Automatic level, tilted 1°', 'Nivel óptico inclinado 1°'), () => level(1)],
 ];
 $('#ex0').innerHTML = EX.slice(1)
   .map((e, i) => `<button data-e="${i + 1}">${e[0]}</button>`)
