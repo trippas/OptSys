@@ -325,7 +325,10 @@ function toParts(d) {
     if (g.pol) no('without its polarization: the workshop does not follow it.', 'sin su polarización: el taller no la sigue.');
     if (g.fw && g.mode === 'pt') it = on('opm', { v: 'led', ...lightParams(g), ang: clamp(g.ang, 1, 40), pts, oh: g.oh, post: false }, { r });
     else if (g.t === 'src') it = put('src', { mode: g.mode, ...lightParams(g), bd: clamp(g.bd, 0.5, 60), ang: clamp(g.ang, 0.5, 40), pts, oh: g.oh, fa: g.fa }, null, null, { ...at, r });
-    else if (g.m) {
+    else if (g.m && !/^(nikkor|nikold|german)-/.test(g.m)) {
+      no('a lens of a microscope has no part here: it stays in the guide.', 'una lente de microscopio no tiene una pieza acá: queda en la guía.');
+      continue;
+    } else if (g.m) {
       // the real lens, on an L39 mount; the Ysaron brings its board and its posts
       const [t, m] = g.m.split('-'),
         p = { m, ['N' + m]: g.N };

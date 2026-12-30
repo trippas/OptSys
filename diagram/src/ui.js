@@ -18,6 +18,10 @@ const NAMES = {
   lens: L('Lens', 'Lente'),
   real: L('Enlarger lens', 'Lente de ampliadora'), // a lens with a model
   cond: L('Condenser', 'Condensador'), // and these, with a type
+  objective: L('Objective', 'Objetivo'), // of a microscope
+  mcond: L('Microscope condenser', 'Condensador de micros\u00adcopio'),
+  eyepiece: L('Eyepiece', 'Ocular'),
+  tubel: L('Tube lens', 'Lente de tubo'),
   fresnel: L('Fresnel lens', 'Lente de Fresnel'),
   cyl: L('Cylindrical lens', 'Lente cilíndrica'),
   mla: L('Microlens array', 'Matriz de microlentes'),
@@ -41,12 +45,14 @@ const NAMES = {
 const GROUPS = [
   [L('Light', 'Luz'), ['src', 'led', 'fiber']],
   [L('Lenses', 'Lentes'), ['lens', 'real', 'cond', 'fresnel', 'cyl', 'mla']],
+  [L('Microscope', 'Microscopio'), ['objective', 'mcond', 'eyepiece', 'tubel']],
   [L('Mirrors and prisms', 'Espejos y prismas'), ['mirror', 'cmirror', 'split', 'pbs', 'xcube', 'prism', 'grating']],
   [L('On the beam', 'En el haz'), ['stop', 'filter', 'diff', 'rod', 'pol', 'wave']],
   ['', ['screen', 'text']],
 ];
 // the name of an element: the one of its button
-const kindName = it => NAMES[it.m ? 'real' : it.fw ? 'led' : it.cyl ? 'cyl' : it.t === 'lens' && it.k === 'co' ? 'cond' : it.t === 'lens' && it.k === 'fr' ? 'fresnel' : it.t === 'mirror' && it.k ? 'cmirror' : it.t === 'split' && it.kind === 'pol' ? 'pbs' : it.t];
+const MICRO_NAME = { obj: 'objective', cond: 'mcond', eye: 'eyepiece' };
+const kindName = it => NAMES[it.m ? MICRO_NAME[realLens(it.m).micro] || 'real' : it.fw ? 'led' : it.cyl ? 'cyl' : it.t === 'lens' && it.k === 'co' ? 'cond' : it.t === 'lens' && it.k === 'fr' ? 'fresnel' : it.t === 'mirror' && it.k ? 'cmirror' : it.t === 'split' && it.kind === 'pol' ? 'pbs' : it.t];
 const store = {
   get: k => {
     try {
@@ -209,7 +215,7 @@ function place(d, it, p, s, was) {
   it.x = Diagram.tidy(b.o[0] + b.d[0] * t);
   it.y = Diagram.tidy(b.o[1] + b.d[1] * t);
   if (it.t === 'lens' && it.hh) [it.x, it.y] = [it.x + (b.d[0] * it.hh) / 2, it.y + (b.d[1] * it.hh) / 2];
-  it.a = Diagram.tidy(Diagram.norm180(was ? was.a + a - was.beam : a + (it.t === 'grating' && it.refl ? 160 : it.m || (it.t === 'lens' && it.k) ? 180 : it.t === 'mirror' && it.k ? 165 : FACE[it.t] || 0)));
+  it.a = Diagram.tidy(Diagram.norm180(was ? was.a + a - was.beam : a + (it.t === 'grating' && it.refl ? 160 : (it.m && realLens(it.m).micro !== 'cond') || (it.t === 'lens' && it.k) ? 180 : it.t === 'mirror' && it.k ? 165 : FACE[it.t] || 0)));
   if (it.t === 'fiber' && !was) {
     // its other end, ahead and aside: from there it is taken to its place
     const [x, y] = b.d;
@@ -224,7 +230,7 @@ function place(d, it, p, s, was) {
   }
 }
 // a new element, from its button of the palette
-const KIT = { cmirror: { t: 'mirror', k: 'sph', d: 25 }, real: { t: 'lens', m: 'nikkor-50' }, led: { t: 'src', mode: 'pt', wl: 470, fw: 25, ang: 13, oh: 1 }, cond: { t: 'lens', k: 'co', f: 60, d: 50 }, fresnel: { t: 'lens', k: 'fr', f: 100, d: 60 }, cyl: { t: 'lens', k: 'pc', cyl: 'on' }, pbs: { t: 'split', kind: 'pol' }, text: { s: L('Text', 'Texto') } }, // oh: 1 mm, the side of its chip
+const KIT = { objective: { t: 'lens', m: 'obj160-10' }, mcond: { t: 'lens', m: 'mcond-abbe125' }, eyepiece: { t: 'lens', m: 'huygens-10' }, tubel: { t: 'lens', k: 'ac', f: 200, d: 32 }, cmirror: { t: 'mirror', k: 'sph', d: 25 }, real: { t: 'lens', m: 'nikkor-50' }, led: { t: 'src', mode: 'pt', wl: 470, fw: 25, ang: 13, oh: 1 }, cond: { t: 'lens', k: 'co', f: 60, d: 50 }, fresnel: { t: 'lens', k: 'fr', f: 100, d: 60 }, cyl: { t: 'lens', k: 'pc', cyl: 'on' }, pbs: { t: 'split', kind: 'pol' }, text: { s: L('Text', 'Texto') } }, // oh: 1 mm, the side of its chip
   kindOf = t => KIT[t]?.t || t,
   fresh = (t, id) => Diagram.make(kindOf(t), { ...KIT[t], id });
 // without a place: on the beam, after what is selected or after the last element
@@ -236,11 +242,18 @@ function addOne(t) {
   if (it.t !== 'src' && t !== 'text') {
     const k = n?.kids[0],
       q = k ? { o: k.o, d: k.d, t: k.L / 2 } : n?.tails[0] && { ...n.tails[0], t: 50 - (Diagram.prism(it)?.x || 0) };
+    // an objective after a source: the source is its specimen
+    if (q && n.src && realLens(it.m)?.micro === 'obj') q.t = realLens(it.m).a;
     if (q) p = [q.o[0] + q.d[0] * q.t, q.o[1] + q.d[1] * q.t];
     else if (n) return toast(L('The light ends there. Select another element, or drag it to its place.', 'La luz termina ahí. Elegí otro elemento, o arrastralo a su lugar.'));
   }
   doc.items.push(it);
   place(doc, it, p, opts.step);
+  // not on a step: the specimen exactly at its focus
+  if (realLens(it.m)?.micro === 'obj' && n?.src) {
+    const F = Diagram.focusOf(it);
+    [it.x, it.y] = [Diagram.tidy(it.x + n.src.x - F[0]), Diagram.tidy(it.y + n.src.y - F[1])];
+  }
   sel = it.id;
   done(doc);
 }
@@ -454,6 +467,42 @@ const fill = (el, html, live) => {
 const number = (id, n, v, u = 'mm', d = 3) => `<label class="f"><span>${n}</span><input type="text" inputmode="decimal" id="${id}" value="${show(v, d)}"><i>${u}</i></label>`,
   choice = (id, n, v, o, c = '') => `<label class="f ${c}"><span>${n}</span><select id="${id}">${o.map(([k, t]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`,
   check = (id, n, v) => `<label class="ck"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${n}</label>`;
+// the families of the lenses of a microscope
+const FAMILIES = {
+  obj: [
+    ['obj160', L('160 mm, achromatic', '160 mm, acromático')],
+    ['obj160ph', L('160 mm, phase contrast', '160 mm, contraste de fases')],
+    ['objinf', L('Infinity, achromatic', 'Infinito, acromático')],
+    ['objinfph', L('Infinity, phase contrast', 'Infinito, contraste de fases')],
+    ['objlwd', L('Infinity, long working distance', 'Infinito, gran distancia de trabajo (LWD)')],
+  ],
+  eye: [
+    ['huygens', 'Huygens'],
+    ['ramsden', 'Ramsden'],
+    ['kellner', 'Kellner'],
+    ['plossl', 'Plössl'],
+  ],
+};
+const family = m => m.split('-')[0];
+const microFields = i => {
+  const R = realLens(i.m),
+    fams = FAMILIES[R.micro],
+    list = REAL_IDS.filter(m => (fams ? family(m) === family(i.m) : realLens(m).micro === R.micro));
+  return [
+    fams ? choice('p-fam', L('Type', 'Tipo'), family(i.m), fams, 'tall') : '',
+    choice('p-m', fams ? L('Magnification', 'Aumento') : L('Model', 'Modelo'), i.m, list.map(m => [m, fams ? `${realLens(m).M}×${R.na ? ` / ${dec(realLens(m).na)}` : ''}` : realName(m)]), 'tall'),
+    R.stops.length > 1 ? choice('p-N', L('Aperture diaphragm', 'Diafragma de apertura'), i.N, R.stops.map(n => [n, stopName(R, n)])) : '',
+    `<p class="nt">${microSays(i, R)}</p>`,
+  ];
+};
+const microSays = (i, R) => {
+  if (R.micro === 'eye') return `f ${num(i.f)}. ${L('Its field focus is 10 mm inside the tube from its shoulder. Each ray goes through its glass.', 'Su foco de campo está 10 mm adentro del tubo desde el hombro. Cada rayo atraviesa sus vidrios.')}`;
+  const at = `f ${num(i.f)}. ${L('The specimen goes', 'La muestra va')} <b>${num(R.a)} mm</b> ${L('from its front principal plane', 'de su plano principal anterior')} (${L('working distance', 'distancia de trabajo')} ${num(R.wd)}).`,
+    oil = R.n > 1 ? L(` Oil immersion: on that side the angles drawn are those in the oil (n ${num(R.n)}).`, ` Inmersión en aceite: de ese lado los ángulos dibujados son los del aceite (n ${num(R.n)}).`) : '',
+    ph = R.ph ? L(' Its phase ring dims the light that crosses it in the back focal plane.', ' Su anillo de fases atenúa la luz que lo cruza en el plano focal posterior.') : R.ring ? L(' Only the light of its annulus goes through: use many rays.', ' Solo pasa la luz de su anillo: usá muchos rayos.') : '';
+  if (R.micro === 'cond') return `${at}${oil}${ph} ${L(`Its aperture diaphragm is in its front focal plane, ${num(R.f)} mm behind it.`, `Su diafragma de apertura está en su plano focal anterior, ${num(R.f)} mm detrás.`)}`;
+  return `${at} ${R.inf ? L(`Corrected to infinity: a tube lens of 200 gives ${R.M}×.`, `Corregido al infinito: con una lente de tubo de 200 da ${R.M}×.`) : L('Its image is 150 mm behind its shoulder, for a tube of 160.', 'Su imagen queda 150 mm detrás del hombro, para un tubo de 160.')}${oil}${ph}`;
+};
 const lensFields = i => [
   choice('p-k', L('Type', 'Tipo'), shapeOf(i.k || '', i.f), Object.entries(SHAPES), 'tall'),
   choice('p-cyl', L('Curved', 'Curva'), i.cyl || '', [
@@ -591,15 +640,15 @@ const FIELDS = {
     i.pol ? number('p-pa', L('At', 'A'), i.pa, '°') : '',
     i.pts === 3 ? (i.mode === 'pt' ? number('p-oh', L('Size of the object', 'Tamaño del objeto'), i.oh) : number('p-fa', L('Field, to each side', 'Campo, a cada lado'), i.fa, '°')) : '',
   ],
-  lens: i => [
-    choice('p-m', L('Model', 'Modelo'), i.m || '', [['', L('Simple lens', 'Lente simple')], ...REAL_IDS.map(m => [m, realName(m)])], 'tall'),
+  lens: i => (realLens(i.m)?.micro ? microFields(i) : [
+    choice('p-m', L('Model', 'Modelo'), i.m || '', [['', L('Simple lens', 'Lente simple')], ...REAL_IDS.filter(m => !realLens(m).micro).map(m => [m, realName(m)])], 'tall'),
     ...(i.m
       ? [
           choice('p-N', L('Aperture', 'Diafragma'), i.N, realLens(i.m).stops.map(n => [n, fStop(n)])),
           `<p class="nt">f ${num(i.f)}. ${L('Entrance pupil', 'Pupila de entrada')} Ø${num(i.d)}. ${L('Between principal planes', 'Entre planos principales')} ${num(i.hh)}.</p>`,
         ]
       : lensFields(i)),
-  ],
+  ]),
   mla: i => [number('p-p', L('Each lens', 'Cada lente'), i.p), number('p-f', L('Focal of each', 'Focal de cada una'), i.f), number('p-d', L('Width of all', 'Ancho total'), i.d)],
   rod: i => [
     choice('p-kind', L('Type', 'Tipo'), i.kind, [
@@ -765,7 +814,8 @@ function panel(live) {
             (next ? ` ${L('and', 'y')} <b>${num(next.L + q)} mm</b> ${L('from', 'de')} ${esc(Diagram.nameOf(doc, item(next.id)))}` : '') + '.',
         );
       }
-      if (R) {
+      if (R?.micro === 'obj') list.push(L(`Its shoulder is ${num(R.par)} mm from the specimen.`, `Su hombro queda a ${num(R.par)} mm de la muestra.`));
+      if (R && !R.micro) {
         // distances to its flange, for its mount. The light comes in by the front (k = -1) or by the thread
         const k = n.d[0] * Diagram.dir(it.a)[0] + n.d[1] * Diagram.dir(it.a)[1] < 0 ? -1 : 1,
           next = n.kids[0];
@@ -857,7 +907,7 @@ function edit(e, final) {
       q = Diagram.TYPES[was.t].p[k],
       text = k === 'n' || k === 's',
       on = k === 'm' || k === 'k' || was.k || (Diagram.prism(was) && !text) ? nodeAt(base, was.id) : null,
-      val = text || k === 'k' ? raw : typeof q.d === 'boolean' ? raw === true || raw === 'true' : q.o ? raw : v;
+      val = text || k === 'k' || k === 'fam' ? raw : typeof q.d === 'boolean' ? raw === true || raw === 'true' : q.o ? raw : v;
     if (val === null || (k === 'f' && !val) || (q?.a !== undefined && (val < q.a || val > q.b))) to = null;
     else
       to = Diagram.change(
@@ -869,6 +919,13 @@ function edit(e, final) {
             delete i.N;
             if (!val) delete i.m;
             else if (!was.m && on && Math.cos((was.a - Diagram.angOf(on.d)) * Diagram.RAD) > 0) i.a += 180; // its front to where the light comes from
+          }
+          if (k === 'fam') {
+            // the same magnification in another family, or the nearest
+            const M = realLens(i.m).M,
+              to = REAL_IDS.filter(m => family(m) === val).sort((a, b) => Math.abs(Math.log(realLens(a).M / M)) - Math.abs(Math.log(realLens(b).M / M)))[0];
+            i.m = to;
+            i.N = realLens(to).stops[0];
           }
           if (k === 'k') {
             // 'pc-' is a plano-concave: the same shape with its focal length negative
@@ -887,7 +944,12 @@ function edit(e, final) {
         opts.carry,
       );
     // another lens in its place, or other curves: its first principal plane stays where it was. So does the face of a prism
-    if (to && on) to = Diagram.setDistance(to, was.id, on.L, opts.carry);
+    // Those of a microscope keep their focus where it was, as on a turret: they are parfocal with their specimen
+    const focus = Diagram.focusOf(was),
+      now = to?.items.find(i => i.id === was.id),
+      then = now && Diagram.focusOf(now);
+    if (focus && then) [now.x, now.y] = [Diagram.tidy(now.x + focus[0] - then[0]), Diagram.tidy(now.y + focus[1] - then[1])];
+    else if (to && on) to = Diagram.setDistance(to, was.id, on.L, opts.carry);
   }
   if (to) doc = to;
   e.target.dataset.typing = final ? '' : 1;
@@ -1202,6 +1264,7 @@ $('#helpB').onclick = () =>
       <li><b>{{Image|Imagen}}:</b> {{under each lens, where the image is and its size. “Move to focus” takes a screen or an aperture there.|debajo de cada lente dice dónde está la imagen y su tamaño. “Llevar al foco” lleva ahí una pantalla o un diafragma.}}</li>
       <li><b>{{Type of lens|Tipo de lente}}:</b> {{in the panel of a lens: ideal, plano-convex, biconvex, plano-concave, biconcave, meniscus, aspheric or achromatic doublet. All but the ideal one have thickness and the aberrations and colours of their glass. Their front goes to the side where the light is more parallel; F turns them around.|en el panel de una lente: ideal, plano-convexa, biconvexa, plano-cóncava, bicóncava, menisco, asférica o doblete acromático. Todas menos la ideal tienen espesor, y las aberraciones y los colores de su vidrio. El frente va del lado donde la luz es más paralela; F las da vuelta.}}</li>
       <li><b>{{Enlarger lenses|Lentes de ampliadora}}:</b> {{choose the model and its aperture in the panel. It has its real barrel, principal planes and pupils, and the rays go through the glass of the EL-Nikkor; the panel says where the flange goes. F turns it around.|elegí el modelo y el diafragma en el panel. Tiene su barril, sus planos principales y sus pupilas reales, y los rayos atraviesan los vidrios de los EL-Nikkor; el panel dice dónde va la brida. F la da vuelta.}}</li>
+      <li><b>{{Microscope|Microscopio}}:</b> {{objectives (160 mm or infinity, with phase contrast or long working distance), condensers and eyepieces. Put an objective after a point source and that is its specimen; changing it keeps the focus. Objectives and condensers are ideal up to their aperture; eyepieces have their glass. See the examples in “Diagrams”.|objetivos (de 160 mm o infinito, de contraste de fases o de gran distancia de trabajo), condensadores y oculares. Un objetivo puesto después de una fuente puntual la toma como muestra; al cambiarlo se conserva el foco. Objetivos y condensadores son ideales hasta su apertura; los oculares tienen sus vidrios. Mirá los ejemplos en “Diagramas”.}}</li>
       <li><b>LED:</b> {{a source with the spectrum of an LED: choose its colour, or type its peak and width. Dichroic filters that follow what they reflect join several in one beam, and the panel of a screen says how much of each one arrives. See “LED light source” in “Diagrams”.|una fuente con el espectro de un LED: elegí el color, o escribí su pico y su ancho. Los filtros dicroicos que siguen lo que reflejan juntan varios en un haz, y el panel de una pantalla dice cuánto llega de cada uno. Mirá “Fuente de luz LED” en “Diagramas”.}}</li>
       <li><b>{{Prisms|Prismas}}:</b> {{choose the shape and the glass in the panel. The light bends, parts its colours and reflects inside; what gets to a face too straight goes out by it, and the panel says how much. Distances go to its faces, and the glass is told apart.|elegí la forma y el vidrio en el panel. La luz se quiebra, separa sus colores y se refleja adentro; lo que llega a una cara demasiado de frente se escapa, y el panel dice cuánto. Las distancias van hasta sus caras, y el vidrio se dice aparte.}}</li>
       <li><b>{{From projectors|De proyectores}}:</b> {{the X prism joins or parts three colours. A mixing rod, or two arrays of microlenses, make the light even: see “Homogenizers” in “Diagrams”.|el prisma en X junta o separa tres colores. Una barra homogeneizadora, o dos matrices de microlentes, emparejan la luz: mirá “Homogeneizadores” en “Diagramas”.}}</li>
@@ -1362,8 +1425,47 @@ const isolator = () =>
       { t: 'screen', n: L('What comes back', 'Lo que vuelve'), x: 0, y: 75, a: 90, d: 20 },
     ],
   });
+// A microscope: the specimen, the objective, its image (with a tube lens, corrected to infinity) and an eyepiece,
+// that sends the light of each point out parallel. The image of the objective is in the field focus of the eyepiece
+function microscope(inf) {
+  const R = realLens(inf ? 'objinf-10' : 'obj160-10'),
+    E = realLens('plossl-10'),
+    image = inf ? 200 : R.H1 + 150, // from its rear principal plane
+    name = inf ? L('Microscope, infinity corrected', 'Microscopio corregido al infinito') : L('Microscope, 160 mm', 'Microscopio de 160 mm');
+  return chain(name, { x: -250, y: 0, mode: 'pt', ang: 12, pts: 3, oh: 0.8, wl: 550, n: L('Specimen', 'Muestra') }, [
+    ['lens', R.a, { m: inf ? 'objinf-10' : 'obj160-10', da: 180 }],
+    ...(inf
+      ? [
+          ['lens', 120, { f: 200, d: 32, k: 'ac', da: 180, n: L('Tube lens', 'Lente de tubo') }],
+          ['stop', image, { w: 18, d: 30, n: L('Image', 'Imagen') }],
+        ]
+      : [['stop', image, { w: 18, d: 30, n: L('Image', 'Imagen') }]]),
+    ['lens', E.f, { m: 'plossl-10', da: 180 }],
+    ['screen', 25, { d: 20, n: L('Eye', 'Ojo') }],
+  ]);
+}
+// Köhler: the collector makes the image of the source on the aperture diaphragm, in the front focal plane of the condenser,
+// and the condenser the image of the field diaphragm on the specimen
+function kohler() {
+  const C = realLens('mcond-abbe09'),
+    O = realLens('obj160-10'),
+    f = 40,
+    field = 200, // from the field diaphragm to the condenser
+    u = 80; // from the source to the collector
+  return chain(L('Köhler illumination', 'Iluminación de Köhler'), { x: -450, y: 0, mode: 'pt', ang: 9, pts: 3, oh: 3, wl: 550, n: L('Lamp', 'Lámpara') }, [
+    ['lens', u, { f: 1 / (1 / u + 1 / (field - C.f + 30)), d: 32 }],
+    ['stop', 30, { w: 8, d: 40, n: L('Field diaphragm', 'Diafragma de campo') }],
+    ['lens', field, { m: 'mcond-abbe09', N: 0.25 }],
+    ['stop', 1 / (1 / C.f - 1 / field), { w: 4, d: 12, n: L('Specimen', 'Muestra') }],
+    ['lens', O.a, { m: 'obj160-10', da: 180 }],
+    ['screen', O.H1 + 150, { d: 30, n: L('Image', 'Imagen') }],
+  ]);
+}
 const EX = [
   [L('Empty', 'Vacío'), () => Diagram.clean({ items: [] })],
+  [L('Microscope, 160 mm', 'Microscopio de 160 mm'), () => microscope(false)],
+  [L('Microscope, infinity corrected', 'Microscopio corregido al infinito'), () => microscope(true)],
+  [L('Köhler illumination', 'Iluminación de Köhler'), kohler],
   [
     L('4f relay', 'Relé 4f'),
     () =>

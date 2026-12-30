@@ -68,7 +68,8 @@ const Diagram = (() => {
       if (R) {
         // it looks with its front where its angle says; its place is between its principal points
         if (!R.stops.includes(it.N)) it.N = R.stops[0];
-        Object.assign(it, { f: R.f, d: tidy((R.E[1] * R.stops[0]) / it.N), hh: tidy(R.H - R.H1) });
+        const d = R.na ? 2 * R.f * it.N : R.micro ? 2 * R.clear[0] : (R.E[1] * R.stops[0]) / it.N; // of its pupil
+        Object.assign(it, { f: R.f, d: tidy(d), hh: tidy(R.H - R.H1) });
         delete it.k;
         delete it.cyl;
       } else {
@@ -418,6 +419,62 @@ const Diagram = (() => {
     for (const b of r?.out || []) b.S ||= b.ph ? phase(S, b.ph) : S;
     return r;
   }
+  // An objective or a condenser of microscope: ideal and aplanatic. The specimen side is its front. s: n sin of the
+  // angle there; g: height in the back focal plane over f, that is s when it is corrected to infinity; xo: where the
+  // ray crosses the plane of the specimen. There a ray bends on a sphere centred on the specimen, not on a plane
+  function aplanatic(R, it, h, x, z, axis, r) {
+    const n = dir(it.a),
+      u = dir(it.a + 90),
+      f = Math.sign(z),
+      at = (y, along) => add(add([it.x, it.y], u, y), n, along),
+      front = it.hh / 2,
+      sphere = (xo, s) => at(xo - R.f * (1 + R.w) * s, front + R.a * (1 - Math.sqrt(1 - (s / R.n) ** 2))),
+      // It is drawn bending in its end glasses, on the same lines: the principal planes may be out of them
+      tip = front + R.a - R.wd,
+      rear = R.rear[0] - mid(R),
+      // what goes through: its aperture, and the rings of phase contrast
+      light = (s, g) => (Math.abs(s) > it.N + 1e-9 || (R.ring && !within(R.ring, g)) ? 0 : R.ph && within(R.ph, g) ? R.ph[2] : 1),
+      within = ([a, b], g) => Math.abs(g) >= a && Math.abs(g) <= b;
+    r.t = h.t - it.hh / 2 / Math.abs(z);
+    if (f < 0) {
+      // from the specimen
+      const m = x / Math.abs(z),
+        y = h.s - (m * it.hh) / 2,
+        s = R.n * x,
+        xo = y - R.a * m,
+        g = s / Math.sqrt(1 - (s * R.w) ** 2),
+        out = xo + R.f * (1 + R.w) * g,
+        q = -xo / R.f - R.w * g,
+        c = 1 / Math.hypot(1, q),
+        I = axis ? 1 : light(s, g),
+        way = Math.abs(s / R.n) < 1 ? [sphere(xo, s)] : [at(y, front)];
+      r.p = at(y, front);
+      r.s = y;
+      r.v = [at(xo + R.wd * m, tip)];
+      if (I && Math.abs(s / R.n) < 1 && Math.abs(out) <= R.rim[1] + R.f) {
+        const exit = at(out + q * (-front - rear), rear);
+        r.v.push(exit);
+        r.out.push({ k: '', p: at(out, -front), d: add([-n[0] * c, -n[1] * c], u, q * c), I, M: [1, 0, -1 / R.f, R.n] });
+      }
+    } else {
+      // from behind, towards the specimen
+      const m = x / z,
+        y = h.s + (m * it.hh) / 2,
+        g = m - y / R.f,
+        s = g / Math.sqrt(1 + (g * R.w) ** 2),
+        xo = R.f * (m + R.w * g),
+        I = axis ? 1 : light(s, g),
+        sin = s / R.n;
+      r.p = at(y, -front);
+      r.s = y;
+      r.v = [at(y + m * (rear + front), rear)];
+      if (I && Math.abs(sin) < 0.999) {
+        const cos = Math.sqrt(1 - sin * sin);
+        r.v.push(at(xo - (R.wd * sin) / cos, tip));
+        r.out.push({ k: '', p: sphere(xo, s), d: add([n[0] * cos, n[1] * cos], u, sin), I, M: [1, 0, -1 / (R.n * R.f), 1 / R.n] });
+      }
+    }
+  }
   function bend(it, o, d, wl, axis, S) {
     const h = hit(it, o, d, axis);
     if (!h) return null;
@@ -429,7 +486,9 @@ const Diagram = (() => {
       back = () => add(d, n, -2 * z),
       r = { p: h.p, s: h.s, t: h.t, cos: Math.abs(z), out: [] },
       go = (k, d, I, p = h.p) => r.out.push({ k, p, d, I, ph: k === 'r' ? Math.PI : 0 });
-    if (it.t === 'lens') {
+    if (it.t === 'lens' && real(it)?.na) {
+      aplanatic(real(it), it, h, x, z, axis, r);
+    } else if (it.t === 'lens') {
       // from one principal plane to the other: hh is the distance between them
       const m = x / Math.abs(z), // slope along the way of the light
         y = h.s - (m * it.hh) / 2,
@@ -554,6 +613,11 @@ const Diagram = (() => {
     } else if (it.t === 'screen' && it.thru) go('', d, 0.999);
     return r;
   }
+  // the focus in front of a lens of microscope: the specimen of an objective or a condenser, the field of an eyepiece
+  const focusOf = it => {
+    const R = real(it);
+    return R?.micro ? add([it.x, it.y], dir(it.a), it.hh / 2 + (R.a || R.f)) : null;
+  };
   const solid = doc => doc.items.filter(i => i.t !== 'src' && i.t !== 'text');
   // the first element a ray meets. It cannot be the one it comes from: a curved mirror is not deep enough to be met twice
   function next(list, o, d, from) {
@@ -709,7 +773,7 @@ const Diagram = (() => {
   const anew = el => ['diff', 'rod', 'fiber'].includes(el.t); // the light starts again there
   const bent = (el, { at: [a, b, c, d], out }) => {
     if (anew(el)) return [1, 0, 0, 1];
-    const [A, B, C, D] = el.t === 'lens' ? [1, 0, -1 / focal(el), 1] : out[0]?.M || [1, 0, 0, 1];
+    const [A, B, C, D] = out[0]?.M || (el.t === 'lens' ? [1, 0, -1 / focal(el), 1] : [1, 0, 0, 1]);
     return [A * a + B * c, A * b + B * d, C * a + D * c, C * b + D * d];
   };
   function axis(doc, src) {
@@ -850,5 +914,5 @@ const Diagram = (() => {
   }
   const angleFor = (n, turn) => tidy(norm180(angOf(n.d) + turn / 2 + (turn < 0 ? -90 : 90)));
 
-  return { TYPES, prism, outline, corners, shift, focal, anew, polar, polSays, curve, section, ownAngle, turnTo, leastTurn, rim, real, simple, glassOf, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, cutsOf, arrives, rgb, passes, bandOf, tintOf };
+  return { TYPES, focusOf, prism, outline, corners, shift, focal, anew, polar, polSays, curve, section, ownAngle, turnTo, leastTurn, rim, real, simple, glassOf, mid, barrel, RAD, dir, angOf, norm180, tidy, make, clean, copy, freshId, codeOf, nameOf, inOrder, half, hit, meet, trace, axis, trees, nodeOf, image, change, setDistance, turnOf, angleFor, wavesOf, cutsOf, arrives, rgb, passes, bandOf, tintOf };
 })();

@@ -72,7 +72,7 @@ const report = (name, bad) => {
       for (const q of h) near(`${m} at f/${N}, focus`, q.s, 0, R.glass ? (N === 11 ? 0.02 : 0.15) : 1e-6);
       near(`${m}, light at f/${N}`, (h.length * 60) / 600, (R.E[1] * R.stops[0]) / N, 0.3);
     }
-  for (const m of REAL_IDS)
+  for (const m of REAL_IDS.filter(m => !realLens(m).micro))
     for (const a of [0, 180]) {
       // twice its focal length to each side of its principal planes, both ways
       const R = realLens(m);
@@ -86,6 +86,32 @@ const report = (name, bad) => {
       if (R.glass) for (const q of w.hits.get('e3')) near(`${m} at ${a}, colours`, Math.abs(q.s), q.key === 'e10' ? 0 : 2, 0.13);
       for (const g of w.segs) if (![...g.a, ...g.b].every(isFinite)) bad.push(`${m}: a ray without a place`);
     }
+  // microscope: a point on the specimen, and beside it, goes to the image of its magnification, or leaves parallel
+  for (const m of REAL_IDS.filter(m => realLens(m).micro === 'obj')) {
+    const R = realLens(m),
+      x = R.a + (R.H - R.H1) / 2,
+      ang = (0.99 * Math.asin(Math.min(0.999, R.na / R.n)) * 180) / Math.PI,
+      to = R.inf ? 300 : R.f * (1 + R.M);
+    d = make(['src', 0, 0, 0, { mode: 'pt', ang, pts: 3, oh: 0.2, wl: 588 }], ['lens', x, 0, 180, { m }], ['screen', R.a + R.H - R.H1 + to, 0, 180, { d: 200 }]);
+    const h = D.trace(d, 11).hits.get('e3') || [];
+    near(`${m}, rays`, h.length, 33);
+    for (const q of h) near(`${m}, image`, R.inf ? 0 : Math.abs(q.s), R.inf || q.key === 'e10' ? 0 : 0.1 * R.M);
+    if (R.inf) near(`${m}, beam`, Math.max(...h.filter(q => q.key === 'e10').map(q => Math.abs(q.s))), R.f * R.n * Math.sin((ang * Math.PI) / 180), 1e-6);
+  }
+  // a condenser takes parallel light to its specimen; one of phase contrast, only that of its annulus
+  for (const m of REAL_IDS.filter(m => realLens(m).micro === 'cond')) {
+    const R = realLens(m);
+    d = make(['src', 0, 0, 0, { wl: 588, bd: 1.96 * R.f * R.na }], ['lens', 50, 0, 0, { m }], ['screen', 50 + R.a, 0, 180, { d: 100 }]);
+    const h = D.trace(d, 101).hits.get('e3') || [];
+    if (R.ring ? !(h.length > 0 && h.length < 30) : h.length !== 101) bad.push(`${m}: ${h.length} rays`);
+    for (const q of h) near(`${m}, focus`, q.s, 0);
+  }
+  // eyepieces: their focal length, and the field focus 10 mm in front of the shoulder
+  for (const m of REAL_IDS.filter(m => realLens(m).micro === 'eye')) {
+    const R = realLens(m);
+    near(`${m}, focal length`, R.efl, 250 / R.M, 1e-6);
+    near(`${m}, field focus`, R.H + R.f, 10, 1e-6);
+  }
   // simple lenses with a shape. A parallel ray near the axis crosses it at the focal length from the rear
   // principal plane, whatever side it comes in by
   for (const k of ['pc', 'bc', 'me', 'as', 'ac'])

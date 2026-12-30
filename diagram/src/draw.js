@@ -37,7 +37,7 @@ const f3 = x => +x.toFixed(3) + 0;
 const specOf = it =>
   ({
     src: () => (it.fw ? `LED ${num(it.wl, 1)} nm` : it.wl > 1 ? num(it.wl, 1) + ' nm' : L('white', 'blanca')) + (it.pol ? `, ${num(it.pa, 1)}°` : ''),
-    lens: () => (it.m ? `${realName(it.m)}${it.N > realLens(it.m).stops[0] ? L(', at ', ', a ') + fStop(it.N) : ''}` : 'f ' + num(it.f) + (it.k ? ', ' + (it.k === 'fr' ? SHAPES.fr : SHAPES[shapeOf(it.k, it.f)].toLowerCase()) : '') + (it.cyl ? L(', cylindrical', ', cilíndrica') + (it.cyl === 'off' ? L(' across', ' a través') : '') : '')),
+    lens: () => (it.m ? `${realName(it.m)}${it.N !== realLens(it.m).stops[0] ? L(', at ', ', a ') + stopName(realLens(it.m), it.N) : ''}` : 'f ' + num(it.f) + (it.k ? ', ' + (it.k === 'fr' ? SHAPES.fr : SHAPES[shapeOf(it.k, it.f)].toLowerCase()) : '') + (it.cyl ? L(', cylindrical', ', cilíndrica') + (it.cyl === 'off' ? L(' across', ' a través') : '') : '')),
     mla: () => `f ${num(it.f)}, ${L('every', 'cada')} ${num(it.p)}`,
     rod: () => `${num(it.d)} × ${num(it.len)}${it.g ? ', ' + it.g : ''}`,
     fiber: () => `Ø${num(it.d, 3)}, NA ${num(it.na, 3)}`,
@@ -115,11 +115,23 @@ function shape(it, th, px) {
       },
       o = irisOf(real, it.N),
       top = Math.min(a[1], b[1]) + 0.1,
-      zi = real.iris - z0;
+      zi = real.iris - z0,
+      // the iris; in an objective it is fixed, and only its phase ring is drawn. An eyepiece has none here
+      marks = (from, to, c, w) => [-1, 1].map(q => ln(zi, q * from, zi, q * to, c, w)).join(''),
+      inside = real.iris > real.tail[1] && real.iris < real.rim[0],
+      blades = real.ring
+        ? ln(zi, -real.f * real.ring[0], zi, real.f * real.ring[0], th.ink, 2.5) + marks(real.f * real.ring[1], Math.max(real.f * real.ring[1] + 2, b[1]), th.ink, 2.5)
+        : real.ph && inside
+          ? marks(real.f * real.ph[0], real.f * real.ph[1], '#c2571a', 3)
+          : real.micro === 'cond' || !real.micro
+            ? marks(o, Math.max(o + 1, top), th.ink, 2)
+            : '',
+      band = real.band ? [-1, 1].map(q => ln(2 - z0, q * 11.2, 5 - z0, q * 11.2, real.band, 3)).join('') : '';
     return (
       (real.glass ? real.glass.map(element).join('') : cap(a, 1) + cap(b, -1)) +
-      [-1, 1].map(q => ln(zi, q * o, zi, q * top, th.ink, 2)).join('') +
+      blades +
       `<path d="${path(wall)}${path(wall.map(([z, r]) => [z, -r]))}" fill="${th.metal}" stroke="${th.metal}" stroke-width="${f3(px)}" stroke-linejoin="round"/>` +
+      band +
       [-1, 1].map(q => ln((q * it.hh) / 2, -top, (q * it.hh) / 2, top, th.glassInk, 1, dash(4, 3))).join('')
     );
   }
