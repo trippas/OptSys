@@ -151,8 +151,10 @@ function guideDraw() {
       c = [it.x, it.y],
       r = it.t === 'src' ? 5 : Diagram.half(it),
       go = (p, k, q, j = 0) => [p[0] + k[0] * q + n[0] * j, p[1] + k[1] * q + n[1] * j];
-    const P = Diagram.corners(it);
-    if (P) P.forEach((p, i) => line(marks, p, P[(i + 1) % P.length])); // its outline
+    const P = Diagram.corners(it),
+      C = Diagram.section(it);
+    if (C) C.forEach((p, i) => i && line(marks, C[i - 1], p)); // its curve
+    else if (P) P.forEach((p, i) => line(marks, p, P[(i + 1) % P.length])); // its outline
     else line(marks, go(c, u, r), go(c, u, -r));
     marks.push(...[-1, 1].flatMap(s => [it.x, h + s * r, it.y, it.x, h, it.y])); // up and down, as wide as it is
     if (it.t === 'src') line(marks, c, go(c, n, 14));
@@ -322,6 +324,12 @@ function toParts(d) {
       } else if (!g.k && Math.abs(g.hh) > 0.05) no('a thin lens between its two principal planes.', 'una lente delgada, en el medio de sus dos planos principales.');
     } else if (g.t === 'prism') {
       no('a prism has no part here: it stays in the guide.', 'un prisma no tiene una pieza acá: queda en la guía.');
+      continue;
+    } else if (g.t === 'mirror' && g.k) {
+      no('a curved mirror has no part here: it stays in the guide.', 'un espejo curvo no tiene una pieza acá: queda en la guía.');
+      continue;
+    } else if (g.t === 'diff') {
+      no('a diffuser has no part here: it stays in the guide. The slot filter holder takes one, printed for its thickness.', 'un difusor no tiene una pieza acá: queda en la guía. Entra en el porta-filtro de ranura, impreso con su espesor.');
       continue;
     } else if (g.t === 'mirror') {
       it = on('kmirror', { v: 'flat' }, { r });

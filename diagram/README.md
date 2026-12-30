@@ -4,7 +4,7 @@ A web page to draw optical setups in two dimensions, with exact distances: https
 
 ![A spectrometer in the diagram: the distances along the beam, and the light of each colour](../docs/diagram.png)
 
-Start here when the distances matter more than the parts: sources, lenses, mirrors, splitters, prisms, gratings, apertures, filters and screens, with their rays. Then take it to the [workshop](../workshop/README.md) to assemble it in 3D, or go the other way: the *Diagram* button of the workshop draws the setup that is on its bench. English and Spanish; diagrams are saved in the browser and move to another computer as text.
+Start here when the distances matter more than the parts: sources, lenses, flat and curved mirrors, splitters, prisms, gratings, apertures, filters, diffusers and screens, with their rays. Then take it to the [workshop](../workshop/README.md) to assemble it in 3D, or go the other way: the *Diagram* button of the workshop draws the setup that is on its bench. English and Spanish; diagrams are saved in the browser and move to another computer as text.
 
 ## Distances
 
@@ -58,6 +58,34 @@ They go **along the beam**, from each element to the next, also after a mirror o
 - The faces have no losses: the 4 % that each one without a coating reflects is not traced.
 
 *Diagrams* → *Prism spectrometer* has one of SF10 between two doublets, to compare with the one with a grating.
+
+## Curved mirrors
+
+![Curved mirrors and a diffuser, each with its rays](../docs/diagram_mirrors.png)
+
+*Curved mirror*, in the palette, or *Shape* in the panel of any mirror: **spherical** or **parabolic**, concave or convex. Each ray is reflected by the curve itself, so they have their aberrations, but no colour. The back stops the light.
+
+- From the palette it comes turned 15°, so that the light goes back beside itself: the smaller the angle, the better the image.
+- The curve comes from the **focal length**: a sphere has a radius twice as long. A convex one is the same with its focal length negative: typing the sign changes it too.
+- **Distances** go to the surface. *Turns the beam* is the angle of the light, as in a flat one.
+- **Tilted, a mirror has two focal lengths.** A sphere of focal length f with the light at an angle i from its axis focuses at f cos i in the plane of the diagram, and at f / cos i across it: a point becomes two short lines. The images of the table and *Move to focus* go by the first; the panel says both.
+- **Off axis**, in a parabolic one, is the angle between the parallel beam and the one that goes to the focus, as in catalogues: 90° is the usual one. Its focal length is the reflected one, from the middle of the mirror to the focus; the panel also has that of the whole parabola. At its angle all the parallel light goes to one point, without astigmatism. It is put at it when the number is typed, and by *Put at its angle*: for parallel light, or the other way round if the light comes from near its focus. *To the other side* sends the beam there.
+- With *Off axis* at 0 it is a parabola seen along its axis: perfect if the light goes back on itself, and with nearly as much coma as a sphere when it is turned to take the beam out.
+- The width is along its face, as in a flat mirror. One too wide for its curve is drawn and traced as wide as it can be, and the panel says it.
+
+### Czerny-Turner
+
+![The Czerny-Turner spectrometer of the examples, with the light of the first order](../docs/diagram_czerny.png)
+
+*Diagrams* → *Czerny-Turner spectrometer*: a slit, two spheres of f 100, a grating of 600 lines/mm and a sensor of 23.5 mm, where 420 to 700 nm take 18 mm. The slit and the sensor are at f cos i from their mirrors. The first mirror folds the beam 24° and the second 28°: with the grating between them, the coma of one cancels that of the other, and each colour lands in less than 0.02 mm (in the plane of the diagram: across it the slit is a little out of focus, for the astigmatism). With 24° in both the points are twice as wide.
+
+## Diffuser
+
+*Diffuser*, in the palette, opens each ray in a cone, *to each side* as many degrees as you type, with the light even in it, and lets through its *Transmission*.
+
+- Each ray comes out as five. After a second diffuser each of those is three, then two, then one, so that there are not too many; the light adds up the same.
+- After it there is no image of the source: the light starts again there. The images of the table are those of the light on the diffuser, and say so.
+- Real ones do not have an edge: the light falls little by little with the angle. Makers give the full width at half maximum: type half of it.
 
 ## LEDs
 
@@ -146,7 +174,7 @@ In the 80 and the 135 mm one radius does not follow the drawing. With it, no set
 | | |
 |---|---|
 | **As a guide** | the diagram drawn over the bench, at the height of the beam, and the parts that are there stay. Put a part near an element and *Take to the guide*, in its panel, moves its optics exactly there; on the rods of a cage it only slides, and the panel says how far it stays. The guide is saved with the setup; the *Guide* button hides it |
-| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter, an ideal lens instead of a meniscus, an aspheric or a doublet, which the workshop does not have. A prism has no part yet: it stays in the guide, over the bench. An LED goes in the OPM32 mount for LEDs of Ø25, and a filter in the slot holder whose filter is nearest in width. An enlarger lens goes as it is, on an OPM32 mount with L39 thread (the Ysaron, on its own board) |
+| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter, an ideal lens instead of a meniscus, an aspheric or a doublet, which the workshop does not have. A prism, a curved mirror and a diffuser have no part yet: they stay in the guide, over the bench. A diffuser fits the slot filter holder, printed for its thickness. An LED goes in the OPM32 mount for LEDs of Ø25, and a filter in the slot holder whose filter is nearest in width. An enlarger lens goes as it is, on an OPM32 mount with L39 thread (the Ysaron, on its own board) |
 
 What was in the other page is one *Undo* away.
 
@@ -171,7 +199,7 @@ node ../diagram/build.mjs               # only the page: under a second
 node ../diagram/test.mjs --optics       # only the optics, without a browser
 ```
 
-`test.mjs` checks the optics against known numbers (images, principal planes, prisms, orders of a grating, distances after moving and turning), the page, that the examples of the workshop become diagrams with their distances, and that a diagram with folded beams, off the holes, gives parts in their exact places with every post on a hole. GitHub Actions runs it with the workshop.
+`test.mjs` checks the optics against known numbers (images, principal planes, prisms, curved mirrors, orders of a grating, distances after moving and turning), the page, that the examples of the workshop become diagrams with their distances, and that a diagram with folded beams, off the holes, gives parts in their exact places with every post on a hole. GitHub Actions runs it with the workshop.
 
 | File | What it does |
 |---|---|

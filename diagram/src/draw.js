@@ -16,12 +16,22 @@ const PRISMS = {
   wedge: L('Wedge', 'Cuña'),
   block: L('Block or plate', 'Bloque o lámina'),
 };
+const MIRRORS = {
+    '': L('Flat', 'Plano'),
+    sph: L('Spherical, concave', 'Esférico cóncavo'),
+    'sph-': L('Spherical, convex', 'Esférico convexo'),
+    par: L('Parabolic, concave', 'Parabólico cóncavo'),
+    'par-': L('Parabolic, convex', 'Parabólico convexo'),
+  },
+  mirrorOf = it => (it.k || '') + (it.k && it.f < 0 ? '-' : '');
 const f3 = x => +x.toFixed(3) + 0;
 // what goes under the name of an element
 const specOf = it =>
   ({
     src: () => (it.fw ? `LED ${num(it.wl, 1)} nm` : it.wl > 1 ? num(it.wl, 1) + ' nm' : L('white', 'blanca')),
     lens: () => (it.m ? `${realName(it.m)}${it.N > realLens(it.m).stops[0] ? L(', at ', ', a ') + fStop(it.N) : ''}` : 'f ' + num(it.f) + (it.k ? ', ' + SHAPES[shapeOf(it.k, it.f)].toLowerCase() : '')),
+    mirror: () => (it.k ? `f ${num(it.f)}, ${MIRRORS[mirrorOf(it)].toLowerCase()}${it.off ? L(`, ${num(it.off)}° off axis`, `, ${num(it.off)}° fuera de eje`) : ''}` : ''),
+    diff: () => `±${num(it.ang)}°`,
     split: () => (it.kind === 'part' ? `${num(it.R)}:${num(100 - it.R)}` : L('reflects ', 'refleja ') + (it.kind === 'lo' ? '< ' : '> ') + num(it.cut) + ' nm'),
     prism: () => (it.kind === 'tri' ? num(it.apex) + '°' : PRISMS[it.kind] + (it.kind === 'wedge' ? ` ${num(it.ang)}°` : '')) + ', ' + it.g,
     grating: () => num(it.G) + '/mm',
@@ -131,6 +141,13 @@ function shape(it, th, px) {
     );
   }
   if (it.t === 'mirror') {
+    const C = Diagram.section({ ...it, x: 0, y: 0, a: 0 });
+    if (C) {
+      // its glass is behind the curve, flat at the back
+      const b = Math.min(...C.map(p => p[0])) - Math.max(5 * px, h * 0.12),
+        way = C.map(p => `${f3(p[0])} ${f3(p[1])}`).join('L');
+      return `<path d="M${way}H${f3(b)}V${f3(C[0][1])}Z" fill="${th.ink2}" fill-opacity=".3" stroke="${th.ink2}" stroke-width="${f3(px)}" stroke-linejoin="round"/><path d="M${way}" fill="none" stroke="${th.ink}" stroke-width="${f3(3 * px)}"/>`;
+    }
     const n = Math.max(3, Math.min(40, Math.round(h / (3.5 * px)))),
       t = 5 * px;
     let o = '';
@@ -139,6 +156,13 @@ function shape(it, th, px) {
       o += `M0 ${f3(y)}L${f3(-t)} ${f3(y + t * 0.8)}`;
     }
     return `<path d="${o}" stroke="${th.ink2}" stroke-width="${px}" fill="none"/>` + ln(0, -h, 0, h, th.ink, 3);
+  }
+  if (it.t === 'diff') {
+    // a sheet, rough on one side
+    const w = 4 * px,
+      n = Math.max(4, Math.min(60, Math.round((2 * h) / (4 * px)))),
+      y = i => f3(-h + (2 * h * i) / n);
+    return `<path d="M0 ${f3(-h)}${[...Array(n)].map((_, i) => `L${f3(i % 2 ? 0 : w * 0.8)} ${f3(-h + (2 * h * (i + 0.5)) / n)}`).join('')}L0 ${y(n)}H${f3(-w)}V${y(0)}Z" fill="${th.glass}" fill-opacity=".7" stroke="${th.glassInk}" stroke-width="${f3(1.2 * px)}" stroke-linejoin="round"/>`;
   }
   if (it.t === 'split') {
     const a = it.d / 2;
@@ -310,7 +334,8 @@ function drawing(doc, o) {
     const h = it.t === 'src' ? Math.max(8, it.mode === 'col' ? it.bd / 2 : 6) : Diagram.half(it) + Diagram.rim(it),
       real = Diagram.glassOf(it),
       P = Diagram.prism(it)?.v,
-      [x0, x1] = P ? [Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0]))] : real ? [Math.min(real.tail[1], real.zs?.at(-1) ?? 0), Math.max(real.rim[0], real.zs?.[0] ?? 0)].map(z => z - Diagram.mid(real)) : [0, 0]; // a barrel is long
+      C = Diagram.section({ ...it, x: 0, y: 0, a: 0 })?.map(p => p[0]),
+      [x0, x1] = C ? [Math.min(...C), Math.max(...C)] : P ? [Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0]))] : real ? [Math.min(real.tail[1], real.zs?.at(-1) ?? 0), Math.max(real.rim[0], real.zs?.[0] ?? 0)].map(z => z - Diagram.mid(real)) : [0, 0]; // a barrel is long
     if (P) for (const p of Diagram.corners(it)) see(...p);
     else see(it.x, it.y, h);
     for (const x of real ? [x0, x1] : []) see(it.x + x * Math.cos(it.a * Diagram.RAD), it.y - x * Math.sin(it.a * Diagram.RAD));
