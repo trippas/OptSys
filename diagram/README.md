@@ -52,7 +52,9 @@ They go **along the beam**, from each element to the next, also after a mirror o
 
 It is a use for dichroic filters from projectors: change the cuts to those of yours, measured **at 45°**, and the panel of the screen says what each LED loses. The order matters: from the end to the port, always from long to short wavelength. The cuts of the example (590, 505 and 425 nm) are made up, as the layout is: neither comes from Zeiss. Projector filters are made for visible light: check that one reflects at 385 nm before counting on it.
 
-Its elements are 25 mm apart, for cages: taken to the workshop *with parts on posts*, the optics and the mounts have room but the bases of the posts do not. Take it *as a guide* and assemble the cages over it.
+*Zeiss Colibri light source* is the lamp house itself, folded as in its drawings: 625, neutral white (540–580), 365 and 470 nm, with longpass dichroics of 600, 535 and 425 nm. Red goes straight on and the neutral white LED joins it at the 600; 365 and 470 join at the 425, and both turn into the beam at the 535. Then come the lens, the mirror and the **mixing tube** (*scrambler*), two mirrors that face each other: the light bounces in it, and the four colours leave by the same opening, which the last lens takes to the port. The wavelengths and the order are those of the lamp; the focal lengths, the distances and the widths of the LEDs are not from Zeiss. The neutral white LED is drawn as the lime one, 567/100, behind a 540–580 bandpass.
+
+The elements of both are 25 mm apart, for cages: taken to the workshop *with parts on posts*, the optics and the mounts have room but the bases of the posts do not. Take it *as a guide* and assemble the cages over it. The mixing tube of the Colibri has no OptSys part: with parts, its walls become two loose mirrors.
 
 ## Filters
 
