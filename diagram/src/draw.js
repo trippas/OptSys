@@ -24,15 +24,29 @@ const MIRRORS = {
     'par-': L('Parabolic, convex', 'Parabólico convexo'),
   },
   mirrorOf = it => (it.k || '') + (it.k && it.f < 0 ? '-' : '');
+const WAVES = { half: 'λ/2', quarter: 'λ/4' };
+// a polarization, in words
+const polWords = S => {
+  const { p, a, e } = Diagram.polSays(S),
+    at = Math.abs(a) < 0.05 ? L('in the plane', 'en el plano') : Math.abs(a - 90) < 0.05 ? L('vertical', 'vertical') : L(`at ${num(a, 1)}°`, `a ${num(a, 1)}°`);
+  if (p < 0.005) return L('not polarized', 'sin polarizar');
+  return (p < 0.995 ? L(`${num(100 * p, 0)} % polarized, `, `${num(100 * p, 0)} % polarizada, `) : '') + (e > 0.99 ? 'circular' : (e < 0.01 ? L('linear', 'lineal') : L('elliptical', 'elíptica')) + ' ' + at);
+};
 const f3 = x => +x.toFixed(3) + 0;
 // what goes under the name of an element
 const specOf = it =>
   ({
-    src: () => (it.fw ? `LED ${num(it.wl, 1)} nm` : it.wl > 1 ? num(it.wl, 1) + ' nm' : L('white', 'blanca')),
-    lens: () => (it.m ? `${realName(it.m)}${it.N > realLens(it.m).stops[0] ? L(', at ', ', a ') + fStop(it.N) : ''}` : 'f ' + num(it.f) + (it.k ? ', ' + SHAPES[shapeOf(it.k, it.f)].toLowerCase() : '')),
+    src: () => (it.fw ? `LED ${num(it.wl, 1)} nm` : it.wl > 1 ? num(it.wl, 1) + ' nm' : L('white', 'blanca')) + (it.pol ? `, ${num(it.pa, 1)}°` : ''),
+    lens: () => (it.m ? `${realName(it.m)}${it.N > realLens(it.m).stops[0] ? L(', at ', ', a ') + fStop(it.N) : ''}` : 'f ' + num(it.f) + (it.k ? ', ' + (it.k === 'fr' ? SHAPES.fr : SHAPES[shapeOf(it.k, it.f)].toLowerCase()) : '') + (it.cyl ? L(', cylindrical', ', cilíndrica') + (it.cyl === 'off' ? L(' across', ' a través') : '') : '')),
+    mla: () => `f ${num(it.f)}, ${L('every', 'cada')} ${num(it.p)}`,
+    rod: () => `${num(it.d)} × ${num(it.len)}${it.g ? ', ' + it.g : ''}`,
+    fiber: () => `Ø${num(it.d, 3)}, NA ${num(it.na, 3)}`,
+    pol: () => num(it.ax, 1) + '°',
+    wave: () => `${WAVES[it.kind]}, ${num(it.ax, 1)}°`,
+    xcube: () => `< ${num(it.lo)}, > ${num(it.hi)} nm`,
     mirror: () => (it.k ? `f ${num(it.f)}, ${MIRRORS[mirrorOf(it)].toLowerCase()}${it.off ? L(`, ${num(it.off)}° off axis`, `, ${num(it.off)}° fuera de eje`) : ''}` : ''),
     diff: () => `±${num(it.ang)}°`,
-    split: () => (it.kind === 'part' ? `${num(it.R)}:${num(100 - it.R)}` : L('reflects ', 'refleja ') + (it.kind === 'lo' ? '< ' : '> ') + num(it.cut) + ' nm'),
+    split: () => (it.kind === 'part' ? `${num(it.R)}:${num(100 - it.R)}` : it.kind === 'pol' ? L('polarizing', 'polarizador') : L('reflects ', 'refleja ') + (it.kind === 'lo' ? '< ' : '> ') + num(it.cut) + ' nm'),
     prism: () => (it.kind === 'tri' ? num(it.apex) + '°' : PRISMS[it.kind] + (it.kind === 'wedge' ? ` ${num(it.ang)}°` : '')) + ', ' + it.g,
     grating: () => num(it.G) + '/mm',
     stop: () => num(it.w, 3) + ' mm',
@@ -110,6 +124,21 @@ function shape(it, th, px) {
     );
   }
   const cut = Diagram.simple(it);
+  if (cut?.grooves) {
+    // a sheet with the teeth of its grooves: fewer and larger than they are
+    const x0 = -Diagram.mid(cut),
+      x1 = cut.zs[1] + x0,
+      n = Math.max(3, Math.min(40, Math.round(h / (4 * px)))),
+      t = Math.max(1.2, 3 * px) * Math.sign(it.f),
+      tooth = i => {
+        const [a, b] = [(h * i) / n, (h * (i + 1)) / n];
+        return t > 0 ? [[t, a], [0, b]] : [[0, a], [-t, b]];
+      },
+      half = [...Array(n)].flatMap((_, i) => tooth(i)),
+      way = [...half.map(([x, y]) => [x, -y]).reverse(), ...half].map(([x, y]) => `${f3(x + x0)} ${f3(y)}`).join('L'),
+      m = (x0 + x1) / 2;
+    return `<path d="M${f3(x1)} ${f3(-h)}L${way}L${f3(x1)} ${f3(h)}Z" fill="${th.glass}" fill-opacity=".55" stroke="${th.glassInk}" stroke-width="${f3(1.2 * px)}" stroke-linejoin="round"/>` + [-1, 1].map(q => ln(m, q * h, m, q * (h + Diagram.rim(it)), th.metal, 3)).join('');
+  }
   if (cut) {
     // its section, with its real curves; the mount holds its edge
     const z0 = Diagram.mid(cut),
@@ -123,10 +152,40 @@ function shape(it, th, px) {
     return (
       cut.glass
         .slice(1)
-        .map((_, i) => `<path d="M${side(i, 1)}L${side(i + 1, -1)}Z" fill="${th.glass}" fill-opacity="${i ? 0.9 : 0.55}" stroke="${th.glassInk}" stroke-width="${f3(1.3 * px)}" stroke-linejoin="round"/>`)
+        .map((_, i) => !cut.glass[i][2] ? '' : `<path d="M${side(i, 1)}L${side(i + 1, -1)}Z" fill="${th.glass}" fill-opacity="${i ? 0.9 : 0.55}" stroke="${th.glassInk}" stroke-width="${f3(1.3 * px)}" stroke-linejoin="round"/>`)
         .join('') + [-1, 1].map(q => ln(x, q * h, x, q * (h + Diagram.rim(it)), th.metal, 3)).join('')
     );
   }
+  if (it.t === 'lens' && it.cyl === 'off') return `<rect x="${f3(-Math.max(1.2, h * 0.07))}" y="${f3(-h)}" width="${f3(2 * Math.max(1.2, h * 0.07))}" height="${f3(2 * h)}" fill="${th.glass}" fill-opacity=".55" stroke="${th.glassInk}" stroke-width="${1.3 * px}"/>` + [-1, 1].map(q => ln(0, q * h, 0, q * (h + Diagram.rim(it)), th.metal, 3)).join('');
+  if (it.t === 'mla') {
+    // its small lenses, or fewer if they would not be seen
+    const every = it.p * Math.max(1, Math.ceil((5 * px) / it.p)),
+      n = Math.max(1, Math.ceil(h / every - 0.5)),
+      w = Math.max(1, 2.5 * px),
+      s = Math.min(every * 0.4, w) * Math.sign(it.f),
+      y = i => f3(Math.max(-h, Math.min(h, every * (i - 0.5))));
+    let o = `M${f3(-w)} ${f3(-h)}H0`;
+    for (let i = -n; i <= n; i++) if (+y(i + 1) > +y(i)) o += `Q${f3(2 * s)} ${f3((+y(i) + +y(i + 1)) / 2)} 0 ${y(i + 1)}`;
+    return `<path d="${o}H${f3(-w)}Z" fill="${th.glass}" fill-opacity=".6" stroke="${th.glassInk}" stroke-width="${f3(1.2 * px)}" stroke-linejoin="round"/>`;
+  }
+  if (it.t === 'fiber') {
+    // the end where the light comes in; the rest of it, in `drawing`
+    const w = Math.max(7, 12 * px);
+    return `<rect x="${f3(-w)}" y="${f3(-h)}" width="${f3(w)}" height="${f3(2 * h)}" rx="${f3(px)}" fill="${th.metal}"/>` + ln(0, -it.d / 2, 0, it.d / 2, th.glass, 3);
+  }
+  if (it.t === 'pol' || it.t === 'wave') {
+    // a plate, with its axis: a line across the beam for what is in the plane, a dot for the vertical
+    const w = 3 * px,
+      wave = it.t === 'wave',
+      c = wave ? th.glassInk : th.ink,
+      f = Math.abs(Math.cos(it.ax * Diagram.RAD));
+    return (
+      `<rect x="${f3(-w)}" y="${f3(-h)}" width="${f3(2 * w)}" height="${f3(2 * h)}" fill="${wave ? th.glass : th.ink2}" fill-opacity="${wave ? 0.7 : 0.35}" stroke="${c}" stroke-width="${f3(1.2 * px)}"/>` +
+      (f > 0.02 ? ln(0, -h * 0.8 * f, 0, h * 0.8 * f, c, 1.8) : '') +
+      (f < 0.98 ? `<circle r="${f3(2.4 * px)}" fill="${c}"/>` : '')
+    );
+  }
+  if (it.t === 'xcube') return `<rect x="${f3(-h)}" y="${f3(-h)}" width="${f3(2 * h)}" height="${f3(2 * h)}" fill="${th.glass}" fill-opacity=".4" stroke="${th.glassInk}" stroke-width="${1.3 * px}"/>` + ln(-h, -h, h, h, '#4a78ff', 1.6) + ln(-h, h, h, -h, '#e0552f', 1.6);
   if (it.t === 'lens') {
     const e = Math.max(1.2, h * 0.07),
       s = Math.min(h * 0.32, Math.max(1.6, (h * h) / Math.max(30, Math.abs(it.f)) + 1)), // the stronger, the rounder
@@ -168,7 +227,7 @@ function shape(it, th, px) {
     const a = it.d / 2;
     return (
       (it.cube ? `<rect x="${f3(-a)}" y="${f3(-a)}" width="${f3(it.d)}" height="${f3(it.d)}" transform="rotate(45)" fill="${th.glass}" fill-opacity=".4" stroke="${th.glassInk}" stroke-width="${1.3 * px}"/>` : '') +
-      ln(0, -h, 0, h, it.kind === 'part' ? th.glassInk : it.kind === 'lo' ? '#4a78ff' : '#e0552f', it.cube ? 1.6 : 2.6)
+      ln(0, -h, 0, h, it.kind === 'part' ? th.glassInk : it.kind === 'pol' ? th.ink : it.kind === 'lo' ? '#4a78ff' : '#e0552f', it.cube ? 1.6 : 2.6)
     );
   }
   const P = Diagram.prism(it);
@@ -177,6 +236,7 @@ function shape(it, th, px) {
       const [x, y] = P.v[i % P.v.length];
       return `${f3(x)} ${f3(-y)}`;
     };
+    if (P.open) return `<path d="${P.r.map(i => `M${at(i)}L${at(i + 1)}`).join('')}" fill="none" stroke="${th.ink}" stroke-width="${f3(3 * px)}"/>`; // only its walls
     return (
       `<path d="M${P.v.map((_, i) => at(i)).join('L')}Z" fill="${th.glass}" fill-opacity=".5" stroke="${th.glassInk}" stroke-width="${f3(1.3 * px)}" stroke-linejoin="round"/>` +
       (P.coat ? `<path d="${P.r.map(i => `M${at(i)}L${at(i + 1)}`).join('')}" fill="none" stroke="${th.ink}" stroke-width="${f3(3 * px)}"/>` : '') // its mirrors
@@ -280,12 +340,33 @@ function drawing(doc, o) {
   }
   // the axis
   const of = id => doc.items.find(i => i.id === id);
+  // the fibres, from one end to the other
+  for (const it of doc.items.filter(i => i.t === 'fiber')) {
+    const h = Diagram.half(it),
+      w = Math.max(7, 12 * px),
+      end = [it.x2, it.y2],
+      a = Diagram.dir(it.a),
+      b = Diagram.dir(it.a2),
+      far = 25 + 0.45 * Math.hypot(it.x - it.x2, it.y - it.y2),
+      at = (p, d, k) => `${f3(p[0] - d[0] * k)} ${f3(p[1] - d[1] * k)}`;
+    out.push(
+      `<g class="el" data-id="${it.id}"><path d="M${at([it.x, it.y], a, w)}C${at([it.x, it.y], a, far)} ${at(end, b, far)} ${at(end, b, w)}" fill="none" stroke="${o.sel === it.id ? th.sel : th.ink2}" stroke-width="${f3(2.6 * px)}"/></g>` +
+        `<g class="el" data-id="${it.id}" data-end="2" transform="translate(${f3(it.x2)} ${f3(it.y2)}) rotate(${f3(-it.a2)})">` +
+        (o.live ? `<rect x="${f3(-w - 3 * px)}" y="${f3(-h - 6 * px)}" width="${f3(w + 9 * px)}" height="${f3(2 * h + 12 * px)}" fill="${o.sel === it.id ? th.sel : 'transparent'}" fill-opacity=".16" rx="${f3(3 * px)}"/>` : '') +
+        shape(it, th, px) +
+        '</g>',
+    );
+    see(it.x2, it.y2, h + w);
+    // its bends, where the curve is
+    const P = [[it.x, it.y], ...[[[it.x, it.y], a], [end, b]].map(([p, d]) => [p[0] - d[0] * far, p[1] - d[1] * far]), end];
+    for (let t = 0.2; t < 0.9; t += 0.2) see(...[0, 1].map(k => (1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]));
+  }
   if (o.axis) {
     let d = '';
     for (const all of T)
       for (const n of all) {
         if (n.o) d += `M${[n.o, ...(n.v || [n.p])].map(p => `${f3(p[0])} ${f3(p[1])}`).join('L')}`; // also inside a prism
-        for (const t of n.tails) if (n.src || (n.out.length === 1 && !['grating', 'split'].includes(of(n.id).t))) d += `M${f3(t.o[0])} ${f3(t.o[1])}l${f3(t.d[0] * 30)} ${f3(t.d[1] * 30)}`;
+        for (const t of n.tails) if (n.src || (n.out.length === 1 && !['grating', 'split', 'xcube'].includes(of(n.id).t))) d += `M${f3(t.o[0])} ${f3(t.o[1])}l${f3(t.d[0] * 30)} ${f3(t.d[1] * 30)}`;
       }
     if (d) out.push(`<path d="${d}" fill="none" stroke="${th.ink}" stroke-width="${f3(px)}" stroke-dasharray="${[12, 4, 2, 4].map(x => f3(x * px)).join(' ')}" stroke-opacity=".75"/>`);
   }
@@ -303,7 +384,7 @@ function drawing(doc, o) {
         const a = of(n.up.id),
           b = of(n.id),
           u = Math.abs(n.d[0]) > 0.35 ? [-n.d[1] * Math.sign(n.d[0]), Math.abs(n.d[0])] : [Math.abs(n.d[1]), -n.d[0] * Math.sign(n.d[1])], // below, or to the right
-          reach = q => (q.t === 'prism' ? Math.max(...Diagram.corners(q).map(p => (p[0] - q.x) * u[0] + (p[1] - q.y) * u[1])) : q.t === 'src' ? (q.mode === 'col' ? q.bd / 2 : 3) : q.m ? Diagram.half(q) : Diagram.half(q) * Math.max(0.5, Math.abs(Math.sin((q.a - Diagram.angOf(u)) * Diagram.RAD + Math.PI / 2)))),
+          reach = q => (Diagram.corners(q) ? Math.max(...Diagram.corners(q).map(p => (p[0] - q.x) * u[0] + (p[1] - q.y) * u[1])) : q.t === 'src' ? (q.mode === 'col' ? q.bd / 2 : 3) : q.m ? Diagram.half(q) : Diagram.half(q) * Math.max(0.5, Math.abs(Math.sin((q.a - Diagram.angOf(u)) * Diagram.RAD + Math.PI / 2)))),
           off = Math.min(70, Math.max(reach(a), reach(b)) + 5) + 16 * px,
           A = [n.o[0] + u[0] * off, n.o[1] + u[1] * off],
           B = [n.p[0] + u[0] * off, n.p[1] + u[1] * off],
@@ -329,11 +410,39 @@ function drawing(doc, o) {
         see(...B, e);
       }
   }
+  // the polarization, on the beam: a line across it is in the plane, a dot is vertical and a ring is circular. Not at the
+  // middle, so that those of the light that goes and of the one that comes back are apart
+  if (o.axis && Diagram.polar(doc)) {
+    const seen = new Set();
+    for (const all of T)
+      for (const n of all) {
+        const { p, a, e } = Diagram.polSays(n.S),
+          x = n.L * 0.36,
+          c = [n.o?.[0] + n.d?.[0] * x, n.o?.[1] + n.d?.[1] * x],
+          k = c.map(v => v.toFixed(1)).join();
+        if (n.src || n.I < 1e-3 || n.L < 26 * px || seen.has(k)) continue;
+        seen.add(k);
+        const none = p < 0.005,
+          r = 9 * px,
+          w = none ? 1 : Math.abs(Math.cos(a * Diagram.RAD)),
+          z = none ? 1 : Math.abs(Math.sin(a * Diagram.RAD)),
+          line = `stroke="${th.ink}" stroke-width="${f3(1.6 * px)}" fill="none"`,
+          tip = q => `M${f3(-2.6 * px)} ${f3(q * (r * w - 3.4 * px))}L0 ${f3(q * r * w)}L${f3(2.6 * px)} ${f3(q * (r * w - 3.4 * px))}`;
+        out.push(
+          `<g class="pl" transform="translate(${c.map(f3).join(' ')}) rotate(${f3(-Diagram.angOf(n.d))})"><title>${esc(polWords(n.S))}</title><circle r="${f3(r + 2.5 * px)}" fill="${th.bg}" fill-opacity=".75"/>` +
+            (e > 0.05
+              ? `<ellipse rx="${f3(r * 0.8 * (e > 0.99 ? 1 : 0.45))}" ry="${f3(r * 0.8)}" ${line}/>`
+              : (w > 0.05 ? `<path d="M0 ${f3(-r * w)}V${f3(r * w)}${r * w > 5 * px ? tip(1) + tip(-1) : ''}" ${line}/>` : '') + (z > 0.05 ? `<circle r="${f3(2.8 * px)}" fill="${th.ink}"/>` : '')) +
+            '</g>',
+        );
+        if (!none && e <= 0.05 && w > 0.05 && z > 0.05) out.push(text(c[0] + n.d[1] * (r + F * 0.9), c[1] - n.d[0] * (r + F * 0.9) + F * 0.35, `${num(a, 0)}°`, `class="pl halo" text-anchor="middle" font-size="${f3(F * 0.92)}" fill="${th.ink}"`));
+      }
+  }
   for (const it of doc.items) {
     if (it.t === 'text') continue;
     const h = it.t === 'src' ? Math.max(8, it.mode === 'col' ? it.bd / 2 : 6) : Diagram.half(it) + Diagram.rim(it),
       real = Diagram.glassOf(it),
-      P = Diagram.prism(it)?.v,
+      P = Diagram.outline(it),
       C = Diagram.section({ ...it, x: 0, y: 0, a: 0 })?.map(p => p[0]),
       [x0, x1] = C ? [Math.min(...C), Math.max(...C)] : P ? [Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0]))] : real ? [Math.min(real.tail[1], real.zs?.at(-1) ?? 0), Math.max(real.rim[0], real.zs?.[0] ?? 0)].map(z => z - Diagram.mid(real)) : [0, 0]; // a barrel is long
     if (P) for (const p of Diagram.corners(it)) see(...p);

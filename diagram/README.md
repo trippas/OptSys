@@ -4,7 +4,7 @@ A web page to draw optical setups in two dimensions, with exact distances: https
 
 ![A spectrometer in the diagram: the distances along the beam, and the light of each colour](../docs/diagram.png)
 
-Start here when the distances matter more than the parts: sources, lenses, flat and curved mirrors, splitters, prisms, gratings, apertures, filters, diffusers and screens, with their rays. Then take it to the [workshop](../workshop/README.md) to assemble it in 3D, or go the other way: the *Diagram* button of the workshop draws the setup that is on its bench. English and Spanish; diagrams are saved in the browser and move to another computer as text.
+Start here when the distances matter more than the parts: sources, lenses, flat and curved mirrors, splitters, prisms, gratings, apertures, filters, diffusers, mixing rods, fibres, polarizers and screens, with their rays. Then take it to the [workshop](../workshop/README.md) to assemble it in 3D, or go the other way: the *Diagram* button of the workshop draws the setup that is on its bench. English and Spanish; diagrams are saved in the browser and move to another computer as text.
 
 ## Distances
 
@@ -29,10 +29,17 @@ They go **along the beam**, from each element to the next, also after a mirror o
 | **Meniscus** | spherical, of BK7, the second radius 2.5 times the first. Positive or negative, by the sign of its focal length |
 | **Aspheric** | flat at the back and a conic at the front, without spherical aberration for parallel light that comes in by the front. It still has the colours of BK7 |
 | **Achromatic doublet** | BK7 and SF5, cemented: little colour and little spherical aberration, up to some f/4 |
+| **Condenser** | two plano-convex ones of BK7 with their curves facing each other, 4 mm apart, as those of enlargers. The focal length is that of the pair |
+| **Fresnel** | a sheet of acrylic (PMMA) of 2 mm. Each groove has the slope that takes parallel light to the focus, so it has no spherical aberration, however wide it is; it does have colours. The grooves go to the parallel light. The steps between them, that lose some light and draw rings, are not traced |
 
 - The curves come from the focal length (exact, at 588 nm) and the diameter; the panel says radii, glass and thickness. They are of generic lenses, not of a catalogue: 3 mm at the edge, or 1.5 in the middle of a concave one.
 - The **front**, the curved side, goes to where the light is more parallel. It is turned so when the type is chosen; *Turn 180°* (F) turns it around, to see how much worse it is.
 - Distances go on being between principal planes, and changing type, focal length or diameter keeps the one to the element before. The panel also says how far the glass itself is from its neighbours.
+- **Curved**, in the panel, makes any of them **cylindrical**, with its power in the plane of the diagram or across it. Across it, the lens is seen along its axis: the light goes through as through a window, and the panel says where the line it makes is.
+- *Condenser*, *Fresnel lens* and *Cylindrical lens* are also in the palette:
+
+![A condenser, a Fresnel lens and a cylindrical lens in both ways, with parallel white light](../docs/diagram_condensers.png)
+
 - With a focal length too short for its diameter the curves do not exist: the panel says so and the lens is traced as an ideal one.
 
 ## Prisms
@@ -87,6 +94,55 @@ They go **along the beam**, from each element to the next, also after a mirror o
 - After it there is no image of the source: the light starts again there. The images of the table are those of the light on the diffuser, and say so.
 - Real ones do not have an edge: the light falls little by little with the angle. Makers give the full width at half maximum: type half of it.
 
+## Light of projectors
+
+![The X prism of a 3LCD projector joining three LEDs; a mixing rod and two microlens arrays that light a screen evenly](../docs/diagram_projector.png)
+
+*Diagrams* has these two.
+
+**X prism (3LCD)**: a cube with two crossed dichroic coatings. Green goes through, and each of the other two goes out by one side: *up to* 505 nm and *from* 595 nm, or the cuts you type. The other way round it joins three sources in one beam. For a source of one colour only the way of that colour is followed; for an LED, those with more than a tenth of its light.
+
+**Mixing rod**: the light is reflected in its sides again and again, and leaves evenly by its other end. It is a **bar of glass** (total reflection, without losses: in BK7 no light that comes in by its end gets out by its sides) or a **tube of mirrors** (96 % each time).
+
+- The panel says how many times the light is reflected in it. With less than two it hardly mixes: it needs to be longer or thinner, or the light more open.
+- After it the light starts again at its end, as after a diffuser: a lens makes the image of that end, and that is what lights evenly.
+
+**Microlens array**: small ideal lenses side by side, one of them always in the middle. Two arrays, one focal length apart, and a lens after them are the other way of lighting evenly: each small lens of the first array lights the whole screen, at the focus of the lens, and they all add up there. The lit part is as wide as *each lens* × the focal length of the last one / that of the small ones: 3 × 100 / 30 = 10 mm in the example. With 31 rays, *Rays of each beam*, it is seen better.
+
+## Optical fibre
+
+![Light focused into a fibre, that leaves by its other end to a collimator](../docs/diagram_fiber.png)
+
+One element with two ends: the entrance, that looks at the light, and the exit, that shines from another place. Drag each one, or type them; what follows goes with the exit, and what comes before does not move it.
+
+- Light goes in if it falls on the **core** and inside the cone of its **numerical aperture**: 12.7° to each side for NA 0.22. The panel says how much of the light of the source goes in, and how much falls on the core but too tilted.
+- It leaves from all the core and in all that cone, whatever the one it came in: it is what the collimator has to take. A real one that is short, straight and lit with a narrower cone gives a narrower one.
+- After it there is no image of the source and no polarization. Distances start again at the exit; the total does not count the length of the fibre.
+- It is for multimode fibres. In a single-mode one what matters is the size of the spot by diffraction, that is not here.
+
+## Polarization
+
+![A polarizing cube, a quarter-wave plate and a mirror, with the polarization of the light marked on the beam](../docs/diagram_polarization.png)
+
+Each ray carries its polarization, and with one of these elements the diagram marks it on the beam: a **line** across it is in the plane of the diagram, a **dot** is vertical, and a **ring** is circular. Both the line and the dot are light without polarization or, with its angle beside, linear at that angle. The panel of each element says it in words, and that of a screen how much light is left.
+
+| Element | |
+|---|---|
+| **Polarizer** | lets through what goes along its axis, with its *Transmission*: 85 % for a film, that is 42 % of light without polarization |
+| **Waveplate** | λ/2 turns a linear polarization to the other side of its axis; λ/4, at 45°, makes it circular. *The same for every colour*, or made for one: for the others it gives more or less delay |
+| **Polarizing cube** | lets through what is in the plane of the diagram and reflects what is vertical. It is a type of splitter, also as a plate |
+| **Source** | without polarization, or linear, as many lasers |
+
+- **Angles**: 0° is the plane of the diagram and 90° the vertical, counterclockwise as seen facing the light. Light that comes by the other side sees the axis at the opposite angle.
+- Mirrors, splitters and dichroic coatings keep a polarization that is in the plane or vertical, and mirror one at an angle. The total reflection inside a prism delays the vertical part, as Fresnel's formulas say: linear light at 45° leaves a 90° prism elliptical.
+- Everything is ideal: a crossed polarizer lets nothing through, and a real polarizing cube lets some light go by the wrong side. Gratings and dichroic filters treat the two polarizations differently (at 45° their edges are some nm apart), and that is not here.
+
+*Diagrams* → *Polarizing cube and λ/4*: half of the light goes up, vertical. The rest goes through the plate, the mirror and the plate again, and comes back turned 90°, so the cube sends it down instead of to the source.
+
+### Is that cube a polarizing one?
+
+**Many cubes from LCD and LCoS projectors are.** Their 50 % is true only for light without polarization: for a laser it can be anything from 0 to 100 %, and two of them in a row do not give 25 %. To know which ones are, look through the cube at a white LCD monitor, whose light is polarized, and turn the cube around the line of sight. If it goes dark and bright again every 90°, it is a polarizing cube: choose *Reflects → The vertical polarization*. If it hardly changes, it is an ordinary one, *A part of the light*.
+
 ## LEDs
 
 ![Four LEDs joined in one beam by three dichroic filters, with the spectrum that arrives](../docs/diagram_led.png)
@@ -104,9 +160,9 @@ They go **along the beam**, from each element to the next, also after a mirror o
 
 It is a use for dichroic filters from projectors: change the cuts to those of yours, measured **at 45°**, and the panel of the screen says what each LED loses. The order matters: from the end to the port, always from long to short wavelength. The cuts of the example (590, 505 and 425 nm) are made up, as the layout is: neither comes from Zeiss. Projector filters are made for visible light: check that one reflects at 385 nm before counting on it.
 
-*Zeiss Colibri light source* is the lamp house itself, folded as in its drawings: 625, neutral white (540–580), 365 and 470 nm, with longpass dichroics of 600, 535 and 425 nm. Red goes straight on and the neutral white LED joins it at the 600; 365 and 470 join at the 425, and both turn into the beam at the 535. Then come the lens, the mirror and the **mixing tube** (*scrambler*), two mirrors that face each other: the light bounces in it, and the four colours leave by the same opening, which the last lens takes to the port. The wavelengths and the order are those of the lamp; the focal lengths, the distances and the widths of the LEDs are not from Zeiss. The neutral white LED is drawn as the lime one, 567/100, behind a 540–580 bandpass.
+*Zeiss Colibri light source* is the lamp house itself, folded as in its drawings: 625, neutral white (540–580), 365 and 470 nm, with longpass dichroics of 600, 535 and 425 nm. Red goes straight on and the neutral white LED joins it at the 600; 365 and 470 join at the 425, and both turn into the beam at the 535. Then come the lens, the mirror and the **mixing tube** (*scrambler*), a [tube of mirrors](#light-of-projectors): the light bounces in it, and the four colours leave by the same opening, which the last lens takes to the port. The wavelengths and the order are those of the lamp; the focal lengths, the distances and the widths of the LEDs are not from Zeiss. The neutral white LED is drawn as the lime one, 567/100, behind a 540–580 bandpass.
 
-The elements of both are 25 mm apart, for cages: taken to the workshop *with parts on posts*, the optics and the mounts have room but the bases of the posts do not. Take it *as a guide* and assemble the cages over it. The mixing tube of the Colibri has no OptSys part: with parts, its walls become two loose mirrors.
+The elements of both are 25 mm apart, for cages: taken to the workshop *with parts on posts*, the optics and the mounts have room but the bases of the posts do not. Take it *as a guide* and assemble the cages over it. The mixing tube of the Colibri has no OptSys part: it stays in the guide.
 
 ## Filters
 
@@ -167,22 +223,22 @@ In the 80 and the 135 mm one radius does not follow the drawing. With it, no set
 
 ## To the workshop and back
 
-**From the workshop**, *Diagram* takes the optics of the setup: each source, lens, mirror, splitter, grating, aperture, filter and screen, in its place seen from above. Only what is in a horizontal plane: a beam that goes up or down is left out. Mounts, rods and posts are not drawn.
+**From the workshop**, *Diagram* takes the optics of the setup: each source, lens, mirror, splitter, X prism, grating, aperture, filter and screen, in its place seen from above. Only what is in a horizontal plane: a beam that goes up or down is left out. Mounts, rods and posts are not drawn.
 
 **To the workshop**, *To 3D* offers two ways:
 
 | | |
 |---|---|
 | **As a guide** | the diagram drawn over the bench, at the height of the beam, and the parts that are there stay. Put a part near an element and *Take to the guide*, in its panel, moves its optics exactly there; on the rods of a cage it only slides, and the panel says how far it stays. The guide is saved with the setup; the *Guide* button hides it |
-| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter, an ideal lens instead of a meniscus, an aspheric or a doublet, which the workshop does not have. A prism, a curved mirror and a diffuser have no part yet: they stay in the guide, over the bench. A diffuser fits the slot filter holder, printed for its thickness. An LED goes in the OPM32 mount for LEDs of Ø25, and a filter in the slot holder whose filter is nearest in width. An enlarger lens goes as it is, on an OPM32 mount with L39 thread (the Ysaron, on its own board) |
+| **With parts on posts** | each element in an OptSys mount, on its own post. A post that is not over a hole gets a slotted base, turned to reach one. If one cannot, the whole diagram moves some millimetres on the bench. A list says what is not as in the diagram: a lens of the diameter of its plate, a cube instead of a plate splitter, an ideal lens instead of a meniscus, an aspheric, a doublet or a Fresnel, which the workshop does not have, a 50:50 cube instead of a polarizing one. A condenser, or a plano-convex lens of more than 100 mm, goes in the frame of the enlarger condensers, and the X prism on a kinematic platform. A prism, a curved mirror, a cylindrical lens, a microlens array, a mixing rod, a fibre, a diffuser, a polarizer and a waveplate have no part yet: they stay in the guide, over the bench. The last three fit the slot filter holder, printed for their thickness. An LED goes in the OPM32 mount for LEDs of Ø25, and a filter in the slot holder whose filter is nearest in width. An enlarger lens goes as it is, on an OPM32 mount with L39 thread (the Ysaron, on its own board) |
 
 What was in the other page is one *Undo* away.
 
 ## Limits
 
-- The horizontal plane only, and ideal elements: the ideal lenses, the Rodenstock and the Schneider have no aberrations and no dispersion. Distances, images and *Move to focus* always go by the principal planes and focal length, for rays near the axis and yellow light (588 nm). The condensers have no model here: they come from the workshop as a lens with principal planes. A plain lens of the workshop traced as real comes with its shape.
+- The horizontal plane only, and ideal elements: the ideal lenses, the Rodenstock and the Schneider have no aberrations and no dispersion. Distances, images and *Move to focus* always go by the principal planes and focal length, for rays near the axis and yellow light (588 nm). A plain lens of the workshop traced as real comes with its shape, and the condensers as their plano-convex lenses.
 - Geometry only: no diffraction, no interference.
-- A cube splitter is drawn as a cube, but its glass is not traced: one of 25 mm takes the focus 8.5 mm farther. Prisms that work out of the plane (roof prisms, corner cubes) are not here.
+- A cube splitter and the X prism are drawn as cubes, but their glass is not traced: one of 25 mm takes the focus 8.5 mm farther. Prisms that work out of the plane (roof prisms, corner cubes) are not here.
 - Mounts, holders and bores do not stop light here, and do not collide. The workshop checks that.
 - A dichroic splitter has no part of its own in the workshop: it goes in the guide, not among the parts. A dichroic filter does the same and has one, the [slot filter holder](../parts/filter_holders/README.md), on a post.
 
@@ -197,9 +253,10 @@ npm run serve                           # http://localhost:8123/diagram/
 
 node ../diagram/build.mjs               # only the page: under a second
 node ../diagram/test.mjs --optics       # only the optics, without a browser
+node ../diagram/test.mjs drawing        # only the page; also `from` and `to`, the workshop
 ```
 
-`test.mjs` checks the optics against known numbers (images, principal planes, prisms, curved mirrors, orders of a grating, distances after moving and turning), the page, that the examples of the workshop become diagrams with their distances, and that a diagram with folded beams, off the holes, gives parts in their exact places with every post on a hole. GitHub Actions runs it with the workshop.
+`test.mjs` checks the optics against known numbers (images, principal planes, prisms, curved mirrors, mixing rods, fibres, polarization, orders of a grating, distances after moving and turning), the page, that the examples of the workshop become diagrams with their distances, and that a diagram with folded beams, off the holes, gives parts in their exact places with every post on a hole. GitHub Actions runs it with the workshop.
 
 | File | What it does |
 |---|---|

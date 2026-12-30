@@ -14,19 +14,39 @@ const $ = s => document.querySelector(s),
 const NAMES = {
   src: L('Source', 'Fuente'),
   led: 'LED', // a source with a spectrum
+  fiber: L('Optical fibre', 'Fibra óptica'),
   lens: L('Lens', 'Lente'),
   real: L('Enlarger lens', 'Lente de ampliadora'), // a lens with a model
+  cond: L('Condenser', 'Condensador'), // and these, with a type
+  fresnel: L('Fresnel lens', 'Lente de Fresnel'),
+  cyl: L('Cylindrical lens', 'Lente cilíndrica'),
+  mla: L('Microlens array', 'Matriz de microlentes'),
   mirror: L('Mirror', 'Espejo'),
   cmirror: L('Curved mirror', 'Espejo curvo'), // a mirror with a shape
   split: L('Beam splitter', 'Divisor de haz'),
+  pbs: L('Polarizing cube', 'Cubo polarizador'), // a splitter
+  xcube: L('X prism (3LCD)', 'Prisma en X (3LCD)'),
   prism: L('Prism', 'Prisma'),
   grating: L('Grating', 'Red de difracción'),
   stop: L('Aperture or slit', 'Diafragma o rendija'),
   filter: L('Filter', 'Filtro'),
   diff: L('Diffuser', 'Difusor'),
+  rod: L('Mixing rod', 'Barra homogenei\u00adzadora'), // it is cut there in the palette
+  pol: L('Polarizer', 'Polarizador'),
+  wave: L('Waveplate λ/2, λ/4', 'Lámina λ/2, λ/4'),
   screen: L('Screen or sensor', 'Pantalla o sensor'),
   text: L('Text', 'Texto'),
 };
+// the palette, in groups
+const GROUPS = [
+  [L('Light', 'Luz'), ['src', 'led', 'fiber']],
+  [L('Lenses', 'Lentes'), ['lens', 'real', 'cond', 'fresnel', 'cyl', 'mla']],
+  [L('Mirrors and prisms', 'Espejos y prismas'), ['mirror', 'cmirror', 'split', 'pbs', 'xcube', 'prism', 'grating']],
+  [L('On the beam', 'En el haz'), ['stop', 'filter', 'diff', 'rod', 'pol', 'wave']],
+  ['', ['screen', 'text']],
+];
+// the name of an element: the one of its button
+const kindName = it => NAMES[it.m ? 'real' : it.fw ? 'led' : it.cyl ? 'cyl' : it.t === 'lens' && it.k === 'co' ? 'cond' : it.t === 'lens' && it.k === 'fr' ? 'fresnel' : it.t === 'mirror' && it.k ? 'cmirror' : it.t === 'split' && it.kind === 'pol' ? 'pbs' : it.t];
 const store = {
   get: k => {
     try {
@@ -88,9 +108,12 @@ function render() {
   let hd = '';
   if (it && it.t !== 'text' && !drag?.moved) {
     // handle to turn it
-    const [x, y] = Diagram.dir(it.a),
-      l = 34 * px;
-    hd = `<g class="hd" data-hd="1"><line x1="${it.x + x * 10 * px}" y1="${it.y + y * 10 * px}" x2="${it.x + x * l}" y2="${it.y + y * l}" stroke="${th.sel}" stroke-width="${1.2 * px}"/><circle cx="${it.x + x * l}" cy="${it.y + y * l}" r="${5.5 * px}" fill="${th.bg}" stroke="${th.sel}" stroke-width="${2 * px}"/><circle cx="${it.x + x * l}" cy="${it.y + y * l}" r="${12 * px}" fill="transparent"/></g>`;
+    const l = 34 * px,
+      handle = (X, Y, a, k) => {
+        const [x, y] = Diagram.dir(a);
+        return `<g class="hd" data-hd="${k}"><line x1="${X + x * 10 * px}" y1="${Y + y * 10 * px}" x2="${X + x * l}" y2="${Y + y * l}" stroke="${th.sel}" stroke-width="${1.2 * px}"/><circle cx="${X + x * l}" cy="${Y + y * l}" r="${5.5 * px}" fill="${th.bg}" stroke="${th.sel}" stroke-width="${2 * px}"/><circle cx="${X + x * l}" cy="${Y + y * l}" r="${12 * px}" fill="transparent"/></g>`;
+      };
+    hd = handle(it.x, it.y, it.a, 1) + (it.t === 'fiber' ? handle(it.x2, it.y2, it.a2, 2) : '');
   }
   sv.innerHTML = drawing(doc, { px, th, rays: opts.rays && opts.n, only: opts.only, axis: true, dims: opts.dims, bench: opts.bench, sel, live: true }).svg + hd;
   $('#none').hidden = !!doc.items.length;
@@ -169,7 +192,7 @@ function nearest(d, p, far) {
   }
   return b;
 }
-const FACE = { mirror: 135, split: 135, screen: 180 }; // against the beam it is put on
+const FACE = { mirror: 135, split: 135, screen: 180, fiber: 180 }; // against the beam it is put on
 const grid = (v, s) => Diagram.tidy(Math.round((v - 12.5) / s) * s + 12.5), // the holes of the bench are at 12.5 + 25 n
   round = (v, s) => Diagram.tidy(Math.round(v / s) * s);
 // puts an element (already in d) at a point: on the beam that is near, or on the grid
@@ -186,8 +209,13 @@ function place(d, it, p, s, was) {
   it.x = Diagram.tidy(b.o[0] + b.d[0] * t);
   it.y = Diagram.tidy(b.o[1] + b.d[1] * t);
   if (it.t === 'lens' && it.hh) [it.x, it.y] = [it.x + (b.d[0] * it.hh) / 2, it.y + (b.d[1] * it.hh) / 2];
-  it.a = Diagram.tidy(Diagram.norm180(was ? was.a + a - was.beam : a + (it.t === 'grating' && it.refl ? 160 : it.m ? 180 : it.t === 'mirror' && it.k ? 165 : FACE[it.t] || 0)));
-  if (it.t === 'prism') {
+  it.a = Diagram.tidy(Diagram.norm180(was ? was.a + a - was.beam : a + (it.t === 'grating' && it.refl ? 160 : it.m || (it.t === 'lens' && it.k) ? 180 : it.t === 'mirror' && it.k ? 165 : FACE[it.t] || 0)));
+  if (it.t === 'fiber' && !was) {
+    // its other end, ahead and aside: from there it is taken to its place
+    const [x, y] = b.d;
+    Object.assign(it, { x2: round(it.x + 100 * x - 60 * y, s), y2: round(it.y + 100 * y + 60 * x, s), a2: a });
+  }
+  if (Diagram.prism(it)) {
     // the steps count to the face by which the light comes in
     const h = Diagram.hit(it, b.o, b.d);
     if (!h) return;
@@ -196,7 +224,7 @@ function place(d, it, p, s, was) {
   }
 }
 // a new element, from its button of the palette
-const KIT = { cmirror: { t: 'mirror', k: 'sph', d: 25 }, real: { t: 'lens', m: 'nikkor-50' }, led: { t: 'src', mode: 'pt', wl: 470, fw: 25, ang: 13, oh: 1 }, text: { s: L('Text', 'Texto') } }, // oh: 1 mm, the side of its chip
+const KIT = { cmirror: { t: 'mirror', k: 'sph', d: 25 }, real: { t: 'lens', m: 'nikkor-50' }, led: { t: 'src', mode: 'pt', wl: 470, fw: 25, ang: 13, oh: 1 }, cond: { t: 'lens', k: 'co', f: 60, d: 50 }, fresnel: { t: 'lens', k: 'fr', f: 100, d: 60 }, cyl: { t: 'lens', k: 'pc', cyl: 'on' }, pbs: { t: 'split', kind: 'pol' }, text: { s: L('Text', 'Texto') } }, // oh: 1 mm, the side of its chip
   kindOf = t => KIT[t]?.t || t,
   fresh = (t, id) => Diagram.make(kindOf(t), { ...KIT[t], id });
 // without a place: on the beam, after what is selected or after the last element
@@ -217,16 +245,18 @@ function addOne(t) {
   done(doc);
 }
 $('#pal').innerHTML =
-  Object.keys(NAMES)
-    .map(t => {
-      const real = t === 'real',
-        it = Diagram.make(kindOf(t), { ...KIT[t], a: { mirror: 150, cmirror: 165, split: 45, screen: 180 }[t] || 0, d: t === 'split' ? 15 : 24, bd: 10, f: t === 'cmirror' ? 14 : 40, w: 6, s: 'T' }),
-        P = Diagram.prism(it)?.v || [[0, 0]],
-        mid = k => (Math.min(...P.map(p => p[k])) + Math.max(...P.map(p => p[k]))) / 2, // a prism is not centred on its axis
-        g = t === 'text' ? '<text y="6" text-anchor="middle" font-size="19" fill="currentColor">T</text>' : `<g transform="rotate(${-it.a})${real ? ' scale(.62)' : ''} translate(${-mid(0)} ${mid(1)})">${shape(it, dark.matches ? DARK : LIGHT, 0.9)}</g>`;
-      return `<button data-t="${t}" title="${esc(NAMES[t])}"><svg viewBox="-17 -17 34 34" aria-hidden="true">${g}</svg><span>${esc(NAMES[t])}</span></button>`;
-    })
-    .join('') + `<p class="nt">${L('Drag it to the beam, or tap to add it after the selected one.', 'Arrastralo al haz, o tocalo para sumarlo después del elegido.')}</p>`;
+  GROUPS.map(
+    ([g, l]) =>
+      (g ? `<h4>${g}</h4>` : '<hr>') +
+      l.map(t => {
+        const small = { real: 0.62, cond: 0.85, rod: 0.8 }[t],
+          it = Diagram.make(kindOf(t), { ...KIT[t], a: { mirror: 150, cmirror: 165, split: 45, pbs: 45, screen: 180, fiber: 180 }[t] || 0, d: { split: 15, pbs: 15, xcube: 20, rod: 9 }[t] || 24, len: 34, p: 6, bd: 10, f: { cmirror: 14, mla: 5 }[t] || 40, w: 6, s: 'T' }),
+          P = Diagram.prism(it)?.v || [[0, 0]],
+          mid = k => (Math.min(...P.map(p => p[k])) + Math.max(...P.map(p => p[k]))) / 2, // a prism is not centred on its axis
+          g = t === 'text' ? '<text y="6" text-anchor="middle" font-size="19" fill="currentColor">T</text>' : t === 'fiber' ? `<path d="M-15 -9H-5C9 -9 -9 9 5 9H15" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-16 -9h6M10 9h6" stroke="currentColor" stroke-width="6"/>` : `<g transform="rotate(${-it.a})${small ? ` scale(${small})` : ''} translate(${-mid(0)} ${mid(1)})">${shape(it, dark.matches ? DARK : LIGHT, 0.9)}</g>`;
+        return `<button data-t="${t}" title="${esc(NAMES[t])}"><svg viewBox="-17 -17 34 34" aria-hidden="true">${g}</svg><span>${esc(NAMES[t])}</span></button>`;
+      }).join(''),
+  ).join('') + `<p class="nt">${L('Drag it to the beam, or tap to add it after the selected one.', 'Arrastralo al haz, o tocalo para sumarlo después del elegido.')}</p>`;
 
 // ---- the mouse ------------------------------------------------------------------------
 const at = e => {
@@ -261,7 +291,7 @@ sv.addEventListener('pointerdown', e => {
     p = at(e),
     base = { x: e.clientX, y: e.clientY, p, before: doc };
   if (!g) drag = { ...base, k: 'pan', v: { ...view } };
-  else if (g.dataset.hd) drag = { ...base, k: 'turn', id: sel };
+  else if (g.dataset.hd) drag = { ...base, k: 'turn', id: sel, end: g.dataset.hd === '2' };
   else if (g.dataset.dim) drag = { ...base, k: 'dim', id: g.dataset.dim };
   else {
     const id = g.dataset.id || g.dataset.lb,
@@ -269,7 +299,8 @@ sv.addEventListener('pointerdown', e => {
     if (g.dataset.lb && it.t !== 'text') {
       const b = g.getBBox(); // it may have been put by itself: its place now, against the element
       drag = { ...base, k: 'label', id, l: it.l || [b.x + b.width / 2 - it.x, +g.querySelector('text').getAttribute('y') - it.y] };
-    } else {
+    } else if (g.dataset.end) drag = { ...base, k: 'end', id, off: [it.x2 - p[0], it.y2 - p[1]] };
+    else {
       const n = nodeAt(doc, id),
         gone = new Set();
       drag = { ...base, k: 'move', id, off: [it.x - p[0], it.y - p[1]], was: { a: it.a, beam: n && !n.src ? Diagram.angOf(n.d) : it.a, on: n, gone } };
@@ -312,8 +343,11 @@ addEventListener('pointermove', e => {
     item(drag.id).l = [drag.l[0] + p[0] - drag.p[0], drag.l[1] + p[1] - drag.p[1]].map(x => +x.toFixed(2));
   } else if (drag.k === 'turn') {
     const it = drag.before.items.find(i => i.id === drag.id),
-      a = Diagram.angOf([p[0] - it.x, p[1] - it.y]);
-    doc = Diagram.change(drag.before, drag.id, i => (i.a = round(a, e.altKey ? 0.1 : 5)), opts.carry !== e.shiftKey);
+      a = Diagram.angOf(drag.end ? [p[0] - it.x2, p[1] - it.y2] : [p[0] - it.x, p[1] - it.y]);
+    doc = Diagram.change(drag.before, drag.id, i => (i[drag.end ? 'a2' : 'a'] = round(a, e.altKey ? 0.1 : 5)), opts.carry !== e.shiftKey);
+  } else if (drag.k === 'end') {
+    // the other end of a fibre
+    doc = Diagram.change(drag.before, drag.id, i => Object.assign(i, { x2: grid(p[0] + drag.off[0], s), y2: grid(p[1] + drag.off[1], s) }), opts.carry !== e.shiftKey);
   } else if (drag.k === 'move') {
     const q = [p[0] + drag.off[0], p[1] + drag.off[1]],
       { was } = drag,
@@ -422,6 +456,11 @@ const number = (id, n, v, u = 'mm', d = 3) => `<label class="f"><span>${n}</span
   check = (id, n, v) => `<label class="ck"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${n}</label>`;
 const lensFields = i => [
   choice('p-k', L('Type', 'Tipo'), shapeOf(i.k || '', i.f), Object.entries(SHAPES), 'tall'),
+  choice('p-cyl', L('Curved', 'Curva'), i.cyl || '', [
+    ['', L('All around: spherical', 'En todas direcciones: esférica')],
+    ['on', L('In this plane: cylindrical, with power', 'En este plano: cilíndrica, con potencia')],
+    ['off', L('Across it: cylindrical, no power here', 'Fuera del plano: cilíndrica, acá sin potencia')],
+  ], 'tall'),
   number('p-f', 'Focal', i.f),
   number('p-d', L('Diameter', 'Diámetro'), i.d),
   i.k ? `<p class="nt">${glassSays(i)}</p>` : number('p-hh', L('Between principal planes', 'Entre planos principales'), i.hh),
@@ -430,6 +469,9 @@ const lensFields = i => [
 const glassSays = i => {
   const S = Diagram.simple(i);
   if (!S) return `<b>${L('Those curves do not exist', 'Esas curvas no existen')}</b>${L(': use a longer focal length or a smaller diameter. Until then it is traced as an ideal lens.', ': usá una focal más larga o un diámetro menor. Mientras tanto se traza como lente ideal.')}`;
+  if (S.flat) return `${L('Glass', 'Vidrio')} ${S.glass.filter(s => s[1] && s[2]).map(s => `${s[2]}, ${num(s[1])} mm`).join(' + ')}${L(': here it is seen along its axis, as a window.', ': acá se ve a lo largo de su eje, como una ventana.')}`;
+  if (S.grooves) return L(`A sheet of acrylic (PMMA) of ${num(S.glass[0][1])} mm, with its grooves at the front: they go to the parallel light.`, `Una lámina de acrílico (PMMA) de ${num(S.glass[0][1])} mm, con los surcos en el frente: van hacia la luz paralela.`);
+  if (i.k === 'co') return L(`Two plano-convex lenses of BK7, with radius ${num(Math.abs(S.glass[1][0]))} and ${num(S.glass[0][1])} mm thick in the middle. Their curves face each other, ${num(S.glass[1][1])} mm apart.`, `Dos lentes plano-convexas de BK7, de radio ${num(Math.abs(S.glass[1][0]))} y ${num(S.glass[0][1])} mm de espesor en el centro. Las curvas van enfrentadas, a ${num(S.glass[1][1])} mm.`);
   const R = S.glass.map(s => (isFinite(s[0]) ? num(Math.abs(s[0])) : L('flat', 'plana'))),
     t = S.glass.slice(0, -1);
   return [
@@ -457,6 +499,46 @@ const prismSays = (it, n, hits) => {
   if (leak || lost > 0.001) o.push(`<b>${L(`${num(100 * lost, 0)} % of its light goes out by a face that should reflect it`, `El ${num(100 * lost, 0)} % de su luz se escapa por una cara que tendría que reflejarla`)}</b>: ${L('it gets there too straight.', 'le llega demasiado de frente.')}`);
   return o;
 };
+// what a mixing rod does to the light: how much it is mixed, and what is lost
+const rodSays = (it, n, hits) => {
+  const all = hits.reduce((a, h) => a + h.I, 0),
+    N = hits.map(h => h.n),
+    lost = all && hits.reduce((a, h) => a + (h.leak ? h.I : 0), 0) / all,
+    o = [L('After it the light starts again at its end: the images are of that end.', 'Después de ella la luz empieza de nuevo en su salida: las imágenes son de esa salida.')];
+  if (!n.out.length) return [L('The light gets to its side.', 'La luz le llega de costado.')];
+  if (N.length) o.push(L(`Reflections in its sides: from ${Math.min(...N)} to <b>${Math.max(...N)}</b>.`, `Reflexiones en sus lados: de ${Math.min(...N)} a <b>${Math.max(...N)}</b>.`), Math.max(...N) < 2 ? `<b>${L('It hardly mixes', 'Casi no mezcla')}</b>: ${L('it needs to be longer or thinner, or light more open.', 'tiene que ser más larga o más fina, o la luz más abierta.')}` : '');
+  if (lost > 0.001) o.push(`<b>${L(`${num(100 * lost, 0)} % of its light goes out by its sides`, `El ${num(100 * lost, 0)} % de su luz se escapa por los lados`)}.</b>`);
+  return o;
+};
+// what gets into a fibre, and why the rest does not
+const fiberSays = (it, n, hits, light) => {
+  const part = f => Diagram.arrives({ hits: new Map([[it.id, hits.filter(f)]]), from: light.from }, it.id), // of all the light of each source
+    tilted = part(h => Math.abs(h.s) <= it.d / 2 && !h.in),
+    max = Math.asin(it.na) / Diagram.RAD,
+    o = [L(`It takes light up to ${num(max)}° from its axis, and gives all that cone.`, `Toma luz hasta ${num(max)}° de su eje, y entrega todo ese cono.`)];
+  if (!n.out.length) return [L('The light gets to its back.', 'La luz le llega por atrás.')];
+  part(h => h.in).forEach(({ src, part: p }, i) => {
+    if (!hits.some(h => h.src === src.id)) return;
+    const t = tilted[i].part,
+      name = esc(Diagram.nameOf(doc, src));
+    o.push(`${L('Goes in', 'Entra')}: <b>${num(100 * p, 1)} %</b> ${L(`of the light of ${name}`, `de la luz de ${name}`)}.`);
+    if (t > 0.001) o.push(L(`Another ${num(100 * t, 1)} % falls on its core, but too tilted for its NA.`, `Otro ${num(100 * t, 1)} % cae en el núcleo, pero demasiado inclinado para su NA.`));
+    if (p + t < 0.995) o.push(L('The rest does not get to its core.', 'El resto no llega al núcleo.'));
+  });
+  o.push(L('After it the light starts again at its other end, without polarization.', 'Después la luz empieza de nuevo en la otra punta, sin polarización.'));
+  return o;
+};
+// The polarization of the light on an element. On a screen, of all of it together; on the rest, of each time the axis gets
+// there: the light that comes back is not as it went
+const polarSays = (it, T, hits) => {
+  if (it.t !== 'screen') {
+    const l = new Set(T.flat().filter(n => n.id === it.id && n.I > 1e-3).map(n => polWords(n.S)));
+    return l.size ? `${L('Polarization', 'Polarización')}: <b>${[...l].join(L('</b>, and then <b>', '</b>, y después <b>'))}</b>.` : '';
+  }
+  const all = hits.reduce((a, h) => a + h.I, 0),
+    S = [0, 1, 2].map(k => hits.reduce((a, h) => a + h.I * h.S[k], 0) / all);
+  return all ? `${L('Polarization', 'Polarización')}: <b>${polWords(S)}</b>.` : '';
+};
 // its curve, and how wide it can be
 const curveSays = i => {
   const C = Diagram.curve(i),
@@ -476,6 +558,8 @@ const mirrorSays = (it, n) => {
   }
   return o;
 };
+const glassField = (i, t) => choice('p-g', L('Glass', 'Vidrio'), i.g, Diagram.TYPES[t].p.g.o.map(g => [g, `${g}, n ${num(nGlass(g, 587.6), 3)}`])),
+  axisNote = () => `<p class="nt">${L('0° is the plane of the diagram and 90° the vertical, seen facing the light.', '0° es el plano del diagrama y 90° la vertical, visto con la luz de frente.')}</p>`;
 const FIELDS = {
   src: i => [
     choice('p-mode', L('Beam', 'Haz'), i.mode, [
@@ -500,6 +584,11 @@ const FIELDS = {
       [1, L('On the axis', 'En el eje')],
       [3, L('Centre and edges', 'Centro y bordes')],
     ]),
+    choice('p-pol', L('Polarization', 'Polarización'), i.pol || '', [
+      ['', L('None', 'Ninguna')],
+      ['lin', L('Linear', 'Lineal')],
+    ]),
+    i.pol ? number('p-pa', L('At', 'A'), i.pa, '°') : '',
     i.pts === 3 ? (i.mode === 'pt' ? number('p-oh', L('Size of the object', 'Tamaño del objeto'), i.oh) : number('p-fa', L('Field, to each side', 'Campo, a cada lado'), i.fa, '°')) : '',
   ],
   lens: i => [
@@ -511,6 +600,34 @@ const FIELDS = {
         ]
       : lensFields(i)),
   ],
+  mla: i => [number('p-p', L('Each lens', 'Cada lente'), i.p), number('p-f', L('Focal of each', 'Focal de cada una'), i.f), number('p-d', L('Width of all', 'Ancho total'), i.d)],
+  rod: i => [
+    choice('p-kind', L('Type', 'Tipo'), i.kind, [
+      ['rod', L('Bar of glass', 'Barra de vidrio')],
+      ['tube', L('Tube of mirrors', 'Tubo de espejos')],
+    ]),
+    number('p-d', L('Width', 'Ancho'), i.d),
+    number('p-len', L('Length', 'Largo'), i.len),
+    ...(i.g ? [glassField(i, 'rod')] : []),
+  ],
+  fiber: i => [
+    number('p-d', L('Core Ø', 'Núcleo Ø'), i.d),
+    number('p-na', L('Numerical aperture', 'Apertura numérica'), i.na, ''),
+    `<h3>${L('Its other end', 'La otra punta')}</h3><div class="two">${[['p-x2', 'X', i.x2], ['p-y2', 'Y', i.y2], ['p-a2', L('Angle°', 'Ángulo°'), i.a2]].map(([k, t, v]) => `<label><span>${t}</span><input type="text" inputmode="decimal" id="${k}" value="${show(v)}"></label>`).join('')}</div>`,
+  ],
+  pol: i => [number('p-ax', L('Axis', 'Eje'), i.ax, '°'), number('p-T', L('Transmission, along it', 'Transmisión, en su eje'), i.T, '%'), number('p-d', L('Width', 'Ancho'), i.d), axisNote()],
+  wave: i => [
+    choice('p-kind', L('Type', 'Tipo'), i.kind, [
+      ['half', L('λ/2, half-wave', 'λ/2, media onda')],
+      ['quarter', L('λ/4, quarter-wave', 'λ/4, cuarto de onda')],
+    ], 'tall'),
+    number('p-ax', L('Fast axis', 'Eje rápido'), i.ax, '°'),
+    check('p-all', L('The same for every colour', 'Igual para todos los colores'), i.all),
+    ...(i.all ? [] : [number('p-wl', L('Made for', 'Hecha para'), i.wl, 'nm')]),
+    number('p-d', L('Width', 'Ancho'), i.d),
+    axisNote(),
+  ],
+  xcube: i => [number('p-d', L('Side', 'Lado'), i.d), number('p-lo', L('To one side, up to', 'A un lado, hasta'), i.lo, 'nm'), number('p-hi', L('To the other, from', 'Al otro, desde'), i.hi, 'nm')],
   mirror: i => [
     choice('p-k', L('Shape', 'Forma'), mirrorOf(i), Object.entries(MIRRORS), 'tall'),
     ...(i.k ? [number('p-f', 'Focal', i.f)] : []),
@@ -530,8 +647,9 @@ const FIELDS = {
       ['part', L('A part of the light', 'Una parte de la luz')],
       ['lo', L('The short wavelengths', 'Las longitudes de onda cortas')],
       ['hi', L('The long wavelengths', 'Las longitudes de onda largas')],
-    ]),
-    i.kind === 'part' ? number('p-R', L('Reflection', 'Reflexión'), i.R, '%') : number('p-cut', L('Cut', 'Corte'), i.cut, 'nm'),
+      ['pol', L('The vertical polarization', 'La polarización vertical')],
+    ], 'tall'),
+    i.kind === 'pol' ? '' : i.kind === 'part' ? number('p-R', L('Reflection', 'Reflexión'), i.R, '%') : number('p-cut', L('Cut', 'Corte'), i.cut, 'nm'),
   ],
   prism: i => [
     choice('p-kind', L('Shape', 'Forma'), i.kind, Object.entries({ ...PRISMS, right: L('90°, right angle', 'De 90°, ángulo recto') }), 'tall'),
@@ -550,7 +668,7 @@ const FIELDS = {
       wedge: () => [number('p-ang', L('Angle between faces', 'Ángulo entre caras'), i.ang, '°'), number('p-th', L('Thin edge', 'Borde fino'), i.th)],
       block: () => [number('p-th', L('Thickness', 'Espesor'), i.th)],
     }[i.kind]?.() || []),
-    choice('p-g', L('Glass', 'Vidrio'), i.g, Diagram.TYPES.prism.p.g.o.map(g => [g, `${g}, n ${num(nGlass(g, 587.6), 3)}`])),
+    glassField(i, 'prism'),
     ...(i.kind === 'block' ? [] : [check('p-inv', L('To the other side', 'Hacia el otro lado'), i.inv)]),
   ],
   grating: i => [
@@ -584,22 +702,22 @@ const FIELDS = {
 };
 const imageSays = (src, abcd) => {
   const q = Diagram.image(src, abcd),
-    of = src.t === 'diff' ? L(' of ', ' de ') + esc(Diagram.nameOf(doc, item(src.id))) : ''; // after a diffuser the image is its own
+    of = src.t !== 'src' ? L(' of ', ' de ') + esc(Diagram.nameOf(doc, item(src.id))) : ''; // after a diffuser, a mixing rod or a fibre the image is its own
   if (!q) return L('parallel light', 'luz paralela');
   if (Math.abs(q.z) > 5000) return L('almost parallel light', 'luz casi paralela');
+  if (Math.abs(q.z) < 0.005) return L(`image${of} right there`, `imagen${of} ahí mismo`);
   const z = num(Math.abs(q.z)),
     size = q.f ? `, f ${num(q.f)}` : `, ×${num(Math.abs(q.m), 3)}`;
   return q.z > 0 ? L(`image${of} ${z} mm ahead${size}`, `imagen${of} a ${z} mm${size}`) : L(`virtual image${of} ${z} mm behind${size}`, `imagen virtual${of} ${z} mm antes${size}`);
 };
-// what gets to a screen from each source, if there is an LED
+// what gets to a screen from each source, with the spectrum of the LEDs
 const lightOn = (light, id) => {
   const all = Diagram.arrives(light, id).map(q => ({ ...q, name: Diagram.nameOf(doc, q.src) })),
     leds = all.filter(q => q.src.fw),
     th = dark.matches ? DARK : LIGHT;
-  if (!leds.length) return '';
-  return `<h3>{{Light that arrives|Luz que llega}}</h3>${spectrum(leds, th)}<table class="tb">${all
+  return `<h3>{{Light that arrives|Luz que llega}}</h3>${leds.length ? spectrum(leds, th) : ''}<table class="tb">${all
     .map(q => `<tr><td><i class="sw" style="background:${q.src.wl > 1 ? lightCol(Diagram.rgb(q.src.wl), th) : th.line}"></i>${esc(q.name)}${q.name === specOf(q.src) ? '' : ` <span class="nt">${specOf(q.src)}</span>`}</td><td>${num(100 * q.part, 1)} %</td></tr>`)
-    .join('')}</table><p class="nt">{{Line: the spectrum of each LED, in nm. Filled: what gets here. The % is of the light in the cone of its source.|Línea: el espectro de cada LED, en nm. Relleno: lo que llega acá. El % es de la luz del cono de su fuente.}}</p>`;
+    .join('')}</table><p class="nt">${leds.length ? '{{Line: the spectrum of each LED, in nm. Filled: what gets here.|Línea: el espectro de cada LED, en nm. Relleno: lo que llega acá.}} ' : ''}{{The % is of the light its source gives in the diagram.|El % es de la luz que su fuente da en el diagrama.}}</p>`;
 };
 function panel(live) {
   const it = sel && item(sel),
@@ -608,7 +726,7 @@ function panel(live) {
   if (it) {
     const n = Diagram.nodeOf(T, it.id),
       on = n && !n.src;
-    h += `<header><h2>${NAMES[it.m ? 'real' : it.fw ? 'led' : it.t === 'mirror' && it.k ? 'cmirror' : it.t]}</h2><button id="px" class="x" aria-label="{{Close|Cerrar}}">✕</button></header>`;
+    h += `<header><h2>${kindName(it)}</h2><button id="px" class="x" aria-label="{{Close|Cerrar}}">✕</button></header>`;
     if (it.t !== 'text') h += `<label class="f"><span>{{Name|Nombre}}</span><input type="text" class="wide" id="p-n" value="${esc(it.n || '')}" placeholder="${Diagram.codeOf(doc, it)}"></label>`;
     h += FIELDS[it.t](it).join('');
     h += '<h3>{{Place|Lugar}}</h3>';
@@ -641,7 +759,7 @@ function panel(live) {
           next = n.kids[0],
           [z, z1] = [S.zs[0], S.zs.at(-1)],
           [p, q] = front ? [S.H - z, z1 - S.H1] : [z1 - S.H1, S.H - z]; // from each principal plane out to its vertex, against the light
-        if (it.k !== 'bc') list.push(front ? L('The light comes in by its front.', 'La luz le entra por el frente.') : L('The light comes in by its back.', 'La luz le entra por atrás.'));
+        if (!['bc', 'co'].includes(it.k) && !S.flat) list.push(front ? L('The light comes in by its front.', 'La luz le entra por el frente.') : L('The light comes in by its back.', 'La luz le entra por atrás.'));
         list.push(
           `<b>${L('Glass', 'Vidrio')}</b>: ${L('at', 'a')} <b>${num(n.L + p)} mm</b> ${L('from', 'de')} ${esc(Diagram.nameOf(doc, item(n.up.id)))}` +
             (next ? ` ${L('and', 'y')} <b>${num(next.L + q)} mm</b> ${L('from', 'de')} ${esc(Diagram.nameOf(doc, item(next.id)))}` : '') + '.',
@@ -657,7 +775,11 @@ function panel(live) {
             (next ? ` ${L('and', 'y')} <b>${num(next.L + k * (k < 0 ? R.H1 : R.H))} mm</b> ${L('from', 'de')} ${esc(Diagram.nameOf(doc, item(next.id)))}` : '') + '.',
         );
       }
-      if (n.glass) list.push(...prismSays(it, n, hits));
+      if (n.glass) list.push(...(it.t === 'rod' ? rodSays : prismSays)(it, n, hits));
+      if (it.t === 'fiber') list.push(...fiberSays(it, n, hits, light));
+      if (it.t === 'mla') list.push(L('Each small lens makes its own image: the one of the table is that of the lens in the middle.', 'Cada lentecita hace su propia imagen: la de la tabla es la de la lente del medio.'));
+      if (it.cyl) list.push(it.cyl === 'on' ? L('It focuses only in this plane: parallel light makes a vertical line.', 'Enfoca solo en este plano: la luz paralela hace una línea vertical.') : L(`Its power is across the diagram: there, parallel light makes a line in this plane, at ${num(Math.abs(it.f))} mm${it.f < 0 ? ' before' : ''}.`, `Su potencia está fuera del diagrama: ahí la luz paralela hace una línea en este plano, a ${num(Math.abs(it.f))} mm${it.f < 0 ? ' antes' : ''}.`));
+      if (Diagram.polar(doc) && hits.length) list.push(polarSays(it, T, hits));
       if (it.t === 'mirror' && it.k) list.push(...mirrorSays(it, n));
       if (it.t === 'diff') list.push(L(`After it there is no image of ${esc(Diagram.nameOf(doc, item(n.from.id)))}: the images are of the light on the diffuser.`, `Después de él no hay imagen de ${esc(Diagram.nameOf(doc, item(n.from.id)))}: las imágenes son de la luz sobre el difusor.`));
       if (it.t === 'grating') {
@@ -686,19 +808,19 @@ function panel(live) {
         for (const k of n.kids) {
           const el = item(k.id),
             again = seen.has(k.id),
-            br = { r: '↰ ', t: '→ ' }[n.kids.length > 1 ? k.k : ''] || (el && item(n.id).t === 'grating' ? `m ${k.k.replace('-', '−')} → ` : '');
+            br = { r: '↰ ', t: '→ ', lo: '↰ ', hi: '↱ ' }[n.kids.length > 1 ? k.k : ''] || (el && item(n.id).t === 'grating' ? `m ${k.k.replace('-', '−')} → ` : '');
           seen.add(k.id);
           rows.push(
             `<tr${k.id === sel ? ' class="on"' : ''}><td style="padding-left:${4 + deep * 12}px">${br}<button class="lk" data-i="${k.id}">${esc(Diagram.nameOf(doc, el))}</button></td><td>${again ? num(k.L) : `<input type="text" inputmode="decimal" id="t-${k.id}" value="${show(k.L)}" aria-label="{{Distance to|Distancia hasta}} ${esc(Diagram.nameOf(doc, el))}">`}</td><td>${num(k.total)}</td></tr>`,
           );
-          if (el.t === 'lens' || k.out[0]?.M) rows.push(`<tr class="im"><td colspan="3" style="padding-left:${4 + deep * 12}px">${k.out[0]?.g ? `${num(k.out[0].g)} mm ${L('of glass', 'de vidrio')}, ` : ''}${imageSays(k.to, k.after)}</td></tr>`);
+          if ((el.t === 'lens' && el.cyl !== 'off') || k.out[0]?.M) rows.push(`<tr class="im"><td colspan="3" style="padding-left:${4 + deep * 12}px">${k.out[0]?.g ? `${num(k.out[0].g)} mm ${el.kind === 'tube' ? L('of tube', 'de tubo') : L('of glass', 'de vidrio')}` : ''}${Diagram.anew(el) ? '' : (k.out[0]?.g ? ', ' : '') + imageSays(k.to, k.after)}</td></tr>`);
           go(k, deep + (n.kids.length > 1 ? 1 : 0));
         }
       };
     go(all[0], 0);
     h += `<h3>{{Along the beam|A lo largo del haz}}${T.length > 1 ? ' · ' + esc(Diagram.nameOf(doc, src)) : ''}</h3><table class="tb"><tr><th>{{from|desde}} ${esc(Diagram.nameOf(doc, src))}</th><th>{{distance|distancia}}</th><th>total</th></tr>${rows.join('')}</table>`;
   }
-  if (any) h += '<div class="act"><button data-a="table">{{Copy the distances|Copiar las distancias}}</button></div><p class="nt">{{In mm. In a lens, from its principal planes.|En mm. En una lente, desde sus planos principales.}}' + (T.flat().some(n => n.glass) ? ' {{In a prism, from its faces: the total also counts its glass.|En un prisma, desde sus caras: el total suma también su vidrio.}}' : '') + '</p>';
+  if (any) h += '<div class="act"><button data-a="table">{{Copy the distances|Copiar las distancias}}</button></div><p class="nt">{{In mm. In a lens, from its principal planes.|En mm. En una lente, desde sus planos principales.}}' + (T.flat().some(n => n.glass) ? ' {{In a prism or a mixing rod, from its faces: the total also counts its inside.|En un prisma o una barra, desde sus caras: el total suma también su interior.}}' : '') + (T.flat().some(n => item(n.id)?.t === 'fiber') ? ' {{In a fibre, from its other end: the total does not count its length.|En una fibra, desde la otra punta: el total no suma su largo.}}' : '') + '</p>';
   fill($('#side'), ht(h), live);
 }
 // what a field changes, from the diagram there was when it got the focus
@@ -734,7 +856,7 @@ function edit(e, final) {
     const k = id.slice(2),
       q = Diagram.TYPES[was.t].p[k],
       text = k === 'n' || k === 's',
-      on = k === 'm' || k === 'k' || was.k || (was.t === 'prism' && !text) ? nodeAt(base, was.id) : null,
+      on = k === 'm' || k === 'k' || was.k || (Diagram.prism(was) && !text) ? nodeAt(base, was.id) : null,
       val = text || k === 'k' ? raw : typeof q.d === 'boolean' ? raw === true || raw === 'true' : q.o ? raw : v;
     if (val === null || (k === 'f' && !val) || (q?.a !== undefined && (val < q.a || val > q.b))) to = null;
     else
@@ -810,9 +932,9 @@ const ACT = {
     if (!it) return;
     const n = Diagram.make(it.t, { ...it, id: Diagram.freshId(doc), l: null }),
       b = nodeAt(doc, sel),
-      d = b && !b.src ? b.d : [1, 0];
-    n.x = Diagram.tidy(n.x + d[0] * 25);
-    n.y = Diagram.tidy(n.y + d[1] * 25 + (b && !b.src ? 0 : 25));
+      d = b && !b.src ? b.d : [1, 0],
+      m = Diagram.shift(n, d[0] * 25, d[1] * 25 + (b && !b.src ? 0 : 25));
+    for (const k of ['x', 'y', ...(n.t === 'fiber' ? ['x2', 'y2'] : [])]) n[k] = Diagram.tidy(m[k]);
     doc = { ...doc, items: [...doc.items, n] };
     sel = n.id;
     done(doc);
@@ -858,7 +980,7 @@ const ACT = {
         const to = Diagram.nameOf(doc, item(n.id)),
           g = n.out[0]?.g;
         o.push([Diagram.nameOf(doc, item(n.up.id)), [to, item(n.id).n ? '' : specOf(item(n.id))].filter(Boolean).join(' '), num(n.L, 3), num(n.total, 3)].join('\t'));
-        if (g) o.push([to, `${to} (${L('glass', 'vidrio')})`, num(g, 3), num(n.total + g, 3)].join('\t'));
+        if (g) o.push([to, `${to} (${L('inside', 'por dentro')})`, num(g, 3), num(n.total + g, 3)].join('\t'));
       }
       o.push('');
     }
@@ -1082,6 +1204,9 @@ $('#helpB').onclick = () =>
       <li><b>{{Enlarger lenses|Lentes de ampliadora}}:</b> {{choose the model and its aperture in the panel. It has its real barrel, principal planes and pupils, and the rays go through the glass of the EL-Nikkor; the panel says where the flange goes. F turns it around.|elegí el modelo y el diafragma en el panel. Tiene su barril, sus planos principales y sus pupilas reales, y los rayos atraviesan los vidrios de los EL-Nikkor; el panel dice dónde va la brida. F la da vuelta.}}</li>
       <li><b>LED:</b> {{a source with the spectrum of an LED: choose its colour, or type its peak and width. Dichroic filters that follow what they reflect join several in one beam, and the panel of a screen says how much of each one arrives. See “LED light source” in “Diagrams”.|una fuente con el espectro de un LED: elegí el color, o escribí su pico y su ancho. Los filtros dicroicos que siguen lo que reflejan juntan varios en un haz, y el panel de una pantalla dice cuánto llega de cada uno. Mirá “Fuente de luz LED” en “Diagramas”.}}</li>
       <li><b>{{Prisms|Prismas}}:</b> {{choose the shape and the glass in the panel. The light bends, parts its colours and reflects inside; what gets to a face too straight goes out by it, and the panel says how much. Distances go to its faces, and the glass is told apart.|elegí la forma y el vidrio en el panel. La luz se quiebra, separa sus colores y se refleja adentro; lo que llega a una cara demasiado de frente se escapa, y el panel dice cuánto. Las distancias van hasta sus caras, y el vidrio se dice aparte.}}</li>
+      <li><b>{{From projectors|De proyectores}}:</b> {{the X prism joins or parts three colours. A mixing rod, or two arrays of microlenses, make the light even: see “Homogenizers” in “Diagrams”.|el prisma en X junta o separa tres colores. Una barra homogeneizadora, o dos matrices de microlentes, emparejan la luz: mirá “Homogeneizadores” en “Diagramas”.}}</li>
+      <li><b>{{Optical fibre|Fibra óptica}}:</b> {{put its entrance on the beam, facing it, and drag the other end to its place. What follows goes with that end.|poné la entrada en el haz, de frente, y arrastrá la otra punta a su lugar. Lo que sigue va con esa punta.}}</li>
+      <li><b>{{Polarization|Polarización}}:</b> {{with a polarizer, a waveplate, a polarizing cube or a polarized source, marks on the beam say how the light is: a line, in the plane of the diagram; a dot, vertical; a ring, circular.|con un polarizador, una lámina, un cubo polarizador o una fuente polarizada, unas marcas en el haz dicen cómo está la luz: una raya, en el plano del diagrama; un punto, vertical; un anillo, circular.}}</li>
       <li><b>{{Workshop|Taller}}:</b> {{“To 3D” takes the diagram there, and its “Diagram” button makes one from a setup.|“Pasar a 3D” lleva el diagrama, y el botón “Diagrama” del taller hace uno a partir de un montaje.}}</li>
     </ul><table>
       <tr><td>← →</td><td>{{Move one step along the beam (Shift, 0.1 mm)|Correr un paso por el haz (Mayús, 0,1 mm)}}</td></tr>
@@ -1139,7 +1264,7 @@ function ledSource() {
 }
 // The lamp house of the Zeiss Colibri, folded as it is: red goes straight on, the neutral white LED joins it at the
 // first dichroic, and 365 and 470, already together, at the second. The lens makes the images of the chips at the
-// mouth of the mixing tube, two mirrors that face each other here, and the last one takes its end to the port.
+// mouth of the mixing tube, and the last one takes its end to the port.
 function colibri() {
   const X = -62.5, // of the red beam, that goes down
     Y = -37.5, // of the first dichroic
@@ -1148,8 +1273,7 @@ function colibri() {
     U = X + 125, // of the UV, past the end of the tube: its axis also goes on through the third dichroic
     led = (n, wl, fw, x, y, a) => ({ t: 'src', n, x, y, a, mode: 'pt', wl, fw, ang: 13, pts: 3, oh: 1 }),
     lens = (x, y, a, f = 25, d = 25) => ({ t: 'lens', x, y, a, f, d }),
-    joins = (x, y, a, cut, l) => ({ t: 'filter', x, y, a, d: 40, T: 95, kind: 'lp', cut, mirrors: true, l }),
-    wall = (n, y, a, l) => ({ t: 'mirror', n, x: X + 62.5, y, a, d: 75, l });
+    joins = (x, y, a, cut, l) => ({ t: 'filter', x, y, a, d: 40, T: 95, kind: 'lp', cut, mirrors: true, l });
   return Diagram.inOrder(
     Diagram.clean({
       name: 'Zeiss Colibri',
@@ -1160,8 +1284,7 @@ function colibri() {
         joins(X, B, -45, 535),
         lens(X, B + 50, -90, 50, 30),
         { t: 'mirror', x: X, y: M, a: 45, d: 30 },
-        wall(L('Mixing tube, one side', 'Tubo mezclador, un lado'), M - 2, -90, [0, -9]),
-        wall(L('Mixing tube, the other', 'Tubo mezclador, el otro'), M + 2, 90, [0, 13]),
+        { t: 'rod', kind: 'tube', n: L('Mixing tube', 'Tubo mezclador'), x: X + 62.5, y: M, a: 0, d: 4, len: 75 },
         lens(X + 150, M, 0),
         { t: 'screen', n: L('Microscope port', 'Entrada del microscopio'), x: X + 200, y: M, a: 180, d: 20 },
         led(L('Neutral white', 'Blanco neutro'), 567, 100, X - 75, Y, 0),
@@ -1176,6 +1299,69 @@ function colibri() {
     }),
   );
 }
+// Three LEDs in one beam by the X prism of a 3LCD projector: green goes through it, and blue and red come in by its sides
+function threeLcd() {
+  const Y = -12.5,
+    X = -37.5, // of the prism
+    from = (n, wl, fw, dx, dy, a, l) => [
+      { t: 'src', n, x: X + 100 * dx, y: Y + 100 * dy, a, mode: 'pt', wl, fw, ang: 13, pts: 3, oh: 1, l },
+      { t: 'lens', x: X + 75 * dx, y: Y + 75 * dy, a, f: 25, d: 25 },
+    ];
+  return Diagram.inOrder(
+    Diagram.clean({
+      name: L('X prism of a 3LCD projector', 'Prisma en X de proyector 3LCD'),
+      items: [
+        ...from(L('Green', 'Verde'), 525, 35, -1, 0, 0),
+        { t: 'xcube', x: X, y: Y, a: 0, d: 25, l: [-32, -20] },
+        { t: 'lens', x: X + 75, y: Y, a: 0, f: 50, d: 30 },
+        { t: 'screen', x: X + 125, y: Y, a: 180, d: 20 },
+        ...from(L('Blue', 'Azul'), 450, 20, 0, -1, -90, [-22, 0]),
+        ...from(L('Red', 'Rojo'), 630, 18, 0, 1, 90, [-22, 0]),
+      ],
+    }),
+  );
+}
+// The two ways of a projector to light its panel evenly: a bar, whose end a lens takes to it, and two arrays of microlenses,
+// where the second one and the lens make the images of all the small lenses of the first in the same place
+function homogenizers() {
+  const src = { t: 'src', wl: 550 },
+    row = (y, list) => {
+      let x = -150;
+      return list.map(([q, L]) => ({ a: 0, y, ...q, x: (x += L) }));
+    };
+  return Diagram.clean({
+    name: L('Homogenizers', 'Homogeneizadores'),
+    items: [
+      ...row(-50, [
+        [{ ...src, mode: 'pt', ang: 20 }, 0],
+        [{ t: 'rod', d: 5, len: 75 }, 40],
+        [{ t: 'lens', f: 30, d: 60 }, 97.5],
+        [{ t: 'screen', a: 180, d: 20 }, 60],
+      ]),
+      ...row(50, [
+        [{ ...src, mode: 'col', bd: 21 }, 0],
+        [{ t: 'mla', d: 24, p: 3, f: 30 }, 50],
+        [{ t: 'mla', d: 24, p: 3, f: 30 }, 30],
+        [{ t: 'lens', f: 100, d: 40 }, 30],
+        [{ t: 'screen', a: 180, d: 20 }, 100],
+      ]),
+    ],
+  });
+}
+// A polarizing cube shares out light without polarization, one half to each side. What goes through comes back vertical, for
+// the plate and the mirror, and the cube sends it to the other screen instead of to the source
+const isolator = () =>
+  Diagram.clean({
+    name: L('Polarizing cube and λ/4', 'Cubo polarizador y λ/4'),
+    items: [
+      { t: 'src', x: -125, y: 0, bd: 6 },
+      { t: 'split', x: 0, y: 0, a: 135, kind: 'pol' },
+      { t: 'wave', x: 50, y: 0, kind: 'quarter', ax: 45 },
+      { t: 'mirror', x: 100, y: 0, a: 180 },
+      { t: 'screen', n: L('Vertical half', 'Mitad vertical'), x: 0, y: -75, a: -90, d: 20 },
+      { t: 'screen', n: L('What comes back', 'Lo que vuelve'), x: 0, y: 75, a: 90, d: 20 },
+    ],
+  });
 const EX = [
   [L('Empty', 'Vacío'), () => Diagram.clean({ items: [] })],
   [
@@ -1193,6 +1379,19 @@ const EX = [
     ledSource,
   ],
   [L('Zeiss Colibri light source', 'Fuente de luz Zeiss Colibri'), colibri],
+  [L('X prism of a 3LCD projector', 'Prisma en X de proyector 3LCD'), threeLcd],
+  [L('Homogenizers: bar and microlenses', 'Homogeneizadores: barra y microlentes'), homogenizers],
+  [
+    L('Optical fibre', 'Fibra óptica'),
+    () =>
+      chain(L('Optical fibre', 'Fibra óptica'), { x: -150, y: 40, bd: 10, wl: 532 }, [
+        ['lens', 50, { f: 25, d: 12.5, k: 'ac', da: 180 }],
+        ['fiber', 25, { d: 0.4, na: 0.22, da: 180, x2: 0, y2: -40, a2: 0 }],
+        ['lens', 40, { f: 40, d: 25, k: 'ac' }],
+        ['screen', 60, { d: 25 }],
+      ]),
+  ],
+  [L('Polarizing cube and λ/4', 'Cubo polarizador y λ/4'), isolator],
   [
     L('Michelson interferometer', 'Interferómetro de Michelson'),
     () =>

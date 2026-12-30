@@ -34,6 +34,7 @@ const GLASS = {
   LAK8: [1.33183167, 0.546623206, 1.19084015, 0.006200239, 0.021646544, 82.5827736],
   LF5: [1.28035628, 0.163505973, 0.893930112, 0.009298544, 0.044913577, 110.493685],
   LLF1: [1.21640125, 0.13366454, 0.883399468, 0.008578072, 0.0420143, 107.59306],
+  PMMA: [1.1819, 0, 0, 0.011313, 0.02, 100], // acrylic, not from Schott: Sultanova 2009, by refractiveindex.info
   PSK3: [0.88727211, 0.489592425, 1.04865296, 0.004698241, 0.016181846, 104.374975],
   SF1: [1.60865158, 0.237725916, 1.51530653, 0.011965488, 0.059058972, 135.521676],
   SF10: [1.61625977, 0.259229334, 1.07762317, 0.0127534559, 0.0581983954, 116.60768],
@@ -541,6 +542,7 @@ const sag = ([R, , , , K = 0], r) => (r * r) / (R * (1 + Math.sqrt(1 - (1 + K) *
 // A ray through a lens with its aperture at f/N, in the axes of its flange: o a point of it, d its
 // direction. { ok, pts: where it bends, and where it ends if something stops it, d: how it leaves }
 function lensRay(k, N, o, d, wl) {
+  if (k.grooves) return grooveRay(k, o, d, wl);
   const fwd = d[2] < 0, // it comes in by the front
     S = k.glass,
     pts = [],
@@ -647,6 +649,7 @@ for (const t of Object.values(REAL)) for (const k of Object.values(t)) if (k.gla
 // turns every curve around: `pc` is then plano-concave and `bc` biconcave.
 //   edge, mid: the least thickness of each glass at its edge and at its middle, for Ø25 or more
 //   (3 at the edge, as the lenses of the workshop). In the doublet they grow with the diameter
+//   A glass '' is the air between two lenses. The condenser: two plano-convex ones, with their curves facing each other
 //   asph: the front is a conic without spherical aberration for parallel light that comes in by it
 // The doublet: the curves that leave least colour and spherical aberration at f/4.
 const SIMPLE = {
@@ -655,17 +658,77 @@ const SIMPLE = {
     me: { q: [1, 0.4], glass: ['BK7'], edge: [3], mid: [1.5] },
     as: { q: [1, 0], glass: ['BK7'], edge: [3], mid: [1.5], asph: 1 },
     ac: { q: [1, -1.4, -0.49], glass: ['BK7', 'SF5'], edge: [0.9, 0.9], mid: [2.5, 2.5], grows: 1 },
+    co: { q: [0, -1, 1, 0], glass: ['BK7', '', 'BK7'], edge: [3, 0, 3], mid: [1.5, 4, 1.5] },
+    fr: {}, // a Fresnel lens: grooves, not curves
   },
   solved = new Map();
 // A lens of that shape, focal length and diameter, as lensRay and the drawing want it, with z = 0 at the
-// vertex of its front. null: with that diameter its curves do not exist
-function simpleLens(shape, f, D) {
-  const key = [shape, f, D].join();
+// vertex of its front. null: with that diameter its curves do not exist. flat: the section of a cylindrical one
+// along its axis, where it has no power
+function simpleLens(shape, f, D, flat) {
+  const key = [shape, f, D, !!flat].join();
   if (!solved.has(key)) {
     if (solved.size > 500) solved.clear();
-    solved.set(key, solveSimple(SIMPLE[shape], f, D));
+    const k = shape === 'fr' ? fresnel(f, D) : solveSimple(SIMPLE[shape], f, D);
+    solved.set(key, flat && k ? slab(k) : k);
   }
   return solved.get(key);
+}
+// The same thickness of glass, flat: it only moves the image, as a window. As its principal planes, the two with the same
+// height for each ray, one glass less its air equivalent apart, in the middle
+function slab(k) {
+  const glass = k.glass.map(([, t, g, h]) => [Infinity, t, g, h, 0]),
+    less = glass.reduce((a, [, t, g]) => a + t * (1 - 1 / nGlass(g, 587.6)), 0),
+    z = k.zs.at(-1),
+    h = k.rim[1];
+  return { glass, zs: k.zs, h: k.h, K: 0, flat: true, H: (z + less) / 2, H1: (z - less) / 2, rim: [0, h], tail: [h, z] };
+}
+// ---- Fresnel lenses: a sheet of acrylic, with its grooves at the front. Each one has the slope that takes the parallel light
+// that comes in there to the focus, so it has no spherical aberration that way; it has its colours. The steps between the
+// grooves, that lose some light, are not traced
+const SHEET = 2;
+function fresnel(f, D) {
+  const n = nGlass('PMMA', 587.6),
+    h = D / 2,
+    back = f - SHEET / n; // focus, from its flat side
+  if (Math.abs(back) < 0.5 || back * f < 0) return null;
+  return { grooves: true, f, back, glass: [[Infinity, SHEET, 'PMMA', h, 0], [Infinity, 0, '', h, 0]], zs: [0, -SHEET], h: [h + 1e-6, h + 1e-6], K: 0, H: 0, H1: SHEET / n - SHEET, rim: [0, h], tail: [h, -SHEET] };
+}
+// how much its groove is tilted at a height r, in radians: positive as the front of a convex lens
+function groove(k, r) {
+  const n = nGlass('PMMA', 587.6),
+    s = Math.sign(k.f);
+  let a = 0,
+    b = Math.asin(1 / n); // of the ray inside
+  for (let i = 0; i < 45; i++) {
+    const m = (a + b) / 2;
+    if (r - s * SHEET * Math.tan(m) > Math.abs(k.back) * Math.tan(Math.asin(n * Math.sin(m)))) a = m;
+    else b = m;
+  }
+  return s * Math.atan2(n * Math.sin(a), n * Math.cos(a) - 1);
+}
+function grooveRay(k, [x, y, z], d, wl) {
+  const fwd = d[2] < 0,
+    n = nGlass('PMMA', wl),
+    pts = [];
+  for (const i of fwd ? [0, 1] : [1, 0]) {
+    const t = (k.zs[i] - z) / d[2];
+    x += d[0] * t;
+    y += d[1] * t;
+    z = k.zs[i];
+    const r = Math.hypot(x, y);
+    if (r > k.h[i]) return { ok: false, pts: pts.length ? [...pts, [x, y, z]] : pts };
+    pts.push([x, y, z]);
+    const a = i || !r ? 0 : groove(k, r),
+      side = fwd ? 1 : -1, // its normal, against the light
+      N = [(side * Math.sin(a) * x) / (r || 1), (side * Math.sin(a) * y) / (r || 1), side * Math.cos(a)],
+      c = -(d[0] * N[0] + d[1] * N[1] + d[2] * N[2]),
+      m = pts.length === 1 ? 1 / n : n,
+      q = 1 - m * m * (1 - c * c);
+    if (c <= 0 || q < 0) return { ok: false, pts }; // it does not see that groove, or it is reflected inside
+    d = d.map((v, j) => m * v + (m * c - Math.sqrt(q)) * N[j]);
+  }
+  return { ok: true, pts, d };
 }
 function solveSimple({ q, glass, edge, mid, grows, asph }, f, D) {
   const h = D / 2,
@@ -735,6 +798,8 @@ const shapeOf = (k, f) => k + (f < 0 && (k === 'pc' || k === 'bc') ? '-' : ''),
     me: L('Meniscus', 'Menisco'),
     as: L('Aspheric', 'Asférica'),
     ac: L('Achromatic doublet', 'Doblete acromático'),
+    co: L('Condenser, a pair', 'Condensador, un par'),
+    fr: 'Fresnel',
   };
 
 // radius of its opening at f/N; without a formula, about 0.8 of the pupils
