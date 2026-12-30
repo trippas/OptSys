@@ -2,24 +2,98 @@
 
 A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, organized like a catalog (in the spirit of Thorlabs, Edmund Optics or Standa). Parts share interface standards (rod spacing, rod diameter, threads, posts, fasteners), so they fit together and, where possible, with commercial components.
 
-**[Open the part viewer](https://trippas.github.io/OptSys/)**: every part assembled with its hardware, in the browser, with nothing to install. It also opens the branches not merged yet and your own `.scad` files. How it works: [`viewer/`](viewer/README.md).
+## In the browser
 
-**[Open the workshop](https://trippas.github.io/OptSys/workshop/)**: assemble your own setups with the parts on an M6 bench, with ray tracing, collision checks and a bill of materials. How it works: [`workshop/`](workshop/README.md).
+Nothing to install; English and Spanish.
 
-**[Open the diagram](https://trippas.github.io/OptSys/diagram/)**: draw an optical setup in 2D with exact distances along the beam, take it to the workshop as a guide or with parts, or make the diagram of a setup you have there. How it works: [`diagram/`](diagram/README.md).
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://trippas.github.io/OptSys/"><img src="docs/viewer.png" alt="Part viewer: exploded view of the kinematic platform with its hardware list" width="100%"></a><br>
+      <b><a href="https://trippas.github.io/OptSys/">Part viewer</a></b><br>
+      Every part assembled with its hardware: exploded view, section, parameters, hardware list and checks. It also opens the branches not merged yet and your own <code>.scad</code> files. <a href="viewer/README.md">How it works</a>.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://trippas.github.io/OptSys/workshop/"><img src="docs/workshop.png" alt="Workshop: a spatial filter and a splitter assembled on the bench" width="100%"></a><br>
+      <b><a href="https://trippas.github.io/OptSys/workshop/">Workshop</a></b><br>
+      Assemble your own setups with the parts on an M6 bench: ray tracing through real enlarger lenses, gratings, filters and LEDs, collision checks and a bill of materials. <a href="workshop/README.md">How it works</a>.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://trippas.github.io/OptSys/diagram/"><img src="docs/diagram.png" alt="Diagram: a spectrometer with its distances and the light of each colour" width="100%"></a><br>
+      <b><a href="https://trippas.github.io/OptSys/diagram/">Diagram</a></b><br>
+      Draw an optical setup in 2D with exact distances along the beam, take it to the workshop as a guide or with parts, or make the diagram of a setup you have there. <a href="diagram/README.md">How it works</a>.
+    </td>
+    <td width="50%" valign="top">
+      <a href="diagram/README.md#leds"><img src="docs/diagram_led.png" alt="Diagram: four LEDs joined in one beam by three dichroic filters" width="100%"></a><br>
+      <b><a href="diagram/README.md#leds">LEDs and dichroic filters</a></b><br>
+      LEDs with their spectrum, longpass, shortpass and bandpass filters: the example joins four colours in one beam and says how much of each one arrives.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="diagram/README.md#types-of-lens"><img src="docs/diagram_types.png" alt="Diagram: eight types of simple lens with parallel light" width="100%"></a><br>
+      <b><a href="diagram/README.md#types-of-lens">Types of lens</a></b><br>
+      Plano-convex, biconvex, concave, meniscus, aspheric or achromatic doublet: each ray goes through the glass, colour by colour.
+    </td>
+    <td width="50%" valign="top">
+      <a href="diagram/README.md#enlarger-lenses"><img src="docs/diagram_lenses.png" alt="Diagram: the ten EL-Nikkor lenses cut along the axis" width="100%"></a><br>
+      <b><a href="diagram/README.md#enlarger-lenses">Real enlarger lenses</a></b><br>
+      Fourteen lenses with their barrel, principal planes, pupils and aperture; the ten EL-Nikkor are traced through a reconstruction of their glass.
+    </td>
+  </tr>
+</table>
 
 **[Illustrated catalogue, in Spanish](https://trippas.github.io/OptSys/catalogo/)** ([PDF](docs/catalog/catalogo.pdf)): exploded view, hardware, assembly and use of each part. How it is made: [`docs/catalog/`](docs/catalog/README.md).
 
-## Gallery
+## Spectrometer
+
+A lens-and-grating spectrometer on two 50 mm cages, with enlarger lenses and a camera as the detector. The case, the grating mount and the large slit plate are **not printed yet**.
+
+**[Spectrometer program](spectrometer/README.md)** (in Spanish, runs on your computer): calibrates the wavelength with a fluorescent or neon lamp and measures light sources and filters from the RAW photos of the camera. Tried only with simulated spectra.
 
 <table>
   <tr>
     <td colspan="2" valign="top">
-      <a href="parts/mirror_mounts/mirror_mount_kinematic.md"><img src="docs/mirror_mount_kinematic_family.png" alt="Compact kinematic mount: round optic, flat mirror and L plate with a beamsplitter, on posts" width="100%"></a><br>
-      <b><a href="parts/mirror_mounts/mirror_mount_kinematic.md">Compact kinematic mount</a></b><br>
-      Tip/tilt on a post with three plates: a round optic held by a set screw, a flat face for a cut mirror, or an L plate like the body for a beamsplitter. Two M3 adjusters with printed thumbscrews, each held by two captive nuts.
+      <a href="workshop/README.md#the-spectrometer"><img src="docs/workshop_spectrometer.png" alt="A spectrometer assembled in the workshop, with the spectrum on the sensor" width="100%"></a><br>
+      <b><a href="workshop/README.md#the-spectrometer">Spectrometer in the workshop</a></b><br>
+      One of the example setups, on posts: slit, collimator, reflection grating, camera lens and APS-C sensor, with the rays that reach it.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/spectrometer/README.md"><img src="docs/spectrometer_case.png" alt="Spectrometer case: base with the two cages, lid coming down, lid from below" width="100%"></a><br>
+      <b><a href="parts/spectrometer/README.md">Spectrometer case</a></b><br>
+      Light-tight base and lid for the two arms, at 50° around the grating; its ends wrap the slit plate and the camera plate.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/spectrometer/grating_mount.md"><img src="docs/grating_mount.png" alt="Grating mount with the grating on it, and its printed disc and column" width="100%"></a><br>
+      <b><a href="parts/spectrometer/grating_mount.md">Grating mount</a></b><br>
+      Holds the grating by its stem on the seat of the case: turned by hand, locked by one screw.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/cage_plates/slit_cage_plate.md"><img src="docs/slit_cage_plate.png" alt="30 mm slit plate on ghost rods, slit open" width="100%"></a><br>
+      <b><a href="parts/cage_plates/slit_cage_plate.md">Adjustable slit (30 mm)</a></b><br>
+      Opens symmetrically from 0 to 1 mm with one knob, 0.2 mm per turn: jaws of cutter blade on printed flexures.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/cage_plates/slit_cage_plate_large.md"><img src="docs/slit_cage_plate_large_exploded.png" alt="50 mm slit plate with its cover off: jaws, wedge and flexure blades" width="100%"></a><br>
+      <b><a href="parts/cage_plates/slit_cage_plate_large.md">Adjustable slit (50 / 60 mm)</a></b><br>
+      The larger, finer version, 0.1 mm per turn: a wedge on the screw pushes both jaws apart.
+    </td>
+  </tr>
+</table>
+
+## Gallery
+
+What is printed and tested is in the **Status** column of the [table](#parts) below.
+
+### Cage plates
+
+<table>
   <tr>
     <td width="50%" valign="top">
       <a href="parts/cage_plates/README.md"><img src="docs/cage_plate_standards.png" alt="Cage plates in four standards" width="100%"></a><br>
@@ -46,57 +120,9 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
       Set the lens diameter, edge and center thickness: the seat, thread and ring follow, and the section shows the fit before printing.
     </td>
     <td width="50%" valign="top">
-      <a href="parts/opm32/README.md"><img src="docs/opm32_mount.png" alt="OPM32 single-rod mounts" width="100%"></a><br>
-      <b><a href="parts/opm32/README.md">OPM32 single-rod mounts</a></b><br>
-      Optics on one Ø6 rod: eyepiece and LED bores, RMS and L39 threads, QM42 receptor, or a lens with its retaining ring.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="parts/opm32/README.md"><img src="docs/opm32_section_3d.png" alt="Centered lens seat" width="100%"></a><br>
-      <b><a href="parts/opm32/README.md">Centered lens seat</a></b><br>
-      The lens is centered by a close bore on a flat ledge; the ring only pushes it. Knob and post nuts are captive.
-    </td>
-    <td width="50%" valign="top">
-      <a href="parts/quick_mount/README.md"><img src="docs/qm_adapters.png" alt="Quick-mount lens and tube adapters" width="100%"></a><br>
-      <b><a href="parts/quick_mount/README.md">Quick-mount lens and tube adapters</a></b><br>
-      One adapter per lens or tube, swapped in seconds: L39 enlarger lenses, RMS objectives, M42 bellows on QM42 or the BQ42 bayonet (TPU spring ring), and QM30 adapters for M30 tubes or a tube sleeve.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="parts/rails/README.md"><img src="docs/rail_carriage.png" alt="Rail carriages" width="100%"></a><br>
-      <b><a href="parts/rails/README.md">Rail carriages</a></b><br>
-      Rack-and-pinion carriages on 2020 V-slot, XY (stackable) and Z.
-    </td>
-    <td width="50%" valign="top">
-      <a href="parts/test_coupons/README.md"><img src="docs/test_coupons.png" alt="Test coupons" width="100%"></a><br>
-      <b><a href="parts/test_coupons/README.md">Test coupons</a></b><br>
-      Quick prints to tune rod seats, lens threads and the bayonet to your printer before printing real parts.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="parts/cage_mounts/README.md"><img src="docs/cage_post_mount.png" alt="Cage post mount" width="100%"></a><br>
-      <b><a href="parts/cage_mounts/README.md">Cage post mount</a></b><br>
-      Snaps onto the two lower rods anywhere along an assembled cage; two pull screws close the seats, one screw goes into the post.
-    </td>
-    <td width="50%" valign="top">
       <a href="parts/cage_plates/lens_cage_plate_small.md"><img src="docs/lens_cage_plate_small.png" alt="Small lens cage plates" width="100%"></a><br>
       <b><a href="parts/cage_plates/lens_cage_plate_small.md">Small lens plates (16 / 30 mm)</a></b><br>
       Thorlabs-compatible rods, 1 in and 1/2 in lenses with a printed ring; flush M3 set screws push the rods into V seats.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="parts/mirror_mounts/README.md"><img src="docs/mirror_mount_cages.png" alt="Right-angle kinematic mirror mount in a 30 mm cage" width="100%"></a><br>
-      <b><a href="parts/mirror_mounts/README.md">Right-angle kinematic mirror mount</a></b><br>
-      90° fold for the 30 mm cage: cut first-surface mirror on a tip/tilt plate with steel balls, two adjusters against a pivot, springs on pins.
-    </td>
-    <td width="50%" valign="top">
-      <a href="parts/mirror_mounts/mirror_mount_kinematic.md"><img src="docs/mirror_mount_kinematic_kelvin.png" alt="Kelvin seats on the back of the kinematic plate" width="100%"></a><br>
-      <b><a href="parts/mirror_mounts/mirror_mount_kinematic.md">Kelvin seats</a></b><br>
-      Back of the plate: a cone, a groove of two steel rods slid in from the edge (shown half way) and a glass flat, against balls held in cones in the screw tips.
     </td>
   </tr>
   <tr>
@@ -125,14 +151,185 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <a href="parts/cage_plates/focus_cage_plate.md"><img src="docs/focus_cage_plate.png" alt="30 mm focus plate on ghost rods, with its differential screw" width="100%"></a><br>
+      <b><a href="parts/cage_plates/focus_cage_plate.md">Focus plate (30 mm)</a></b><br>
+      An RMS thread moving ±1 mm along the axis, for the objective of a spatial filter: differential screw, 0.3 mm per turn.
+    </td>
+    <td width="50%" valign="top">
       <a href="parts/cage_plates/alignment_target.md"><img src="docs/alignment_target.png" alt="Alignment target hanging on the two upper rods of a 30 mm cage" width="100%"></a><br>
       <b><a href="parts/cage_plates/alignment_target.md">Alignment target (30 mm)</a></b><br>
       Snaps onto two rods of an assembled cage: Ø1 hole on the axis, white crosshair and rings inlaid in a black body.
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="parts/cage_plates/cage_adapter_plate.md"><img src="docs/cage_adapter_plate.png" alt="Cage adapter plate joining a 30 mm and a 60 mm cage" width="100%"></a><br>
       <b><a href="parts/cage_plates/cage_adapter_plate.md">Cage adapter plate</a></b><br>
       Joins two cages of different standards on one axis: an X-shaped plate, each arm carrying one rod of each cage.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/cage_plates/cage_baffle.md"><img src="docs/cage_baffle.png" alt="Two baffles on a 50 mm cage, one coming down onto the rods" width="100%"></a><br>
+      <b><a href="parts/cage_plates/cage_baffle.md">Cage baffle</a></b><br>
+      Drops into an assembled cage of 30 to 70 mm: snaps onto two rods, opening with a sharp edge.
+    </td>
+  </tr>
+</table>
+
+### Cages: cubes, mounts and covers
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/cage_cubes/README.md"><img src="docs/cage_cube.png" alt="30 mm cage cube with rods, QM30 ports and the beams" width="100%"></a><br>
+      <b><a href="parts/cage_cubes/README.md">Cage cube (30 mm)</a></b><br>
+      Six-face cube for beam splitting and folding: QM30 ports on the four cage faces, a QM39 receptor top and bottom for inserts; four identical pieces, butt-jointed with screws.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/cage_cubes/cage_cube_insert_rotary.md"><img src="docs/cage_cube_insert_rotary.png" alt="Rotary insert in the top of the cage cube" width="100%"></a><br>
+      <b><a href="parts/cage_cubes/cage_cube_insert_rotary.md">Rotary insert for the cube</a></b><br>
+      Turns in the top opening of the cube and locks; its carrier holds a round coverslip as a plate beamsplitter.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/cage_mounts/README.md"><img src="docs/cage_post_mount.png" alt="Cage post mount" width="100%"></a><br>
+      <b><a href="parts/cage_mounts/README.md">Cage post mount</a></b><br>
+      Snaps onto the two lower rods anywhere along an assembled cage; two pull screws close the seats, one screw goes into the post.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/cage_mounts/cage_bridge.md"><img src="docs/cage_bridge.png" alt="Cage bridge between two cages" width="100%"></a><br>
+      <b><a href="parts/cage_mounts/cage_bridge.md">Cage bridge</a></b><br>
+      Joins two cages side by side with parallel axes: a rigid bar that snaps onto two rods of each one, no hardware.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/cage_covers/README.md"><img src="docs/cage_cover.png" alt="Cage cover: a card lid coming down onto a cage" width="100%"></a><br>
+      <b><a href="parts/cage_covers/README.md">Cage cover</a></b><br>
+      Closes a cage with black card: each lid is one card bent in a U between two small printed frames that snap onto the rods.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/filter_holders/README.md"><img src="docs/filter_holder_slot.png" alt="Slot filter holder on two rods with a filter" width="100%"></a><br>
+      <b><a href="parts/filter_holders/README.md">Slot filter holder</a></b><br>
+      Holds a dichroic filter by its lower edge, between the two lower rods of the cage.
+    </td>
+  </tr>
+</table>
+
+### Mirror mounts and stages
+
+<table>
+  <tr>
+    <td colspan="2" valign="top">
+      <a href="parts/mirror_mounts/mirror_mount_kinematic.md"><img src="docs/mirror_mount_kinematic_family.png" alt="Compact kinematic mount: round optic, flat mirror and L plate with a beamsplitter, on posts" width="100%"></a><br>
+      <b><a href="parts/mirror_mounts/mirror_mount_kinematic.md">Compact kinematic mount</a></b><br>
+      Tip/tilt on a post with three plates: a round optic held by a set screw, a flat face for a cut mirror, or an L plate like the body for a beamsplitter. Two M3 adjusters with printed thumbscrews, each held by two captive nuts.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/mirror_mounts/README.md"><img src="docs/mirror_mount_cages.png" alt="Right-angle kinematic mirror mount in a 30 mm cage" width="100%"></a><br>
+      <b><a href="parts/mirror_mounts/README.md">Right-angle kinematic mirror mount</a></b><br>
+      90° fold for the 30 mm cage: cut first-surface mirror on a tip/tilt plate with steel balls, two adjusters against a pivot, springs on pins.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/mirror_mounts/mirror_mount_kinematic.md"><img src="docs/mirror_mount_kinematic_kelvin.png" alt="Kelvin seats on the back of the kinematic plate" width="100%"></a><br>
+      <b><a href="parts/mirror_mounts/mirror_mount_kinematic.md">Kelvin seats</a></b><br>
+      Back of the plate: a cone, a groove of two steel rods slid in from the edge (shown half way) and a glass flat, against balls held in cones in the screw tips.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/stages/kinematic_platform.md"><img src="docs/kinematic_platform.png" alt="Kinematic platform on a post" width="100%"></a><br>
+      <b><a href="parts/stages/kinematic_platform.md">Kinematic platform</a></b><br>
+      Tip/tilt platform on a post to level what is screwed on it: M6 and M4 captive nuts on top, two adjusters from below.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/stages/README.md"><img src="docs/rotation_stage.png" alt="Rotation stage with its scale in white" width="100%"></a><br>
+      <b><a href="parts/stages/README.md">Rotation stage</a></b><br>
+      For a prism or a grating: 360° by hand, then locked and ±5° fine with a screw. Scale inlaid in a second colour.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/clamps/bs_clamp.md"><img src="docs/bs_clamp.png" alt="BS clamp pressing a cube on the kinematic platform" width="100%"></a><br>
+      <b><a href="parts/clamps/bs_clamp.md">BS clamp</a></b><br>
+      An arm on a post that presses a beamsplitter cube on the kinematic platform, with a swivelling pad.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/clamps/README.md"><img src="docs/cross_clamp.png" alt="Cross clamp holding two crossed rods" width="100%"></a><br>
+      <b><a href="parts/clamps/README.md">Cross clamp</a></b><br>
+      Two rods or posts crossed at 90°, of different diameters: two split clamps joined by a half lap.
+    </td>
+  </tr>
+</table>
+
+### Quick mounts and single rod
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/quick_mount/README.md"><img src="docs/qm_adapters.png" alt="Quick-mount lens and tube adapters" width="100%"></a><br>
+      <b><a href="parts/quick_mount/README.md">Quick-mount lens and tube adapters</a></b><br>
+      One adapter per lens or tube, swapped in seconds: L39 enlarger lenses, RMS objectives, M42 bellows on QM42 or the BQ42 bayonet (TPU spring ring), and QM30 adapters for M30 tubes or a tube sleeve.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/cage_plates/README.md"><img src="docs/bayonet_both_faces.png" alt="60 mm bayonet plate cut in half with an adapter on each face" width="100%"></a><br>
+      <b><a href="parts/cage_plates/README.md">Bayonet on both faces</a></b><br>
+      A cage plate without recesses takes a BQ42 adapter on each side.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/quick_mount/README.md"><img src="docs/qm_adapter_m32_5.png" alt="M32.5 x 0.5 female thread on the BQ42 bayonet adapter" width="100%"></a><br>
+      <b><a href="parts/quick_mount/README.md">M32.5 × 0.5 adapter</a></b><br>
+      For enlarger lenses whose L39 ring unscrews, as the metal EL-Nikkor 80 and 105 mm, on the BQ42 bayonet.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/quick_mount/README.md"><img src="docs/qm_adapter_cmount.png" alt="C-mount male thread on the BQ42 bayonet adapter" width="100%"></a><br>
+      <b><a href="parts/quick_mount/README.md">C-mount adapter</a></b><br>
+      A C-mount camera on the BQ42 bayonet, with a knurled grip.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/opm32/README.md"><img src="docs/opm32_mount.png" alt="OPM32 single-rod mounts" width="100%"></a><br>
+      <b><a href="parts/opm32/README.md">OPM32 single-rod mounts</a></b><br>
+      Optics on one Ø6 rod: eyepiece and LED bores, RMS and L39 threads, QM42 receptor, or a lens with its retaining ring.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/opm32/README.md"><img src="docs/opm32_section_3d.png" alt="Centered lens seat" width="100%"></a><br>
+      <b><a href="parts/opm32/README.md">Centered lens seat</a></b><br>
+      The lens is centered by a close bore on a flat ledge; the ring only pushes it. Knob and post nuts are captive.
+    </td>
+  </tr>
+</table>
+
+### Bench, storage and tests
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/screens/README.md"><img src="docs/screen_holder.png" alt="Screen holder on a post" width="100%"></a><br>
+      <b><a href="parts/screens/README.md">Screen holder</a></b><br>
+      Holds your own flat card on a post: pressed into a slot by two crush ribs against a flat reference wall, one M4 screw into the post.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/accessories/README.md"><img src="docs/v_clamp.png" alt="V clamp holding a tube on a post" width="100%"></a><br>
+      <b><a href="parts/accessories/README.md">V clamp</a></b><br>
+      A laser pointer, diode module or tube on a post; one print covers a range of diameters.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/accessories/README.md"><img src="docs/post_collar.png" alt="Post collar" width="100%"></a><br>
+      <b><a href="parts/accessories/README.md">Post collar</a></b><br>
+      Clamped on a post, it rests on the post holder: the post goes back in at the same height.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/accessories/README.md"><img src="docs/cable_clip.png" alt="Cable clip on a post" width="100%"></a><br>
+      <b><a href="parts/accessories/README.md">Cable clip</a></b><br>
+      Snaps onto a rod or a post and holds up to six cables.
     </td>
   </tr>
   <tr>
@@ -149,26 +346,31 @@ A family of parametric, 3D-printable optomechanical parts written in OpenSCAD, o
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="parts/cage_cubes/README.md"><img src="docs/cage_cube.png" alt="30 mm cage cube with rods, QM30 ports and the beams" width="100%"></a><br>
-      <b><a href="parts/cage_cubes/README.md">Cage cube (30 mm)</a></b><br>
-      Six-face cube for beam splitting and folding: QM30 ports on the four cage faces, a QM39 receptor top and bottom for inserts; four identical pieces, butt-jointed with screws.
-    </td>
-    <td width="50%" valign="top">
-      <a href="parts/screens/README.md"><img src="docs/screen_holder.png" alt="Screen holder on a post" width="100%"></a><br>
-      <b><a href="parts/screens/README.md">Screen holder</a></b><br>
-      Holds your own flat card on a post: pressed into a slot by two crush ribs against a flat reference wall, one M4 screw into the post.
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
       <a href="parts/storage/README.md"><img src="docs/optics_organizer.png" alt="Optics organizer: Gridfinity bins for posts, rods, post holders and screws" width="100%"></a><br>
       <b><a href="parts/storage/README.md">Optics organizer</a></b><br>
       Gridfinity bins that keep posts, rods and post holders standing in blind holes, cage plates in slots, and screws in compartments with a scoop; the size of the bin sets how many fit.
     </td>
+    <td width="50%" valign="top">
+      <a href="parts/storage/README.md"><img src="docs/optics_organizer_plates.png" alt="A bin with cage plates standing in its slots" width="100%"></a><br>
+      <b><a href="parts/storage/README.md">Slots for cage plates</a></b><br>
+      The same bins with the plates on edge, one behind the other.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="parts/rails/README.md"><img src="docs/rail_carriage.png" alt="Rail carriages" width="100%"></a><br>
+      <b><a href="parts/rails/README.md">Rail carriages</a></b><br>
+      Rack-and-pinion carriages on 2020 V-slot, XY (stackable) and Z.
+    </td>
+    <td width="50%" valign="top">
+      <a href="parts/test_coupons/README.md"><img src="docs/test_coupons.png" alt="Test coupons" width="100%"></a><br>
+      <b><a href="parts/test_coupons/README.md">Test coupons</a></b><br>
+      Quick prints to tune rod seats, lens threads and the bayonet to your printer before printing real parts.
+    </td>
   </tr>
 </table>
 
-All images are rendered from the `.scad` files in this repository.
+The images of the parts are rendered from the `.scad` files in this repository; the ones of the viewer, the workshop and the diagram are taken from those pages.
 
 ## Parts
 
@@ -254,6 +456,7 @@ lib/                     shared code, no output of its own
   knobs.scad             knurled knob rims (straight, diamond, grooves, lobes), bridging
                          layers over a pocket printed on the bed
   quickmount.scad        QM quick mount: adapter spigot/flange, receptor cutter
+  bayonet.scad           BQ bayonet quick mount: adapter lugs, receptor cutter, TPU spring ring
   optic_holder.scad      cut flat optic at 45 deg on three front pads: size, clear aperture,
                          beam window, pads, seat cutter (mirror mount)
   iris.scad              iris diaphragm leaves: outline, pins, aperture, drive pin paths
