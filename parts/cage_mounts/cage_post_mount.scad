@@ -89,6 +89,11 @@ head_h = 4;        // M4 cap screw head height (ISO 4762)
 // clamp cap screw head (ISO 4762): [diameter, height]
 clamp_head = screw == "M3" ? [5.5, 3] : [7, 4];
 wall = 1.2;        // minimum wall between cuts
+// split below the clamp screw hole, at least. With 1, a hinge_t of 2.3 takes the 50 mm axis from 38 to 38.5,
+// and the spectrometer case and the cage foot need 38
+split_over = screw == "M3" ? 1 : 0.7;
+// 50 mm: with high lips the jaws would touch the lid of the spectrometer case, so their outer corner goes down
+jaw_c = standard == "50mm" ? max(jaw_chamfer, lip_h + 0.5) : jaw_chamfer;
 seat_fillet = 0.5; // rounds the corners where the split meets the seat
 
 // ---------------------------------------------------------------------
@@ -103,7 +108,7 @@ ccb_depth = clamp_cb_depth > 0 ? clamp_cb_depth : clamp_head[1];
 // clamp screw (along X, 1 mm of wall below the seat) and nut slot (nut
 // standing on a corner, flats toward +-Y, open on the top face)
 clamp = split_clamp(s, rod_d, seat_clearance, lip_h, lip_chamfer, lip_land, split_w, hinge_t, jaw_w,
-                    arc_drop, hole_d, clamp_head[0], ccb_depth, n_af, n_t, nut_fit, wall);
+                    arc_drop, hole_d, clamp_head[0], ccb_depth, n_af, n_t, nut_fit, wall, split_over);
 function cl(key) = split_clamp_get(clamp, key);
 sx      = cl("sx");                  // rod axis x (right rod; left is mirrored)
 sy      = cl("sy");                  // rod axis y
@@ -204,7 +209,7 @@ echo(str("Walls: clamp head to split ", fmt2(wall_head_split), ", clamp nut to p
 // ---------------------------------------------------------------------
 // Body
 // ---------------------------------------------------------------------
-module profile2d() split_clamp_profile2d(clamp, base_y, jaw_chamfer, seat_fillet);
+module profile2d() split_clamp_profile2d(clamp, base_y, jaw_c, seat_fillet);
 
 // stadium along X in the XZ plane, extruded along Y from y0 to y1
 module slot_y(hx, r, y0, y1) {

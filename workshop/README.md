@@ -67,16 +67,18 @@ part('pm', {
 | `sk` | sockets it offers: `{ k, kind, m, n }`, with `m` the place and `lin: [from, to]` if things slide along it. What goes on it looks along the Z of `m`: turn it over for a back face (`plateb`). Saved setups keep `k`, so do not rename it |
 | `root` | how it stands on the bench by itself: `beam` or `head` at the height of the beam, `plat`, `post`, `rail`, `table` |
 | `post` | point where a post enters, or null. Its set screw shows only with a post. A cage plate uses `plateBase`, with `PF.post` in `P` and `ptop` in `at`: it goes alone on a post, or on a cage with a post of its own (*With post*) |
+| `stays` | true when something other than a post keeps it from turning on the rods |
+| `floor` | it stands on the table, and takes the assembly it is on to that height |
 | `low` | on a post, it starts at the bottom, on the post holder |
 | `parts`, `pose` | exports it shows, and the places of each group (`grp`) |
 | `extra` | glass, mirrors and bought items drawn here: `{ geo, mat, m, name, tint, tex, solid, hw, out }`. `tex` is an engraving painted on a canvas: `{ k, w, h, draw }`. `solid` stops light and is checked for collisions, `hw` counts as hardware, `out` is its way out when exploded |
-| `opt` | what it does to light: `src`, `thin`, `thick`, `mirror`, `split` (with `band: [from, to]` in nm, a dichroic coating that reflects only those), `grating`, `filter` (with `q: { kind, cut, lo, hi, mirrors }`, see `passes` in `../diagram/src/optics.js`), `stop`, `screen`. A `thin` lens with `pp` has its principal planes and pupils in their real places (`parts/enlarger.js`) |
+| `opt` | what it does to light: `src`, `thin`, `thick`, `mirror` (with `sph`, its radius, `r` and `sag`, a spherical one that looks to its +Z), `split` (with `band: [from, to]` in nm, a dichroic coating that reflects only those), `grating`, `filter` (with `q: { kind, cut, lo, hi, mirrors }`, see `passes` in `../diagram/src/optics.js`), `stop`, `screen`. A `thin` lens with `pp` has its principal planes and pupils in their real places (`parts/enlarger.js`) |
 | `look` | from where it is seen on its own and in the gallery, `[x, y, z]`; by default from the front, +Z |
 | `swap` | in a lens seat that is taken, it replaces what is there |
 | `spec` | `lensSpec` of a thick lens the part carries, to warn when its curve does not exist |
 | `bom` | bars and posts it adds to the bill of materials: `[[name, count]]` |
 
-Kinds of socket: `cage:<std>`, `end:<std>`, `port:<std>`, `pair:<std>`, `opm`, `rail`, `cartop`, `pst` (on a post), `pcor` (corner nut of the kinematic platform), `ptop` (top of a post), `m6`, `plat`, `hrod` (cross clamp, Ø6 rod; `hrod4`, `hrod8`... for the others), `cyl15`, `lens`, `rms`, `l39`, `m39`, `m25`, `t2`, `cmount`, `qm42`, `qm42l`, `bq42`, `qm39`.
+Kinds of socket: `cage:<std>`, `end:<std>`, `port:<std>`, `pair:<std>`, `opm`, `rail`, `cartop`, `pst` (on a post), `pcor` (corner nut of the kinematic platform), `ptop` (top of a post), `foot` (under a 50 mm post mount), `arm:50mm` and `gseat` (cages and grating of the spectrometer case), `m6`, `plat`, `hrod` (cross clamp, Ø6 rod; `hrod4`, `hrod8`... for the others), `cyl15`, `lens`, `rms`, `l39`, `m39`, `m25`, `t2`, `cmount`, `qm42`, `qm42l`, `bq42`, `qm39`.
 
 Each export of `cat`:
 
@@ -172,6 +174,26 @@ Those are for the middle of the slit: from a point 3 mm above or below it, 60 % 
 The source is a point 0.4 behind the slit, as a lamp focused there: its cone covers the slit and the lens. Move it past the slit and its light no longer goes through it. *Fill the first lens* does not go around the slit.
 
 `src/rays.js` has the patterns (`beam`), the points of the object (`FIELD`) and the analysis (`spot`, `blur`, `airy`, `imaging`). `thumbs.mjs` checks them against a lens with known numbers.
+
+## The lamp source
+
+![The spectrometer in its case, without the lid, with its lamp source](../docs/workshop_lamp_source.png)
+
+Another example, *Spectrometer with its lamp source*: the whole instrument, with the parts of its design notes ([case](../docs/design/spectrometer_case.md), [lamp source](../docs/design/lamp_carriage.md)). *Lid*, in the panel of the case, closes it:
+
+![The same with the lid on](../docs/workshop_spectrometer_case.png)
+
+- **Spectrometer case** (`parts/spectrometer_case.js`): stands on the table and takes a 50 mm cage in each arm; the post mounts inside it have no post. The lower rods of the slit arm come out 15 past its plate, for the joiner.
+- **Grating mount**, with the grating: it turns by hand. At 10.5° 550 nm goes to the middle of the sensor.
+- **Sony a6600** on a bayonet plate, with its sensor 50 from the plate, as measured. The shape of its focus adapter is not measured.
+- **Lamp carriage**, with its lamp: white light from a point, or from the middle and the two ends of its filament, **to both sides**. *Turn 90°* puts it on the rods of one side, with the filament upright.
+- **Concave mirror plate**: a spherical mirror, traced on its curve. It makes the image of the filament on itself when its centre is there. Its radius is **not measured**: set yours in the panel.
+- **Collector plate**, with the owner's plano-convex lens, and **iris plate**. The thickness, the pin and the largest aperture of the iris are assumed.
+- **Filter cradle**, with a filter of your size at 45° or in the station of "0°" (5°), or empty for the reference. With *Follow the light it reflects*, at 45° it goes up.
+- **Cage rods**: *Upper rods* makes the two upper ones shorter, or takes them away.
+- **Cage foot**: takes the lamp source to the height of the case, 44.4.
+
+Both arms have the EL-Nikkor 105 mm: the Componar of the slit arm is not measured. Traced, 500 to 700 nm fall from 3.3 to −9.7 mm on the sensor, 0.065 mm per nm. The iris at 10 mm stops half of the light of the lamp and the plate of the collector 39 %.
 
 ## Real lenses
 

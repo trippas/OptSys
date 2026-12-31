@@ -1624,6 +1624,36 @@ function level(tilt) {
     });
   return d;
 }
+// The owner's spectrometer with its lamp source, with the distances of the parts (docs/design/lamp_carriage.md and
+// spectrometer_case.md). The lamp shines to both sides: it is two sources in one place, and the mirror, with its centre on the
+// filament, sends the second one back through it. The radius of the mirror is not measured: 25 is assumed.
+function lampSource() {
+  const X = -257, // of the filament
+    slit = X + 227.03,
+    grating = slit + 183.82,
+    cam = 130, // where the camera arm goes: 50 degrees from the slit arm
+    on = (q, p) => ({ ...p, x: grating + q * Diagram.dir(cam)[0], y: q * Diagram.dir(cam)[1], a: cam + 180 }),
+    lamp = { t: 'src', x: X, y: 0, mode: 'pt', wl: 1 };
+  return Diagram.clean({
+    name: L('Spectrometer with its lamp source', 'Espectrómetro con su fuente de luz'),
+    bench: { w: 900, d: 450 },
+    h: 44.4,
+    items: [
+      { ...lamp, n: L('Lamp', 'Lámpara'), a: 0, ang: 29.7, l: [0, -62] },
+      { t: 'lens', n: L('Collector', 'Colector'), x: X + 38.411, y: 0, a: 0, k: 'pc', f: 36.014, d: 34 },
+      { t: 'stop', n: L('Iris', 'Diafragma'), x: X + 53.2, y: 0, a: 0, w: 10, d: 39, l: [8, -52] },
+      { t: 'filter', n: L('Filter', 'Filtro'), x: X + 86.95, y: 0, a: 0, d: 50, kind: 'lp', cut: 500 },
+      { t: 'lens', x: slit - 80.756, y: 0, a: 180, m: 'nikold-80', N: 5.6 },
+      { t: 'stop', n: L('Slit', 'Rendija'), x: slit, y: 0, a: 0, w: 0.1, d: 52 },
+      { t: 'lens', x: slit + 105.677, y: 0, a: 0, m: 'nikold-105', N: 5.6, l: [-20, -37] },
+      { t: 'grating', x: grating, y: 0, a: cam + 14.5, d: 17, G: 600, M: 1, refl: true },
+      on(62.143, { t: 'lens', m: 'nikold-105', N: 5.6, l: [16, -66] }),
+      on(168, { t: 'screen', n: 'Sensor', d: 23.5 }),
+      { ...lamp, n: L('Lamp, to the back', 'Lámpara, hacia atrás'), a: 180, ang: 41, l: [0, 46] },
+      { t: 'mirror', n: L('Mirror', 'Espejo'), x: X - 25, y: 0, a: 0, d: 33, k: 'sph', f: 12.5 },
+    ],
+  });
+}
 const EX = [
   [L('Empty', 'Vacío'), () => Diagram.clean({ items: [] })],
   [L('Microscope, 160 mm', 'Microscopio de 160 mm'), () => microscope(false)],
@@ -1703,6 +1733,7 @@ const EX = [
         ['screen', 97.03, { d: 23.5, da: 8 }],
       ]),
   ],
+  [L('Spectrometer with its lamp source', 'Espectrómetro con su fuente de luz'), lampSource],
   [L('Condenser enlarger', 'Ampliadora de condensador'), enlargerEx],
   [L('Reducer for photolithography', 'Reductor para fotolitografía'), reducerEx],
   [L('Microfilm reader', 'Lector de microfilm'), microfilm],

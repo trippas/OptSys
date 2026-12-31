@@ -232,7 +232,7 @@ const MANY = {
         b = hole(c.x + 12.5, c.z + 12.5);
       turnAbout(u, a.d <= b.d ? a : { x: b.x - 12.5, z: b.z - 12.5 }, 90);
     } else if (s.ax === 'y') for (const i of u) i.r = turned(i.r, 90);
-    else if (s.kind.startsWith('cage') && !u.some(postOf)) for (const i of u) i.a = ((i.a || 0) + 90) % 360;
+    else if (s.kind.startsWith('cage') && !u.some(held)) for (const i of u) i.a = ((i.a || 0) + 90) % 360;
     else return toast(L('On the rods, parts with a post do not turn.', 'Sobre las varillas, las piezas con post no se giran.'));
     done();
   },

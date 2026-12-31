@@ -22,12 +22,21 @@ function check() {
       });
   }
   for (const it of S.items) {
+    const y = TYPES[it.t].floor && it.par ? world(it).elements[13] : 0;
+    if (Math.abs(y) > 0.05)
+      P.push({
+        t: `${itemName(it)}: ` + (y > 0 ? L(`it is ${fmt(y)} mm over the table.`, `queda a ${fmt(y)} mm de la mesa.`) : L(`it is ${fmt(-y)} mm into the table.`, `se mete ${fmt(-y)} mm en la mesa.`)),
+        ids: [],
+        down: it.id,
+      });
+  }
+  for (const it of S.items) {
     if (it.par) continue;
     const y = TYPES[it.t];
     if (['cage', 'opmbar', 'cube', 'mirror'].includes(it.t)) {
       const all = [it];
       for (let i = 0; i < all.length; i++) all.push(...kids(all[i].id));
-      if (!all.some(k => postOf(k)))
+      if (!all.some(k => postOf(k) || TYPES[k.t].floor))
         P.push(
           it.t === 'cage' || all.some(k => k.t === 'cage')
             ? {

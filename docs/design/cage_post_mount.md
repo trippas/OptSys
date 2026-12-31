@@ -6,6 +6,8 @@ Print result (owner, 2026-12-15): works on 30 mm.
 
 **Nut slots (owner, 2026-12-21):** the clamp nut slots end in a V (they had a flat floor under the corner). Same outline; not printed yet.
 
+**50 mm axis (2026-12-31):** the printed [spectrometer case](spectrometer_case.md) needs the axis 38 over the base. The preset `OptSys 50` (`hinge_t` 2.3, `lip_h` 2) gave 38.5, so with M4 clamp screws the split now goes at least 0.7 below the clamp hole, not 1: with the same hinge and lips it is 38 again. Its higher lips would also touch the lid over the outer mount of the camera arm, so on 50 mm the outer top corner of the jaws has a chamfer of `lip_h` + 0.5: 0.9 clear. The other standards and presets do not change.
+
 **Print result (owner, 2026-12-15): the 30 mm version works very well; several are in use.** The other standards are not printed yet.
 
 A printed clamp that holds a cage on a post by its **two lower rods**, anywhere along the cage, without taking anything apart. Modelled on Thorlabs **CPMA3 / CPMA4** (cage post mounts); the owner prefers them to Newport OC1-PM because their screws *close* the clamp (a normally-closed printed flexure would lose its grip to creep).

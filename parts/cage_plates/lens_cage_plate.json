@@ -146,6 +146,24 @@
             "lens_shape": "disk",
             "lens_edge_t": 3.76,
             "ring_overlap": 1
+        },
+        "50 mm - lamp iris 42 mm (draft)": {
+            "rod_mount": "through",
+            "hinge_y_set": 10.6,
+            "lens_mount": "thread",
+            "part": "plate",
+            "post_mount": "bottom",
+            "recess_back": "false",
+            "recess_front": "false",
+            "rod_v_angle": 100,
+            "show_dims": "true",
+            "show_rods": "false",
+            "standard": "50mm",
+            "thread_z_clearance": 0.25,
+            "lens_d_set": 42.04,
+            "lens_shape": "disk",
+            "lens_edge_t": 5,
+            "ring_overlap": 1
         }
     },
     "fileFormatVersion": "1"

@@ -271,6 +271,8 @@ const sockOf = it => {
   return h && sockets(h).find(s => s.k === it.sk);
 };
 const slideM = (sk, it) => (sk.lin ? (sk.ax === 'y' ? T(0, it.s || 0, 0) : T(0, 0, it.s || 0)) : new M4());
+// on the rods, it cannot turn: its post, its foot or its case holds it
+const held = it => !!TYPES[it.t].post?.(it) || !!TYPES[it.t].stays?.(it);
 function localM(it, sk) {
   const y = TYPES[it.t],
     off = y.off ? y.off(it, sk) : new M4(),
@@ -281,7 +283,7 @@ function localM(it, sk) {
   }
   if (sk.ax === 'y' || sk.kind === 'plat') return mul(slideM(sk, it), yaw, off);
   // with a post, its base stays down
-  return mul(slideM(sk, it), RZ(y.post?.(it) ? 0 : (it.a || 0) * D2R), it.f ? RY(Math.PI) : new M4(), it.f && it.t === 'lens' ? T(0, 0, -3) : new M4(), off);
+  return mul(slideM(sk, it), RZ(held(it) ? 0 : (it.a || 0) * D2R), it.f ? RY(Math.PI) : new M4(), it.f && it.t === 'lens' ? T(0, 0, -3) : new M4(), off);
 }
 const Wc = new Map();
 function world(it) {

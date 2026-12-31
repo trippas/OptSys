@@ -26,7 +26,7 @@ function opticsOf(it, wl = 550) {
       };
     if (e.kind === 'src') {
       const col = e.mode === 'col',
-        p = { mode: col ? 'col' : 'pt', wl: e.wl, fw: e.fw, bd: e.d, ang: e.ang, pts: ['3h', '5'].includes(e.pts) ? 3 : 1, [col ? 'fa' : 'oh']: col ? e.size : 2 * e.size };
+        p = { mode: col ? 'col' : 'pt', wl: e.wl, fw: e.fw, bd: e.d, ang: e.ang, pts: [lying ? '3v' : '3h', '5'].includes(e.pts) ? 3 : 1, [col ? 'fa' : 'oh']: col ? e.size : 2 * e.size };
       const O = v3(0, 0, 0).applyMatrix4(m),
         aim = e.aim && firstLens(O, Z, elements());
       if (aim) {
@@ -42,7 +42,7 @@ function opticsOf(it, wl = 550) {
       // its principal planes, for rays near the axis
       // a plain lens keeps its shape there; a concave one, by its negative focal length. Each lens of a condenser is a plano-convex one
       const { R1, R2, s1, s2, ed } = e.L,
-        k = ['cond', 'latico'].includes(it.t) && !e.L.bad ? 'pc' : it.t === 'lens' && !e.L.bad ? { pc: 'pc', pv: 'pc', bc: 'bc', bv: 'bc' }[it.p.shape] : '',
+        k = e.k && !e.L.bad ? e.k : ['cond', 'latico'].includes(it.t) && !e.L.bad ? 'pc' : it.t === 'lens' && !e.L.bad ? { pc: 'pc', pv: 'pc', bc: 'bc', bv: 'bc' }[it.p.shape] : '',
         n = nBK7(k ? 587.6 : wl),
         p1 = R1 ? (n - 1) / R1 : 0,
         p2 = R2 ? (n - 1) / R2 : 0,
@@ -50,8 +50,9 @@ function opticsOf(it, wl = 550) {
         P = p1 + p2 - (p1 * p2 * t) / n,
         H = -s1 + (t * p2) / (P * n),
         H1 = ed + s2 - (t * p1) / (P * n);
-      put('lens', { k, f: 1 / P, d: 2 * e.r, hh: H1 - H }, (H + H1) / 2);
-    } else if (e.kind === 'mirror') put('mirror', { d: wide(e.hw, e.round ? e.hw : e.hh) });
+      put('lens', { k, f: 1 / P, d: e.d || 2 * e.r, hh: H1 - H }, (H + H1) / 2);
+    } else if (e.sph) put('mirror', { d: 2 * e.r, k: 'sph', f: e.sph / 2 });
+    else if (e.kind === 'mirror') put('mirror', { d: wide(e.hw, e.round ? e.hw : e.hh) });
     else if (it.t === 'xcube') {
       // one element, with the axis of the part and not of its coatings
       if (e !== E[0]) continue;
@@ -65,7 +66,7 @@ function opticsOf(it, wl = 550) {
     } else if (e.kind === 'grating') put('grating', { d: wide(e.hw, e.hh), G: e.G, M: e.M, refl: !!e.refl });
     else if (e.kind === 'filter') {
       const { kind, cut, lo, hi, mirrors } = e.q;
-      put('filter', { d: wide(e.hw, e.hh), T: e.t * 100, kind, cut, lo, hi, mirrors });
+      put('filter', { d: wide(e.hw, e.hh), T: e.t * 100, kind, cut, lo, hi, mirrors: mirrors && Math.abs(Z.y) < 0.05 }); // tilted back, what it reflects leaves the plane
     }
     else if (e.kind === 'screen') put('screen', { d: wide(e.hw, e.hh), thru: !!e.two });
     else if (e.kind === 'stop' && !lens) put('stop', { w: e.hw ? wide(Math.min(e.hw, e.r), Math.min(e.hh, e.r)) : 2 * e.r, d: 2 * (e.R || e.r + 5) }); // the frame of a lens is not drawn
@@ -365,6 +366,8 @@ function toParts(d) {
     } else if (NO_PART[g.t]) {
       no(...NO_PART[g.t]);
       continue;
+    } else if (g.t === 'mirror' && g.k === 'sph' && g.f >= TYPES.lampmir.P[0].r[0] / 2 && g.f <= 100 && Math.abs(g.d - 2 * info('lampmir').free) <= 3) {
+      it = on('lampmir', { R: 2 * g.f, post: false }, { r: r + 180 }); // it looks to the back of its plate
     } else if (g.t === 'mirror' && g.k) {
       no('a curved mirror has no part here: it stays in the guide.', 'un espejo curvo no tiene una pieza acá: queda en la guía.');
       continue;

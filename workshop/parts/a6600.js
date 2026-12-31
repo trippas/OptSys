@@ -9,6 +9,7 @@ const A66 = {
   w: 23.5,
   h: 15.6,
   ffd: 18, // E-mount
+  bq: 50, // from the face of a BQ42 plate to the sensor, with the owner's focus adapter: measured
   t2: 55, // flange focal distance of T2: the ring is 55 - 18 = 37 long
   x0: -41.5,
   x1: 78.5,
@@ -245,10 +246,10 @@ part('a6600', {
   kw: 'sony alpha ilce-6600 apsc aps-c e-mount t2 sensor detector camera camara mirrorless',
   P: [{ ...PF.post, if: (p, it) => it.sk === 'seat' }],
   d: { post: false },
-  at: () => ['t2', 'ptop'],
+  at: () => ['t2', 'bq42', 'ptop'],
   root: 'head',
   look: [-0.55, 0.45, -1],
-  off: (it, sk) => (sk.kind === 't2' ? T(0, 0, A66.t2) : new M4()),
+  off: (it, sk) => (sk.kind === 't2' ? T(0, 0, A66.t2) : sk.kind === 'bq42' ? T(0, 0, A66.bq) : new M4()),
   post: it => (a66Post(it) ? A66.tripod : null),
   extra: it => {
     const [x, y, z] = A66.tripod,
@@ -281,6 +282,14 @@ part('a6600', {
         mat: 'blackox',
         solid: 1,
         name: L('T2 ring for Sony E, 37 mm', 'Aro T2 para Sony E, 37 mm'),
+        out: v3(0, 0, -24),
+      });
+    if (sockOf(it)?.kind === 'bq42') // its shape is not measured: the first 6 mm are as wide as the end of the spectrometer case lets them
+      o.push({
+        geo: latheZ('a66bq', [[21.2, 0.3 - A66.bq], [26.4, 0.3 - A66.bq], [26.4, -A66.bq + 6], [30, -A66.bq + 12], [30, -A66.ffd - 0.02], [21.2, -A66.ffd - 0.02], [21.2, 0.3 - A66.bq]], 72),
+        mat: 'blackox',
+        solid: 1,
+        name: L('Focus adapter, BQ42 to Sony E', 'Adaptador con enfoque, de BQ42 a Sony E'),
         out: v3(0, 0, -24),
       });
     return o;
