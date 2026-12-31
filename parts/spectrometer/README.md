@@ -50,3 +50,24 @@ Flat, without supports: the base as it is, the lid with its roof on the bed (exp
 - `slit_mounts` and `cam_mounts` place the post mounts. An assert says when a mount runs into a plate.
 - `baffle_s` only places the baffles in the view and gives the opening they need in the console.
 - The case follows from the rest. The part is not in the [workshop](../../workshop/README.md): it holds a finished setup, it is not one of its pieces.
+
+# Filter cradle
+
+![Filter cradle on the two lower rods](../../docs/filter_cradle.png)
+
+[`filter_cradle.scad`](filter_cradle.scad) holds a filter in the collimated beam, before the lens that focuses into the slit, to measure it at 0 and 45 degrees. The filter just leans on it: any thickness up to 3 mm, sizes from 20 x 20 to 100 x 100. Design note: [`filter_cradle`](../../docs/design/filter_cradle.md).
+
+It rests on the two lower rods of an `OptSys 50` cage, in a stretch with **no upper rods**, and takes about 62 mm of them.
+
+## Printing
+
+Black, no supports.
+
+- `part = "plate"`: the 0 deg station, flat on its back face.
+- `part = "base"`: the rod rest and 45 deg ramp, standing as used.
+
+## Hardware and use
+
+2x M3 x 8 cap screw and 2x M3 nut. Drop the nuts into the base from above, a corner first, and screw the plate on from the side of the filter.
+
+Set the iris to Ø10 and take the reference with the cradle empty. Put the coated face of the filter toward the lamp. The "0 deg" station leans 5 degrees so that gravity seats the glass.

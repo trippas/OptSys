@@ -53,6 +53,10 @@ Any of these with a closed V seat also tries `rod_play` 0.25. Also measure, with
 - `lamp_carriage` in ASA or ABS: fit of the socket and rods; temperature after 15 minutes of light.
 - Before the mirror plate: measure the mirror radius and the socket height.
 
+## Filter cradle (2026-12-30)
+
+- `filter_cradle`, plate and base: a 0.5 mm glass slides into both corners; a 100 x 100 filter stays put; no rocking on the rods.
+
 ## Cage joiner (2026-12-30)
 
 - `cage_joiner`, 50 mm: whether the print ties work (upper jaws not fused), grip on the rods, straightness of the two cages.
