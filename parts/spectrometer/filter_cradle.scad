@@ -33,7 +33,7 @@ show_dims = true;
 // Ghost filter width, across the rods
 filter_w = 100; // [20:0.5:110]
 // Ghost filter height, from its lower edge
-filter_h = 100; // [20:0.5:110]
+filter_h = 100; // [20:0.5:100]
 // Ghost filter thickness (any up to 3 rests the same way)
 filter_t = 1.5; // [0.3:0.1:3]
 
@@ -113,7 +113,7 @@ assert(xr - s / 2 - notch_r - notch_lead >= 1.2, "The outer wall of the rod notc
 assert(sv + cb_d / 2 < -ledge - 0.3, "The screw heads reach the ledge");
 assert(under_head >= 1.2, "Too little plate under the screw heads: increase plate_t");
 assert(screw_y - nut_ac / 2 >= base_y + 1.2, "The nuts are too close to the base face");
-assert((top45 - y45) / sin(45) >= filter_h / 2 + 3, "The filter is too high for the 45 deg ramp: it would tip over");
+assert((top45 - y45) / sin(45) >= filter_h / 2 + 3, "The filter is too high for the 45 deg ramp: it would tip over: reduce filter_h");
 assert(y45 + filter_h * cos(45) >= beam_d / 2 + 0.5, "The filter is too low to cover the beam at 45 deg: reduce beam_d");
 assert(window_w >= beam_d + 2, "The window clips the beam: increase window_w");
 
@@ -228,12 +228,12 @@ module glass45() {
 // ---------------------------------------------------------------------
 module dims() {
     z = len + 0.5;
-    xr = xo + 4;
-    dim_linear([xr, 0], [xr, base_y], fmt1(-base_y), 2, z);
+    xd = xr + 4;
+    dim_linear([xd, 0], [xd, base_y], fmt1(-base_y), 2, z);
     dim_linear([-xr, base_y - 4], [xr, base_y - 4], fmt1(rail_w), 2, z);
     note_block([str("50mm filter cradle, ", top45 - base_y, " high"),
                 str("Beam Ø", beam_d, ", 0 deg station at ", lean0, " deg"),
-                str("2x ", screw, " x ", clamp_len, " + 2x ", screw, " nut")], [xr + 8, 0], 2, z);
+                str("2x ", screw, " x ", clamp_len, " + 2x ", screw, " nut")], [xd + 8, 0], 2, z);
 }
 
 // ---------------------------------------------------------------------

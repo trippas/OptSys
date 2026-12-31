@@ -28,8 +28,8 @@ to many sizes, so it must be repeatable and need no adjustment. It does not repl
   position along a collimated beam does not matter. The foot with the notches is 60 wide, the body 48.
 - **Under the cage** (owner, 2026-12-31): the top is at 30, below the 31.5 of a cage plate. A
   100 x 100 filter then has its centre 3.7 inside the end of the 45 deg ramp.
-- **Beam Ø10** (iris). Windows 14 wide, round bottom around the axis (owner, 2026-12-31, a better
-  finish), open on top: fingers reach a small filter and nothing bridges in print. To fill the spectrometer at f/8 the focusing lens is about 80 mm.
+- **Beam Ø10** (iris). Windows 14 wide, round bottom around the axis (owner,
+  2026-12-31, a better finish), open on top: fingers reach a small filter and nothing bridges in print. To fill the spectrometer at f/8 the focusing lens is about 80 mm.
 - **Joint:** 2x M3 x 8 from the filter side, heads sunk below the ledge; nuts dropped into the base
   from above, corner first. The joint face of the base sets the lean.
 
