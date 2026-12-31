@@ -59,3 +59,16 @@ Presets in `cage_post_mount.json`: one per standard.
 ## To test
 
 Printed and working on 30 mm (owner, 2026-12-15: several in use). The other standards are not printed yet; check on them the snap force when pressing the mount onto the rods, the clamping, the hinge after several cycles and the post screw slot.
+
+# Cage joiner
+
+![Cage joiner between two 50 mm cages](../../docs/cage_joiner.png)
+
+[`cage_joiner.scad`](cage_joiner.scad) joins two cages of the same standard **end to end**, on one axis, by the two lower rods of each. One body with the cage post mount's clamp; a cross cut through the jaws separates the two ends, so each cage has its own two screws. Design note: [`docs/design/cage_joiner.md`](../../docs/design/cage_joiner.md).
+
+- **Rods:** each cage's lower rods stick out 11 mm (`grip` + `gap` / 2) past its last plate and meet in the cut; add whatever else stands between the plate and the joiner.
+- **Hardware:** 4× cap screw (M4 × 8; M3 × 8 on 16 mm, M4 × 10 on 100 mm) and 4× nut.
+- **Print:** lying on an end face, no supports. Drop two nuts in from each end, then cut the four thin ties across the cut with a blade.
+- **Support:** it aligns the cages; it is not meant to carry the weight of one.
+
+Not printed yet.
