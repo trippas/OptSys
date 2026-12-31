@@ -14,13 +14,15 @@ iris. Filters are measured in the collimated beam; a second lens then focuses in
 
 ## What is implemented
 
-- [`lamp_carriage`](../../parts/light_source/lamp_carriage.scad): the socket stands in a cup on the two lower rods.
-- Collector: preset `50 mm - lamp collector 34 mm` of the lens cage plate.
+- [`lamp_carriage`](../../parts/light_source/lamp_carriage.scad): the socket stands in a cup; round split seats grip the two lower rods.
+- Owner's review (2026-12-30): plates with through rod seats; the carriage in the style of the cage
+  post mount, shorter along the axis than the socket is wide, so it does not close around it.
+- Collector: preset `50 mm - lamp collector 34 mm` of the lens cage plate (through rods).
 - Mirror: preset `50 mm - lamp mirror 36 mm (draft)` of the same plate.
 
 ## Open
 
-- The carriage is 33 long, so no plate can come closer than 16.5 to the filament plane. The collector's
+- The carriage is 26 long, but the socket itself reaches 14.55 from the filament plane. The collector's
   back face sits about 25 away: fine. The mirror plate may need a notch or a new mount: it depends on
   the mirror radius and on the socket height.
 - Iris plate.

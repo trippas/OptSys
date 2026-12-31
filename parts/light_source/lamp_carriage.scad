@@ -2,12 +2,13 @@
 //  OptSys - lamp carriage (50 mm cage)
 //
 //  Holds the socket of a 6 V microscope halogen lamp upright under the
-//  optical axis. It rides on the two lower rods (closed V seats, one M3
-//  set screw each in a captive nut): slide it to move the filament along
-//  the axis, turn the socket in its cup to center the filament.
+//  optical axis. It grips the two lower rods like the cage post mount
+//  (round split seats, one M4 pull screw each into a captive nut). The
+//  cup is shorter along the axis than the socket is wide, so it stays open
+//  at the front and back and leaves room for the mirror.
 //  Design note: docs/design/lamp_carriage.md.
 //
-//  Printed standing on its bottom (cup open upward), ASA or ABS; no supports.
+//  Printed lying on its front face, ASA or ABS.
 //  Coordinates: optical axis +Z through the origin, +Y up.
 // =====================================================================
 
@@ -16,83 +17,90 @@ use <../../lib/optsys.scad>
 /* [Output] */
 // What to generate (the body is placed in its print orientation)
 part = "assembly"; // [assembly:Assembly (view), body:Body]
-// Show key data in the preview (F5) only
-show_dims = true;
 
 /* [Lamp socket] */
 // Outer diameter of the socket body, measured
-socket_d = 29.1; // [15:0.05:34]
+socket_d = 29.1; // [20:0.05:34]
 // Socket base to filament, measured: the filament lands on the axis
-filament_h = 31.93; // [27:0.01:34]
+filament_h = 31.93; // [28:0.01:34]
 // Diametral clearance of the cup around the socket
 socket_fit = 0.6; // [0:0.05:1.5]
 // How far each of the four ribs presses into the socket
 rib_grip = 0.15; // [0:0.05:0.5]
-// Width of the wire slot, at the front and at the back
-wire_w = 9; // [4:0.5:14]
 
 /* [Carriage] */
-// Length along the optical axis
-depth = 33; // [31:0.5:45]
+// Length along the optical axis: less than the socket diameter
+length = 26; // [16:0.5:28]
 // Floor under the socket
 floor_t = 2.4; // [1.6:0.2:5]
+// Top of the cup walls, below the axis
+cup_top = 22; // [20:0.5:26]
 
 /* [Quality] */
 $fn = 96;
+chamfer_steps = 5;
 
 /* [Hidden] */
 standard = "50mm";
 eps = 0.01;
+screw = "M4";
+s = cage_rod_spacing(standard);
 rod_d = cage_rod_d(standard);
-rod_c = cage_rod_spacing(standard) / 2;
-screw = "M3";
-nut_wall = 1.2;          // set screw nut to the top face
-width = 63;              // as the 50 mm plates
-zs = depth / 2 - 7;      // set screws near the front face: the nuts go in from there
-corner_r = 3;
-g = rod_grub_slot(rod_d, rod_play(), screw, nut_fit(), 0.2);
-y_top = -rod_c + g[1] + nut_wall;
-y_bot = -filament_h - floor_t;
+n_af = nut_af(screw); n_t = nut_t(screw);
+head = [7, 4];               // M4 cap screw head
+// same clamp as the cage post mount (parts/cage_mounts)
+clamp = split_clamp(s, rod_d, 0.1, 1, 0.4, 1, 1, 2, 3, 2,
+                    clearance_d(screw), head[0], head[1], n_af, n_t, nut_fit(), 1.2);
+function cl(key) = split_clamp_get(clamp, key);
+base_y = floor(min(cl("base_need"), -filament_h - floor_t) * 2) / 2;
 cup_d = socket_d + socket_fit;
+wall_x = cup_d / 2 + 2.4;    // half width of the cup block
 rib_r = 1;
+zc = length / 2;             // clamp screws and socket axis
+nut_x0 = cl("nut_x0");
+slot_d = cl("slot_d");
+clamp_end = nut_x0 - 2;
+clamp_min = cl("x_head") - cl("nut_x1") + 0.8 * n_t;
+clamp_len = screw_len_fit(clamp_min, cl("x_head") - clamp_end);
 
-assert(y_top <= -18, "The top of the carriage reaches the beam");
-assert(depth / 2 - cup_d / 2 >= 1.6, "Increase depth: the cup wall is too thin");
-assert(rod_c - (nut_af(screw) + nut_fit()) / 2 - cup_d / 2 >= 1.5, "The socket is too wide: the cup reaches the set screw nuts");
-assert(-filament_h - floor_t <= -rod_c - rod_d / 2 - 2, "filament_h is too small: the floor cuts into the rod seats");
+assert(length < cup_d, "length closes the circle: keep it below the socket diameter");
+assert(wall_x <= nut_x0 - 0.5, "The socket is too wide: the cup reaches the clamp nuts");
+assert(clamp_len != undef, "No stock clamp screw fits");
 
 module body() {
     difference() {
-        // block, rounded corners seen from the front
-        translate([0, 0, -depth / 2]) linear_extrude(depth)
-            translate([0, (y_top + y_bot) / 2]) offset(r = corner_r)
-                square([width - 2 * corner_r, y_top - y_bot - 2 * corner_r], center = true);
-        // socket cup with four ribs
-        difference() {
-            translate([0, -filament_h, 0]) rotate([-90, 0, 0]) cylinder(d = cup_d, h = y_top + filament_h + 1);
-            for (a = [45 : 90 : 315]) rotate([0, a, 0])
-                translate([0, -filament_h - eps, socket_d / 2 - rib_grip + rib_r]) rotate([-90, 0, 0])
-                    cylinder(r = rib_r, h = y_top + filament_h + 2, $fn = 24);
+        union() {
+            render(convexity = 4) chamfered_extrude(length, 0.2, chamfer_steps, eps)
+                split_clamp_profile2d(clamp, base_y, 1, 0.5);
+            translate([-wall_x, base_y + 1, 0]) cube([2 * wall_x, -cup_top - base_y - 1, length]);
         }
-        // wire slot, open upward at both ends of the carriage
-        translate([-wire_w / 2, -filament_h, -depth]) cube([wire_w, y_top + filament_h + 1, 2 * depth]);
+        // socket cup with four ribs
+        translate([0, 0, zc]) difference() {
+            translate([0, -filament_h, 0]) rotate([-90, 0, 0]) cylinder(d = cup_d, h = filament_h);
+            for (a = [50, 130, 230, 310]) rotate([0, a, 0])
+                translate([0, -filament_h - eps, socket_d / 2 - rib_grip + rib_r]) rotate([-90, 0, 0])
+                    cylinder(r = rib_r, h = filament_h + 2, $fn = 24);
+        }
         // push-out hole
-        translate([0, y_bot - 1, 0]) rotate([-90, 0, 0]) cylinder(d = 10, h = floor_t + 2);
-        // rod seats and set screw nuts (slots open on the front face)
-        for (s = [-1, 1]) translate([s * rod_c, -rod_c, 0])
-            rod_grub_seat_cut(rod_d, 100, rod_play(), screw, nut_fit(), -depth / 2 - 1, depth / 2,
-                              zs, depth / 2, g[1] + nut_wall + 1, c_end = 0.2,
-                              ends = [[-depth / 2, -1], [depth / 2, 1]]);
+        translate([0, base_y - 1, zc]) rotate([-90, 0, 0]) cylinder(d = 10, h = -filament_h - base_y + 2);
+        // clamp screws from the outer faces, nuts in from the front face
+        for (m = [0, 1]) mirror([m, 0, 0]) {
+            translate([clamp_end, cl("clamp_y"), zc]) rotate([0, 90, 0])
+                cylinder(d = clearance_d(screw), h = cl("x_out") - clamp_end + 1, $fn = 48);
+            translate([cl("x_head"), cl("clamp_y"), zc]) rotate([0, 90, 0]) cylinder(r = cl("ccb_r"), h = head[1] + 1);
+            captive_nut_slot_v([nut_x0 + slot_d / 2, cl("clamp_y"), zc], "x", n_af, n_t, length, nut_fit());
+        }
     }
 }
 
-echo(str("Lamp carriage ", width, " x ", y_top - y_bot, " x ", depth, "; bottom ", -y_bot,
-         " under the axis; 2x M3 nut and 2x M3 x 4 set screw"));
+echo(str("Lamp carriage ", 2 * cl("x_out"), " wide, ", length, " long, bottom ", -base_y,
+         " under the axis; 2x M4 x ", clamp_len, " cap screw and 2x M4 nut"));
 
-if (part == "body") translate([0, 0, -y_bot]) rotate([90, 0, 0]) body();
+if (part == "body") body();
 else {
-    body();
-    %for (s = [-1, 1]) translate([s * rod_c, -rod_c, -60]) cylinder(d = rod_d, h = 120);
+    translate([0, 0, -zc]) body();
+    %for (x = [-s / 2, s / 2]) translate([x, -s / 2, -50]) cylinder(d = rod_d, h = 100);
     %translate([0, -filament_h, 0]) rotate([-90, 0, 0]) cylinder(d = socket_d, h = 20);
     %sphere(d = 3);
+    viewer_hardware([for (m = [-1, 1]) ["cap", 4, clamp_len, [m * cl("x_head"), cl("clamp_y"), 0], [-m, 0, 0]]]);
 }
