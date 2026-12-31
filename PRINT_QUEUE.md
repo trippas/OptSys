@@ -55,7 +55,7 @@ Also measure the flange focal distance of the slit arm lens.
 
 ## Filter cradle (2026-12-30)
 
-- `filter_cradle`, plate and base: a 0.5 mm glass slides into both corners; a 100 x 100 filter stays put; no rocking on the rods.
+- `filter_cradle`, plate and base: a 0.5 mm glass slides into both corners; a 100 x 100 filter stays put; the notches fit the rods snugly, without rocking.
 
 ## Cage joiner (2026-12-30)
 

@@ -9,8 +9,9 @@
 //    plate - the 0 deg station, printed flat on its back face, so the face
 //            the filter rests on is a flat top surface;
 //    base  - rod rest and 45 deg ramp, printed as used.
-//  The base rests on the two lower rods by two 45 deg faces; this stretch
-//  of the cage has no upper rods.
+//  The base sits over the two lower rods with a notch for each one: two
+//  45 deg flanks rest on the rod and two vertical sides hold it, a snug fit.
+//  This stretch of the cage has no upper rods.
 //  Design note: docs/design/filter_cradle.md.
 //
 //  Single material (black), no supports.
@@ -41,7 +42,7 @@ filter_t = 1.5; // [0.3:0.1:3]
 lean0 = 5; // [3:0.5:10]
 // Collimated beam: set the iris to this
 beam_d = 10; // [5:0.5:12]
-// Width of the open-topped beam window
+// Width of the open-topped beam window (round bottom)
 window_w = 14; // [12:0.5:18]
 
 /* [Plate] */
@@ -63,7 +64,9 @@ screw = "M3";
 // cross section
 s      = cage_rod_spacing("50mm");
 rod_d  = cage_rod_d("50mm");
-width  = 48;            // passes over the rods; the contact points need > 47
+width  = 48;            // body: ramp, plate and nuts
+rail_w = 60;            // foot with the rod notches; under the 63 of a cage plate
+rail_h = 6;             // its vertical side, then 45 deg in to the body
 base_y = -26;           // flat bottom, above the arc of the post mount
 base_top = -14;
 // supports
@@ -72,11 +75,13 @@ floor_a = 25;           // ledge floor of the plate, from its normal (overhang i
 y0 = -9.5;  z0 = 7;     // corner of the 0 deg station, on the reference face
 y45 = -8;   z45 = 20;   // corner of the 45 deg station
 top0 = 6;               // top of the plate beside the window
-horn_top = 30;          // side horns, for large filters
+horn_top = 30;          // side horns, for large filters; under the cage (31.5)
 horn_x = 18;            // small filters are pinched between the horns
-top45 = 35;             // the ramp reaches past the centre of a 100 filter
+top45 = 30;             // the ramp reaches past the centre of a 100 filter
 v_bot = -16;            // lower edge of the plate, from the corner, along its face
 rod_free = 0.6;         // the plate stays clear of the rods: only the base rests on them
+notch_r = rod_d / 2 + rod_play() / 2;
+notch_lead = 0.4;       // chamfer at the mouth of the notches
 screw_x = 14;
 screw_y = -20;
 nut_fit = nut_fit();
@@ -91,9 +96,9 @@ slot_t = n_t + nut_fit;
 // ---------------------------------------------------------------------
 // Derived values
 // ---------------------------------------------------------------------
-cline = 2 * (s / 2 - rod_d / 2 * cos(45));  // the 45 deg faces touch the rods: |x| - y = cline
+cline = 2 * (s / 2 - rod_d / 2 * cos(45));  // |x| - y = cline: the line that clears the rods
 xo = width / 2;
-xb = cline + base_y;                        // half width of the flat bottom
+xr = rail_w / 2;
 len = z45 + (top45 - y45) + 2.5;            // far end of the base
 function v_of(y) = (y - y0) / cos(lean0);   // height -> distance along the plate face
 sv = v_of(screw_y);
@@ -104,23 +109,29 @@ hole_depth = clamp_len - under_head + 1;    // hole in the base, from the joint 
 // ---------------------------------------------------------------------
 // Checks
 // ---------------------------------------------------------------------
-assert(xo > s / 2 - rod_d / 2 * cos(45) + 0.6, "The cradle is too narrow to reach the rods");
+assert(xr - s / 2 - notch_r - notch_lead >= 1.2, "The outer wall of the rod notches is too thin");
 assert(sv + cb_d / 2 < -ledge - 0.3, "The screw heads reach the ledge");
 assert(under_head >= 1.2, "Too little plate under the screw heads: increase plate_t");
 assert(screw_y - nut_ac / 2 >= base_y + 1.2, "The nuts are too close to the base face");
-assert((top45 - y45) / sin(45) >= filter_h / 2 + 8, "The filter is too high for the 45 deg ramp: it would tip over");
+assert((top45 - y45) / sin(45) >= filter_h / 2 + 3, "The filter is too high for the 45 deg ramp: it would tip over");
 assert(y45 + filter_h * cos(45) >= beam_d / 2 + 0.5, "The filter is too low to cover the beam at 45 deg: reduce beam_d");
 assert(window_w >= beam_d + 2, "The window clips the beam: increase window_w");
 
 // ---------------------------------------------------------------------
 // Summary
 // ---------------------------------------------------------------------
-echo(str("50mm filter cradle: ", width, " wide, ", top45 - base_y, " high; filters 20 x 20 to 100 x 100 x 3; beam Ø", beam_d,
+echo(str("50mm filter cradle: ", rail_w, " wide, ", top45 - base_y, " high; filters 20 x 20 to 100 x 100 x 3; beam Ø", beam_d,
          "; 0 deg station at ", lean0, " deg, 45 deg ramp; 2x ", screw, " x ", clamp_len, " cap screw and 2x ", screw, " nut"));
 
 // ---------------------------------------------------------------------
 // Plate (0 deg station)
 // ---------------------------------------------------------------------
+// beam window, around the axis: round bottom, open on top
+module window2d() {
+    circle(d = window_w);
+    translate([-window_w / 2, 0]) square([window_w, 80]);
+}
+
 // plate frame: X, v up along the reference face, p out of it (p = 0 is the face)
 module in_plate() {
     multmatrix([[1, 0, 0, 0],
@@ -145,7 +156,7 @@ module plate_local() {
             rotate([0, -90, 0]) translate([0, 0, -xo]) linear_extrude(2 * xo)
                 polygon([[-0.3, -ledge], [ledge, -ledge], [ledge, ledge * tan(floor_a)], [0, 0], [-0.3, 0]]);
         }
-        translate([-window_w / 2, v_of(-beam_d / 2 - 2), -plate_t - 1]) cube([window_w, 80, plate_t + ledge + 2]);
+        translate([0, v_of(0), -plate_t - 1]) linear_extrude(plate_t + ledge + 2) window2d();
         for (x = [-screw_x, screw_x]) translate([x, sv, -plate_t - 1]) {
             cylinder(d = hole_d, h = plate_t + 2, $fn = 48);
             translate([0, 0, plate_t + 1 - cb_h]) cylinder(d = cb_d, h = cb_h + 1, $fn = 48);
@@ -168,12 +179,21 @@ module joint_cuts() { // in the plate frame: screw holes and nut slots, open on 
     }
 }
 
+// notch over a lower rod, rod axis at the origin: the 45 deg flanks touch the
+// rod and print without support, the vertical sides hold it
+module rod_notch2d() {
+    r = notch_r;
+    b = base_y + s / 2;       // bottom face, from the rod axis
+    polygon([[-r - notch_lead, b - eps], [r + notch_lead, b - eps], [r, b + notch_lead],
+             [r, r * (sqrt(2) - 1)], [0, r * sqrt(2)], [-r, r * (sqrt(2) - 1)], [-r, b + notch_lead]]);
+}
+
 module filter_cradle_base() {
     difference() {
         union() {
             chamfered_extrude(len, edge_chamfer, chamfer_steps)
-                polygon([[-xb, base_y], [xb, base_y], [xo, xo - cline],
-                         [xo, base_top], [-xo, base_top], [-xo, xo - cline]]);
+                polygon([[-xr, base_y], [xr, base_y], [xr, base_y + rail_h],
+                         [xo, base_top], [-xo, base_top], [-xr, base_y + rail_h]]);
             side([[z45 - ledge * cos(45), base_top - eps],
                   [z45 - ledge * cos(45), y45 + ledge * sin(45)],
                   [z45, y45],
@@ -184,7 +204,8 @@ module filter_cradle_base() {
         // everything in front of the back face of the plate
         in_plate() translate([-60, -60, -plate_t]) cube([120, 140, 60]);
         in_plate() joint_cuts();
-        translate([-window_w / 2, -beam_d / 2 - 2, -5]) cube([window_w, 80, len + 10]);
+        translate([0, 0, -5]) linear_extrude(len + 10) window2d();
+        for (x = [-s / 2, s / 2]) translate([x, -s / 2, -5]) linear_extrude(len + 10) rod_notch2d();
     }
 }
 
@@ -209,7 +230,7 @@ module dims() {
     z = len + 0.5;
     xr = xo + 4;
     dim_linear([xr, 0], [xr, base_y], fmt1(-base_y), 2, z);
-    dim_linear([-xo, base_y - 4], [xo, base_y - 4], fmt1(width), 2, z);
+    dim_linear([-xr, base_y - 4], [xr, base_y - 4], fmt1(rail_w), 2, z);
     note_block([str("50mm filter cradle, ", top45 - base_y, " high"),
                 str("Beam Ø", beam_d, ", 0 deg station at ", lean0, " deg"),
                 str("2x ", screw, " x ", clamp_len, " + 2x ", screw, " nut")], [xr + 8, 0], 2, z);

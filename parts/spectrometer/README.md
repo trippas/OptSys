@@ -58,7 +58,7 @@ Flat, without supports: the base as it is, the lid with its roof on the bed (exp
 
 [`filter_cradle.scad`](filter_cradle.scad) holds a filter in the collimated beam, before the lens that focuses into the slit, to measure it at 0 and 45 degrees. The filter just leans on it: any thickness up to 3 mm, sizes from 20 x 20 to 100 x 100. Design note: [`filter_cradle`](../../docs/design/filter_cradle.md).
 
-It rests on the two lower rods of an `OptSys 50` cage, in a stretch with **no upper rods**, and takes about 62 mm of them.
+It rests on the two lower rods of an `OptSys 50` cage, in a stretch with **no upper rods**, with a notch for each one, and takes about 57 mm of them.
 
 ## Printing
 
