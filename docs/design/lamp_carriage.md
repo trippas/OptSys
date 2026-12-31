@@ -20,6 +20,9 @@ iris. Filters are measured in the collimated beam; a second lens then focuses in
 - Collector: preset `50 mm - lamp collector 34 mm` of the lens cage plate (through rods).
 - Mirror: preset `50 mm - lamp mirror 36 mm (draft)` of the same plate.
 
+- Grip: the post mount's `OptSys 50` preset values, `lip_h` 2 and `hinge_t` 2.3 (owner, 2026-12-30:
+  with the last print the lips needed to wrap more to grip well).
+
 ## Open
 
 - The carriage is 26 long, but the socket itself reaches 14.55 from the filament plane. The collector's
