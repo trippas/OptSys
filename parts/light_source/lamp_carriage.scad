@@ -48,8 +48,9 @@ s = cage_rod_spacing(standard);
 rod_d = cage_rod_d(standard);
 n_af = nut_af(screw); n_t = nut_t(screw);
 head = [7, 4];               // M4 cap screw head
-// same clamp as the cage post mount (parts/cage_mounts)
-clamp = split_clamp(s, rod_d, 0.1, 1, 0.4, 1, 1, 2, 3, 2,
+// the cage post mount's clamp with the owner's "OptSys 50" preset: lip_h 2 (wraps more of
+// the rod, so the screw grips it well), hinge 2.3
+clamp = split_clamp(s, rod_d, 0.1, 2, 0.4, 1, 1, 2.3, 3, 2,
                     clearance_d(screw), head[0], head[1], n_af, n_t, nut_fit(), 1.2);
 function cl(key) = split_clamp_get(clamp, key);
 base_y = floor(min(cl("base_need"), -filament_h - floor_t) * 2) / 2;
