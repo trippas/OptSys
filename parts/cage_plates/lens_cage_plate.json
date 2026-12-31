@@ -110,6 +110,7 @@
             "standard": "100mm"
         },
         "50 mm - lamp collector 34 mm": {
+            "rod_mount": "through",
             "hinge_y_set": 10.6,
             "lens_mount": "thread",
             "part": "plate",
@@ -129,6 +130,7 @@
             "ring_overlap": 1
         },
         "50 mm - lamp mirror 36 mm (draft)": {
+            "rod_mount": "through",
             "hinge_y_set": 10.6,
             "lens_mount": "thread",
             "part": "plate",

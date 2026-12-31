@@ -388,7 +388,7 @@ This table is the **only place that says whether a part is printed**. Details of
 | Cage cover | Not printed yet | [`parts/cage_covers`](parts/cage_covers/README.md) | 16 mm, 30 mm, OptSys 50, 60 mm, OptSys 70, OptSys 100 | Black card lids that snap onto the rods, between two plates |
 | Cage bridge | Works (30 + 30 mm, 2026-12-20) | [`parts/cage_mounts`](parts/cage_mounts/cage_bridge.md) | any two of 16 mm, 30 mm, OptSys 50, 60 mm, OptSys 70, OptSys 100 | Joins two cages side by side, any two standards |
 | Spectrometer case | Not printed yet | [`parts/spectrometer`](parts/spectrometer/README.md) | OptSys 50 | Light-tight case for a slit arm and a camera arm around a reflection grating |
-| Lamp carriage | Not printed yet | [`parts/light_source`](parts/light_source/README.md) | OptSys 50 | Halogen lamp socket on the lower rods of a cage |
+| Lamp carriage | Not printed yet | [`parts/light_source`](parts/light_source/README.md) | OptSys 50 | Halogen lamp socket clamped to the lower rods of a cage |
 | Grating mount | Not printed yet | [`parts/spectrometer`](parts/spectrometer/grating_mount.md) | spectrometer case | Holds the grating on the seat of the spectrometer case |
 | Slot filter holder | Not printed yet | [`parts/filter_holders`](parts/filter_holders/README.md) | 30 mm, OptSys 50, 60 mm, OptSys 70, OptSys 100 | Holds a flat dichroic filter between the lower rods |
 | Cross clamp | Not printed yet | [`parts/clamps`](parts/clamps/README.md) | rods Ø4 / Ø6 / Ø8, posts Ø10 / Ø12.7 | Holds two rods or posts crossed at 90° |
