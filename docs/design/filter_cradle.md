@@ -22,10 +22,14 @@ to many sizes, so it must be repeatable and need no adjustment. It does not repl
 - **Ledge floor sloping down to the face**, so the lower edge slides into the corner.
 - **45 deg station:** a ramp with a ledge square to it. The reflection leaves upward. The ramp
   reaches past the centre of a 100 mm filter, or it would tip over its end.
-- **Rest on the rods:** two 45 deg faces on the two lower rods, no hardware. It lifts off from
-  above and can slide along them; the position along a collimated beam does not matter.
-- **Beam Ø10** (iris). Windows 14 wide, open on top: fingers reach a small filter and nothing
-  bridges in print. To fill the spectrometer at f/8 the focusing lens is about 80 mm.
+- **Rest on the rods** (owner, 2026-12-31): a notch over each lower rod, no hardware. Two 45 deg
+  flanks rest on the rod (no supports needed in print) and two vertical sides hold it, with
+  `rod_play()`: a snug fit, not a press. It lifts off from above and can slide along the rods; the
+  position along a collimated beam does not matter. The foot with the notches is 60 wide, the body 48.
+- **Under the cage** (owner, 2026-12-31): the top is at 30, below the 31.5 of a cage plate. A
+  100 x 100 filter then has its centre 3.7 inside the end of the 45 deg ramp.
+- **Beam Ø10** (iris). Windows 14 wide, round bottom around the axis (owner,
+  2026-12-31, a better finish), open on top: fingers reach a small filter and nothing bridges in print. To fill the spectrometer at f/8 the focusing lens is about 80 mm.
 - **Joint:** 2x M3 x 8 from the filter side, heads sunk below the ledge; nuts dropped into the base
   from above, corner first. The joint face of the base sets the lean.
 
@@ -35,11 +39,11 @@ to many sizes, so it must be repeatable and need no adjustment. It does not repl
 - Coated face toward the lamp: it then touches the plastic only at its lower edge.
 - On a large filter the beam crosses about 10 mm above its lower edge. Turn the glass to measure
   another side.
-- It takes about 62 mm of the lower rods.
+- It takes about 57 mm of the lower rods.
 
 ## To test
 
 - A 0.5 mm glass slides down into the corner of both stations.
 - A 100 x 100 filter stays put at both stations.
-- The cradle sits on the rods without rocking.
+- The notches slide onto the rods snugly and the cradle does not rock.
 - Repeatability: the same filter measured, removed and measured again.
