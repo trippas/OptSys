@@ -46,3 +46,9 @@ Any of these with a closed V seat also tries `rod_play` 0.25. Also measure, with
 | QM adapters: [M32.5 and C-mount](parts/quick_mount/README.md) | Threads |
 
 **Revisit before printing:** the [right-angle mirror mount](parts/mirror_mounts/README.md), with what the compact kinematic mount and the four-piece cube taught.
+
+## Lamp source (2026-12-30)
+
+- Lens cage plate preset `50 mm - lamp collector 34 mm` (plate and ring): fit of the lens and ring.
+- `lamp_carriage` in ASA or ABS: fit of the socket and rods; temperature after 15 minutes of light.
+- Before the mirror plate: measure the mirror radius and the socket height.

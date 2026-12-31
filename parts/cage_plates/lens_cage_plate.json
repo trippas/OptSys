@@ -108,6 +108,42 @@
             "recess_front": "true",
             "rod_v_angle": 100,
             "standard": "100mm"
+        },
+        "50 mm - lamp collector 34 mm": {
+            "hinge_y_set": 10.6,
+            "lens_mount": "thread",
+            "part": "plate",
+            "post_mount": "bottom",
+            "recess_back": "false",
+            "recess_front": "false",
+            "rod_v_angle": 100,
+            "show_dims": "true",
+            "show_rods": "false",
+            "standard": "50mm",
+            "thread_z_clearance": 0.25,
+            "lens_d_set": 34,
+            "lens_shape": "planoconvex",
+            "lens_edge_t": 3.08,
+            "lens_center_t": 14.2,
+            "lens_flat_down": "true",
+            "ring_overlap": 1
+        },
+        "50 mm - lamp mirror 36 mm (draft)": {
+            "hinge_y_set": 10.6,
+            "lens_mount": "thread",
+            "part": "plate",
+            "post_mount": "bottom",
+            "recess_back": "false",
+            "recess_front": "false",
+            "rod_v_angle": 100,
+            "show_dims": "true",
+            "show_rods": "false",
+            "standard": "50mm",
+            "thread_z_clearance": 0.25,
+            "lens_d_set": 35.95,
+            "lens_shape": "disk",
+            "lens_edge_t": 3.76,
+            "ring_overlap": 1
         }
     },
     "fileFormatVersion": "1"
