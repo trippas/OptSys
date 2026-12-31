@@ -12,6 +12,7 @@ The slit and camera arms use 105 mm enlarger lenses.
 
 - **Base:** low, a floor with a 4 mm rim. Each cage stands on two [cage post mounts](../cage_mounts/README.md) (preset `OptSys 50`). A mount drops inside a 2.4 mm border, and its own M4 screw goes from above into a nut under the base. The inner mount of the camera arm slides instead, from 42 to 72 from the grating: it has a rail at each side, a through slot with round ends for its screw, and a track under the base for its nut.
 - **Lid:** the walls and the roof. It sits around the rim of the base. Its ends wrap the [slit plate](../cage_plates/slit_cage_plate_large.md) and the camera plate, which close the case; a sill of the base closes the space under them. Four M4 screws from under the base go into captive nuts in the lid. A notch in its end, open toward the outside, leaves room for the slit knob and the fingers.
+- **Order:** clamp the mounts on the rods first, then put each cage in the base and screw its mounts from above. The borders cover part of the heads of the clamp screws, which hardly loosen in place.
 - **Focus:** loosen the set screws of the lens plate and slide it on the rods. The console gives how far each one goes.
 - **Baffles:** two [cage baffles](../cage_plates/cage_baffle.md) in the slit arm. They snap onto the upper rods, between 137.5 and 167.5 from the grating.
 - **Camera:** it hangs from the camera plate; nothing goes under it.
@@ -23,7 +24,7 @@ Flat, without supports: the base as it is, the lid with its roof on the bed (exp
 
 1. Print one 50 mm cage post mount and try it on the rods: only the 30 mm one is tested.
 2. Measure the flange focal distance of the slit arm lens.
-3. Print one bayonet plate, one adapter and its spring ring: their 45° cones are not printed yet.
+3. Print one bayonet plate, one adapter and its spring ring: their 45° cones are not tested yet.
 
 ## Hardware
 

@@ -512,6 +512,15 @@ function drawing(doc, o) {
     labels = doc.items.map(it => ({ it, n: it.t === 'text' ? null : T.flat().find(n => n.id === it.id) }));
   if (o.dims) {
     const seen = new Set(),
+      lines = [], // the ones there are: one over another goes farther out
+      over = (A, B, d) =>
+        lines.some(l => {
+          const at = P => [(P[0] - A[0]) * d[0] + (P[1] - A[1]) * d[1], (P[1] - A[1]) * d[0] - (P[0] - A[0]) * d[1]],
+            p = at(l[0]),
+            q = at(l[1]),
+            len = Math.hypot(B[0] - A[0], B[1] - A[1]);
+          return Math.max(Math.abs(p[1]), Math.abs(q[1])) < F && Math.min(len, Math.max(p[0], q[0])) - Math.max(0, Math.min(p[0], q[0])) > F * 0.5;
+        }),
       // a source drawn on an aperture is a point of what is there, a negative or a mask: its distances are those of the aperture
       onStop = s => doc.items.some(i => i.t === 'stop' && Math.abs((s.x - i.x) * Diagram.dir(i.a)[0] + (s.y - i.y) * Diagram.dir(i.a)[1]) < 0.01 && Math.hypot(s.x - i.x, s.y - i.y) <= i.d / 2);
     for (const all of T.filter(t => !onStop(t[0].src)))
@@ -524,9 +533,12 @@ function drawing(doc, o) {
           b = of(n.id),
           u = Math.abs(n.d[0]) > 0.35 ? [-n.d[1] * Math.sign(n.d[0]), Math.abs(n.d[0])] : [Math.abs(n.d[1]), -n.d[0] * Math.sign(n.d[1])], // below, or to the right
           reach = q => (Diagram.corners(q) ? Math.max(...Diagram.corners(q).map(p => (p[0] - q.x) * u[0] + (p[1] - q.y) * u[1])) : q.t === 'src' ? (q.mode === 'col' ? q.bd / 2 : 3) : q.m ? Diagram.half(q) : Diagram.half(q) * Math.max(0.5, Math.abs(Math.sin((q.a - Diagram.angOf(u)) * Diagram.RAD + Math.PI / 2)))),
-          off = Math.min(70, Math.max(reach(a), reach(b)) + 5) + 16 * px,
-          A = [n.o[0] + u[0] * off, n.o[1] + u[1] * off],
-          B = [n.p[0] + u[0] * off, n.p[1] + u[1] * off],
+          out0 = Math.min(70, Math.max(reach(a), reach(b)) + 5) + 16 * px,
+          end = (P, k) => [P[0] + u[0] * (out0 + k * F * 1.7), P[1] + u[1] * (out0 + k * F * 1.7)],
+          row = [0, 1, 2, 3].find(k => !over(end(n.o, k), end(n.p, k), n.d)) ?? 0,
+          off = out0 + row * F * 1.7,
+          A = end(n.o, row),
+          B = end(n.p, row),
           t = num(n.L),
           tw = textWidth(t, F) + 6 * px,
           s = 5 * px,
@@ -547,6 +559,7 @@ function drawing(doc, o) {
         busy.push([N[0] - tw / 2, N[1] - F * 0.6, N[0] + tw / 2, N[1] + F * 0.6]);
         see(...A, e);
         see(...B, e);
+        lines.push([A, B]);
       }
   }
   // the polarization, on the beam: a line across it is in the plane, a dot is vertical and a ring is circular. Not at the

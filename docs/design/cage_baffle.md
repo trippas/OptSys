@@ -2,6 +2,8 @@
 
 Status: **asked for by the owner (2026-12-27), implemented in `parts/cage_plates/cage_baffle.scad` (README `parts/cage_plates/cage_baffle.md`).**
 
+Print result (owner, 2026-12-31): printed, with the rest of the spectrometer. How it works is not reported yet.
+
 The first baffles of the [spectrometer case](spectrometer_case.md) were loose sheets standing in grooves of its base, held by ribs of the lid. The owner asked for baffles made for the cage itself, as a drop-in. So this is a part of the cage system, useful in any cage, and the case has no grooves.
 
 ## Design

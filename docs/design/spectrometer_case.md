@@ -2,6 +2,8 @@
 
 Status: **shape and supports agreed with the owner (2026-12-27), implemented in `parts/spectrometer/spectrometer_case.scad` (README `parts/spectrometer/README.md`).**
 
+Print result (owner, 2026-12-31): printed, with the rest of the spectrometer. How it works is not reported yet.
+
 ## Agreed decisions (owner, 2026-12-27)
 
 - **Every lens and the camera go on the BQ42 bayonet**, the enlarger lenses with L39 adapters. Rejected: the QM42L receptor of the first version.

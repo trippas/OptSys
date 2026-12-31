@@ -4,23 +4,29 @@ What to print next, in order, and what to report back. The print status of every
 
 Report a whole plate in one message: works or not, what was tight or loose, the measured values, a photo if something is off.
 
-## Next: the checks before the spectrometer base
+## Next: six cage post mounts, 50 mm
 
-| Print | Check and report |
+Preset `OptSys 50`: four for the spectrometer case, two for the lamp source. Print one first, and report its grip on the rods (only the 30 mm one is tested) and the axis in the case: the middle of a lower rod 19.4 over the table, its top 22.4. Tighten them on the rods before they go into the case: its borders cover part of the heads of the clamp screws.
+
+## Spectrometer: printed (2026-12-31), to report
+
+| Part | Check and report |
 |---|---|
-| One 50 mm [cage post mount](parts/cage_mounts/README.md) | Grip on the rods (only the 30 mm one is tested) |
-| One [bayonet plate, adapter and spring ring](parts/quick_mount/README.md) (ring in TPU 95A) | The 45° cones: seating, detent |
-| One 50 mm [cage baffle](parts/cage_plates/cage_baffle.md) | Snap on the 50 mm rods |
-
-Any of these with a closed V seat also tries `rod_play` 0.25. Also measure, without printing: the grating ([grating mount](parts/spectrometer/grating_mount.md), "Before printing") and the flange focal distance of the slit arm lens.
-
-## Then: the spectrometer
-
-| Print | Check and report |
-|---|---|
-| [Large slit plate](parts/cage_plates/slit_cage_plate_large.md), the plate alone | Force at 0.5 mm on one jaw (≈ 77 g expected), return after 8 h |
+| [Spectrometer case](parts/spectrometer/README.md) | Mounts in their borders, lid on the base and around the plates, light |
+| [Large slit plate](parts/cage_plates/slit_cage_plate_large.md) | Force at 0.5 mm on one jaw (≈ 77 g expected), return after 8 h |
 | [Grating mount](parts/spectrometer/grating_mount.md) | Fit of the stem, height, clamp |
-| [Spectrometer case](parts/spectrometer/README.md), base and lid (202 × 237) | After everything above |
+| [Bayonet plate, adapter and spring ring](parts/quick_mount/README.md) | The 45° cones: seating, detent; `rod_play` 0.25 |
+| 50 mm [cage baffle](parts/cage_plates/cage_baffle.md) | Snap on the 50 mm rods |
+
+Also measure the flange focal distance of the slit arm lens.
+
+## Lamp source (2026-12-30)
+
+- Lens cage plate preset `50 mm - lamp collector 34 mm` (plate and ring): fit of the lens and ring.
+- `lamp_carriage` in ASA or ABS: fit of the socket and rods; temperature after 15 minutes of light.
+- Before the mirror plate: measure the mirror radius (the plate serves from 23.6 up) and the socket height.
+- Before the iris plate (preset `50 mm - lamp iris 42 mm (draft)`): measure the thickness of the iris (5 is assumed) and how far its pin is from the axis (it has to fit inside Ø40).
+- Two `cage_foot`: the post mount in its border, and the axis at 44.4 beside the spectrometer.
 
 ## Coupons that unblock other parts
 
@@ -46,12 +52,6 @@ Any of these with a closed V seat also tries `rod_play` 0.25. Also measure, with
 | QM adapters: [M32.5 and C-mount](parts/quick_mount/README.md) | Threads |
 
 **Revisit before printing:** the [right-angle mirror mount](parts/mirror_mounts/README.md), with what the compact kinematic mount and the four-piece cube taught.
-
-## Lamp source (2026-12-30)
-
-- Lens cage plate preset `50 mm - lamp collector 34 mm` (plate and ring): fit of the lens and ring.
-- `lamp_carriage` in ASA or ABS: fit of the socket and rods; temperature after 15 minutes of light.
-- Before the mirror plate: measure the mirror radius and the socket height.
 
 ## Filter cradle (2026-12-30)
 

@@ -164,10 +164,10 @@ module rod_seat_snap2d(rod_d, angle, clearance, seat_clearance, grip, lip_h, lip
 // just inboard of the split, `wall` from the split and the seat. A concave
 // top between the inner lips, lowest at y = -(s/2 + arc_drop).
 // Returns [key, value] pairs, read with split_clamp_get(g, key). base_need:
-// the lowest y the clamp needs (nut + 1, head counterbore + wall, split 1
-// below the hole + hinge); the part rounds it into its base.
+// the lowest y the clamp needs (nut + 1, head counterbore + wall, split
+// split_over below the hole + hinge); the part rounds it into its base.
 function split_clamp(s, rod_d, seat_clearance, lip_h, lip_chamfer, lip_land, split_w, hinge_t, jaw_w,
-                     arc_drop, hole_d, head_d, cb_depth, nut_af, nut_t, nut_clearance, wall) =
+                     arc_drop, hole_d, head_d, cb_depth, nut_af, nut_t, nut_clearance, wall, split_over = 1) =
     let(sx = s / 2, sy = -s / 2,
         r_s = (rod_d + seat_clearance) / 2,
         mouth_y = sy + lip_h,                         // narrowest point of the mouth
@@ -196,7 +196,7 @@ function split_clamp(s, rod_d, seat_clearance, lip_h, lip_chamfer, lip_land, spl
         x_slot_seat = dyc >= r_s + wall ? 1e9 : sx - sqrt((r_s + wall) * (r_s + wall) - dyc * dyc),
         nut_x1 = min(sx - split_w / 2 - wall, x_slot_seat),
         nut_x0 = nut_x1 - slot_d,
-        split_bot_max = clamp_y - hole_d / 2 - 1)     // split 1 mm below the clamp hole
+        split_bot_max = clamp_y - hole_d / 2 - split_over)     // split at least this far below the clamp hole
     [["sx", sx], ["sy", sy], ["r_s", r_s], ["mouth_y", mouth_y], ["top_y", top_y], ["mouth_h", mouth_h],
      ["snap", snap], ["x_out", x_out], ["arc_y0", arc_y0], ["lip_x", lip_x], ["arc_R", arc_R], ["arc_c", arc_c],
      ["ccb_r", ccb_r], ["x_head", x_head], ["clamp_y", clamp_y], ["slot_hw", slot_hw], ["slot_d", slot_d],

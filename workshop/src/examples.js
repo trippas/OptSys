@@ -134,5 +134,60 @@ const EX = [
         add('det', { fmt: 'apsc' }, e, 'eje', on(e, l2) - 70); // 80 - 10: its focus for a far object
       }),
   ],
+  // The whole spectrometer: its case with the two arms, and the lamp source joined to the slit, on feet. The rods of the
+  // lamp source go from the joiner to the lamp, against the light: `on(q)` turns that into places from its far end.
+  [
+    L('Spectrometer with its lamp source', 'Espectrómetro con su fuente de luz'),
+    () =>
+      sceneOf(add => {
+        const G = info('case_base'),
+          k = add('speccase', { lid: false }, null, null, 0, { x: 235, y: 0, z: -70, r: G.ha - 90 }), // the slit arm along the table
+          along = (c, l) => world(c).clone().invert().multiply(world(l)).elements[14],
+          lens = (p, k, m) => add('nikold', { m, ['N' + m]: 5.6 }, add('qma', { v: 'bqa_l39' }, p, k), 'seat');
+        add('gmount', {}, k, 'red');
+
+        // slit arm: s from the end of its lower rods, 15 past the plate of the slit
+        const top = 15,
+          c = add('cage', { std: '50mm', L: 121, up: 'part', u0: top, u1: 121 }, k, 'slit'),
+          at = q => G.slit + top - q; // from the grating
+        add('slit', { std: '50mm', w: 0.1 }, c, 'eje', at(G.slit_s) - info('slit_50mm').z);
+        for (const q of [G.m1, G.m0]) add('pm', { std: '50mm' }, c, 'eje', at(q));
+        for (const q of [G.b1, G.b0]) add('baffle', { std: '50mm' }, c, 'eje', at(q));
+        const p = add('plateb', { std: '50mm' }, c, 'eje', 100),
+          l = lens(p, 'seat', '105');
+        p.s += at(G.slit_s) + 89.82 - along(c, l); // its flange focal distance
+
+        // camera arm: s from 53 to the outer face of the plate of the camera
+        const e = add('cage', { std: '50mm', L: G.cam - 53 }, k, 'cam');
+        for (const q of [G.c0, G.c1]) add('pm', { std: '50mm' }, e, 'eje', q - 53);
+        lens(add('plateb', { std: '50mm' }, e, 'eje', 87.8 - 53), 'back', '105');
+        add('a6600', {}, add('plateb', { std: '50mm' }, e, 'eje', G.cam - 5 - 53), 'seat');
+
+        // lamp source: four rods up to the iris, then only the lower ones
+        const R = 25,
+          lamp = 25.5, // the filament
+          col = lamp + 26.7 - info('lampcol').rim, // the front focus of the collector is 26.7 before its flat side
+          iris = col + 24,
+          focus = col + 137, // plate of the lens that focuses; the slit is at its focus
+          end = focus + 37.8 - info('joiner_50mm').L / 2, // where the joiner starts: the rods go on to its middle
+          mir = lamp - R + (R - Math.sqrt(R * R - 17.975 ** 2)) + info('lampmir').rim, // its centre on the filament
+          j = add('joiner', { std: '50mm' }, c, 'eje', 0, { f: true }),
+          d = add('cage', { std: '50mm', L: end, up: 'part', u0: end - iris - 5, u1: end }, j, 'sal'),
+          on = (t, p, q, o = {}) => add(t, p, d, 'eje', end - q, { f: true, ...o }),
+          stand = q => add('foot', {}, on('pm', { std: '50mm' }, q), 'pie');
+        on('lampmir', { R }, mir, { f: false });
+        on('lamp', { pts: '3h' }, lamp, { a: 90 }); // on the two rods of one side: the filament is upright, as the slit
+        on('lampcol', {}, col);
+        stand(col + 12);
+        on('lampiris', { d: 10 }, iris);
+        on('fcradle', { at: '45', kind: 'lp', cut: 500, mirrors: true }, iris + 38);
+        stand(iris + 78);
+        const f = on('plateb', { std: '50mm' }, focus),
+          m = lens(f, 'back', '80'),
+          slit = world(S.items.find(i => i.t === 'slit')).clone().multiply(T(0, 0, info('slit_50mm').z)).elements,
+          w = world(m).elements;
+        j.s += Math.hypot(w[12] - slit[12], w[14] - slit[14]) - 70.13; // its flange focal distance
+      }, { w: 700, d: 400 }),
+  ],
   [L('Empty bench', 'Mesa vacía'), () => sceneOf(() => {})],
 ];

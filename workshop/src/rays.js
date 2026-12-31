@@ -122,8 +122,19 @@ const nBK7 = w => {
   );
 };
 
+// A spherical mirror touches z = 0 at its middle and curves toward its centre, at z = R
+function hitBowl(o, d, R, r) {
+  const z = o.z - R,
+    b = o.x * d.x + o.y * d.y + z * d.z,
+    q = b * b - (o.x * o.x + o.y * o.y + z * z - R * R);
+  if (q < 0) return null;
+  for (const t of [-b - Math.sqrt(q), -b + Math.sqrt(q)])
+    if (t > 1e-3 && (z + d.z * t) * R < 0 && Math.hypot(o.x + d.x * t, o.y + d.y * t) <= r) return t;
+  return null;
+}
+
 // Where the first lens after a source lets light in: centre and two half axes, seen from
-// the source (flat mirrors on the way are unfolded). null: nothing to aim at.
+// the source (flat mirrors on the way are unfolded). A curved mirror counts as a lens. null: nothing to aim at.
 function firstLens(O, dir, E) {
   let o = O.clone(),
     d = dir.clone();
@@ -136,13 +147,15 @@ function firstLens(O, dir, E) {
       if (!['thin', 'thick', 'mirror', 'split'].includes(q.kind)) continue;
       const a = o.clone().applyMatrix4(q.inv),
         b = d.clone().transformDirection(q.inv),
-        z = q.kind === 'thick' ? q.L.ed / 2 : 0,
+        z = q.kind === 'thick' ? q.L.ed / 2 : q.sag || 0,
         t = (z - a.z) / b.z,
         x = a.x + b.x * t,
         y = a.y + b.y * t;
       if (!(t > 0.01 && t < best)) continue;
       if (
-        q.kind === 'mirror' || q.kind === 'split'
+        q.sph
+          ? b.z > 0 || Math.hypot(x, y) > q.r
+          : q.kind === 'mirror' || q.kind === 'split'
           ? Math.abs(x) > q.hw || Math.abs(y) > (q.round ? q.hw : q.hh)
           : Math.hypot(x, y) > (q.R || q.r)
       )
@@ -156,7 +169,7 @@ function firstLens(O, dir, E) {
       o.addScaledVector(d, best + 0.05);
       continue;
     }
-    if (el.kind === 'mirror') {
+    if (el.kind === 'mirror' && !el.sph) {
       const N = v3(0, 0, 1).transformDirection(el.mt),
         P = v3(0, 0, 0).applyMatrix4(el.mt);
       flips.push([N, P]);
@@ -165,7 +178,7 @@ function firstLens(O, dir, E) {
       o.addScaledVector(d, 0.05);
       continue;
     }
-    let z = 0,
+    let z = el.sag || 0,
       r = el.r;
     if (el.pp) {
       [, , z, r] = side < 0 ? el.pp.front : el.pp.back;
@@ -295,7 +308,7 @@ function trace(quick) {
   const A = { p: [], c: [] },
     lose = (name, I) => light.lost.set(name, (light.lost.get(name) || 0) + I);
   src.forEach(([it, e], si) => {
-    const W = world(it),
+    const W = e.m ? mul(world(it), e.m) : world(it),
       O = v3(0, 0, e.z).applyMatrix4(W),
       R = new M4().extractRotation(W),
       Z = v3(0, 0, 1).applyMatrix4(R),
@@ -408,6 +421,16 @@ function follow({ it, o, d, wt, w, main, col, key, wl, ng, tree, E, B, lose }) {
         best = t;
         el = q;
         lo = _o.clone();
+        ld = _d.clone();
+        lt = t;
+        continue;
+      }
+      if (q.sph) {
+        const t = hitBowl(_o, _d, q.sph, q.r);
+        if (t === null || t >= best) continue;
+        best = t;
+        el = q;
+        lo = _o.clone().addScaledVector(_d, t);
         ld = _d.clone();
         lt = t;
         continue;
@@ -550,8 +573,14 @@ function follow({ it, o, d, wt, w, main, col, key, wl, ng, tree, E, B, lose }) {
       go(d, r.I);
       continue;
     }
-    const N = v3(0, 0, 1).transformDirection(el.mt),
+    const n = el.sph ? v3(-lo.x, -lo.y, el.sph - lo.z).divideScalar(el.sph) : v3(0, 0, 1),
+      back = el.sph && ld.dot(n) > 0,
+      N = n.transformDirection(el.mt),
       rf = r.d.clone().addScaledVector(N, -2 * r.d.dot(N));
+    if (back) {
+      end(itemName(el.it)); // the back of a curved mirror
+      continue;
+    }
     if (el.kind === 'mirror') {
       go(rf, r.I * 0.96);
       continue;

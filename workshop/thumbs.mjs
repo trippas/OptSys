@@ -13,7 +13,8 @@ const here = path.dirname(fileURLToPath(import.meta.url)),
   out = path.join(viewer, '_site/workshop/thumbs.json');
 const { chromium } = createRequire(path.join(viewer, 'package.json'))('playwright-core');
 const only = process.argv[2] || '';
-const server = await start(8125),
+const PORT = +process.env.PORT || 8125; // another one, to run two at the same time
+const server = await start(PORT),
   browser = await chromium.launch({
     ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
@@ -25,7 +26,7 @@ const fail = (...a) => {
 };
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, locale: 'en-US' });
 page.on('pageerror', e => fail(e.message));
-await page.goto('http://localhost:8125/workshop/');
+await page.goto(`http://localhost:${PORT}/workshop/`);
 await page.waitForFunction('window.READY || window.FAIL', null, { timeout: 90000 });
 if (await page.evaluate('window.FAIL')) fail(await page.evaluate('window.FAIL'));
 
@@ -470,6 +471,22 @@ if (!only) {
       near(`${led[0]} ${led[1].led}, cut in half`, A.light().in / A.light().total, 0.45, 1e-6);
       if (!s || s.h.some(q => q[8] < 470)) out.push(`${led[0]} ${led[1].led}: light that does not go through`);
     }
+    // a spherical mirror: an object at its centre has its image there, upside down and of the same size; its back stops the light
+    {
+      const R = 50,
+        z = -(A.CAT().lampmir.info.rim + R - Math.sqrt(R * R - 17.975 ** 2)), // its middle at 0
+        m = ['lampmir', { R }, { z }],
+        d = put({}, ['src', { mode: 'pt', ang: 15, wl: 550, pts: '3v', oh: 2 }, { z: -R }], m, ['det', { w: 30 }, { z: -R }]),
+        s = A.spot(d);
+      near('spherical mirror, image', s && A.imaging(d, s).size, 2, 0.01);
+      near('spherical mirror, upside down', +!!A.imaging(d, s)?.inv, 1, 0);
+      near('spherical mirror, spot', s?.rms, 0, 0.01);
+      near('spherical mirror, light', A.light().in / A.light().total, 0.96, 1e-6);
+      if (A.spot(put({}, ['src', { mode: 'col', bd: 4 }, { z: 60, r: 180 }], m, ['det', { w: 60 }, { z: -60 }]))) out.push('light through the back of a spherical mirror');
+      // the lamp fills it: all the light that goes back comes to the mirror and returns to the filament
+      const f = A.spot(put({}, ['lamp', { wl: 550, aim: true }, { z: -R }], m, ['det', { w: 60 }, { z: -R }]));
+      near('lamp and mirror, spot', f?.rms, 0, 0.01);
+    }
     // a grating: sin a = m λ G, forward or back
     for (const v of ['t', 'r'])
       for (const r of [0, 20]) {
@@ -511,10 +528,11 @@ if (!only)
         n: APP.EX[i][0],
         said: APP.check().map(q => q.t),
         collars: collarsOff(),
+        posts: APP.S().items.some(q => APP.sockets(q).some(s => s.k === 'post')),
         lit: APP.S().items.filter(q => APP.TYPES[q.t].screen && APP.spot(q)).length,
       };
     }, i);
-    if (r.collars.bad || !r.collars.n) fail(`example "${r.n}"`, `${r.collars.bad} of ${r.collars.n} post collars out of place`);
+    if (r.collars.bad || (r.posts && !r.collars.n)) fail(`example "${r.n}"`, `${r.collars.bad} of ${r.collars.n} post collars out of place`);
     if (r.said.length || !r.lit) fail(`example "${r.n}"`, r.said.join('; ') || 'no light on its screens');
     else console.log('ok   ', `example "${r.n}"`);
   }
@@ -558,6 +576,88 @@ if (!only) {
   });
   for (const b of bad) fail('spectrometer,', b);
   if (!bad.length) console.log('ok    spectrometer');
+}
+// ---- a cage on feet, with its upper rods shorter, and the lamp source
+if (!only || list.some(v => v[0] === 'foot')) {
+  const bad = await page.evaluate(async () => {
+    const A = APP,
+      out = [],
+      must = (n, ok, said = '') => ok || out.push(`${n} ${said}`),
+      rods = c => A.pieces(c).o.filter(p => p.rod).length;
+    A.restore(JSON.stringify({ v: 1, items: [] }));
+    A.sel(null);
+    const c = A.autoAdd('cage', { std: '50mm', L: 200 }),
+      pm = A.S().items.filter(i => i.t === 'pm');
+    for (const m of pm) {
+      A.sel(m);
+      const f = A.autoAdd('foot', {});
+      must('the foot goes under a post mount', f?.par === m.id);
+    }
+    await settle();
+    must('no posts left', !A.S().items.some(i => A.sockets(i).some(s => s.k === 'post')));
+    must('the axis at the height of the spectrometer', Math.abs(c.y - 44.4) < 1e-6, c.y);
+    must('no problems on the table', !A.check().length, A.check().map(p => p.t).join('; '));
+    c.y += 5;
+    A.update();
+    must('feet off the table are seen', A.check().filter(p => p.down).length === pm.length);
+    document.querySelector('[data-dn]').click();
+    must('and put back', Math.abs(c.y - 44.4) < 1e-6 && !A.check().length, c.y);
+    must('four rods', rods(c) === 4);
+    Object.assign(c.p, { up: 'part', u0: 20, u1: 90 });
+    must('four rods, two shorter', rods(c) === 4 && A.TYPES.cage.bom(c).map(q => q[1]).join() === '2,2' && /× 70$/.test(A.TYPES.cage.bom(c)[1][0]), JSON.stringify(A.TYPES.cage.bom(c)));
+    c.p.up = 'no';
+    must('two rods', rods(c) === 2 && A.TYPES.cage.bom(c).length === 1);
+    // the lamp source: the collector sends parallel light, the lens makes the image of the filament on the slit, and the mirror adds light
+    A.opts.rays = true;
+    A.EX.find(e => /with its lamp source/.test(e[0]))[1]();
+    await settle();
+    const of = t => A.S().items.find(i => i.t === t),
+      kidsOf = id => A.S().items.filter(i => i.par === id),
+      lamp = of('lamp'),
+      det = of('a6600'),
+      slit = of('slit'),
+      box = of('speccase');
+    // the whole spectrometer closes, and its spectrum is the one of the design note
+    box.p.lid = true;
+    A.update();
+    await settle();
+    A.update();
+    must('the lid goes on without touching anything', !A.check().length, A.check().map(p => p.t).join('; '));
+    const at = w => {
+      const h = A.spot(det).h.filter(q => q[8] === w);
+      return h.reduce((s, q) => s + q[0], 0) / h.length;
+    };
+    must('0.065 mm/nm on the sensor', Math.abs(Math.abs(at(500) - at(700)) / 200 - 0.065) < 0.002, `${at(500)} ${at(700)}`);
+    must('550 nm in the middle of the sensor', Math.abs(at(540) + at(560)) / 2 < 0.2, `${at(540)} ${at(560)}`);
+    const pmIn = kidsOf(slit.par).find(i => i.t === 'pm');
+    must('a mount in the case has no post and no place for a foot', !A.sockets(pmIn).length, A.sockets(pmIn).map(s => s.k).join());
+    Object.assign(lamp.p, { wl: 550 });
+    Object.assign(of('fcradle').p, { at: '' });
+    const lit = back => {
+      lamp.p.back = back;
+      A.update();
+      return A.light().on.get(det.id) || 0;
+    };
+    const one = lit(false),
+      two = lit(true);
+    must('the mirror adds light', one > 0 && two > 1.5 * one, `${one} ${two}`);
+    // a screen in place of the slit
+    const s = A.world(slit).elements,
+      z = A.CAT().slit_50mm.info.z;
+    lamp.p.back = false;
+    const o = JSON.parse(A.snap());
+    o.items = o.items.filter(i => i.id !== slit.id);
+    o.items.push({ id: 'i900', t: 'det', p: { w: 10 }, s: 0, x: s[12] + z * s[8], y: s[13], z: s[14] + z * s[10], r: 90 });
+    A.restore(JSON.stringify(o));
+    A.update();
+    const d = of('det'),
+      im = A.imaging(d, A.spot(d));
+    must('image of the filament, 80 / 36', im && Math.abs(im.size - 2 * 2.22) < 0.15, im?.size);
+    A.opts.rays = false;
+    return out;
+  });
+  for (const b of bad) fail('feet and lamp source,', b);
+  if (!bad.length) console.log('ok    feet and lamp source');
 }
 // ---- a screen left in view follows what is done to other parts
 if (!only) {

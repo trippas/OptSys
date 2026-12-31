@@ -2,6 +2,8 @@
 
 Status: **agreed with the owner (2026-12-27), implemented in `parts/cage_plates/slit_cage_plate_large.scad` (README `parts/cage_plates/slit_cage_plate_large.md`).**
 
+Print result (owner, 2026-12-31): printed, with the rest of the spectrometer. How it works is not reported yet.
+
 The [30 mm slit plate](slit_cage_plate.md) taken to the 50 and 60 mm cages, for the spectrometer. The owner asked for better performance with the extra room, for the Ø6 × 3 magnets they have, and expects the 50 mm version to suit the enlarger lenses (L39 on a `QM42L` adapter) without a large part. **50 mm is the default.**
 
 It is a separate file: almost every dimension of the mechanism changes, and the 30 mm plate, still under test, must not move.

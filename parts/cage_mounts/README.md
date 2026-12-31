@@ -60,6 +60,16 @@ Presets in `cage_post_mount.json`: one per standard.
 
 Printed and working on 30 mm (owner, 2026-12-15: several in use). The other standards are not printed yet; check on them the snap force when pressing the mount onto the rods, the clamping, the hinge after several cycles and the post screw slot.
 
+# Cage foot
+
+![A 50 mm cage post mount on its foot](../../docs/cage_foot.png)
+
+[`cage_foot.scad`](cage_foot.scad) stands an OptSys 50 cage on the table without posts: it goes under a cage post mount and takes the optical axis to **44.4 mm**, the height of the [spectrometer case](../spectrometer/README.md). Design note: [`docs/design/cage_foot.md`](../../docs/design/cage_foot.md).
+
+- **Hardware:** the M4 × 10 cap screw of the post mount and 1× M4 nut, pushed in from below.
+- **Print:** as it stands, single material, no supports. Two feet for each cage.
+- `axis_h` changes the height.
+
 # Cage joiner
 
 ![Cage joiner between two 50 mm cages](../../docs/cage_joiner.png)

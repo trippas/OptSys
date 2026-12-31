@@ -1005,6 +1005,17 @@ async function drawing() {
   must('Czerny-Turner, all its light', ct.length === 15 && ct.every(q => q[0] === 9), JSON.stringify(ct));
   must('Czerny-Turner, in focus', ct.every(q => q[2] - q[1] < 0.03), JSON.stringify(ct));
   must('Czerny-Turner, from 420 to 700 nm', same(Math.abs(ct.at(-1)[1] - ct[0][1]), 18.2, 0.2), JSON.stringify(ct));
+  // the lamp source: 550 nm in the middle of the sensor, nothing under the cut of its filter, and light from both sides of the lamp
+  const ls = await p.evaluate(() => {
+    const d = DIA.EX.find(e => /lamp source/.test(e[0]))[1](),
+      of = d => DIA.Diagram.trace(d, 31).hits.get(d.items.find(i => i.t === 'screen').id) || [],
+      h = of(d),
+      at = wl => h.filter(q => q.wl === wl).map(q => q.s);
+    return { min: Math.min(...h.map(q => q.wl)), mid: [...at(540), ...at(560)], n: h.length, front: of({ ...d, items: d.items.filter(i => i.t !== 'mirror') }).length };
+  });
+  must('lamp source, 550 nm in the middle', ls.mid.length > 4 && same(ls.mid.reduce((a, b) => a + b, 0) / ls.mid.length, 0, 0.15), JSON.stringify(ls));
+  must('lamp source, its filter', ls.min === 500, ls.min);
+  must('lamp source, the mirror adds light', ls.front > 0 && ls.n > 1.4 * ls.front, JSON.stringify(ls));
   report('drawing', bad);
   await p.context().close();
 }
@@ -1014,7 +1025,7 @@ async function fromWorkshop() {
   const p = await open(),
     bad = [];
   await p.go('workshop/');
-  for (const n of [0, 1, 2, 3]) {
+  for (const n of [0, 1, 2, 3, 4]) {
     const r = await p.evaluate(n => {
       APP.EX[n][1]();
       APP.S().rays = { ...APP.S().rays, n: 5, pat: 'fanh' };
@@ -1062,6 +1073,17 @@ async function fromWorkshop() {
     A.restore(A.snap());
     return { d: A.toDiagram(), items: A.S().items.map(i => [i.t, i.x, i.y, i.z, i.r]) };
   });
+  // the lamp source: its lamp is two sources, one to each side, and its mirror a sphere with the centre on them
+  const lamp = await p.evaluate(() => {
+    APP.EX.find(e => /its lamp source/.test(e[0]))[1]();
+    return APP.toDiagram().items;
+  });
+  {
+    const s = lamp.filter(i => i.t === 'src'),
+      m = lamp.find(i => i.t === 'mirror');
+    if (s.length !== 2 || !same(s[0].x, s[1].x) || !same(Math.abs(s[0].a - s[1].a), 180)) bad.push(`lamp: ${JSON.stringify(s)}`);
+    if (m?.k !== 'sph' || !same(m.f, 12.5) || !same(s[0].x - m.x, 25, 1e-3)) bad.push(`its mirror: ${JSON.stringify(m)}`);
+  }
   const cube = x.d.items.filter(i => i.t === 'xcube'),
     pair = x.d.items.filter(i => i.t === 'lens');
   if (cube.length !== 1 || cube[0].lo !== 500 || cube[0].hi !== 600 || cube[0].d !== 25 || !same(cube[0].a, -90)) bad.push(`X prism: ${JSON.stringify(cube)}`);

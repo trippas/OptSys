@@ -49,7 +49,7 @@ Nothing to install; English and Spanish.
 
 ## Spectrometer
 
-A lens-and-grating spectrometer on two 50 mm cages, with enlarger lenses and a camera as the detector. The case, the grating mount and the large slit plate are **not printed yet**.
+A lens-and-grating spectrometer on two 50 mm cages, with enlarger lenses and a camera as the detector. The case, the grating mount and the large slit plate are printed (2026-12-31) and not reported on yet; its lamp source is **not printed yet**.
 
 **[Spectrometer program](spectrometer/README.md)** (in Spanish, runs on your computer): calibrates the wavelength with a fluorescent or neon lamp and measures light sources and filters from the RAW photos of the camera. Tried only with simulated spectra.
 
@@ -59,6 +59,18 @@ A lens-and-grating spectrometer on two 50 mm cages, with enlarger lenses and a c
       <a href="workshop/README.md#the-spectrometer"><img src="docs/workshop_spectrometer.png" alt="A spectrometer assembled in the workshop, with the spectrum on the sensor" width="100%"></a><br>
       <b><a href="workshop/README.md#the-spectrometer">Spectrometer in the workshop</a></b><br>
       One of the example setups, on posts: slit, collimator, reflection grating, camera lens and APS-C sensor, with the rays that reach it.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="workshop/README.md#the-lamp-source"><img src="docs/workshop_lamp_source.png" alt="The spectrometer without its lid, with its lamp source and the camera" width="100%"></a><br>
+      <b><a href="workshop/README.md#the-lamp-source">Spectrometer with its lamp source</a></b><br>
+      The whole design in the workshop: lamp, collector, iris, filter, slit, grating and camera, with the light traced.
+    </td>
+    <td width="50%" valign="top">
+      <a href="workshop/README.md#the-lamp-source"><img src="docs/workshop_spectrometer_case.png" alt="The same spectrometer with the lid on" width="100%"></a><br>
+      <b><a href="workshop/README.md#the-lamp-source">The same, closed</a></b><br>
+      The lid of the case can be put on and taken off.
     </td>
   </tr>
   <tr>
@@ -387,11 +399,12 @@ This table is the **only place that says whether a part is printed**. Details of
 | Cage post mount | Works (30 mm, 2026-12-15) | [`parts/cage_mounts`](parts/cage_mounts/README.md) | 16 mm, 30 mm, OptSys 50, 60 mm, OptSys 70, OptSys 100 | Holds an assembled cage on a post by its two lower rods |
 | Cage cover | Not printed yet | [`parts/cage_covers`](parts/cage_covers/README.md) | 16 mm, 30 mm, OptSys 50, 60 mm, OptSys 70, OptSys 100 | Black card lids that snap onto the rods, between two plates |
 | Cage bridge | Works (30 + 30 mm, 2026-12-20) | [`parts/cage_mounts`](parts/cage_mounts/cage_bridge.md) | any two of 16 mm, 30 mm, OptSys 50, 60 mm, OptSys 70, OptSys 100 | Joins two cages side by side, any two standards |
+| Cage foot | Not printed yet | [`parts/cage_mounts`](parts/cage_mounts/README.md#cage-foot) | OptSys 50 | Goes under a cage post mount: the cage stands on the table, at the height of the spectrometer |
 | Cage joiner | Not printed yet | [`parts/cage_mounts`](parts/cage_mounts/README.md#cage-joiner) | 16 mm, 30 mm, OptSys 50, 60 mm, OptSys 70, OptSys 100 | Joins two cages end to end by their lower rods |
-| Spectrometer case | Not printed yet | [`parts/spectrometer`](parts/spectrometer/README.md) | OptSys 50 | Light-tight case for a slit arm and a camera arm around a reflection grating |
+| Spectrometer case | Not recorded (printed, 2026-12-31) | [`parts/spectrometer`](parts/spectrometer/README.md) | OptSys 50 | Light-tight case for a slit arm and a camera arm around a reflection grating |
 | Filter cradle | Not printed yet | [`parts/spectrometer`](parts/spectrometer/README.md#filter-cradle) | OptSys 50 | Rests filters at 0 and 45 deg in the beam, to measure them |
 | Lamp carriage | Not printed yet | [`parts/light_source`](parts/light_source/README.md) | OptSys 50 | Halogen lamp socket clamped to the lower rods of a cage |
-| Grating mount | Not printed yet | [`parts/spectrometer`](parts/spectrometer/grating_mount.md) | spectrometer case | Holds the grating on the seat of the spectrometer case |
+| Grating mount | Not recorded (printed, 2026-12-31) | [`parts/spectrometer`](parts/spectrometer/grating_mount.md) | spectrometer case | Holds the grating on the seat of the spectrometer case |
 | Slot filter holder | Not printed yet | [`parts/filter_holders`](parts/filter_holders/README.md) | 30 mm, OptSys 50, 60 mm, OptSys 70, OptSys 100 | Holds a flat dichroic filter between the lower rods |
 | Cross clamp | Not printed yet | [`parts/clamps`](parts/clamps/README.md) | rods Ø4 / Ø6 / Ø8, posts Ø10 / Ø12.7 | Holds two rods or posts crossed at 90° |
 | BS clamp | Not printed yet | [`parts/clamps`](parts/clamps/bs_clamp.md) | posts Ø10 / Ø12.7, rods Ø4 / Ø6 / Ø8 | Presses a beamsplitter cube on the kinematic platform from a post |
@@ -403,9 +416,9 @@ This table is the **only place that says whether a part is printed**. Details of
 | Focus cage plate | Not printed yet | [`parts/cage_plates`](parts/cage_plates/focus_cage_plate.md) | 30 mm, RMS | Fine focus of an RMS objective along the axis |
 | Iris diaphragm cage plate | Not printed yet | [`parts/cage_plates`](parts/cage_plates/iris_cage_plate.md) | 30 mm | Adjustable iris, Ø18 to Ø1.5 |
 | Slit cage plate | Printed, to improve (2026-12-27) | [`parts/cage_plates`](parts/cage_plates/slit_cage_plate.md) | 30 mm | Adjustable slit, 0 to 1 mm, on flexures |
-| Slit cage plate, large | Not printed yet | [`parts/cage_plates`](parts/cage_plates/slit_cage_plate_large.md) | OptSys 50, 60 mm | The adjustable slit for 50 / 60 mm cages |
+| Slit cage plate, large | Not recorded (printed, 2026-12-31) | [`parts/cage_plates`](parts/cage_plates/slit_cage_plate_large.md) | OptSys 50, 60 mm | The adjustable slit for 50 / 60 mm cages |
 | Alignment target | Works (2026-12-18) | [`parts/cage_plates`](parts/cage_plates/alignment_target.md) | 30 mm | Drop-in beam target for a cage |
-| Cage baffle | Not printed yet | [`parts/cage_plates`](parts/cage_plates/cage_baffle.md) | 30 mm, OptSys 50, 60 mm, OptSys 70 | Drop-in light baffle for a cage |
+| Cage baffle | Not recorded (printed, 2026-12-31) | [`parts/cage_plates`](parts/cage_plates/cage_baffle.md) | 30 mm, OptSys 50, 60 mm, OptSys 70 | Drop-in light baffle for a cage |
 | Cage adapter plate | Works (2026-12-18) | [`parts/cage_plates`](parts/cage_plates/cage_adapter_plate.md) | any two of 16, 30, 50, 60, 70, 100 mm | Joins two cages of different standards on one axis |
 | Screen holder | Works (2026-12-18) | [`parts/screens`](parts/screens/README.md) | post (M4) | Holds a viewing screen card on a post |
 | Kinematic platform | Not printed yet (M4 nut coupon works) | [`parts/stages`](parts/stages/kinematic_platform.md) | post (M4), M6 + 3 × M4 on top | Tip/tilt platform on a post, to level what is on top |

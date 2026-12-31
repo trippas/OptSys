@@ -89,6 +89,24 @@ const PF = {
     ],
   },
   oh: { k: 'oh', n: L('Size of the object', 'Tamaño del objeto'), u: 'mm', r: [0.1, 200, 0.1] },
+  // what a filter lets through (see `passes` in ../diagram/src/optics.js)
+  filter: [
+    {
+      k: 'kind',
+      n: L('Filter', 'Filtro'),
+      o: [
+        ['nd', L('Neutral', 'Neutro')],
+        ['lp', L('LP, longpass', 'LP, pasa largas')],
+        ['sp', L('SP, shortpass', 'SP, pasa cortas')],
+        ['bp', L('BP, bandpass', 'BP, pasa banda')],
+      ],
+    },
+    { k: 'cut', n: L('Cut', 'Corte'), u: 'nm', r: [350, 1100, 1], if: p => p.kind === 'lp' || p.kind === 'sp' },
+    { k: 'lo', n: L('From', 'Desde'), u: 'nm', r: [350, 1100, 1], if: p => p.kind === 'bp' },
+    { k: 'hi', n: L('To', 'Hasta'), u: 'nm', r: [350, 1100, 1], if: p => p.kind === 'bp' },
+    { k: 'ang', n: L('Transmission', 'Transmisión'), u: '%', r: [0, 100, 1] },
+    { k: 'mirrors', n: L('Follow the light it reflects', 'Seguir la luz que refleja'), b: 1, if: p => p.kind !== 'nd' },
+  ],
   post: { k: 'post', n: L('With post', 'Con post'), b: 1, if: (p, it) => !onTop(it) },
 };
 const ALL_CAGES = SK.map(s => 'cage:' + s);

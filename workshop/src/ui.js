@@ -162,7 +162,7 @@ function panel() {
       h += `<label class="ck"><input type="checkbox" id="base"${it.base ? ' checked' : ''}> {{Slotted base, to slide it|Base con ranura, para correrla}}</label>`;
   }
   const can = sk && !sk.ax && !['plat', 'm6', 'ptop'].includes(sk.kind);
-  h += `<div class="act">${(can && sk.kind.startsWith('cage') && !postOf(it)) || (can && sk.kind === 'qm39') ? '<button data-a="rot">{{Turn 90°|Girar 90°}}</button>' : !can ? '<button data-a="rot">{{Turn 90°|Girar 90°}}</button>' : ''}${can && (sk.lin || y.flip) ? '<button data-a="flip">{{Flip|Dar vuelta}}</button>' : ''}<button data-a="more" aria-pressed="${adding}">{{Add more|Sumar más}}</button><button data-a="dup">{{Duplicate|Duplicar}}</button><button data-a="see">{{See part|Ver pieza}}</button><button data-a="del" class="dl">{{Remove|Quitar}}</button></div>`;
+  h += `<div class="act">${(can && sk.kind.startsWith('cage') && !held(it)) || (can && sk.kind === 'qm39') ? '<button data-a="rot">{{Turn 90°|Girar 90°}}</button>' : !can ? '<button data-a="rot">{{Turn 90°|Girar 90°}}</button>' : ''}${can && (sk.lin || y.flip) ? '<button data-a="flip">{{Flip|Dar vuelta}}</button>' : ''}<button data-a="more" aria-pressed="${adding}">{{Add more|Sumar más}}</button><button data-a="dup">{{Duplicate|Duplicar}}</button><button data-a="see">{{See part|Ver pieza}}</button><button data-a="del" class="dl">{{Remove|Quitar}}</button></div>`;
   if (it.g)
     h += `<p class="nt">{{In a group of ${members(it).length}: this part moves on its own while it is selected.|Está en un grupo de ${members(it).length}: mientras está elegida, se mueve sola.}}</p><div class="act"><button data-a="all">{{Select the group|Elegir el grupo}}</button><button data-a="out">{{Take out of the group|Sacar del grupo}}</button></div>`;
   const fr = sockets(it).filter(s => s.lin || !occupied(it, s));
@@ -684,7 +684,7 @@ const ACT = {
     const k = s.par && sockOf(s);
     if (!k || k.ax || ['plat', 'm6', 'ptop'].includes(k.kind)) turn(s, (((s.r || 0) + 90 + 180) % 360) - 180);
     else if (s.t === 'insert') s.p.lado = s.p.lado ? 0 : 90;
-    else if (k.kind.startsWith('cage') && !postOf(s)) s.a = ((s.a || 0) + 90) % 360;
+    else if (k.kind.startsWith('cage') && !held(s)) s.a = ((s.a || 0) + 90) % 360;
     else return;
     if (!s.par) {
       const m = world(s).elements;
@@ -1018,7 +1018,7 @@ function showProb() {
     lastProb
       .map(
         (p, i) =>
-          `<li>${esc(p.t)} ${p.fix ? `<button data-fx="${i}">{{Move to the hole|Llevar al agujero}}</button>${p.slot ? `<button data-sl="${i}">{{Use a slotted base|Poner base con ranura}}</button>` : ''}` : p.sup ? `<button data-sp="${i}">{{Add supports|Agregar apoyos}}</button>` : p.ids.length || p.go ? `<button data-go="${i}">{{See|Ver}}</button>` : ''}</li>`,
+          `<li>${esc(p.t)} ${p.fix ? `<button data-fx="${i}">{{Move to the hole|Llevar al agujero}}</button>${p.slot ? `<button data-sl="${i}">{{Use a slotted base|Poner base con ranura}}</button>` : ''}` : p.down ? `<button data-dn="${i}">{{Rest it on the table|Apoyarlo en la mesa}}</button>` : p.sup ? `<button data-sp="${i}">{{Add supports|Agregar apoyos}}</button>` : p.ids.length || p.go ? `<button data-go="${i}">{{See|Ver}}</button>` : ''}</li>`,
       )
       .join('') ||
       '<li>{{No collisions, posts off a hole or parts without support.|No hay choques, posts fuera de agujero ni piezas sin apoyo.}}</li>',
@@ -1067,6 +1067,12 @@ $('#probL').addEventListener('click', e => {
     const it = S.map.get(lastProb[b.dataset.sl].fix);
     it.base = true;
     sel = it;
+    update();
+    commit();
+    panel();
+  }
+  if (b.dataset.dn) {
+    ground(S.map.get(lastProb[b.dataset.dn].down));
     update();
     commit();
     panel();

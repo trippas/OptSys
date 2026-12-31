@@ -39,6 +39,13 @@ function attach(it, h, s, pos) {
     for (const k of kids(h.id)) if (k.sk === 'eje' && !TYPES[k.t].thin) k.s = fit(k, h, e, k.s);
     refresh();
   }
+  if (TYPES[it.t].floor) ground(it);
+}
+// the whole assembly up or down, until this part stands on the table
+function ground(it) {
+  const r = rootOf(it);
+  r.y = Diagram.tidy(r.y - world(it).elements[13]);
+  refresh();
 }
 const beamH = it => {
   const c = S.items.find(i => i !== it && !i.par && i.y > 40 && ['beam', 'head'].includes(rootKind(i)));
@@ -116,6 +123,7 @@ const hostFor = it => {
     bscube: ['kplat', {}],
     xcube: ['kplat', {}],
     grating: ['kplat', {}],
+    gmount: ['speccase', {}],
     carriage: ['rail', {}],
     collar: ['poste', {}],
     bsclamp: ['kplat', {}],
@@ -220,6 +228,8 @@ const KN = {
   opm: L('an OPM32 rod', 'una barra OPM32'),
   rail: L('a 2020 rail', 'un riel 2020'),
   ptop: L('a post', 'un post'),
+  gseat: L('the spectrometer case', 'el gabinete del espectrómetro'),
+  foot: L('a 50 mm post mount', 'un montaje a post de 50 mm'),
 };
 const needs = it => {
   const a = TX(it.t, 'at')(it) || [];
